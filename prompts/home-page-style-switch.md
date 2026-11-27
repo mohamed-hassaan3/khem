@@ -449,3 +449,63 @@ about 0.5 s (inspected 2026-11-27).
   Until it is, the style stays Classic and "Make Editorial live" explains
   that the database needs its update. Wording, Text only and preview work
   without it.
+
+---
+
+## Part E — one section per screen (approved 2026-11-27)
+
+The slide-over scroll showed that Editorial sections ran taller than the
+screen, so a gesture sometimes stopped inside a section. The user approved the
+canvas artboards `Screens.dc.html` (1440×900) and `ScreensMobile.dc.html`
+(390×844): every section exactly one screen tall.
+
+Requirements:
+- **Panels.** The first panel is `100svh − header`; every other panel is at
+  least `100svh`, with its content centred.
+- **Padding.** Top padding clears the header; bottom padding is small.
+- **Media heights follow the viewport,** not the width:
+  - hero frame, Heritage photo and New Arrival photo: `100svh` minus their
+    surroundings;
+  - collection and ingredient cards: the height left after the heading;
+  - Best Sellers: the grid narrows on short screens so the ProductCards fit.
+- **Content trimmed to fit:**
+  - The first screen holds the headline, the frame and the brand-words strip.
+  - Heritage keeps one paragraph.
+  - New Arrival shows name, subtitle, notes and button; its paragraph only
+    appears when there are no notes.
+  - On phones: no Craft intro, Collections and Ingredients as swipe rails,
+    Best Sellers 2×2, Journal = one story plus one title.
+- **Scroll.** No stops inside a panel at normal sizes. The tall-panel extra
+  stops stay only as a fallback for very short windows.
+- **Untouched:** Classic, the data, the CMS fields and the admin.
+
+Checks:
+- `tsc`, lint and build pass.
+- Every panel height equals the viewport at 1440×900, 1280×720 and 390×844.
+- One wheel step = one panel.
+
+### Part E outcome
+
+Every Editorial panel was measured in the browser (heights in px; the first
+is the screen minus the header). No size has horizontal overflow.
+
+| Window | First panel | Others |
+| --- | --- | --- |
+| 1440×900 | 782 | all 900 |
+| 1280×720 | 602 | all 720 |
+| 1536×864 | 746 | all 864 |
+| 1920×1080 | 962 | all 1080 |
+| 390×844 | 754 | all 844 |
+| 375×667 | 612 | all 667 |
+| 768×1024 | 930 | 1024, except Craft at 1031 (+7 px of padding, inside the stop allowance) |
+
+- One wheel step = one panel.
+- Short-screen rules use `max-height` media queries:
+  - The section intro hides below 760 px tall.
+  - On phones below 700 px tall, the Heritage photo shrinks, its text clamps,
+    and the Craft pillar descriptions hide.
+- At tablet width, Ingredients shows three items.
+- Fixed: the rails collapsed to content width inside a full-screen flex
+  panel (`md:w-full`).
+- Heritage's second paragraph is no longer printed by Editorial; Classic
+  still shows it.

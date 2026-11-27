@@ -45,17 +45,22 @@ const ORDINALS = ["I", "II", "III", "IV"] as const;
 /** The page's one horizontal measure. */
 const WRAP = "mx-auto w-full max-w-[1280px] px-6 md:px-[clamp(20px,5vw,72px)]";
 
-/** The vertical rhythm: 72px on a phone, opening to 168px on a wide screen. */
-const SECTION = "py-18 md:py-[clamp(96px,11vw,168px)]";
+/**
+ * The vertical rhythm. Each section is one full screen (EditorialStack makes
+ * the panel `100svh` and centres it), so the padding only has to clear the
+ * header at the top — it reappears when the visitor scrolls back up — and
+ * leave a quiet margin at the foot. Everything else is the screen's height.
+ */
+const SECTION =
+  "pt-20 pb-10 md:pt-[max(104px,calc(var(--header-h)+8px))] md:pb-14";
 
 const EYEBROW =
   "font-heading text-[10px] uppercase tracking-[0.32em] text-ground-accent md:text-[11px] md:tracking-[0.34em]";
 
 const H2 =
-  "font-heading text-[30px] font-normal leading-[1.1] text-ground md:text-[clamp(32px,3.8vw,54px)] md:leading-[1.08]";
+  "font-heading text-[28px] font-normal leading-[1.1] text-ground md:text-[clamp(32px,min(3.8vw,6svh),52px)] md:leading-[1.08]";
 
-const H2_CENTRED =
-  "font-heading text-[30px] font-normal leading-[1.1] text-ground md:text-[clamp(34px,4.2vw,60px)] md:leading-[1.08]";
+const H2_CENTRED = H2;
 
 const LEDE = "text-[15px] leading-[1.8] text-ground-muted md:text-base";
 
@@ -83,7 +88,7 @@ function BandHeader({
   action?: ReactNode;
 }) {
   return (
-    <Reveal className="mb-9 flex flex-wrap items-end justify-between gap-6 md:mb-[clamp(48px,5vw,80px)]">
+    <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-6 md:mb-[clamp(32px,5svh,52px)]">
       <div>
         <p className={`${EYEBROW} mb-4 md:mb-5.5`}>{eyebrow}</p>
         <h2 className={H2}>{heading}</h2>
@@ -104,11 +109,15 @@ function CentredHeader({
   intro: string | null;
 }) {
   return (
-    <Reveal className="mx-auto mb-9 max-w-160 md:mb-[clamp(56px,6vw,96px)] md:text-center">
+    <Reveal className="mx-auto mb-7 max-w-160 md:mb-[clamp(32px,6svh,64px)] md:text-center">
       <p className={`${EYEBROW} mb-4 md:mb-6`}>{eyebrow}</p>
       <h2 className={H2_CENTRED}>{heading}</h2>
       {intro ? (
-        <p className={`${LEDE} mt-5 md:mx-auto md:mt-7 md:max-w-125`}>{intro}</p>
+        <p
+          className={`${LEDE} mt-5 max-md:hidden md:mx-auto md:mt-6 md:max-w-125 [@media(max-height:760px)]:hidden`}
+        >
+          {intro}
+        </p>
       ) : null}
     </Reveal>
   );
@@ -173,25 +182,25 @@ export default function EditorialHome({ data }: { data: HomeData }) {
 
   const heroCopy = (
     <div className={heroMedia ? "" : "mx-auto max-w-180 text-center"}>
-      <p className={`${EYEBROW} mb-5 md:mb-9`}>
+      <p className={`${EYEBROW} mb-3 md:mb-7`}>
         {t("hero", "eyebrow", dict.home.editorial.heroEyebrow)}
       </p>
-      <h1 className="font-heading text-[42px] font-normal uppercase leading-[1.04] text-ground md:text-[clamp(44px,6.4vw,96px)] md:leading-[1.02] md:tracking-[0.02em]">
+      <h1 className="font-heading text-[clamp(30px,5svh,40px)] font-normal uppercase leading-[1.04] text-ground md:text-[clamp(40px,min(6vw,9.5svh),88px)] md:leading-[1.02] md:tracking-[0.02em]">
         <AccentHeading text={headline} />
       </h1>
       <div
         aria-hidden="true"
-        className={`my-7 h-px w-16 bg-gold md:my-11 md:w-24 ${heroMedia ? "" : "mx-auto"}`}
+        className={`my-4 h-px w-16 bg-gold md:my-[clamp(24px,4svh,40px)] md:w-24 ${heroMedia ? "" : "mx-auto"}`}
       />
       <p
-        className={`text-[15px] leading-[1.8] text-ground-muted md:text-[clamp(16px,1.25vw,18px)] md:leading-[1.85] ${
+        className={`line-clamp-3 text-[14px] leading-[1.7] text-ground-muted md:line-clamp-4 md:text-[clamp(15px,1.2vw,17px)] md:leading-[1.8] ${
           heroMedia ? "max-w-110" : "mx-auto max-w-120"
         }`}
       >
         {lede}
       </p>
       <div
-        className={`mt-9 flex flex-col items-center gap-5 sm:flex-row sm:gap-7 md:mt-14 ${
+        className={`mt-5 flex flex-col items-center gap-1 sm:flex-row sm:gap-7 md:mt-[clamp(28px,5svh,48px)] ${
           heroMedia ? "sm:items-center" : "sm:justify-center"
         }`}
       >
@@ -207,11 +216,16 @@ export default function EditorialHome({ data }: { data: HomeData }) {
 
   const heroBand = (
     <>
-      <section className="ground-ivory pt-10 pb-18 md:pt-[clamp(64px,9vw,136px)] md:pb-[clamp(96px,11vw,160px)]">
+      <section className="ground-ivory pt-5 pb-6 md:py-[clamp(24px,4svh,44px)]">
         {heroMedia && hero ? (
-          <div className={`${WRAP} grid items-center gap-11 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-[clamp(48px,7vw,112px)]`}>
+          <div className={`${WRAP} grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] md:gap-[clamp(48px,7vw,96px)]`}>
             <Reveal>{heroCopy}</Reveal>
-            <figure className="relative order-first m-0 aspect-4/5 overflow-hidden rounded-[2px] bg-ink md:order-none">
+            {/*
+              The frame's height is the screen's: what is left of it after the
+              header, the strip and the section's own margins. Its width
+              follows from its column, and the picture is cropped to fit.
+            */}
+            <figure className="relative order-first m-0 h-[34svh] overflow-hidden rounded-[2px] bg-ink md:order-none md:h-[calc(100svh-var(--header-h)-170px)] md:max-h-[720px]">
               {hero.mediaType === "VIDEO" && hero.videoUrl ? (
                 <HeroFilm
                   url={hero.videoUrl}
@@ -234,7 +248,7 @@ export default function EditorialHome({ data }: { data: HomeData }) {
       </section>
 
       {strip.length > 0 ? (
-        <div className="ground-ivory border-y border-ground-border">
+        <div className="ground-ivory border-y border-ground-border max-md:hidden">
           <ul
             className={`${WRAP} m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-3 py-6.5 font-heading text-[10px] uppercase tracking-[0.26em] text-ground-muted md:justify-between md:text-[11px]`}
           >
@@ -271,19 +285,19 @@ export default function EditorialHome({ data }: { data: HomeData }) {
           </div>
 
           {/* Phone: a swipe rail. `md+`: four across. */}
-          <ul className="khem-scroll-track m-0 flex list-none snap-x snap-mandatory scroll-px-6 gap-3.5 overflow-x-auto overflow-y-hidden px-6 pb-1 md:mx-auto md:grid md:max-w-[1280px] md:grid-cols-4 md:gap-[clamp(20px,2.2vw,32px)] md:overflow-visible md:px-[clamp(20px,5vw,72px)]">
+          <ul className="khem-scroll-track m-0 flex list-none snap-x snap-mandatory scroll-px-6 gap-3.5 overflow-x-auto overflow-y-hidden px-6 pb-1 md:mx-auto md:w-full md:grid md:max-w-[1280px] md:grid-cols-4 md:gap-[clamp(20px,2.2vw,32px)] md:overflow-visible md:px-[clamp(20px,5vw,72px)]">
             {collections.slice(0, 4).map((collection, index) => (
               <Reveal
                 as="li"
                 key={collection.id}
                 delay={revealStagger(index)}
-                className="w-59 flex-none snap-start md:w-auto"
+                className="w-60 flex-none snap-start md:w-auto"
               >
                 <LocaleLink
                   href={`/collections/${collection.slug}`}
                   className="group block text-ground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ground-accent"
                 >
-                  <div className="relative aspect-4/5 overflow-hidden rounded-[2px] bg-stone">
+                  <div className="relative h-[clamp(170px,34svh,320px)] overflow-hidden rounded-[2px] bg-stone md:h-[clamp(200px,calc(100svh-540px),360px)]">
                     <Image
                       src={collection.cardUrl}
                       alt={collection.cardAlt}
@@ -308,7 +322,7 @@ export default function EditorialHome({ data }: { data: HomeData }) {
           <div className={WRAP}>
             <nav
               aria-label={dict.home.collections.byScent}
-              className="mt-11 flex flex-col gap-4 md:mt-[clamp(64px,7vw,104px)] md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-3.5 md:border-t md:border-ground-border md:pt-12"
+              className="mt-7 flex flex-col gap-3 md:mt-[clamp(28px,5svh,48px)] md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-3.5"
             >
               <p className="m-0 font-heading text-[10px] uppercase tracking-[0.28em] text-ground-muted md:me-4.5 md:text-[11px] md:tracking-[0.3em]">
                 {dict.home.collections.byScent}
@@ -343,7 +357,13 @@ export default function EditorialHome({ data }: { data: HomeData }) {
             }
           />
           {products.length > 0 ? (
-            <ul className="m-0 grid list-none grid-cols-2 gap-x-3.5 gap-y-10 p-0 md:grid-cols-4 md:gap-x-[clamp(20px,2.2vw,32px)] md:gap-y-14">
+            /*
+             * The cards keep the ProductCard's own proportions, so on a short
+             * screen the *grid* narrows until two rows (phone) or one row
+             * (desktop) fit in the height that is left — 0.8 is the card
+             * image's width-to-height.
+             */
+            <ul className="m-0 mx-auto grid max-w-[calc((100svh-444px)*0.8+14px)] list-none grid-cols-2 gap-x-3.5 gap-y-6 p-0 md:max-w-[min(100%,calc((100svh-470px)*0.8*4+96px))] md:grid-cols-4 md:gap-x-8 md:gap-y-14">
               {products.slice(0, 4).map((product, index) => (
                 <Reveal as="li" key={product.id} delay={revealStagger(index)}>
                   <ProductCard
@@ -366,12 +386,11 @@ export default function EditorialHome({ data }: { data: HomeData }) {
       const heading =
         storedCopy(storyCopy, "heading", locale) ??
         `${dict.home.story.headingLine1} ${dict.home.story.headingLine2}`;
-      const body2 = t("story", "body2", dict.home.story.body2);
 
       return (
         <section className={`ground-sand ${SECTION}`}>
           <div className={`${WRAP} grid items-center gap-10 md:grid-cols-2 md:gap-[clamp(48px,7vw,120px)]`}>
-            <Reveal className="relative aspect-4/3 overflow-hidden rounded-[2px] bg-ink md:aspect-4/5">
+            <Reveal className="relative h-[32svh] overflow-hidden rounded-[2px] bg-ink [@media(max-height:700px)]:h-[24svh] md:h-[calc(100svh-260px)] md:max-h-[720px]">
               <Image
                 src={
                   storyCopy.imageUrl ??
@@ -390,14 +409,11 @@ export default function EditorialHome({ data }: { data: HomeData }) {
               <h2 className="font-heading text-[28px] font-normal leading-[1.18] text-ground md:text-[clamp(32px,3.8vw,54px)] md:leading-[1.12]">
                 {heading}
               </h2>
-              <div aria-hidden="true" className="my-6 h-px w-14 bg-gold md:my-11" />
-              <p className={`${LEDE} md:leading-[1.9]`}>
+              <div aria-hidden="true" className="my-5 h-px w-14 bg-gold md:my-9" />
+              <p className={`${LEDE} line-clamp-5 md:line-clamp-6 md:leading-[1.9] [@media(max-height:700px)]:line-clamp-3`}>
                 {t("story", "body1", dict.home.story.body1)}
               </p>
-              {body2 ? (
-                <p className={`${LEDE} mt-6 hidden md:block md:leading-[1.9]`}>{body2}</p>
-              ) : null}
-              <div className="mt-8 md:mt-13">
+              <div className="mt-5 md:mt-11">
                 <LocaleLink href="/heritage" className={`${BUTTON_OUTLINE} max-md:hidden`}>
                   {t("story", "ctaLabel", dict.home.story.cta)}
                 </LocaleLink>
@@ -426,23 +442,23 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                   as="li"
                   key={pillar.id}
                   delay={revealStagger(index)}
-                  className="grid grid-cols-[44px_minmax(0,1fr)] border-b border-ground-border py-6 sm:block sm:border-s sm:py-12 sm:pe-9 sm:ps-9 sm:odd:border-s-0 sm:odd:ps-0 lg:border-b-0 lg:odd:border-s lg:odd:ps-9 lg:first:border-s-0 lg:first:ps-0"
+                  className="grid grid-cols-[44px_minmax(0,1fr)] border-b border-ground-border py-4.5 sm:block sm:border-s sm:py-[clamp(20px,4.5svh,48px)] sm:pe-9 sm:ps-9 sm:odd:border-s-0 sm:odd:ps-0 lg:border-b-0 lg:odd:border-s lg:odd:ps-9 lg:first:border-s-0 lg:first:ps-0"
                 >
                   <p className="m-0 pt-0.5 font-heading text-[11px] tracking-[0.2em] text-ground-accent md:text-xs">
                     {pillar.number}
                   </p>
                   <div {...island}>
-                    <h3 className="m-0 font-heading text-base font-normal tracking-[0.04em] text-ground sm:mt-10 sm:mb-3.5 md:text-[19px]">
+                    <h3 className="m-0 font-heading text-base font-normal tracking-[0.04em] text-ground sm:mt-[clamp(14px,3.5svh,40px)] sm:mb-3 md:text-[19px]">
                       {pillar.title}
                     </h3>
-                    <p className="mt-2 mb-0 text-[13px] leading-[1.7] text-ground-muted sm:mt-0 md:text-sm md:leading-[1.8]">
+                    <p className="mt-2 mb-0 text-[13px] leading-[1.7] text-ground-muted max-sm:[@media(max-height:700px)]:hidden sm:mt-0 md:text-sm md:leading-[1.8]">
                       {pillar.description}
                     </p>
                   </div>
                 </Reveal>
               ))}
             </ol>
-            <Reveal className="mt-10 text-center md:mt-[clamp(56px,6vw,88px)]">
+            <Reveal className="mt-6 md:mt-[clamp(32px,6svh,56px)] md:text-center">
               <LocaleLink href="/craftsmanship" className={TEXT_LINK}>
                 {dict.home.craft.cta}
               </LocaleLink>
@@ -513,7 +529,8 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                       {featuredProduct.subtitle}
                     </p>
                   ) : null}
-                  {newArrival.showDescription && newArrival.description ? (
+                  {/* The paragraph lives on the product page; here only without notes. */}
+                  {newArrival.showDescription && newArrival.description && notes.length === 0 ? (
                     <p
                       {...(newArrival.localized.description ? {} : island)}
                       className={`${LEDE} mt-6 line-clamp-4 md:mt-8`}
@@ -522,7 +539,7 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                     </p>
                   ) : null}
                   {notes.length > 0 ? (
-                    <dl className="mt-8 grid grid-cols-[72px_minmax(0,1fr)] gap-y-3.5 border-t border-ground-border pt-6 text-sm md:mt-13 md:grid-cols-[96px_minmax(0,1fr)] md:gap-y-4.5 md:pt-8 md:text-[15px]">
+                    <dl className="mt-5 grid grid-cols-[72px_minmax(0,1fr)] gap-y-2.5 border-t border-ground-border pt-4 text-sm md:mt-11 md:grid-cols-[96px_minmax(0,1fr)] md:gap-y-4.5 md:pt-8 md:text-[15px]">
                       {notes.map(([tier, list]) => (
                         <Fragment key={tier}>
                           <dt className="pt-0.5 font-heading text-[9px] uppercase tracking-[0.24em] text-ground-subtle md:text-[10px] md:tracking-[0.26em]">
@@ -536,7 +553,7 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                     </dl>
                   ) : null}
                   {newArrival.showCta && newArrival.ctaHref ? (
-                    <div className="mt-9 md:mt-13">
+                    <div className="mt-6 md:mt-12">
                       <LocaleLink href={newArrival.ctaHref} className={BUTTON_PRIMARY}>
                         {newArrival.ctaLabel ??
                           interpolate(dict.home.featured.cta, {
@@ -547,7 +564,7 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                   ) : null}
                 </Reveal>
                 {media ? (
-                  <Reveal className="relative order-first aspect-4/5 overflow-hidden rounded-[2px] bg-sand md:order-none">
+                  <Reveal className="relative order-first h-[34svh] overflow-hidden rounded-[2px] bg-sand md:order-none md:h-[calc(100svh-260px)] md:max-h-[720px]">
                     {media}
                   </Reveal>
                 ) : null}
@@ -571,19 +588,19 @@ export default function EditorialHome({ data }: { data: HomeData }) {
               }
             />
           </div>
-          <ul className="khem-scroll-track m-0 flex list-none snap-x snap-mandatory scroll-px-6 gap-3.5 overflow-x-auto overflow-y-hidden px-6 pb-1 md:mx-auto md:grid md:max-w-[1280px] md:grid-cols-3 md:gap-5 md:overflow-visible md:px-[clamp(20px,5vw,72px)] lg:grid-cols-5">
+          <ul className="khem-scroll-track m-0 flex list-none snap-x snap-mandatory scroll-px-6 gap-3.5 overflow-x-auto overflow-y-hidden px-6 pb-1 md:mx-auto md:w-full md:grid md:max-w-[1280px] md:grid-cols-3 md:gap-5 md:overflow-visible md:px-[clamp(20px,5vw,72px)] lg:grid-cols-5">
             {ingredients.slice(0, 5).map((ingredient, index) => (
               <Reveal
                 as="li"
                 key={ingredient.id}
                 delay={revealStagger(index)}
-                className="w-42 flex-none snap-start md:w-auto"
+                className="w-50 flex-none snap-start md:w-auto md:max-lg:[&:nth-child(n+4)]:hidden"
               >
                 <LocaleLink
                   href={`/ingredients?ingredient=${ingredient.slug}`}
                   className="group block text-ground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ground-accent"
                 >
-                  <div className="relative aspect-2/3 overflow-hidden rounded-[2px] bg-ink">
+                  <div className="relative h-[clamp(220px,40svh,340px)] overflow-hidden rounded-[2px] bg-ink md:h-[clamp(220px,calc(100svh-430px),400px)]">
                     <Image
                       src={ingredient.image.url}
                       alt={ingredient.image.alt}
@@ -618,13 +635,13 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                 </LocaleLink>
               }
             />
-            <ul className="m-0 grid list-none gap-10 p-0 md:grid-cols-3 md:gap-[clamp(24px,3vw,48px)]">
+            <ul className="m-0 grid list-none gap-7 p-0 md:grid-cols-3 md:gap-[clamp(24px,3vw,48px)]">
               {articles.slice(0, 3).map((article, index) => (
                 <Reveal
                   as="li"
                   key={article.id}
                   delay={revealStagger(index)}
-                  className={index > 0 ? "max-md:hidden" : ""}
+                  className={index > 1 ? "max-md:hidden" : ""}
                 >
                   <LocaleLink
                     href={`/journal/${article.slug}`}
@@ -639,7 +656,11 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                     <h3 className="mt-5 mb-3 font-heading text-xl font-normal leading-[1.35] md:mt-8 md:mb-4.5 md:text-[23px]">
                       {article.title}
                     </h3>
-                    <p className="m-0 text-sm leading-[1.75] text-ground-muted md:mb-8 md:text-[15px] md:leading-[1.8]">
+                    <p
+                      className={`m-0 line-clamp-3 text-sm leading-[1.75] text-ground-muted md:mb-8 md:text-[15px] md:leading-[1.8] ${
+                        index > 0 ? "max-md:hidden" : ""
+                      }`}
+                    >
                       {article.excerpt}
                     </p>
                     <span className="mt-auto hidden font-heading text-[11px] uppercase tracking-[0.22em] md:inline">
