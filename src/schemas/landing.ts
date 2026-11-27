@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { LANDING_SECTION_KEYS } from "@/src/lib/landing-sections";
+import {
+  COPY_LIMITS,
+  COPY_TEXT_FIELDS,
+  HOME_STYLES,
+  LANDING_SECTION_KEYS,
+} from "@/src/lib/landing-sections";
 
 export type { AdminActionResult } from "@/src/schemas/orders";
 
@@ -117,3 +122,56 @@ export const newArrivalSchema = z
       path: ["ctaHref"],
     },
   );
+
+/* ── The style switch ─────────────────────────────────────── */
+
+export const homeStyleSchema = z.object({
+  style: z.enum(HOME_STYLES, { error: "Choose Classic or Editorial." }),
+});
+
+/* ── The hero's "Text only" ───────────────────────────────── */
+
+export const heroShowMediaSchema = z.object({
+  showMedia: z.boolean({ error: "Choose text only, images or video." }),
+});
+
+/* ── A section's wording ──────────────────────────────────── */
+
+/**
+ * The image hosts `next.config.ts` lets `next/image` load. A story photograph
+ * from anywhere else would save and then fail to render, so it is refused
+ * here, where the editor can still fix it.
+ */
+const IMAGE_HOSTS = ["res.cloudinary.com", "images.unsplash.com"];
+
+const copyImageUrl = blankToNull.refine(
+  (value) => {
+    if (value === null || value === undefined) return true;
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && IMAGE_HOSTS.includes(url.hostname);
+    } catch {
+      return false;
+    }
+  },
+  { error: "Use an https:// address from Cloudinary or Unsplash." },
+);
+
+const copyFieldShape: Record<string, z.ZodType<string | null | undefined>> = {
+  imageUrl: copyImageUrl,
+};
+for (const field of COPY_TEXT_FIELDS) {
+  const limit = COPY_LIMITS[field];
+  const message = `Please keep this under ${limit} characters.`;
+  copyFieldShape[field] = text(limit, message);
+  copyFieldShape[`${field}_ar`] = text(limit, message);
+}
+
+/**
+ * One section's wording, as the dashboard submits it. Blank fields arrive as
+ * `null` and are dropped before saving, which is what "use the default" means.
+ */
+export const sectionCopySchema = z.object({
+  key: sectionKey,
+  copy: z.object(copyFieldShape),
+});

@@ -1,8 +1,11 @@
 import { z } from "zod";
 
 import {
+  COPY_LIMITS,
+  COPY_TEXT_FIELDS,
   LANDING_SECTION_KEYS,
   type LandingSection,
+  type SectionCopy,
 } from "@/src/lib/landing-sections";
 
 /**
@@ -68,8 +71,44 @@ const settingsSchema = z
     ctaLabel: overrideText(60),
     // Relative, so the band cannot be pointed off-site from the dashboard.
     ctaHref: z.string().max(200).startsWith("/").nullable().optional(),
+    // Hero only. Caught on its own so a stray value never empties the object.
+    showMedia: z.boolean().optional().catch(undefined),
   })
   .catch({});
+
+/**
+ * `settings->'copy'`, field by field.
+ *
+ * Every field is caught separately: one over-long or mistyped value drops that
+ * field, not its neighbours, and never reaches the media settings above —
+ * which `.catch({})` would otherwise empty wholesale.
+ */
+const copyText = (max: number) =>
+  z.string().trim().max(max).optional().catch(undefined);
+
+const copyShape: Record<string, z.ZodType<string | undefined>> = {
+  imageUrl: z.string().url().startsWith("https://").optional().catch(undefined),
+};
+for (const field of COPY_TEXT_FIELDS) {
+  copyShape[field] = copyText(COPY_LIMITS[field]);
+  copyShape[`${field}_ar`] = copyText(COPY_LIMITS[field]);
+}
+
+const copySchema = z.object(copyShape).catch({});
+
+export function toSectionCopy(settings: unknown): SectionCopy {
+  const raw =
+    settings && typeof settings === "object" && "copy" in settings
+      ? (settings as { copy: unknown }).copy
+      : undefined;
+  const parsed = copySchema.parse(raw ?? {}) as Record<string, string | undefined>;
+
+  const copy: SectionCopy = {};
+  for (const [key, value] of Object.entries(parsed)) {
+    if (value) copy[key as keyof SectionCopy] = value;
+  }
+  return copy;
+}
 
 const rowSchema = z.object({
   key: z.enum(LANDING_SECTION_KEYS),
@@ -85,5 +124,12 @@ export const LANDING_SECTION_COLUMNS =
 /** One row, or `null` when it is not a section this build knows how to draw. */
 export function toLandingSection(row: unknown): LandingSection | null {
   const parsed = rowSchema.safeParse(row);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) return null;
+
+  const settings =
+    row && typeof row === "object" && "settings" in row
+      ? (row as { settings: unknown }).settings
+      : undefined;
+
+  return { ...parsed.data, copy: toSectionCopy(settings) };
 }

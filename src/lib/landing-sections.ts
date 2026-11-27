@@ -39,10 +39,17 @@ export type LandingSectionKey = (typeof LANDING_SECTION_KEYS)[number];
 export type SectionGround = "ivory" | "sand" | "photograph";
 
 export interface SectionMeta {
-  /** What the dashboard calls it. */
+  /** What the dashboard calls it — plain words a new editor recognises. */
   name: string;
-  /** Where its content is edited, when that is somewhere else. */
+  /** One line: what the section shows and where its items come from. */
   source: string;
+  /**
+   * When the section's *items* are edited on another Desk page, that page —
+   * an app path (no locale) and the words for the link. `null` when everything
+   * the section shows is edited on the Home page itself.
+   */
+  sourceHref: string | null;
+  sourceLabel: string | null;
   ground: SectionGround;
   /** Pinned bands render first and are offered no move control. */
   isPinned: boolean;
@@ -50,62 +57,82 @@ export interface SectionMeta {
 
 export const SECTION_REGISTRY: Record<LandingSectionKey, SectionMeta> = {
   hero: {
-    name: "Hero",
-    source: "The first screen — images or a film, and its overlay. Edited below.",
+    name: "First screen",
+    source: "Always first · edited in step 2",
+    sourceHref: null,
+    sourceLabel: null,
     ground: "photograph",
     isPinned: true,
   },
   collections: {
     name: "Collections",
-    source: "The featured collections rail — Commerce → Collections.",
+    source: "Featured collections",
+    sourceHref: "/admin/collections",
+    sourceLabel: "Catalogue → Collections",
     ground: "sand",
     isPinned: false,
   },
   essences: {
-    name: "Signature fragrances",
-    source: "The bestseller rail — Commerce → Products.",
+    name: "Best Sellers",
+    source: "Products marked best seller",
+    sourceHref: "/admin/products",
+    sourceLabel: "Catalogue → Products",
     ground: "ivory",
     isPinned: false,
   },
   story: {
-    name: "House story",
-    source: "Code-owned copy, in the dictionaries.",
+    name: "Our Heritage",
+    source: "Image, heading and two paragraphs · all edited here",
+    sourceHref: null,
+    sourceLabel: null,
     ground: "sand",
     isPinned: false,
   },
   craft: {
-    name: "Craft pillars",
-    source: "Edited below.",
+    name: "The Craft",
+    source: "Heading and four pillars · all edited here",
+    sourceHref: null,
+    sourceLabel: null,
     ground: "ivory",
     isPinned: false,
   },
   featured: {
     name: "New Arrival",
-    source: "The full-bleed bottle — its product and its media are edited below.",
+    source: "One product, its photo or film, and its words · edited here",
+    sourceHref: null,
+    sourceLabel: null,
     ground: "photograph",
     isPinned: false,
   },
   ingredients: {
     name: "Ingredients",
-    source: "Content → World of KHEM → Ingredients.",
+    source: "Ingredients",
+    sourceHref: "/admin/content/ingredients",
+    sourceLabel: "Content → Ingredients",
     ground: "sand",
     isPinned: false,
   },
   journal: {
     name: "Journal",
-    source: "Content → World of KHEM → Journal.",
+    source: "Newest three stories",
+    sourceHref: "/admin/journal",
+    sourceLabel: "Journal",
     ground: "ivory",
     isPinned: false,
   },
   testimonials: {
     name: "Testimonials",
-    source: "Content → World of KHEM → Testimonials.",
+    source: "Quotes",
+    sourceHref: "/admin/content/world/testimonials",
+    sourceLabel: "Content → World of KHEM → Testimonials",
     ground: "ivory",
     isPinned: false,
   },
   newsletter: {
     name: "Newsletter",
-    source: "Code-owned copy, in the dictionaries.",
+    source: "Sign-up form · sign-ups land in",
+    sourceHref: "/admin/newsletter",
+    sourceLabel: "Marketing → Subscribers",
     ground: "sand",
     isPinned: false,
   },
@@ -138,6 +165,13 @@ export type SectionMediaType = "FEATURED" | "IMAGE" | "FILM";
  * database's check constraint also assumes.
  */
 export interface SectionSettings {
+  /**
+   * Hero row only: `false` is the admin's "Text only" — the stored images and
+   * film are kept but not shown, so choosing Images again brings them back.
+   * Missing means `true`.
+   */
+  showMedia?: boolean;
+
   mediaType?: SectionMediaType;
   /** Used when `mediaType` is `FILM`. */
   videoUrl?: string | null;
@@ -245,6 +279,12 @@ export interface LandingSection {
   sortOrder: number;
   isPinned: boolean;
   settings: SectionSettings;
+  /**
+   * The section's editable wording — `settings->'copy'`, parsed on its own so a
+   * bad value drops only the wording, never the section's media settings.
+   * Empty means "use the dictionary default"; see `resolveCopy()`.
+   */
+  copy: SectionCopy;
 }
 
 /**
@@ -271,6 +311,7 @@ export function resolveSectionOrder(
         sortOrder: LANDING_SECTION_KEYS.indexOf(key),
         isPinned: meta.isPinned,
         settings: {},
+        copy: {},
       }
     );
   });
@@ -284,4 +325,124 @@ export function resolveSectionOrder(
       LANDING_SECTION_KEYS.indexOf(a.key) - LANDING_SECTION_KEYS.indexOf(b.key)
     );
   });
+}
+
+/* ── The two home page styles ─────────────────────────────── */
+
+/**
+ * Which home page design visitors see — `"BoutiqueSetting"."homeStyle"`.
+ * CLASSIC is the page the site launched with; EDITORIAL is the airier split
+ * layout (prompts/home-page-style-switch.md). Both render the same sections,
+ * in the same order, from the same records.
+ */
+export const HOME_STYLES = ["CLASSIC", "EDITORIAL"] as const;
+
+export type HomeStyle = (typeof HOME_STYLES)[number];
+
+export const HOME_STYLE_LABELS: Record<HomeStyle, string> = {
+  CLASSIC: "Classic",
+  EDITORIAL: "Editorial",
+};
+
+/** The preview route's segment for a style, and back. */
+export function homeStyleSlug(style: HomeStyle): string {
+  return style.toLowerCase();
+}
+
+export function parseHomeStyleSlug(value: string): HomeStyle | null {
+  return HOME_STYLES.find((style) => homeStyleSlug(style) === value) ?? null;
+}
+
+/* ── Editable section wording ─────────────────────────────── */
+
+/**
+ * Every wording field a section can carry. Each text field has an `_ar` twin;
+ * `imageUrl` is the one value shared by both languages.
+ *
+ * Which fields a given section offers is `SECTION_COPY_FIELDS` — the storage
+ * shape is one flat object for all of them, so the parser and the action have
+ * one schema to keep.
+ */
+export const COPY_TEXT_FIELDS = [
+  "eyebrow",
+  "heading",
+  "intro",
+  "body1",
+  "body2",
+  "ctaLabel",
+  "imageAlt",
+  "strip",
+  "title",
+  "description",
+] as const;
+
+export type CopyTextField = (typeof COPY_TEXT_FIELDS)[number];
+
+export type SectionCopy = Partial<
+  Record<CopyTextField | `${CopyTextField}_ar` | "imageUrl", string>
+>;
+
+/** The longest each field may be. Labels are short; prose is not. */
+export const COPY_LIMITS: Record<CopyTextField, number> = {
+  eyebrow: 60,
+  heading: 140,
+  intro: 600,
+  body1: 900,
+  body2: 900,
+  ctaLabel: 60,
+  imageAlt: 200,
+  strip: 200,
+  title: 120,
+  description: 600,
+};
+
+/**
+ * The text fields each section shows in the admin, in display order.
+ *
+ * New Arrival's English overrides keep living where they always have
+ * (`settings.eyebrow`, `.title`, …, edited by its own form), so its copy
+ * carries only the Arabic twins of them — listed here as their English names
+ * and rendered by the New Arrival form, not by the generic copy fields.
+ */
+export const SECTION_COPY_FIELDS: Record<LandingSectionKey, readonly CopyTextField[]> = {
+  hero: ["eyebrow", "strip"],
+  collections: ["eyebrow", "heading", "intro"],
+  essences: ["eyebrow", "heading"],
+  story: ["eyebrow", "heading", "body1", "body2", "ctaLabel", "imageAlt"],
+  craft: ["eyebrow", "heading", "intro"],
+  featured: ["eyebrow", "title", "description", "ctaLabel"],
+  ingredients: ["eyebrow", "heading"],
+  journal: ["eyebrow", "heading"],
+  testimonials: [],
+  newsletter: ["eyebrow", "heading", "intro"],
+};
+
+/**
+ * One wording field for the active language, or the default.
+ *
+ * Arabic reads only the `_ar` twin. An English value typed into the dashboard
+ * is never shown on the Arabic page in its place — the Arabic dictionary
+ * default is — because a heading in the wrong language is worse than the
+ * house wording in the right one.
+ */
+export function resolveCopy(
+  copy: SectionCopy,
+  field: CopyTextField,
+  locale: "en" | "ar",
+  fallback: string,
+): string {
+  const value = locale === "ar" ? copy[`${field}_ar`] : copy[field];
+  const text = value?.trim();
+  return text ? text : fallback;
+}
+
+/** Like `resolveCopy()`, but `null` when nothing was typed. */
+export function storedCopy(
+  copy: SectionCopy,
+  field: CopyTextField,
+  locale: "en" | "ar",
+): string | null {
+  const value = locale === "ar" ? copy[`${field}_ar`] : copy[field];
+  const text = value?.trim();
+  return text ? text : null;
 }

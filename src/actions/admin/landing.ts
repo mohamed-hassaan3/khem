@@ -16,14 +16,20 @@
 import { requireAdmin } from "@/src/lib/admin/auth";
 import { revalidateHome } from "@/src/lib/admin/revalidate";
 import {
+  HOME_STYLE_LABELS,
   LANDING_SECTION_KEYS,
   SECTION_REGISTRY,
   type LandingSectionKey,
+  type SectionCopy,
 } from "@/src/lib/landing-sections";
+import { toSectionCopy } from "@/src/schemas/db/landing";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import {
+  heroShowMediaSchema,
+  homeStyleSchema,
   moveSectionSchema,
   newArrivalSchema,
+  sectionCopySchema,
   toggleSectionSchema,
   type AdminActionResult,
 } from "@/src/schemas/landing";
@@ -218,9 +224,20 @@ export async function updateNewArrival(input: unknown): Promise<AdminActionResul
     ctaHref: presentation.ctaHref ?? null,
   };
 
+  /*
+   * The band's wording (`settings.copy`, its Arabic overrides) is saved by
+   * `updateSectionCopy()` and must survive this write, which replaces the
+   * media settings wholesale.
+   */
+  const current = await readSectionSettings("featured");
+  if (!current.ok) return current.result;
+
   const { error } = await supabase
     .from("LandingSection")
-    .update({ settings, updatedAt: new Date().toISOString() })
+    .update({
+      settings: { ...settings, copy: toSectionCopy(current.settings) },
+      updatedAt: new Date().toISOString(),
+    })
     .eq("key", "featured");
 
   if (error) {
@@ -233,4 +250,191 @@ export async function updateNewArrival(input: unknown): Promise<AdminActionResul
   await revalidateHome();
 
   return { ok: true, slug: "featured", message: "New Arrival saved." };
+}
+
+/* ── Helpers ──────────────────────────────────────────────── */
+
+type SettingsRead =
+  | { ok: true; settings: Record<string, unknown> }
+  | { ok: false; result: AdminActionResult };
+
+/**
+ * One section's stored `settings`, raw — so a write that changes one key can
+ * put every other key back exactly as it found it.
+ */
+async function readSectionSettings(key: LandingSectionKey): Promise<SettingsRead> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return { ok: false, result: UNCONFIGURED };
+
+  const { data, error } = await supabase
+    .from("LandingSection")
+    .select("settings")
+    .eq("key", key)
+    .maybeSingle();
+
+  if (error) {
+    console.error(`[admin] readSectionSettings(${key}) failed: ${error.message}`);
+    return { ok: false, result: postgresFailure(error, "section") };
+  }
+
+  const settings = (data as { settings?: unknown } | null)?.settings;
+  return {
+    ok: true,
+    settings:
+      settings && typeof settings === "object" && !Array.isArray(settings)
+        ? (settings as Record<string, unknown>)
+        : {},
+  };
+}
+
+/** Writes one section's settings and refreshes the home page. */
+async function writeSectionSettings(
+  key: LandingSectionKey,
+  settings: Record<string, unknown>,
+): Promise<AdminActionResult | null> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return UNCONFIGURED;
+
+  const { error } = await supabase
+    .from("LandingSection")
+    .update({ settings, updatedAt: new Date().toISOString() })
+    .eq("key", key);
+
+  if (error) {
+    console.error(`[admin] writeSectionSettings(${key}) failed: ${error.message}`);
+    return postgresFailure(error, "section");
+  }
+
+  return null;
+}
+
+/* ── The style switch ─────────────────────────────────────── */
+
+/**
+ * Which home page design visitors see. Nothing else changes: both styles
+ * render the same sections from the same records, so switching loses nothing.
+ */
+export async function setHomeStyle(input: unknown): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const parsed = homeStyleSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Choose Classic or Editorial.",
+      fieldErrors: fieldErrorsFrom(parsed.error),
+    };
+  }
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return UNCONFIGURED;
+
+  const { error } = await supabase
+    .from("BoutiqueSetting")
+    .update({ homeStyle: parsed.data.style, updatedAt: new Date().toISOString() })
+    .eq("id", "default");
+
+  if (error) {
+    console.error(`[admin] setHomeStyle failed: ${error.message}`);
+    /*
+     * The one failure an editor can meet before the migration has run: the
+     * column is not there yet. Say so in words, not in Postgres.
+     */
+    return {
+      ok: false,
+      message:
+        "The page style could not be saved. The database may need its latest update (0082) — ask a developer.",
+    };
+  }
+
+  console.info(`[admin] ${actor.email} set the home page style to ${parsed.data.style}`);
+
+  await revalidateHome();
+
+  const label = HOME_STYLE_LABELS[parsed.data.style];
+  return { ok: true, slug: parsed.data.style, message: `${label} is now live.` };
+}
+
+/* ── The hero's "Text only" ───────────────────────────────── */
+
+/**
+ * Hides or shows the first screen's images or film without touching them —
+ * `settings.showMedia` on the hero's section row. The media themselves stay in
+ * `"HeroSetting"`/`"HeroSlide"`, saved by `saveHero()`.
+ */
+export async function setHeroShowMedia(input: unknown): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const parsed = heroShowMediaSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: "Choose text only, images or video." };
+  }
+
+  const current = await readSectionSettings("hero");
+  if (!current.ok) return current.result;
+
+  const failure = await writeSectionSettings("hero", {
+    ...current.settings,
+    showMedia: parsed.data.showMedia,
+  });
+  if (failure) return failure;
+
+  console.info(
+    `[admin] ${actor.email} set the first screen to ${parsed.data.showMedia ? "show media" : "text only"}`,
+  );
+
+  await revalidateHome();
+
+  return {
+    ok: true,
+    slug: "hero",
+    message: parsed.data.showMedia ? "First screen shows its media." : "First screen is text only.",
+  };
+}
+
+/* ── A section's wording ──────────────────────────────────── */
+
+/**
+ * Saves one section's wording — every field at once, as the form shows them.
+ *
+ * A blank field is *removed* rather than stored empty: no value is what makes
+ * the storefront fall back to the house wording. Only `settings.copy` changes;
+ * every other key of the row is written back as it was read.
+ */
+export async function updateSectionCopy(input: unknown): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const parsed = sectionCopySchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Some fields need attention.",
+      fieldErrors: fieldErrorsFrom(parsed.error),
+    };
+  }
+
+  const { key } = parsed.data;
+
+  const copy: SectionCopy = {};
+  for (const [field, value] of Object.entries(parsed.data.copy)) {
+    if (typeof value === "string" && value.length > 0) {
+      copy[field as keyof SectionCopy] = value;
+    }
+  }
+
+  const current = await readSectionSettings(key);
+  if (!current.ok) return current.result;
+
+  const failure = await writeSectionSettings(key, { ...current.settings, copy });
+  if (failure) return failure;
+
+  console.info(`[admin] ${actor.email} saved the wording of ${key}`);
+
+  await revalidateHome();
+
+  return {
+    ok: true,
+    slug: key,
+    message: `${SECTION_REGISTRY[key].name} wording saved.`,
+  };
 }

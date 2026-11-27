@@ -23,6 +23,7 @@ import {
   toBoutiqueSetting,
   type BoutiqueSetting,
 } from "@/src/schemas/db/directory";
+import { HOME_STYLES, type HomeStyle } from "@/src/lib/landing-sections";
 
 const FALLBACK: BoutiqueSetting = {
   houseEmail: HOUSE_EMAIL,
@@ -47,4 +48,33 @@ export async function getBoutiqueSettings(): Promise<BoutiqueSetting> {
   }
 
   return toBoutiqueSetting(data) ?? FALLBACK;
+}
+
+/**
+ * Which home page design visitors see.
+ *
+ * Its own one-column select, deliberately not part of
+ * `BOUTIQUE_SETTING_COLUMNS`: if `0082_home_style_and_section_copy.sql` has not
+ * been applied the column does not exist, and folding it into the shared
+ * select would take contact, stockists and the featured product down with it.
+ * Here a missing column, an unreachable database or an unknown value all mean
+ * CLASSIC — the page the site has always shown.
+ */
+export async function getHomeStyle(): Promise<HomeStyle> {
+  const supabase = getSupabasePublic();
+  if (!supabase) return "CLASSIC";
+
+  const { data, error } = await supabase
+    .from("BoutiqueSetting")
+    .select("homeStyle")
+    .eq("id", "default")
+    .maybeSingle();
+
+  if (error) {
+    console.error(`[settings] getHomeStyle failed: ${error.message}`);
+    return "CLASSIC";
+  }
+
+  const value = (data as { homeStyle?: unknown } | null)?.homeStyle;
+  return HOME_STYLES.find((style) => style === value) ?? "CLASSIC";
 }
