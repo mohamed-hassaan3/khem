@@ -37,6 +37,9 @@ export const FIELD_HINTS: Partial<Record<LandingSectionKey, Partial<Record<CopyT
     eyebrow: "Above the headline.",
     strip: "Separate words with · — for example: Crafted in Cairo · Rare Ingredients",
   },
+  essences: {
+    eyebrow: "Shown in the Classic style only — Editorial keeps this row's header to the heading.",
+  },
   story: {
     imageAlt: "What the photo shows, for somebody who cannot see it.",
   },

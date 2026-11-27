@@ -359,15 +359,19 @@ export default function EditorialHome({ data }: { data: HomeData }) {
     essences: (
       <section className={`ground-ivory ${SECTION}`}>
         <div className={WRAP}>
-          <BandHeader
-            eyebrow={t("essences", "eyebrow", dict.home.essences.eyebrow)}
-            heading={t("essences", "heading", dict.home.essences.heading)}
-            action={
-              <LocaleLink href="/collections/best-sellers" className={TEXT_LINK}>
-                {dict.home.essences.viewAll}
-              </LocaleLink>
-            }
-          />
+          {/*
+            The house's most important product row, so its header is one line —
+            heading and "View all", no small label above — and the height that
+            saves goes to the photographs.
+          */}
+          <Reveal className="mb-5 flex items-end justify-between gap-6 md:mb-[clamp(20px,3.5svh,36px)]">
+            <h2 className={H2}>
+              {t("essences", "heading", dict.home.essences.heading)}
+            </h2>
+            <LocaleLink href="/collections/best-sellers" className={`${TEXT_LINK} shrink-0`}>
+              {dict.home.essences.viewAll}
+            </LocaleLink>
+          </Reveal>
           {products.length > 0 ? (
             /*
              * Full width, as the mock: four across, two by two on a phone. The
@@ -382,7 +386,7 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                     product={product}
                     locale={locale}
                     sizes="(min-width: 768px) 25vw, 50vw"
-                    imageFrameClassName="h-[clamp(130px,calc((100svh-480px)/2),260px)] md:h-[clamp(220px,calc(100svh-480px),440px)]"
+                    imageFrameClassName="h-[clamp(140px,calc((100svh-430px)/2),280px)] md:h-[clamp(240px,calc(100svh-410px),500px)]"
                   />
                 </Reveal>
               ))}

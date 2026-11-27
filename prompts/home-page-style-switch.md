@@ -525,3 +525,8 @@ is the screen minus the header). No size has horizontal overflow.
   slide, and the labels are the existing `home.hero.slide/pause/play`.
 - Re-measured: still exactly one screen per panel at 1440×900, 1280×720,
   390×844 and 375×667.
+- **Best Sellers header** (user request): in Editorial the row's header is
+  one line, the heading with "View all" beside it, and no "Most Loved"
+  label. The saved height goes to the card photographs: up to 500 px on
+  desktop and 280 px on phones. Classic still prints the label, and the
+  admin field says so. Re-measured exact at five sizes.
