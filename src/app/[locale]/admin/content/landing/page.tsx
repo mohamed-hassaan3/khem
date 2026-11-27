@@ -1,75 +1,163 @@
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
-import { ChevronDown } from "lucide-react";
 import ContentBackLink from "@/src/components/admin/ContentBackLink";
 import ContentRowsEditor from "@/src/components/admin/ContentRowsEditor";
 import HeroForm from "@/src/components/admin/HeroForm";
-import LandingSectionsEditor from "@/src/components/admin/LandingSectionsEditor";
 import NewArrivalForm from "@/src/components/admin/NewArrivalForm";
-import { isLocale, localizePath } from "@/src/lib/i18n/config";
+import type { CopyDefaults } from "@/src/components/admin/home/copy-config";
+import HomeSectionsList from "@/src/components/admin/home/HomeSectionsList";
+import HomeStylePicker from "@/src/components/admin/home/HomeStylePicker";
+import SectionCopyForm from "@/src/components/admin/home/SectionCopyFields";
+import {
+  STEP_CARD,
+  STEP_LEDE,
+  STEP_NUMBER,
+  STEP_TITLE,
+} from "@/src/components/admin/home/ui";
 import {
   createCraftPillar,
   deleteCraftPillar,
   updateCraftPillar,
 } from "@/src/actions/admin/content";
-import {
-  getAdminHero,
-  listAdminCraftPillars,
-} from "@/src/services/admin/content";
-import { getLandingSections } from "@/src/services/content";
-import { getAdminSettings } from "@/src/services/admin/settings";
-import { listAdminProducts } from "@/src/services/admin/catalog";
 import { requireAdmin } from "@/src/lib/admin/auth";
+import { isLocale, localizePath } from "@/src/lib/i18n/config";
+import { ar } from "@/src/lib/i18n/dictionaries/ar";
+import { en } from "@/src/lib/i18n/dictionaries/en";
+import {
+  HOME_STYLE_LABELS,
+  HOME_STYLES,
+  SECTION_COPY_FIELDS,
+  SECTION_REGISTRY,
+  homeStyleSlug,
+  type HomeStyle,
+  type LandingSectionKey,
+} from "@/src/lib/landing-sections";
+import { listAdminProducts } from "@/src/services/admin/catalog";
+import { getAdminHero, listAdminCraftPillars } from "@/src/services/admin/content";
+import { getAdminSettings } from "@/src/services/admin/settings";
+import { getLandingSections } from "@/src/services/content";
+import { getHomeStyle } from "@/src/services/settings";
 
-/**
- * The home page, section by section.
- *
- * ## The map is part of the screen, on purpose
- *
- * Most of the landing page is assembled from records managed elsewhere in this
- * dashboard — the collections rail from Collections, the two product bands from
- * Products and Settings, the materials from Ingredients, the reading list from
- * Journal. An editor sent here to "change the home page" needs to know that
- * before they go looking for a field that does not exist, so the section list
- * below says where each band comes from rather than pretending this screen owns
- * all of it.
- *
- * ## And it says what is not editable yet
- *
- * The **hero** used to be on that list and no longer is: it has its own table
- * (`supabase/sql/0037_hero.sql`) and its editor is on this screen. Everything
- * else below still applies.
- *
- * The headings, eyebrows and standfirsts between those bands live in
- * `src/lib/i18n/dictionaries/{en,ar}.ts` — roughly 3,500 lines of typed,
- * interpolated, RTL-aware copy, together with every page's SEO metadata. Moving
- * that into tables is a project of its own and was deliberately left out of this
- * one. Saying so here is the honest version; a screen with empty boxes that
- * silently fail to publish would not be.
- */
 export const dynamic = "force-dynamic";
 
+/**
+ * The house wording for every editable field, in both languages — what the
+ * storefront prints while a field is empty, and so what the editor shows as
+ * its placeholder.
+ */
+function copyDefaults(key: LandingSectionKey): CopyDefaults {
+  const pair = (pick: (dict: typeof en) => string) => ({ en: pick(en), ar: pick(ar) });
+
+  switch (key) {
+    case "hero":
+      return { eyebrow: pair((d) => d.home.editorial.heroEyebrow) };
+    case "collections":
+      return {
+        eyebrow: pair((d) => d.home.collections.eyebrow),
+        heading: pair((d) => d.home.collections.heading),
+      };
+    case "essences":
+      return {
+        eyebrow: pair((d) => d.home.essences.eyebrow),
+        heading: pair((d) => d.home.essences.heading),
+      };
+    case "story":
+      return {
+        eyebrow: pair((d) => d.home.story.eyebrow),
+        heading: pair((d) => `${d.home.story.headingLine1} ${d.home.story.headingLine2}`),
+        body1: pair((d) => d.home.story.body1),
+        body2: pair((d) => d.home.story.body2),
+        ctaLabel: pair((d) => d.home.story.cta),
+        imageAlt: pair((d) => d.home.story.imageAlt),
+      };
+    case "craft":
+      return {
+        eyebrow: pair((d) => d.home.craft.eyebrow),
+        heading: pair((d) => d.home.craft.heading),
+        intro: pair((d) => d.home.craft.lede),
+      };
+    case "featured":
+      return {
+        eyebrow: pair((d) => d.home.featured.eyebrow),
+        title: { en: "", ar: "Same as the English title" },
+        description: { en: "", ar: "Same as the English paragraph" },
+        ctaLabel: { en: "", ar: "Same as the English button" },
+      };
+    case "ingredients":
+      return {
+        eyebrow: pair((d) => d.home.ingredients.eyebrow),
+        heading: pair((d) => d.home.ingredients.heading),
+      };
+    case "journal":
+      return {
+        eyebrow: pair((d) => d.home.journal.eyebrow),
+        heading: pair((d) => d.home.journal.heading),
+      };
+    case "newsletter":
+      return {
+        eyebrow: pair((d) => d.home.newsletter.eyebrow),
+        heading: pair((d) => d.home.newsletter.heading),
+        intro: pair((d) => d.home.newsletter.lede),
+      };
+    default:
+      return {};
+  }
+}
+
+function Step({
+  number,
+  title,
+  lede,
+  id,
+  children,
+  flush = false,
+}: {
+  number: number;
+  title: string;
+  lede: React.ReactNode;
+  id: string;
+  children: React.ReactNode;
+  /** The sections list runs edge to edge under its header. */
+  flush?: boolean;
+}) {
+  return (
+    <section aria-labelledby={id} className={STEP_CARD}>
+      <header className="flex items-start gap-3.5 px-5 pt-5.5 pb-4.5 sm:px-6">
+        <span className={STEP_NUMBER} aria-hidden="true">
+          {number}
+        </span>
+        <div className="min-w-0">
+          <h2 id={id} className={STEP_TITLE}>
+            <span className="sr-only">Step {number}: </span>
+            {title}
+          </h2>
+          <p className={STEP_LEDE}>{lede}</p>
+        </div>
+      </header>
+      <div className={flush ? "" : "px-5 pb-6 sm:px-6"}>{children}</div>
+    </section>
+  );
+}
 
 export default async function AdminLandingContentPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  // The layout's gate does not cover a page on client navigation — see requireAdmin().
   await requireAdmin();
 
   const { locale } = await params;
   const activeLocale = isLocale(locale) ? locale : "en";
+  const path = (to: string) => localizePath(activeLocale, to);
 
-  const [hero, pillars, sections, settings, products] = await Promise.all([
+  const [hero, pillars, sections, settings, products, liveStyle] = await Promise.all([
     getAdminHero(),
     listAdminCraftPillars(),
     getLandingSections(),
     getAdminSettings(),
     listAdminProducts(),
+    getHomeStyle(),
   ]);
 
-  // Archived products are excluded: featuring one would put a full-bleed band on
-  // the home page for something nobody can buy.
   const featurable = products
     .filter((product: { isArchived: boolean }) => !product.isArchived)
     .map((product: { slug: string; name: string }) => ({
@@ -77,136 +165,241 @@ export default async function AdminLandingContentPage({
       name: product.name,
     }));
 
-  // The band whose settings this screen owns.
-  const featured = sections.find(
-    (section: { key: string }) => section.key === "featured",
+  const byKey = new Map(sections.map((section) => [section.key, section]));
+  const heroRow = byKey.get("hero");
+  const showMedia = heroRow?.settings.showMedia !== false;
+
+  const previewHrefs = Object.fromEntries(
+    HOME_STYLES.map((style) => [style, path(`/home-preview/${homeStyleSlug(style)}`)]),
+  ) as Record<HomeStyle, string>;
+
+  /* ── What "Live now" says ─────────────────────────────── */
+
+  const firstScreen = !hero
+    ? "Not set up"
+    : !showMedia
+      ? "Text only"
+      : hero.mediaType === "VIDEO"
+        ? hero.videoUrl
+          ? "Video"
+          : "Text only"
+        : hero.slides.length === 0
+          ? "Text only"
+          : hero.slides.length === 1
+            ? "1 image"
+            : `${hero.slides.length} images`;
+  const shownCount = sections.filter((section) => section.isEnabled).length;
+
+  /* ── Each section's editor, opened from its row ───────── */
+
+  const sourceHrefs: Partial<Record<LandingSectionKey, string>> = {};
+  for (const section of sections) {
+    const href = SECTION_REGISTRY[section.key].sourceHref;
+    if (href) sourceHrefs[section.key] = path(href);
+  }
+
+  const copyForm = (key: LandingSectionKey, extra?: { withImage?: boolean }) => (
+    <SectionCopyForm
+      sectionKey={key}
+      fields={SECTION_COPY_FIELDS[key]}
+      copy={byKey.get(key)?.copy ?? {}}
+      defaults={copyDefaults(key)}
+      withImage={extra?.withImage}
+    />
   );
 
-  return (
-    <>
-      <ContentBackLink
-        href={localizePath(activeLocale, "/admin/content")}
-        label="Content"
-      />
-
-      <AdminPageHeader
-        title="Home page"
-        description="The home page, in the order it is read. Most bands are assembled from records kept elsewhere in the dashboard — the list below says which, so nothing is edited twice."
-      />
-
-      <details open className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            Sections
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            Move a band to change where it falls on the page, or hide it to take
-            it off entirely. A hidden band costs no query. The hero stays first
-            because it decides the header’s colour over the first screen.
+  const editors: Partial<Record<LandingSectionKey, React.ReactNode>> = {
+    collections: copyForm("collections"),
+    essences: copyForm("essences"),
+    story: copyForm("story", { withImage: true }),
+    craft: (
+      <>
+        {copyForm("craft")}
+        <div className="border-t border-ground-border pt-6">
+          <h3 className="mb-1 text-[13px] font-semibold text-ground">The four pillars</h3>
+          <p className="mb-4 text-[12px] text-ground-muted">
+            The number is written in Western digits in both languages.
           </p>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            Copy marked code-owned — headings, standfirsts and page metadata —
-            is not in the database yet and still needs a developer to change.
-          </p>
-          </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
-
-        <LandingSectionsEditor sections={sections} />
+          <ContentRowsEditor
+            rows={pillars}
+            headingField="title"
+            entityLabel="pillar"
+            emptyMessage="No pillars yet. The section stays hidden until one is added."
+            onCreate={createCraftPillar}
+            onUpdate={updateCraftPillar}
+            onDelete={deleteCraftPillar}
+            fields={[
+              { name: "number", label: "Number", hint: "01, 02 …" },
+              { name: "title", label: "Title" },
+              { name: "title_ar", label: "Title — Arabic", isTranslation: true },
+              { name: "description", label: "Description", kind: "textarea" },
+              {
+                name: "description_ar",
+                label: "Description — Arabic",
+                kind: "textarea",
+                isTranslation: true,
+              },
+            ]}
+          />
         </div>
-      </details>
-
-      <details className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            New Arrival
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            Everything this band shows, in one place — which product it features,
-            what fills its backdrop, and optionally its own title, paragraph and
-            button. Leave an override empty to use the product’s own.
-          </p>
-          </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
-
+      </>
+    ),
+    featured: (
+      <>
         <NewArrivalForm
-          settings={featured?.settings ?? {}}
+          settings={byKey.get("featured")?.settings ?? {}}
           featuredProductSlug={settings?.featuredProductSlug ?? null}
           products={featurable}
         />
+        <div className="border-t border-ground-border pt-6">
+          <h3 className="mb-4 text-[13px] font-semibold text-ground">Arabic wording</h3>
+          <SectionCopyForm
+            sectionKey="featured"
+            fields={SECTION_COPY_FIELDS.featured}
+            copy={byKey.get("featured")?.copy ?? {}}
+            defaults={copyDefaults("featured")}
+            languages="ar"
+            saveLabel="Save Arabic wording"
+            note="The Arabic page shows these in place of the English label, title, paragraph and button above. Empty keeps showing the English."
+          />
         </div>
-      </details>
+      </>
+    ),
+    ingredients: copyForm("ingredients"),
+    journal: copyForm("journal"),
+    newsletter: copyForm("newsletter"),
+  };
 
-      <details className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            Hero
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The first screen of the home page. Configure images or a film here;
-            with neither, the page opens on the typographic composition it has
-            always used.
-          </p>
+  return (
+    <>
+      <ContentBackLink href={path("/admin/content")} label="Content" />
+
+      <AdminPageHeader
+        title="Home page"
+        description="Three steps: pick how the page looks, set the first screen, then choose which sections show and in what order. Each part saves on its own and goes live straight away."
+        action={
+          <a
+            href={path("/")}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-10 items-center rounded-md border border-ground-border bg-ivory px-4 text-[13px] text-ground no-underline transition-colors duration-300 hover:border-gold/50"
+          >
+            Open home page ↗
+          </a>
+        }
+      />
+
+      {/* Phone and tablet: the "Live now" summary as two pills. */}
+      <div className="mb-5 flex flex-wrap gap-2 text-[12px] xl:hidden">
+        <span className="rounded-full border border-ground-border bg-stone px-3 py-1.5">
+          Live: <strong>{HOME_STYLE_LABELS[liveStyle]}</strong>
+        </span>
+        <span className="rounded-full border border-ground-border bg-stone px-3 py-1.5">
+          {shownCount} of {sections.length} sections shown
+        </span>
+      </div>
+
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 space-y-6">
+          <Step
+            number={1}
+            id="step-style"
+            title="Page style"
+            lede="How the home page looks. Both styles show the same content from steps 2 and 3, so switching never loses anything."
+          >
+            <HomeStylePicker live={liveStyle} previewHrefs={previewHrefs} />
+          </Step>
+
+          <Step
+            number={2}
+            id="step-hero"
+            title="First screen"
+            lede="What visitors see before they scroll. In Classic it fills the screen; in Editorial it sits in a portrait frame beside the headline."
+          >
+            {hero ? (
+              <HeroForm
+                hero={hero}
+                showMedia={showMedia}
+                copy={heroRow?.copy ?? {}}
+                copyDefaults={copyDefaults("hero")}
+              />
+            ) : (
+              <p className="rounded-md border border-ground-border bg-ivory px-4 py-3 text-[13px] leading-relaxed text-ground-muted">
+                The first-screen settings could not be read. Apply the database
+                migrations (<code>npm run db:migrate</code>) and reload.
+              </p>
+            )}
+          </Step>
+
+          <Step
+            number={3}
+            id="step-sections"
+            title="Sections"
+            flush
+            lede={
+              <>
+                Top to bottom, as visitors scroll. Use the arrows to move a
+                section, the switch to show or hide it, and{" "}
+                <strong className="text-ground">Edit</strong> to change its
+                wording. The items inside come from the page named under each one.
+              </>
+            }
+          >
+            <HomeSectionsList
+              sections={sections}
+              editors={editors}
+              sourceHrefs={sourceHrefs}
+            />
+          </Step>
+        </div>
+
+        {/* Wide screens: what is live, and the page's shape at a glance. */}
+        <aside aria-label="Summary" className="sticky top-24 hidden space-y-4 xl:block">
+          <div className="rounded-xl border border-ground-border bg-ivory p-5">
+            <p className="text-[11px] uppercase tracking-[0.14em] text-ground-muted">Live now</p>
+            <dl className="mt-3.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[13px]">
+              <dt className="text-ground-muted">Style</dt>
+              <dd className="m-0 font-semibold text-ground">{HOME_STYLE_LABELS[liveStyle]}</dd>
+              <dt className="text-ground-muted">First screen</dt>
+              <dd className="m-0 font-semibold text-ground">{firstScreen}</dd>
+              <dt className="text-ground-muted">Sections</dt>
+              <dd className="m-0 font-semibold text-ground">
+                {shownCount} of {sections.length} shown
+              </dd>
+            </dl>
           </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
 
-        {hero ? (
-          <HeroForm hero={hero} />
-        ) : (
-          <p className="border border-ground-border px-5 py-4 text-[12px] leading-relaxed text-ground-muted">
-            The hero settings row could not be read. Apply the database
-            migrations (<code>npm run db:migrate</code>) and reload.
-          </p>
-        )}
-        </div>
-      </details>
-
-      <details className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            Craft pillars
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The four-item summary on the home page. The ordinal has no Arabic
-            field — &ldquo;01&rdquo; is written in Western digits in both trees.
-          </p>
+          <div className="rounded-xl border border-ground-border bg-ivory p-5">
+            <p className="mb-3.5 text-[11px] uppercase tracking-[0.14em] text-ground-muted">
+              Page outline
+            </p>
+            <ol className="m-0 flex list-none flex-col gap-1 p-0 text-[12px]">
+              {sections.map((section) => (
+                <li
+                  key={section.key}
+                  className={`flex items-center rounded px-2.5 ${
+                    section.key === "hero"
+                      ? "h-10 bg-ink text-ivory"
+                      : section.isEnabled
+                        ? "h-5.5 bg-sand text-ground"
+                        : "h-5.5 border border-dashed border-dim text-ground-subtle line-through"
+                  }`}
+                >
+                  {SECTION_REGISTRY[section.key].name}
+                  {section.isEnabled ? null : <span className="sr-only"> (hidden)</span>}
+                </li>
+              ))}
+            </ol>
           </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
 
-        <ContentRowsEditor
-          rows={pillars}
-          headingField="title"
-          entityLabel="pillar"
-          emptyMessage="No craft pillars. The home page hides the section until one is added."
-          onCreate={createCraftPillar}
-          onUpdate={updateCraftPillar}
-          onDelete={deleteCraftPillar}
-          fields={[
-            { name: "number", label: "Ordinal", hint: "01, 02 — no Arabic twin." },
-            { name: "title", label: "Title" },
-            { name: "title_ar", label: "Title — Arabic", isTranslation: true },
-            { name: "description", label: "Description", kind: "textarea" },
-            {
-              name: "description_ar",
-              label: "Description — Arabic",
-              kind: "textarea",
-              isTranslation: true,
-            },
-          ]}
-        />
-        </div>
-      </details>
+          <div className="rounded-xl border border-ground-border bg-ivory p-5 text-[12px] leading-relaxed text-ground-muted">
+            <p className="mb-2 text-[13px] font-semibold text-ground">Good to know</p>
+            Hiding a section only takes it off the page — its content stays and
+            comes back when you show it again. The Arabic page follows the same
+            order and style.
+          </div>
+        </aside>
+      </div>
     </>
   );
 }

@@ -33,7 +33,17 @@ import { useState, useTransition } from "react";
 
 import { saveHero } from "@/src/actions/admin/content";
 import {
-  AdminButton,
+  setHeroShowMedia,
+  updateSectionCopy,
+} from "@/src/actions/admin/landing";
+import {
+  CopyFieldGrid,
+  toCopyValues,
+} from "@/src/components/admin/home/SectionCopyFields";
+import type { CopyDefaults } from "@/src/components/admin/home/copy-config";
+import { PRIMARY_BUTTON } from "@/src/components/admin/home/ui";
+import type { SectionCopy } from "@/src/lib/landing-sections";
+import {
   AdminInput,
   AdminNotice,
   AdminSelect,
@@ -61,10 +71,18 @@ const POSITION_OPTIONS = [
   { value: "BOTTOM_LEFT", label: "Bottom left — gathered into the lower corner" },
 ] as const;
 
-const MEDIA_OPTIONS = [
-  { value: "IMAGES", label: "Images — one, or several that fade" },
-  { value: "VIDEO", label: "Video — a single film, no rotation" },
+/**
+ * What the first screen shows. "Text only" is not a third media type: it hides
+ * the images or film (`settings.showMedia` on the hero's section row) and keeps
+ * them stored, so choosing Images again brings them straight back.
+ */
+const MODES = [
+  { value: "NONE", label: "Text only" },
+  { value: "IMAGES", label: "Images" },
+  { value: "VIDEO", label: "Video" },
 ] as const;
+
+type Mode = (typeof MODES)[number]["value"];
 
 /** How long one image holds. Bounded by the column; these are the useful steps. */
 const DURATION_OPTIONS = [
@@ -109,8 +127,24 @@ function isBlank(row: Row): boolean {
   );
 }
 
-export default function HeroForm({ hero }: { hero: AdminHero }) {
+export default function HeroForm({
+  hero,
+  showMedia,
+  copy,
+  copyDefaults,
+}: {
+  hero: AdminHero;
+  /** `false` when the desk chose "Text only". */
+  showMedia: boolean;
+  /** The hero's wording fields — its small label and line of brand words. */
+  copy: SectionCopy;
+  copyDefaults: CopyDefaults;
+}) {
   const [mediaType, setMediaType] = useState<string>(hero.mediaType);
+  const [mode, setMode] = useState<Mode>(
+    showMedia ? (hero.mediaType === "VIDEO" ? "VIDEO" : "IMAGES") : "NONE",
+  );
+  const [copyValues, setCopyValues] = useState(() => toCopyValues(copy));
   const [contentPosition, setContentPosition] = useState<string>(
     hero.contentPosition,
   );
@@ -162,10 +196,16 @@ export default function HeroForm({ hero }: { hero: AdminHero }) {
     buttonHref,
   };
 
+  /*
+   * Watched by the unsaved-changes guard along with the hero's own fields, so
+   * changing only the mode or the wording still counts as unsaved.
+   */
+  const guarded = { payload, mode, copyValues };
+
   const { toast } = useAdminToast();
 
   const { markSaved } = useUnsavedGuard({
-    payload,
+    payload: guarded,
     save: () => persist(),
     pending: isPending,
   });
@@ -173,13 +213,36 @@ export default function HeroForm({ hero }: { hero: AdminHero }) {
   async function persist(): Promise<boolean> {
     setResult(null);
 
+    /*
+     * Three writes, in the order that fails safest: the media and words first
+     * (the part with real validation), then whether the media are shown, then
+     * the wording. A failure stops the chain and says which part.
+     */
     const outcome = await saveHero(payload);
+    if (!outcome.ok) {
+      setResult(outcome);
+      return false;
+    }
 
-    if (outcome.ok) toast(outcome.message);
-    setResult(outcome.ok ? null : outcome);
-    if (outcome.ok) markSaved();
+    const wantMedia = mode !== "NONE";
+    if (wantMedia !== showMedia) {
+      const shown = await setHeroShowMedia({ showMedia: wantMedia });
+      if (!shown.ok) {
+        setResult(shown);
+        return false;
+      }
+    }
 
-    return outcome.ok;
+    const worded = await updateSectionCopy({ key: "hero", copy: copyValues });
+    if (!worded.ok) {
+      setResult(worded);
+      return false;
+    }
+
+    toast("First screen saved.");
+    setResult(null);
+    markSaved();
+    return true;
   }
 
   function update(index: number, patch: Partial<Row>) {
@@ -217,29 +280,51 @@ export default function HeroForm({ hero }: { hero: AdminHero }) {
         </AdminNotice>
       ) : null}
 
-      <section className="space-y-4 md:space-y-6">
-        <h3 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-          Hero media
-        </h3>
-
-        <p className="max-w-2xl text-[11px] leading-relaxed text-ground-muted">
-          With no images and no video, the home page opens on the typographic
-          composition — the wordmark, the rule and the tagline — exactly as it
-          does today. Adding media here replaces that first screen.
+      <section className="space-y-3">
+        <p id="hero-mode-label" className="text-[12px] font-semibold text-ground">
+          Show
         </p>
-
-        <AdminSelect
-          id="mediaType"
-          label="Media type"
-          value={mediaType}
-          onChange={setMediaType}
-          options={[...MEDIA_OPTIONS]}
-          error={fieldErrors.mediaType}
-          hint="Images and video are alternatives, never both. Switching keeps whatever the other holds."
-        />
+        <div
+          role="radiogroup"
+          aria-labelledby="hero-mode-label"
+          className="inline-flex rounded-lg border border-ground-border bg-ivory p-0.75"
+        >
+          {MODES.map((option) => {
+            const active = mode === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => {
+                  setMode(option.value);
+                  if (option.value !== "NONE") setMediaType(option.value);
+                }}
+                className={`min-h-9 rounded-md px-4 text-[13px] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-ground-accent ${
+                  active ? "bg-ink text-ivory" : "text-ground-muted hover:text-ground"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+        {fieldErrors.mediaType ? (
+          <p className={ERROR_CLASS} role="alert">
+            {fieldErrors.mediaType}
+          </p>
+        ) : null}
+        <p className="max-w-2xl text-[12px] leading-relaxed text-ground-muted">
+          {mode === "NONE"
+            ? "The first screen shows words only. Your images and video stay saved — choose Images or Video to bring them back."
+            : mode === "IMAGES"
+              ? "One image stays still. Two or more fade from one to the next, at the speed you choose."
+              : "One film, muted and looping."}
+        </p>
       </section>
 
-      {mediaType === "IMAGES" ? (
+      {mode === "NONE" ? null : mediaType === "IMAGES" ? (
         <>
           <section className="space-y-4">
             <div>
@@ -454,6 +539,28 @@ export default function HeroForm({ hero }: { hero: AdminHero }) {
       <section className="space-y-4 md:space-y-6">
         <div>
           <h3 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
+            Editorial wording
+          </h3>
+          <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-ground-muted">
+            Two lines only the Editorial style prints. Empty keeps the grey
+            wording; the line of brand words is hidden while it is empty.
+          </p>
+        </div>
+        <CopyFieldGrid
+          sectionKey="hero"
+          fields={["eyebrow", "strip"]}
+          values={copyValues}
+          onChange={(field, value) =>
+            setCopyValues((current) => ({ ...current, [field]: value }))
+          }
+          defaults={copyDefaults}
+          errors={fieldErrors}
+        />
+      </section>
+
+      <section className="space-y-4 md:space-y-6">
+        <div>
+          <h3 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
             What the hero says
           </h3>
           <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-ground-muted">
@@ -469,7 +576,7 @@ export default function HeroForm({ hero }: { hero: AdminHero }) {
           onChange={setContentPosition}
           options={[...POSITION_OPTIONS]}
           error={fieldErrors.contentPosition}
-          hint="Applies to the headline, description and button together. In Arabic the corner composition mirrors to the bottom right, which is the same corner of the reading order."
+          hint="Classic style only — Editorial always sets the words beside the picture. Applies to the headline, description and button together; in Arabic the corner mirrors."
         />
 
         <AdminToggle
@@ -570,9 +677,14 @@ export default function HeroForm({ hero }: { hero: AdminHero }) {
         ) : null}
       </section>
 
-      <AdminButton type="submit" disabled={isPending}>
-        {isPending ? "Saving" : "Save hero"}
-      </AdminButton>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ground-border pt-5">
+        <p className="text-[12px] text-ground-muted">
+          Leave a field empty to use the house wording.
+        </p>
+        <button type="submit" disabled={isPending} className={PRIMARY_BUTTON}>
+          {isPending ? "Saving…" : "Save first screen"}
+        </button>
+      </div>
     </form>
   );
 }

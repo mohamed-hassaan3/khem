@@ -278,6 +278,14 @@ All routes must follow strict dynamic parameters, metadata definitions, and layo
 | `/account` | Protected | Dynamic | Customer Portal: Order History, Fragrance Profile, Saved Addresses |
 | `/admin/*` | Protected | Dynamic | Admin Flagship Suite (`requireAdmin()` — verified email in `ADMIN_EMAILS`, §10.1) |
 
+### 8.0 The home page has two styles
+
+`/` renders **Classic** or **Editorial**, chosen by `"BoutiqueSetting"."homeStyle"`
+in Content → Home page. Both read the same `loadHomeData()`; section wording is
+editable per section (`settings.copy`). Admins preview either style at
+`/home-preview/<style>`. Read `src/docs/home-page-styles.md` before changing
+the home page — a new band belongs in both layouts.
+
 ### 8.1 ⚠️ TEMPORARY — the pre-launch cover
 
 One boolean, `KHEM_PRELAUNCH`, closes the storefront behind a Coming Soon screen.
