@@ -62,6 +62,13 @@ export interface ProductCardProps {
    * lacks. Every other caller omits it and the card is unchanged.
    */
   matchNotes?: readonly string[];
+  /**
+   * The photograph frame's size, replacing its 3:4 proportion — for a layout
+   * that sizes cards by the screen's *height* (the Editorial home page's
+   * one-screen Best Sellers). The photograph crops to fill it. Every other
+   * caller omits it and the card is unchanged.
+   */
+  imageFrameClassName?: string;
 }
 
 /*
@@ -83,6 +90,7 @@ export default async function ProductCard({
   locale,
   sizes = DEFAULT_SIZES,
   matchNotes,
+  imageFrameClassName,
 }: ProductCardProps) {
   const dict = await getDictionary(locale);
 
@@ -112,7 +120,7 @@ export default async function ProductCard({
   return (
     <article className="img-zoom group relative flex h-full flex-col">
       <div
-        className={`relative aspect-3/4 overflow-hidden rounded-md bg-[var(--card-bg)] ${
+        className={`relative ${imageFrameClassName ?? "aspect-3/4"} overflow-hidden rounded-md bg-[var(--card-bg)] ${
           isSoldOut ? "opacity-55 grayscale-[0.35]" : ""
         }`}
       >

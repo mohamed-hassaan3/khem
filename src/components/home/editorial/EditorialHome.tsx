@@ -73,6 +73,13 @@ const BUTTON_PRIMARY =
 const BUTTON_OUTLINE =
   "inline-flex min-h-12 w-full items-center justify-center rounded-[2px] border border-ink bg-transparent px-9 font-heading text-[11px] uppercase tracking-[0.22em] text-ground no-underline transition-colors duration-300 ease-luxury-bezier hover:bg-ink hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ground-accent sm:w-auto";
 
+/**
+ * The rounded frame for the first screen's and New Arrival's picture or film:
+ * soft corners that read as a print in a mount rather than a cut-out. The
+ * `isolate` keeps a playing video clipped to the curve in Safari.
+ */
+const FRAME = "isolate rounded-[18px] md:rounded-[28px]";
+
 /** A card image's slow zoom — 1.4 s on the luxury curve, no bounce. */
 const ZOOM =
   "object-cover transition-transform duration-[1400ms] ease-luxury-bezier group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100";
@@ -225,7 +232,7 @@ export default function EditorialHome({ data }: { data: HomeData }) {
               header, the strip and the section's own margins. Its width
               follows from its column, and the picture is cropped to fit.
             */}
-            <figure className="relative order-first m-0 h-[34svh] overflow-hidden rounded-[2px] bg-ink md:order-none md:h-[calc(100svh-var(--header-h)-170px)] md:max-h-[720px]">
+            <figure className={`relative order-first m-0 h-[34svh] overflow-hidden bg-ink ${FRAME} md:order-none md:h-[calc(100svh-var(--header-h)-170px)] md:max-h-[720px]`}>
               {hero.mediaType === "VIDEO" && hero.videoUrl ? (
                 <HeroFilm
                   url={hero.videoUrl}
@@ -236,6 +243,11 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                 <HeroFrameSlides
                   slides={hero.slides}
                   durationMs={hero.slideDurationMs}
+                  labels={{
+                    slide: dict.home.hero.slide,
+                    pause: dict.home.hero.pause,
+                    play: dict.home.hero.play,
+                  }}
                 />
               )}
             </figure>
@@ -358,18 +370,19 @@ export default function EditorialHome({ data }: { data: HomeData }) {
           />
           {products.length > 0 ? (
             /*
-             * The cards keep the ProductCard's own proportions, so on a short
-             * screen the *grid* narrows until two rows (phone) or one row
-             * (desktop) fit in the height that is left — 0.8 is the card
-             * image's width-to-height.
+             * Full width, as the mock: four across, two by two on a phone. The
+             * card photographs take their *height* from the screen — what is
+             * left after the heading and the card text — and crop to fill, so
+             * the row always fits one screen without the cards shrinking.
              */
-            <ul className="m-0 mx-auto grid max-w-[calc((100svh-444px)*0.8+14px)] list-none grid-cols-2 gap-x-3.5 gap-y-6 p-0 md:max-w-[min(100%,calc((100svh-470px)*0.8*4+96px))] md:grid-cols-4 md:gap-x-8 md:gap-y-14">
+            <ul className="m-0 grid w-full list-none grid-cols-2 gap-x-3.5 gap-y-5 p-0 md:grid-cols-4 md:gap-x-[clamp(20px,2.2vw,32px)]">
               {products.slice(0, 4).map((product, index) => (
                 <Reveal as="li" key={product.id} delay={revealStagger(index)}>
                   <ProductCard
                     product={product}
                     locale={locale}
                     sizes="(min-width: 768px) 25vw, 50vw"
+                    imageFrameClassName="h-[clamp(130px,calc((100svh-480px)/2),260px)] md:h-[clamp(220px,calc(100svh-480px),440px)]"
                   />
                 </Reveal>
               ))}
@@ -564,7 +577,7 @@ export default function EditorialHome({ data }: { data: HomeData }) {
                   ) : null}
                 </Reveal>
                 {media ? (
-                  <Reveal className="relative order-first h-[34svh] overflow-hidden rounded-[2px] bg-sand md:order-none md:h-[calc(100svh-260px)] md:max-h-[720px]">
+                  <Reveal className={`relative order-first h-[34svh] overflow-hidden bg-sand ${FRAME} md:order-none md:h-[calc(100svh-260px)] md:max-h-[720px]`}>
                     {media}
                   </Reveal>
                 ) : null}

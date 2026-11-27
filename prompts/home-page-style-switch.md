@@ -509,3 +509,19 @@ is the screen minus the header). No size has horizontal overflow.
   panel (`md:w-full`).
 - Heritage's second paragraph is no longer printed by Editorial; Classic
   still shows it.
+
+## Part F — user feedback after preview (2026-11-27)
+
+- **Best Sellers** cards are full width again, as in the mock: four across on
+  desktop, 2×2 on phones. The photographs take their height from the screen
+  and crop to fill, instead of the grid narrowing on short screens.
+  `ProductCard` gained an optional `imageFrameClassName`; every other caller
+  is unchanged.
+- **Hero and New Arrival** frames have softly rounded corners: 18 px on
+  phones, 28 px on desktop.
+- **Hero slide controls** at the foot of the frame, for two or more images:
+  the Classic hero's pause toggle plus hairline segments, the active one
+  filling in gold over the slide duration. Each segment is a button to its
+  slide, and the labels are the existing `home.hero.slide/pause/play`.
+- Re-measured: still exactly one screen per panel at 1440×900, 1280×720,
+  390×844 and 375×667.
