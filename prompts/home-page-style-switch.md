@@ -387,3 +387,65 @@ npm run build
 
 Build in Parts A → B → C. After each part: self-test, then commit locally with a
 clear message. **Do not push** until the user says OK.
+
+---
+
+## Outcome (2026-11-27)
+
+Built in four local commits on `feat/checkout-saved-address-and-countries`
+(not pushed):
+
+| Commit | Part |
+| --- | --- |
+| Part A | Style switch groundwork, section copy model, `loadHomeData()` + `ClassicHome`, admin actions, `/home-preview/[style]` |
+| Part B | The Editorial storefront |
+| Part C | The three-step admin Home page |
+| Part D | The Editorial section-by-section "slide-over" scroll (added mid-build at the user's request) |
+
+**Deviations from the plan, and why**
+
+- *"Text only"* is `settings.showMedia` on the hero's `LandingSection` row, not
+  a `"HeroSetting"` column: no extra select on the home page (a missing column
+  would have taken the whole hero down), and no `HeroSetting` migration.
+  Migration 0082 therefore only adds `BoutiqueSetting.homeStyle` and a
+  `copy`-is-an-object check.
+- The Editorial New Arrival shows no price: prices go through the client
+  currency provider and the brief says not to touch pricing.
+- The Editorial journal uses text cards, as in the mock, though articles
+  have covers.
+- Admin-only chrome (preview bar) is English, like the rest of the Desk.
+
+**Slide-over scroll (Part D).** Reference: xerjoff.com, which pins
+full-screen sections and slides the next one up over the current one in
+about 0.5 s (inspected 2026-11-27).
+`src/components/home/editorial/EditorialStack.tsx`:
+- Sticky panels at least one screen tall; a panel taller than the screen
+  pins by its bottom edge.
+- One wheel flick, vertical swipe, or ↓ / ↑ / Page / Space key travels to
+  the next stop (1 s ease-out, no spring). Trackpad momentum is ignored, and
+  very tall panels get a stop per screen.
+- Horizontal rails, form fields, dialogs, menus, Tab focus and the footer
+  keep native scrolling.
+- Off for `prefers-reduced-motion` and before hydration. Classic is
+  untouched.
+
+**Verified**
+- `tsc` and `npm run lint` are clean, and `npm run build` passes: `/` and
+  `/ar` are still SSG/ISR (●), `/home-preview/[style]` is dynamic (ƒ).
+- Classic HTML for `/` and `/ar` was diffed before and after Part A: the
+  only differences are text-node splits, with identical rendered text.
+- Editorial was checked in the browser at 1440 and 390 px, in EN and AR (by
+  forcing the style locally; reverted). There is no horizontal overflow.
+- Wheel travel down to the footer, back up, and the keyboard were all
+  checked in the browser.
+- The preview returns the generic 404 to signed-out visitors, with no
+  revealing title.
+
+**Not verified here**
+- The admin screen signed in. Minting a local sign-in ticket was blocked by
+  the session's permission rules, so the user checks steps 1–3.
+- Real touch swipes on a phone.
+- Migration 0082 has **not** been run (the `.env.local` DB is production).
+  Until it is, the style stays Classic and "Make Editorial live" explains
+  that the database needs its update. Wording, Text only and preview work
+  without it.

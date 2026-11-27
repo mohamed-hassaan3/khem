@@ -10,6 +10,7 @@ import HeroFilm from "@/src/components/home/HeroFilm";
 import InViewVideo from "@/src/components/home/InViewVideo";
 import NewsletterForm from "@/src/components/home/NewsletterForm";
 import TestimonialCarousel from "@/src/components/home/TestimonialCarousel";
+import EditorialStack from "@/src/components/home/editorial/EditorialStack";
 import HeroFrameSlides from "@/src/components/home/editorial/HeroFrameSlides";
 import type { HomeData } from "@/src/components/home/home-data";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
@@ -705,9 +706,14 @@ export default function EditorialHome({ data }: { data: HomeData }) {
       {sections.some((section) => section.key === "hero") ? null : (
         <h1 className="sr-only">{dict.home.hero.tagline}</h1>
       )}
-      {sections.map((section) => (
-        <Fragment key={section.key}>{bands[section.key]}</Fragment>
-      ))}
+      {/* One full-screen panel per section, slid over the last as you go. */}
+      <EditorialStack>
+        {sections.map((section) =>
+          bands[section.key] ? (
+            <Fragment key={section.key}>{bands[section.key]}</Fragment>
+          ) : null,
+        )}
+      </EditorialStack>
     </div>
   );
 }
