@@ -139,9 +139,16 @@ On the Frankfurt database `schema_migrations` ends at `0071`, but:
   `LandingSection.settings.copy` guard) **is applied** the same way
   (2026-11-28), with the PostgREST reload. It is idempotent.
 
-So the next `npm run db:migrate` runs `0072a`, `0072b`, `0073`–`0079` and
-records them all. Run it only once `0072b` is wanted; until then, apply any new
-migration the same direct way.
+**Update (checked on the live database, 2026-11-28):** `npm run db:migrate`
+was run on 2026-11-23 and recorded everything from `0072a` through `0081` in
+`public.schema_migrations` — **including `0072b`**. Its targets are gone: no
+`families` column on `"Ingredient"` or `"ScentProfile"`, no
+`assert_ingredient_families()`, no family indexes or triggers.
+`"IngredientFamily"` (7 rows) and `"ScentProfileProduct"` (53 rows) remain,
+as 0072b intended. `npm run db:migrate` is safe to use again.
+
+`0082` was applied directly (above) and is not in the ledger; the next
+`npm run db:migrate` re-runs it harmlessly (it is idempotent) and records it.
 
 ## After a migration: reload the schema cache
 
