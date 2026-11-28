@@ -35,7 +35,7 @@ export const EDITORIAL_ONLY: Partial<Record<LandingSectionKey, readonly CopyText
 export const FIELD_HINTS: Partial<Record<LandingSectionKey, Partial<Record<CopyTextField, string>>>> = {
   hero: {
     eyebrow: "Above the headline.",
-    strip: "Separate words with · — for example: Crafted in Cairo · Rare Ingredients",
+    strip: "Separate words with · — for example: Crafted in Cairo · Rare Ingredients.",
   },
   essences: {
     eyebrow: "Shown in the Classic style only — Editorial keeps this row's header to the heading.",
