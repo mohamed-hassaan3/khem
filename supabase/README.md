@@ -135,6 +135,10 @@ On the Frankfurt database `schema_migrations` ends at `0071`, but:
   it held no value when the code stopped reading it. Leave it, or drop it in a
   later cleanup migration.
 
+- `0082_home_style_and_section_copy.sql` (`BoutiqueSetting."homeStyle"`, the
+  `LandingSection.settings.copy` guard) **is applied** the same way
+  (2026-11-28), with the PostgREST reload. It is idempotent.
+
 So the next `npm run db:migrate` runs `0072a`, `0072b`, `0073`–`0079` and
 records them all. Run it only once `0072b` is wanted; until then, apply any new
 migration the same direct way.

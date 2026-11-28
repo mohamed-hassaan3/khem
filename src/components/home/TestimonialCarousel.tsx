@@ -19,11 +19,18 @@ const CROSSFADE_SECONDS = 1;
 
 export interface TestimonialCarouselProps {
   testimonials: Testimonial[];
+  /**
+   * `editorial` sets the quote larger and upright, in the Editorial home
+   * style. The default is the Classic treatment, unchanged.
+   */
+  variant?: "classic" | "editorial";
 }
 
 export default function TestimonialCarousel({
   testimonials,
+  variant = "classic",
 }: TestimonialCarouselProps) {
+  const editorial = variant === "editorial";
   const dict = useDictionary();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -53,7 +60,9 @@ export default function TestimonialCarousel({
       onBlurCapture={resume}
     >
       <div
-        className="relative flex min-h-[160px] items-center justify-center"
+        className={`relative flex items-center justify-center ${
+          editorial ? "min-h-[280px] md:min-h-[300px]" : "min-h-[160px]"
+        }`}
         aria-live="polite"
         aria-atomic="true"
       >
@@ -74,10 +83,18 @@ export default function TestimonialCarousel({
               aria-hidden={!isActive}
             >
               <blockquote
-                className="mb-6 font-heading text-lg italic leading-relaxed text-ground sm:text-xl md:text-2xl"
+                className={
+                  editorial
+                    ? "mb-7 font-heading text-[21px] leading-[1.55] text-ground md:mb-10 md:text-[clamp(24px,2.8vw,38px)] md:leading-[1.5]"
+                    : "mb-6 font-heading text-lg italic leading-relaxed text-ground sm:text-xl md:text-2xl"
+                }
                 dir="auto"
               >
-                &quot;{testimonial.quote}&quot;
+                {editorial ? (
+                  <>&ldquo;{testimonial.quote}&rdquo;</>
+                ) : (
+                  <>&quot;{testimonial.quote}&quot;</>
+                )}
               </blockquote>
               <figcaption dir="auto">
                 <p className="mb-1 font-heading text-xs uppercase tracking-[0.15em] text-ground-accent">

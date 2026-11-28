@@ -94,6 +94,8 @@ interface TextProps {
   type?: "text" | "number" | "date" | "datetime-local" | "url" | "email";
   step?: string;
   min?: number;
+  /** `rtl` for an Arabic field, so the caret and the text start on the right. */
+  dir?: "ltr" | "rtl";
 }
 
 export function AdminInput({
@@ -109,6 +111,7 @@ export function AdminInput({
   type = "text",
   step,
   min,
+  dir,
 }: TextProps) {
   return (
     <AdminField label={label} htmlFor={id} error={error} hint={hint} required={required}>
@@ -120,6 +123,8 @@ export function AdminInput({
         value={value}
         readOnly={readOnly}
         placeholder={placeholder}
+        dir={dir}
+        lang={dir === "rtl" ? "ar" : undefined}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
         className={`${FIELD_CLASS} ${readOnly ? "cursor-not-allowed text-ground-muted" : ""}`}
@@ -138,6 +143,7 @@ export function AdminTextarea({
   placeholder,
   required,
   rows = 4,
+  dir,
 }: TextProps & { rows?: number }) {
   return (
     <AdminField label={label} htmlFor={id} error={error} hint={hint} required={required}>
@@ -146,6 +152,8 @@ export function AdminTextarea({
         rows={rows}
         value={value}
         placeholder={placeholder}
+        dir={dir}
+        lang={dir === "rtl" ? "ar" : undefined}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
         className={`${FIELD_CLASS} resize-y leading-relaxed`}

@@ -315,6 +315,18 @@ export const en = {
       heading: "Join the Inner Circle",
       lede: "Receive exclusive previews of new fragrances, early access to each release, and intimate stories from the KHEM atelier.",
     },
+    /**
+     * The Editorial style's own defaults (prompts/home-page-style-switch.md).
+     * Each is the fallback for a field the desk can type over in
+     * Content → Home page; Classic does not print them.
+     */
+    editorial: {
+      heroEyebrow: "Maison de Parfum · Cairo",
+      heroLede:
+        "Luxury Egyptian perfumes, composed from five thousand years of ritual and the rarest materials of the Nile.",
+      discover: "Discover",
+      read: "Read",
+    },
   },
 
   collections: {
