@@ -321,7 +321,7 @@ export async function setHomeStyle(input: unknown): Promise<AdminActionResult> {
   if (!parsed.success) {
     return {
       ok: false,
-      message: "Choose Classic or Editorial.",
+      message: "Choose Classic or Gallery.",
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
   }

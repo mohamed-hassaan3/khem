@@ -25,7 +25,7 @@ export const MULTILINE_FIELDS: ReadonlySet<CopyTextField> = new Set([
   "description",
 ]);
 
-/** Fields only the Editorial style prints — said beside the field. */
+/** Fields only the Gallery style prints — said beside the field. */
 export const EDITORIAL_ONLY: Partial<Record<LandingSectionKey, readonly CopyTextField[]>> = {
   hero: ["eyebrow", "strip"],
   collections: ["intro"],
@@ -35,10 +35,7 @@ export const EDITORIAL_ONLY: Partial<Record<LandingSectionKey, readonly CopyText
 export const FIELD_HINTS: Partial<Record<LandingSectionKey, Partial<Record<CopyTextField, string>>>> = {
   hero: {
     eyebrow: "Above the headline.",
-    strip: "Separate words with · — for example: Crafted in Cairo · Rare Ingredients",
-  },
-  essences: {
-    eyebrow: "Shown in the Classic style only — Editorial keeps this row's header to the heading.",
+    strip: "Separate words with · — for example: Crafted in Cairo · Rare Ingredients.",
   },
   story: {
     imageAlt: "What the photo shows, for somebody who cannot see it.",

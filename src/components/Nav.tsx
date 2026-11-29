@@ -430,7 +430,7 @@ export default function Nav({
    * else — there is no second state for it to switch between. Ivory on every
    * route today, which resolves to charcoal links.
    */
-  const { ground, back } = useNavGround();
+  const { ground, back, pinned } = useNavGround();
 
   /*
    * Which header this route gets (Stage 2,
@@ -461,7 +461,7 @@ export default function Nav({
    * document, which is exactly the state where the bar must not be off screen.
    */
   const headerHidden = useHeaderVisibility(
-    activeMenu !== null || drawerOpen || searchOpen,
+    activeMenu !== null || drawerOpen || searchOpen || pinned === true,
   );
 
   /*

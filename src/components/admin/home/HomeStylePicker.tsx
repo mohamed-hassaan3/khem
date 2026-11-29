@@ -20,7 +20,7 @@ const DESCRIPTIONS: Record<HomeStyle, string> = {
   CLASSIC:
     "Centred wordmark or a full-screen campaign, sliders, and one dark New Arrival band.",
   EDITORIAL:
-    "Headline beside a portrait frame, more white space, and calm grids instead of sliders.",
+    "Every section is one full-screen photograph; each scroll slides the next over it, and the header stays put.",
 };
 
 /**
@@ -46,24 +46,19 @@ function Thumbnail({ style }: { style: HomeStyle }) {
     );
   }
 
+  // Gallery: a photograph filling the frame, copy at its foot, the next
+  // screen's edge sliding up over it.
   return (
-    <div aria-hidden="true" className="flex h-36 flex-col overflow-hidden rounded-md border border-sand bg-ivory">
-      <div className="grid flex-[1.4] grid-cols-2 gap-2.5 border-b border-sand px-3.5 py-3">
-        <div className="flex flex-col justify-center gap-1.5">
-          <div className="h-1.5 w-[70%] bg-ink" />
-          <div className="h-1.5 w-1/2 bg-gold-deep" />
-          <div className="my-1 h-px w-6 bg-gold" />
-          <div className="h-0.75 w-4/5 bg-border-light" />
-          <div className="h-0.75 w-3/5 bg-border-light" />
-        </div>
-        <div className="rounded-[2px] bg-ink/85" />
+    <div aria-hidden="true" className="relative h-36 overflow-hidden rounded-md border border-sand bg-[linear-gradient(135deg,#e6d6a8_0%,#b08d57_45%,#5c4a32_100%)]">
+      <div className="absolute inset-x-0 top-0 h-4 bg-ink/45" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(13_13_13/0.55),transparent_70%)]" />
+      <div className="absolute bottom-8 start-3.5 flex flex-col gap-1.5">
+        <div className="h-0.75 w-10 bg-champagne" />
+        <div className="h-1.5 w-24 bg-ivory" />
+        <div className="h-1.5 w-16 bg-ivory" />
+        <div className="mt-1 h-3 w-12 border border-gold-soft" />
       </div>
-      <div className="grid flex-1 grid-cols-4 gap-2 bg-sand px-3.5 py-3">
-        <div className="bg-border-light" />
-        <div className="bg-border-light" />
-        <div className="bg-border-light" />
-        <div className="bg-border-light" />
-      </div>
+      <div className="absolute inset-x-0 bottom-0 h-5 bg-[linear-gradient(135deg,#2e6f73,#b08d57)] shadow-[0_-6px_12px_rgb(0_0_0/0.35)]" />
     </div>
   );
 }

@@ -341,7 +341,11 @@ export type HomeStyle = (typeof HOME_STYLES)[number];
 
 export const HOME_STYLE_LABELS: Record<HomeStyle, string> = {
   CLASSIC: "Classic",
-  EDITORIAL: "Editorial",
+  /*
+   * Stored as `EDITORIAL` (the 0082 check constraint); shown as Gallery since
+   * the full-screen photographic layout replaced the framed Editorial one.
+   */
+  EDITORIAL: "Gallery",
 };
 
 /** The preview route's segment for a style, and back. */

@@ -280,11 +280,13 @@ All routes must follow strict dynamic parameters, metadata definitions, and layo
 
 ### 8.0 The home page has two styles
 
-`/` renders **Classic** or **Editorial**, chosen by `"BoutiqueSetting"."homeStyle"`
-in Content → Home page. Both read the same `loadHomeData()`; section wording is
-editable per section (`settings.copy`). Admins preview either style at
-`/home-preview/<style>`. Read `src/docs/home-page-styles.md` before changing
-the home page — a new band belongs in both layouts.
+`/` renders **Classic** or **Gallery** (stored as `EDITORIAL`), chosen by
+`"BoutiqueSetting"."homeStyle"` in Content → Home page. Both read the same
+`loadHomeData()`; section wording is editable per section (`settings.copy`).
+Admins preview either style at `/home-preview/classic` or
+`/home-preview/editorial`. Read `src/docs/home-page-styles.md` before changing
+the home page — a new band belongs in both layouts. Gallery's photography
+prompts: `src/docs/home-gallery-image-prompts.md`.
 
 ### 8.1 ⚠️ TEMPORARY — the pre-launch cover
 

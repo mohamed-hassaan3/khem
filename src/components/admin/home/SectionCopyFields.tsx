@@ -79,8 +79,12 @@ export function CopyFieldGrid({
   errors: Record<string, string>;
   /** `ar` for New Arrival, whose English lives in its own form. */
   languages?: "both" | "ar";
-  /** The story's photograph — one address for both languages. */
-  withImage?: boolean;
+  /**
+   * The section's photograph — one address for both languages
+   * (`settings.copy.imageUrl`). `"story"` is the Heritage photo both styles
+   * print; `"backdrop"` is the full-screen photo only the Gallery style prints.
+   */
+  withImage?: false | "story" | "backdrop";
 }) {
   const editorialOnly = EDITORIAL_ONLY[sectionKey] ?? [];
   const hints = FIELD_HINTS[sectionKey] ?? {};
@@ -91,12 +95,16 @@ export function CopyFieldGrid({
         <AdminInput
           id={`${sectionKey}-imageUrl`}
           type="url"
-          label="Photo address"
+          label={withImage === "backdrop" ? "Backdrop photo" : "Photo address"}
           value={values.imageUrl ?? ""}
           onChange={(value) => onChange("imageUrl", value)}
           error={errors["copy.imageUrl"]}
           placeholder="https://res.cloudinary.com/…"
-          hint="Leave empty to keep the current photo. Cloudinary or Unsplash only."
+          hint={
+            withImage === "backdrop"
+              ? "Gallery style only: the full-screen photograph behind this section. Leave empty to keep the house photo. Cloudinary or Unsplash only."
+              : "Leave empty to keep the current photo. Cloudinary or Unsplash only. In the Gallery style it is also the section's full-screen backdrop."
+          }
         />
       ) : null}
 
@@ -106,7 +114,7 @@ export function CopyFieldGrid({
         const fallback = defaults[field];
         const hint = [
           hints[field],
-          editorialOnly.includes(field) ? "Shown in the Editorial style only." : null,
+          editorialOnly.includes(field) ? "Shown in the Gallery style only." : null,
         ]
           .filter(Boolean)
           .join(" ");
@@ -165,7 +173,7 @@ export default function SectionCopyForm({
   copy: SectionCopy;
   defaults: CopyDefaults;
   languages?: "both" | "ar";
-  withImage?: boolean;
+  withImage?: false | "story" | "backdrop";
   saveLabel?: string;
   /** A line above the fields, e.g. what the Arabic fields are for. */
   note?: string;

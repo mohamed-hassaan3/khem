@@ -36,12 +36,15 @@ export interface NavGroundProps {
   /** The phone header's back target on a product or set page. */
   backHref?: string;
   backLabel?: string;
+  /** Keep the header on screen while the page scrolls (see `NavGroundState`). */
+  pinned?: boolean;
 }
 
 export default function NavGround({
   ground,
   backHref,
   backLabel,
+  pinned = false,
 }: NavGroundProps) {
   const { setNavGround, resetNavGround } = useSetNavGround();
 
@@ -50,9 +53,10 @@ export default function NavGround({
       ground,
       back:
         backHref && backLabel ? { href: backHref, label: backLabel } : undefined,
+      pinned: pinned || undefined,
     });
     return () => resetNavGround?.();
-  }, [ground, backHref, backLabel, setNavGround, resetNavGround]);
+  }, [ground, backHref, backLabel, pinned, setNavGround, resetNavGround]);
 
   return null;
 }

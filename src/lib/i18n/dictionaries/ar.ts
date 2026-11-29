@@ -275,6 +275,12 @@ export const ar: Dictionary = {
       discover: "اكتشف",
       read: "اقرأ",
     },
+    gallery: {
+      rail: "الأقسام",
+      allCollections: "كل المجموعات",
+      findBoutique: "اعثر على متجر",
+      voices: "آراء",
+    },
   },
 
   collections: {
