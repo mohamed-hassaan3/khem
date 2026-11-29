@@ -3243,3 +3243,83 @@ form.acct-details-body {
     translate: none;
   }
 }
+
+/*
+ * ── The Gallery home page (prompts/home-page-gallery-style.md) ──
+ *
+ * Each section is one photograph under a scrim drawn from the side its copy
+ * sits on. "start"/"end" are reading sides, so the Arabic page mirrors them.
+ * The scrims are as light as AA contrast allows — the photographs carry the
+ * colour.
+ */
+.gallery-scrim-start {
+  background:
+    linear-gradient(to right, rgb(13 13 13 / 0.72) 0%, rgb(13 13 13 / 0.38) 42%, rgb(13 13 13 / 0) 70%),
+    linear-gradient(to top, rgb(13 13 13 / 0.55), transparent 45%);
+}
+.gallery-scrim-end {
+  background:
+    linear-gradient(to left, rgb(13 13 13 / 0.7) 0%, rgb(13 13 13 / 0.35) 45%, rgb(13 13 13 / 0) 72%),
+    linear-gradient(to top, rgb(13 13 13 / 0.45), transparent 40%);
+}
+[dir="rtl"] .gallery-scrim-start {
+  background:
+    linear-gradient(to left, rgb(13 13 13 / 0.72) 0%, rgb(13 13 13 / 0.38) 42%, rgb(13 13 13 / 0) 70%),
+    linear-gradient(to top, rgb(13 13 13 / 0.55), transparent 45%);
+}
+[dir="rtl"] .gallery-scrim-end {
+  background:
+    linear-gradient(to right, rgb(13 13 13 / 0.7) 0%, rgb(13 13 13 / 0.35) 45%, rgb(13 13 13 / 0) 72%),
+    linear-gradient(to top, rgb(13 13 13 / 0.45), transparent 40%);
+}
+.gallery-scrim-bottom {
+  background: linear-gradient(to top, rgb(13 13 13 / 0.82) 0%, rgb(13 13 13 / 0.45) 38%, rgb(13 13 13 / 0) 65%);
+}
+.gallery-scrim-deep {
+  background: linear-gradient(to top, rgb(13 13 13 / 0.82), rgb(13 13 13 / 0.6));
+}
+/* A bright photograph with dark copy: a soft ivory pool behind the words. */
+.gallery-scrim-light {
+  background: radial-gradient(ellipse 60% 55% at 50% 52%, rgb(247 245 240 / 0.74), rgb(247 245 240 / 0) 75%);
+}
+@media (max-width: 1023px) {
+  /* On a phone the copy is always at the foot, so the side scrims become one from below. */
+  .gallery-scrim-start,
+  .gallery-scrim-end,
+  [dir="rtl"] .gallery-scrim-start,
+  [dir="rtl"] .gallery-scrim-end {
+    background: linear-gradient(to top, rgb(13 13 13 / 0.85) 0%, rgb(13 13 13 / 0.5) 45%, rgb(13 13 13 / 0.05) 75%);
+  }
+}
+
+/*
+ * The landing. The photograph settles from 1.06 to 1 and the copy rises 16px,
+ * once, when its panel first arrives (`data-in`, set by SlideStack). Only while
+ * the stack is on: before hydration and under reduced motion everything is at
+ * rest and visible.
+ */
+.gallery-photo {
+  transition: transform 1.6s var(--ease-luxury-bezier);
+}
+[data-stack="on"] [data-panel]:not([data-in]) .gallery-photo {
+  transform: scale(1.06);
+}
+.gallery-rise {
+  transition:
+    opacity 0.7s var(--ease-luxury-bezier),
+    transform 0.7s var(--ease-luxury-bezier);
+}
+.gallery-rise:nth-child(2) { transition-delay: 80ms; }
+.gallery-rise:nth-child(3) { transition-delay: 160ms; }
+.gallery-rise:nth-child(4) { transition-delay: 240ms; }
+.gallery-rise:nth-child(5) { transition-delay: 320ms; }
+[data-stack="on"] [data-panel]:not([data-in]) .gallery-rise {
+  opacity: 0;
+  transform: translateY(16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-photo,
+  .gallery-rise {
+    transition: none;
+  }
+}

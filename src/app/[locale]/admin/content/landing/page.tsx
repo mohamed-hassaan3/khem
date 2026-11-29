@@ -198,7 +198,10 @@ export default async function AdminLandingContentPage({
     if (href) sourceHrefs[section.key] = path(href);
   }
 
-  const copyForm = (key: LandingSectionKey, extra?: { withImage?: boolean }) => (
+  const copyForm = (
+    key: LandingSectionKey,
+    extra?: { withImage?: "story" | "backdrop" },
+  ) => (
     <SectionCopyForm
       sectionKey={key}
       fields={SECTION_COPY_FIELDS[key]}
@@ -209,12 +212,12 @@ export default async function AdminLandingContentPage({
   );
 
   const editors: Partial<Record<LandingSectionKey, React.ReactNode>> = {
-    collections: copyForm("collections"),
-    essences: copyForm("essences"),
-    story: copyForm("story", { withImage: true }),
+    collections: copyForm("collections", { withImage: "backdrop" }),
+    essences: copyForm("essences", { withImage: "backdrop" }),
+    story: copyForm("story", { withImage: "story" }),
     craft: (
       <>
-        {copyForm("craft")}
+        {copyForm("craft", { withImage: "backdrop" })}
         <div className="border-t border-ground-border pt-6">
           <h3 className="mb-1 text-[13px] font-semibold text-ground">The four pillars</h3>
           <p className="mb-4 text-[12px] text-ground-muted">
@@ -265,9 +268,9 @@ export default async function AdminLandingContentPage({
         </div>
       </>
     ),
-    ingredients: copyForm("ingredients"),
-    journal: copyForm("journal"),
-    newsletter: copyForm("newsletter"),
+    ingredients: copyForm("ingredients", { withImage: "backdrop" }),
+    journal: copyForm("journal", { withImage: "backdrop" }),
+    newsletter: copyForm("newsletter", { withImage: "backdrop" }),
   };
 
   return (
@@ -314,7 +317,7 @@ export default async function AdminLandingContentPage({
             number={2}
             id="step-hero"
             title="First screen"
-            lede="What visitors see before they scroll. In Classic it fills the screen; in Editorial it sits in a portrait frame beside the headline."
+            lede="What visitors see before they scroll. In Classic it fills the screen; in Gallery the first image fills the screen behind the headline."
           >
             {hero ? (
               <HeroForm

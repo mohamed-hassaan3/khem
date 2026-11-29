@@ -539,10 +539,10 @@ export default function HeroForm({
       <section className="space-y-4 md:space-y-6">
         <div>
           <h3 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Editorial wording
+            Gallery wording
           </h3>
           <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-ground-muted">
-            Two lines only the Editorial style prints. Empty keeps the grey
+            Two lines only the Gallery style prints. Empty keeps the grey
             wording; the line of brand words is hidden while it is empty.
           </p>
         </div>
@@ -576,7 +576,7 @@ export default function HeroForm({
           onChange={setContentPosition}
           options={[...POSITION_OPTIONS]}
           error={fieldErrors.contentPosition}
-          hint="Classic style only — Editorial always sets the words beside the picture. Applies to the headline, description and button together; in Arabic the corner mirrors."
+          hint="Classic style only — Gallery always sets the words at the foot of the photograph. Applies to the headline, description and button together; in Arabic the corner mirrors."
         />
 
         <AdminToggle

@@ -1,6 +1,12 @@
-# Home page styles — Classic and Editorial
+# Home page styles — Classic and Gallery
 
-Implementation prompt of record: `prompts/home-page-style-switch.md`.
+Implementation prompts of record: `prompts/home-page-style-switch.md` (the
+switch) and `prompts/home-page-gallery-style.md` (Gallery, 2026-11-29, which
+replaced the framed Editorial layout in the same slot).
+
+**Stored name vs. shown name.** The second style is stored as `EDITORIAL`
+(the 0082 check constraint, `/home-preview/editorial`) and shown everywhere in
+the admin as **Gallery**. No migration renamed it.
 
 ## The switch
 
@@ -17,7 +23,16 @@ re-renders `/` and `/ar` through `revalidateHome()`.
   the stored section order, skipping hidden sections. Both styles use it.
 - `src/components/home/classic/ClassicHome.tsx` — the launch design, moved
   verbatim from `app/[locale]/page.tsx`.
-- `src/components/home/editorial/EditorialHome.tsx` — the Editorial design.
+- `src/components/home/gallery/GalleryHome.tsx` — the Gallery design: one
+  full-screen photograph per section (`GalleryPanel`), slid over one another
+  by `SlideStack` (wheel / swipe / keys, reduced-motion off), with the header
+  pinned (`<NavGround pinned>`). House backdrops for the sections that show no
+  product: `gallery/backdrops.ts` (`public/home/gallery/`). Product sections
+  use the house's stored photos (hero slide, collection banner, best seller,
+  New Arrival image). Each image section's "Backdrop photo" in the admin
+  (`settings.copy.imageUrl`) overrides its photo.
+- Image prompts for new backdrops, with the real product attached:
+  `src/docs/home-gallery-image-prompts.md`.
 - `src/components/home/HomePage.tsx` picks one.
 
 A new section must be added to **both** band maps.
@@ -37,6 +52,6 @@ the images and film stay stored.
 
 ## Preview
 
-`/home-preview/classic` and `/home-preview/editorial` (and `/ar/…`) render the
+`/home-preview/classic` and `/home-preview/editorial` (Gallery) (and `/ar/…`) render the
 real page in that style for a signed-in admin (`getAdminActor()`); everyone
 else gets a 404. Dynamic and `noindex`; `/` itself never reads the session.

@@ -327,6 +327,13 @@ export const en = {
       discover: "Discover",
       read: "Read",
     },
+    /** The Gallery style's own words (prompts/home-page-gallery-style.md). */
+    gallery: {
+      rail: "Sections",
+      allCollections: "All Collections",
+      findBoutique: "Find a Boutique",
+      voices: "Voices",
+    },
   },
 
   collections: {

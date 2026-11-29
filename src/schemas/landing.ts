@@ -126,7 +126,7 @@ export const newArrivalSchema = z
 /* ── The style switch ─────────────────────────────────────── */
 
 export const homeStyleSchema = z.object({
-  style: z.enum(HOME_STYLES, { error: "Choose Classic or Editorial." }),
+  style: z.enum(HOME_STYLES, { error: "Choose Classic or Gallery." }),
 });
 
 /* ── The hero's "Text only" ───────────────────────────────── */

@@ -64,6 +64,13 @@ export interface NavGroundState {
    * server HTML); this only refines its target to the product's collection.
    */
   back?: { href: string; label: string };
+  /**
+   * Keep the header on screen while the page scrolls — no hide-on-scroll.
+   * The Gallery home page sets it: its sections slide over one another a
+   * screen at a time, and a header that left and came back on every slide
+   * would be the busiest thing on the page. Absent everywhere else.
+   */
+  pinned?: boolean;
 }
 
 export const DEFAULT_NAV_GROUND: NavGroundState = {
@@ -88,7 +95,8 @@ export function NavGroundProvider({
     setState((current) =>
       current.ground === next.ground &&
       current.back?.href === next.back?.href &&
-      current.back?.label === next.back?.label
+      current.back?.label === next.back?.label &&
+      current.pinned === next.pinned
         ? current
         : next,
     );
