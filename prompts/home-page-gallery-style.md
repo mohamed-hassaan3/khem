@@ -266,3 +266,16 @@ never hides (`data-header-hidden` stays unset); footer scrolls normally after
 the last panel and the rail fades; no horizontal scroll at 390px.
 `tsc`, `lint`, `build` clean. Not checked: real-phone swipe, Lighthouse, the
 admin screen signed in.
+
+### Follow-up (2026-11-29): films play
+
+The plan's "no video in Gallery" was reversed at the user's request: with the
+first screen set to Video, Gallery now plays the hero film (`HeroFilm`: poster
+first, film after `load`, phone/desktop cuts, never under reduced motion or
+Data Saver), and a New Arrival set to Film plays it (`InViewVideo`).
+`SlideStack` pauses every film except the one on the current panel — a
+covered panel is still in the viewport, so it would otherwise keep decoding.
+Verified signed in as admin on localhost: hero film plays (desktop w_1920,
+phone w_720), New Arrival film starts on arrival and the hero pauses; admin
+Home page shows Gallery/Video, and an invalid backdrop URL is refused with
+"Use an https:// address from Cloudinary or Unsplash." (nothing saved).

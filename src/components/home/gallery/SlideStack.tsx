@@ -125,6 +125,21 @@ export default function SlideStack({
     setPastEnd(window.scrollY > (list[count] ?? Infinity) - window.innerHeight * 0.5);
   }, [count]);
 
+  /*
+   * Only the panel on screen plays its film. A covered panel is still "in the
+   * viewport" (it is pinned underneath), so an IntersectionObserver would keep
+   * its film decoding unseen. A film whose loader has not set a `src` yet is
+   * left alone — it starts itself.
+   */
+  useEffect(() => {
+    panelRefs.current.slice(0, count).forEach((panel, index) => {
+      for (const video of panel?.querySelectorAll("video") ?? []) {
+        if (index !== current) video.pause();
+        else if (video.getAttribute("src")) void video.play().catch(() => undefined);
+      }
+    });
+  }, [current, count]);
+
   // Measure where each panel starts.
   useLayoutEffect(() => {
     const container = containerRef.current;

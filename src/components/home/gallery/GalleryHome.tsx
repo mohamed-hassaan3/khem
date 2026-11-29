@@ -3,6 +3,8 @@ import Image from "next/image";
 
 import NavGround from "@/src/components/NavGround";
 import ProductPrice from "@/src/components/ecommerce/ProductPrice";
+import HeroFilm from "@/src/components/home/HeroFilm";
+import InViewVideo from "@/src/components/home/InViewVideo";
 import NewsletterForm from "@/src/components/home/NewsletterForm";
 import TestimonialCarousel from "@/src/components/home/TestimonialCarousel";
 import { GALLERY_DEFAULT_BACKDROPS } from "@/src/components/home/gallery/backdrops";
@@ -154,7 +156,21 @@ export default function GalleryHome({ data }: { data: HomeData }) {
     hero: {
       label: t("hero", "eyebrow", dict.home.editorial.heroEyebrow),
       node: (
-        <GalleryPanel photo={heroPhoto} tone="start" first label={headline}>
+        <GalleryPanel
+          photo={heroPhoto}
+          film={
+            heroMedia && hero?.mediaType === "VIDEO" && hero.videoUrl ? (
+              <HeroFilm
+                url={hero.videoUrl}
+                fallbackPosterUrl={hero.videoPosterUrl}
+                alt={hero.videoAlt ?? dict.home.hero.video}
+              />
+            ) : undefined
+          }
+          tone="start"
+          first
+          label={headline}
+        >
           <Copy>
             <p className={`${EYEBROW} ${RISE}`}>
               {t("hero", "eyebrow", dict.home.editorial.heroEyebrow)}
@@ -345,7 +361,22 @@ export default function GalleryHome({ data }: { data: HomeData }) {
           return {
             label,
             node: (
-              <GalleryPanel photo={photo} tone="start" label={label}>
+              <GalleryPanel
+                photo={photo}
+                film={
+                  !backdropUrl("featured") &&
+                  newArrival.mediaType === "FILM" &&
+                  newArrival.videoUrl ? (
+                    <InViewVideo
+                      src={newArrival.videoUrl}
+                      poster={typeof photo.src === "string" ? photo.src : undefined}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  ) : undefined
+                }
+                tone="start"
+                label={label}
+              >
                 <Copy>
                   {newArrival.showEyebrow ? (
                     <p

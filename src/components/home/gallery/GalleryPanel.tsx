@@ -43,9 +43,15 @@ export default function GalleryPanel({
   tone,
   first = false,
   label,
+  film,
   children,
 }: {
   photo: GalleryPhoto | null;
+  /**
+   * A film to play over the photograph (the hero's, or New Arrival's). The
+   * film component brings its own poster, so the photograph is not drawn.
+   */
+  film?: ReactNode;
   tone: GalleryTone;
   /** The first screen: its photograph is the page's LCP and loads at once. */
   first?: boolean;
@@ -65,7 +71,9 @@ export default function GalleryPanel({
         tone === "light" ? "ground-ivory" : "ground-obsidian"
       }`}
     >
-      {photo ? (
+      {film ? (
+        <div className="gallery-photo absolute inset-0 -z-20">{film}</div>
+      ) : photo ? (
         <Image
           src={photo.src}
           alt={photo.alt}
