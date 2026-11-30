@@ -328,18 +328,16 @@ export default function OfferPopup({
         <motion.div
           /*
             Centred at every width, with a margin the scrim shows through on all
-            four sides. It used to dock to the bottom edge-to-edge on a phone —
-            a bottom sheet, which reads as part of the page rather than as
-            something over it, and which a thumb dismisses by accident. The
-            padding here *is* the margin: the panel is `w-full` inside it.
+            four sides — never a bottom sheet, which reads as part of the page
+            and which a thumb dismisses by accident.
           */
           className="fixed inset-0 z-1200 flex items-center justify-center bg-ink/55 p-4 backdrop-blur-md sm:p-6"
-          initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+          initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: EASE_LUXURY }}
           onClick={(event) => {
-            // The scrim closes; the panel does not.
+            // The scrim closes; the card does not.
             if (event.target === event.currentTarget) close();
           }}
         >
@@ -356,261 +354,273 @@ export default function OfferPopup({
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.6, ease: EASE_LUXURY }}
             /*
-              `100dvh` minus the scrim's own padding, so the panel is never
-              taller than the space it was given — `dvh` rather than `vh`
-              because a mobile browser's toolbars change the viewport as it
-              scrolls, and `vh` would leave the last row under the chrome.
-            */
-            /*
-              `ground-ivory` for the same reason as the cart and search panels:
-              a modal is its own surface and must not pick up the foreground
-              variables of the page it is covering.
+              The photograph is the card (prompts/offer-popup-redesign.md,
+              style B). The invitation sits over it: the heading in the dark
+              space above the bottle, the offer and the form over the dark base.
 
-              Ivory rather than obsidian. This modal is the most interruptive
-              surface on the site — it arrives unbidden over whatever the
-              visitor was reading — so it is the last place that should also
-              change the lights. On ivory with a charcoal action it reads as an
-              invitation from the house; in obsidian it read as a takeover.
-              The photograph on the other half of the grid is what carries the
-              drama, which is the trade §17 asks for everywhere.
+              `ground-obsidian` so shared tokens read light on it. 400 × 660 on
+              a laptop; on a phone the full width inside the scrim's margin, up
+              to 650px tall. Never taller than the space it was given (`dvh`,
+              because a phone's toolbars change the viewport) — a very short
+              screen scrolls inside the card instead.
             */
-            className="ground-ivory relative grid max-h-[calc(100dvh-2rem)] w-full max-w-4xl grid-cols-1 overflow-y-auto border border-ground-accent/25 shadow-3 focus:outline-none sm:max-h-[calc(100dvh-3rem)] md:grid-cols-2"
+            className="ground-obsidian relative isolate grid h-[min(650px,calc(100dvh-2rem))] w-full max-w-100 overflow-x-hidden overflow-y-auto rounded-[4px] border border-gold-soft/35 bg-[radial-gradient(ellipse_at_50%_30%,#1c1b1a,#0d0d0d_70%)] shadow-[0_30px_80px_rgb(0_0_0/0.45)] focus:outline-none sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:aspect-[400/660]"
           >
-            <button
-              type="button"
-              onClick={close}
-              aria-label={dict.offerPopup.close}
-              className="absolute end-0 top-0 z-2 flex h-12 w-12 cursor-pointer items-center justify-center text-ground-muted transition-colors duration-300 hover:text-ground-accent focus-visible:text-ground-accent focus-visible:outline-none"
-            >
-              <X size={18} strokeWidth={1.25} />
-            </button>
-
             {/*
-              The photograph.
-              
-              A 4:5 band on a phone rather than the desktop half — squeezing a
-              tall editorial crop into a phone-width column leaves a letterbox
-              with no room for the form under it, which is the "do not simply
-              squeeze the desktop layout" note in the brief. On md and up it is
-              a full-height column beside the copy.
+              The photograph, 9% from the top and 80% of the card tall, its top
+              and bottom edges faded into the card's own ground — so any
+              portrait photo sits without a hard line, and the bottle stays in
+              the middle band, clear of the heading and the form.
             */}
-            {/*
-              A band on a phone, a column beside the copy from `md` up.
-              
-              Fixed heights rather than an aspect ratio below `md`: a 4:5 crop in
-              a 343px-wide panel is 429px tall on its own, which pushes the email
-              field off a 667px screen and leaves the visitor scrolling a modal
-              to find the thing it is asking them to do.
-
-              224px / 288px, up from 160 / 224. The house paragraph below is
-              hidden on a phone (see the copy block), and the band takes back
-              exactly the space that paragraph and its gap were occupying —
-              which is why this can grow without moving the email field. The
-              667px budget the note above sets is still the constraint, and is
-              still met: the field stays above the fold on the smallest screen
-              the site supports.
-            */}
-            <div className="relative h-40 w-full shrink-0 overflow-hidden bg-sand sm:h-72 md:h-full md:min-h-[30rem] md:shrink">
-              {settings.offerPopupImageUrl ? (
+            {settings.offerPopupImageUrl ? (
+              <motion.div
+                aria-hidden={settings.offerPopupImageAlt ? undefined : true}
+                className="absolute inset-x-0 top-[9%] -z-20 h-[80%] [mask-image:linear-gradient(to_bottom,transparent_0,#000_18%,#000_82%,transparent_100%)]"
+                initial={prefersReducedMotion ? false : { scale: 1.05 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 1.6, ease: EASE_LUXURY }}
+              >
                 <Image
                   src={settings.offerPopupImageUrl}
                   alt={settings.offerPopupImageAlt}
                   fill
-                  sizes="(min-width: 768px) 32rem, 100vw"
-                  className="object-cover brightness-75"
+                  sizes="(min-width: 640px) 400px, 100vw"
+                  className="object-cover"
                 />
-              ) : null}
-              {/* A gradient toward the copy, so the seam between the halves is
-                  light rather than a hard edge. */}
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-gradient-to-b from-transparent to-background/70 md:bg-gradient-to-e md:from-transparent md:to-background/60"
-              />
-            </div>
+              </motion.div>
+            ) : null}
+            {/* Two scrims: one under the heading, one under the form. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(10_10_11/0.8)_0%,rgb(10_10_11/0.3)_22%,rgb(10_10_11/0)_34%),linear-gradient(to_top,rgb(10_10_11/0.94)_0%,rgb(10_10_11/0.78)_26%,rgb(10_10_11/0)_46%)]"
+            />
 
-            <div className="flex flex-col justify-center gap-4 p-5 text-start sm:gap-5 sm:p-10 md:p-12">
+            <button
+              type="button"
+              onClick={close}
+              aria-label={dict.offerPopup.close}
+              className="absolute end-3 top-3 z-2 flex size-10 cursor-pointer items-center justify-center rounded-full border border-ivory/25 bg-ink/40 text-ivory transition-colors duration-300 ease-luxury-bezier hover:bg-ink/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
+            >
+              <X size={16} strokeWidth={1.25} />
+            </button>
+
+            <div className="grid min-h-full grid-rows-[auto_1fr_auto] justify-items-center px-5 pt-6.5 pb-4.5 text-center sm:px-7 sm:pt-7 sm:pb-5">
               {phase === "form" ? (
                 <>
-                  <p className="font-heading text-[10px] uppercase tracking-[0.3em] text-ground-accent/70">
-                    {settings.offerPopupEyebrow ?? dict.offerPopup.eyebrow}
-                  </p>
-
-                  <h2
-                    id="offer-popup-heading"
-                    dir="auto"
-                    className="font-heading text-2xl leading-tight font-normal text-ground sm:text-3xl"
-                  >
-                    {settings.offerPopupHeading}
-                  </h2>
-
-                  <div className="gold-line" />
-
-                  {/*
-                    The house's paragraph, and only from `md` up.
-
-                    On a phone this modal has one job — the offer and the field
-                    that claims it — and it was making that case twice: an
-                    editorial sentence, then the offer line restating it. The
-                    sentence is the half that can go, because the offer line is
-                    the half that is *true of the live campaign*: it is built
-                    from the `discounts."isWelcome"` row rather than typed, so
-                    dropping it would leave the panel promising nothing.
-
-                    Hidden, not unrendered — the copy is authored in the
-                    dashboard and still belongs to the desktop panel, so this is
-                    a layout decision at one breakpoint rather than a change to
-                    what the house said.
-                  */}
-                  {settings.offerPopupBody ? (
+                  <div className="grid justify-items-center gap-2.5 px-8">
                     <p
                       dir="auto"
-                      className="hidden text-[13px] leading-loose text-ground-muted md:block"
+                      className="m-0 font-heading text-[10px] uppercase tracking-[0.32em] text-gold-soft"
                     >
-                      {settings.offerPopupBody}
+                      {settings.offerPopupEyebrow ?? dict.offerPopup.eyebrow}
                     </p>
-                  ) : null}
-
-                  {/*
-                    The offer itself, always. It carries the muted body voice
-                    when it is the only line of copy and the gold accent when it
-                    follows the paragraph above — the two appearances the panel
-                    already had, now stated in one place instead of two branches
-                    that rendered the same string.
-                  */}
-                  {offerLine === null ? null : (
-                    <p
+                    <h2
+                      id="offer-popup-heading"
                       dir="auto"
-                      className={
-                        settings.offerPopupBody
-                          ? "font-heading text-sm tracking-[0.12em] text-gold-soft"
-                          : "text-[13px] leading-loose text-ground-muted"
-                      }
+                      className="m-0 font-heading text-[23px] leading-[1.15] font-normal tracking-[0.02em] text-balance text-ivory sm:text-[27px]"
                     >
-                      {offerLine}
-                    </p>
-                  )}
+                      {settings.offerPopupHeading}
+                    </h2>
+                    <div aria-hidden="true" className="h-px w-10 bg-gold-soft" />
+                  </div>
 
-                  <form onSubmit={handleSubmit} noValidate className="relative space-y-3">
-                    <label htmlFor="offer-email" className="sr-only">
-                      {dict.offerPopup.emailLabel}
-                    </label>
-                    <input
-                      id="offer-email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={email}
-                      onChange={(event) => {
-                        setEmail(event.target.value);
-                        if (error) setError(null);
-                      }}
-                      placeholder={dict.offerPopup.emailPlaceholder}
-                      aria-invalid={error !== null}
-                      aria-describedby={error ? "offer-email-error" : undefined}
-                      className="field"
-                    />
+                  {/* The bottle's band. */}
+                  <div aria-hidden="true" className="min-h-40" />
 
-                    {/* Honeypot — off-screen rather than hidden, matching
-                        `ContactForm.tsx`. */}
-                    <div
-                      className="absolute left-[-9999px] h-0 w-0 overflow-hidden"
-                      aria-hidden="true"
-                    >
-                      <label htmlFor="offer-company">Company</label>
-                      <input
-                        id="offer-company"
-                        name="company"
-                        type="text"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        value={company}
-                        onChange={(event) => setCompany(event.target.value)}
-                      />
-                    </div>
-
-                    {error ? (
+                  <div className="grid w-full justify-items-center gap-2.25">
+                    {/*
+                      The offer, built from the live campaign — never typed —
+                      so it is always true. Absent under NONE. The house
+                      paragraph is not printed in this card: it would cover the
+                      bottle (decision 4); it stays editable in the admin.
+                    */}
+                    {offerLine === null ? null : (
                       <p
-                        id="offer-email-error"
-                        role="alert"
-                        className="text-[11px] tracking-wide text-danger"
+                        dir="auto"
+                        className="m-0 max-w-[32ch] font-heading text-[13px] leading-normal tracking-[0.1em] text-champagne"
                       >
-                        {error}
+                        {offerLine}
                       </p>
+                    )}
+
+                    <form
+                      onSubmit={handleSubmit}
+                      noValidate
+                      className="relative mt-0.5 grid w-full gap-2.5"
+                    >
+                      <label htmlFor="offer-email" className="sr-only">
+                        {dict.offerPopup.emailLabel}
+                      </label>
+                      <input
+                        id="offer-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(event) => {
+                          setEmail(event.target.value);
+                          if (error) setError(null);
+                        }}
+                        placeholder={dict.offerPopup.emailPlaceholder}
+                        aria-invalid={error !== null}
+                        aria-describedby={error ? "offer-email-error" : undefined}
+                        className="min-h-12 w-full rounded-[2px] border border-ivory/30 bg-ivory/8 px-4 text-center text-sm text-ivory backdrop-blur-sm transition-[border-color,box-shadow] duration-300 ease-luxury-bezier placeholder:text-ivory/60 focus:border-gold-soft focus:shadow-[0_0_0_3px_rgb(212_183_122/0.22)] focus:outline-none"
+                      />
+
+                      {/* Honeypot — off-screen rather than hidden, matching
+                          `ContactForm.tsx`. */}
+                      <div
+                        className="absolute left-[-9999px] h-0 w-0 overflow-hidden"
+                        aria-hidden="true"
+                      >
+                        <label htmlFor="offer-company">Company</label>
+                        <input
+                          id="offer-company"
+                          name="company"
+                          type="text"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={company}
+                          onChange={(event) => setCompany(event.target.value)}
+                        />
+                      </div>
+
+                      {error ? (
+                        <p
+                          id="offer-email-error"
+                          role="alert"
+                          className="m-0 text-[11px] tracking-wide text-[#f1a99f]"
+                        >
+                          {error}
+                        </p>
+                      ) : null}
+
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        aria-busy={isPending}
+                        className="min-h-12 w-full cursor-pointer rounded-[2px] border border-ivory bg-ivory px-8 font-heading text-[11px] uppercase tracking-[0.24em] text-ink transition-colors duration-300 ease-luxury-bezier hover:border-gold-soft hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-soft disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {isPending
+                          ? dict.offerPopup.submitting
+                          : dict.offerPopup.submit}
+                      </button>
+                    </form>
+
+                    <p className="m-0 text-[10.5px] tracking-[0.04em] text-ivory/62">
+                      {dict.offerPopup.disclaimer}
+                    </p>
+
+                    {/* The same as the ×: it records a dismissal. */}
+                    <button
+                      type="button"
+                      onClick={close}
+                      className="min-h-8 cursor-pointer px-2 text-[11px] uppercase tracking-[0.14em] text-ivory/75 underline decoration-ivory/30 underline-offset-4 transition-colors duration-300 hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
+                    >
+                      {dict.offerPopup.notNow}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="grid justify-items-center gap-2.5 px-8">
+                    <p className="m-0 font-heading text-[10px] uppercase tracking-[0.32em] text-gold-soft">
+                      {dict.offerPopup.successEyebrow}
+                    </p>
+                    <h2
+                      id="offer-popup-heading"
+                      className="m-0 font-heading text-[23px] leading-[1.15] font-normal tracking-[0.02em] text-balance text-ivory sm:text-[27px]"
+                    >
+                      {dict.offerPopup.successHeading}
+                    </h2>
+                    <div aria-hidden="true" className="h-px w-10 bg-gold-soft" />
+                  </div>
+
+                  <div aria-hidden="true" className="min-h-40" />
+
+                  <div role="status" className="grid w-full justify-items-center gap-3">
+                    <p dir="auto" className="m-0 max-w-[34ch] text-[13.5px] leading-[1.7] text-ivory/80">
+                      {/*
+                        One sentence per mode, because the three are not the
+                        same promise: only the welcome discount issues a code.
+                      */}
+                      {alreadySubscribed
+                        ? dict.offerPopup.alreadyBody
+                        : benefit.mode === "WELCOME_DISCOUNT"
+                          ? dict.offerPopup.successBody
+                          : benefit.mode === "REWARD_POINTS"
+                            ? dict.offerPopup.successBodyPoints
+                            : dict.offerPopup.successBodyPlain}
+                    </p>
+
+                    {code ? (
+                      /*
+                        Shown as well as sent: somebody who has just typed their
+                        address is about to shop, not open their inbox. A real
+                        grant by now, written by `claim_subscriber_offer()`.
+                      */
+                      <div className="flex w-full items-center justify-between gap-3 rounded-[2px] border border-dashed border-gold-soft/60 bg-ink/45 py-2.5 ps-4 pe-2.5">
+                        <span className="sr-only">
+                          {interpolate(dict.offerPopup.successCode, { code })}
+                        </span>
+                        <b
+                          aria-hidden="true"
+                          dir="ltr"
+                          className="font-heading text-[15px] font-medium tracking-[0.2em] text-ivory tabular-nums select-all"
+                        >
+                          {code}
+                        </b>
+                        <CopyCode
+                          code={code}
+                          labels={{ copy: dict.offerPopup.copy, copied: dict.offerPopup.copied }}
+                        />
+                      </div>
                     ) : null}
 
                     <button
-                      type="submit"
-                      disabled={isPending}
-                      aria-busy={isPending}
-                      className="min-h-12 w-full cursor-pointer rounded-md bg-ink px-8 py-3.5 font-heading text-xs font-medium uppercase tracking-[0.2em] text-ivory transition-colors duration-300 ease-out hover:bg-gold-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ground-accent disabled:cursor-not-allowed disabled:opacity-50"
+                      type="button"
+                      onClick={() => setIsOpen(false)}
+                      className="min-h-12 w-full cursor-pointer rounded-[2px] border border-ivory bg-ivory px-8 font-heading text-[11px] uppercase tracking-[0.24em] text-ink transition-colors duration-300 ease-luxury-bezier hover:border-gold-soft hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-soft"
                     >
-                      {isPending
-                        ? dict.offerPopup.submitting
-                        : dict.offerPopup.submit}
+                      {dict.offerPopup.continue}
                     </button>
-                  </form>
-
-                  <p className="text-[10px] tracking-[0.08em] text-ground-muted/70">
-                    {dict.offerPopup.disclaimer}
-                  </p>
+                  </div>
                 </>
-              ) : (
-                <div role="status" className="space-y-5">
-                  <h2
-                    id="offer-popup-heading"
-                    className="font-heading text-2xl leading-tight font-normal text-ground-accent sm:text-3xl"
-                  >
-                    {dict.offerPopup.successHeading}
-                  </h2>
-
-                  <div className="gold-line" />
-
-                  <p dir="auto" className="text-[13px] leading-loose text-ground-muted">
-                    {/*
-                      One sentence per mode, because the three are not the same
-                      promise. "It carries your welcome offer" is only true when
-                      there is one: under the other two settings
-                      `claim_subscriber_offer()` issues no grant and returns no
-                      code. Points get their own line rather than falling through
-                      to the neutral one — the mode was chosen deliberately, and
-                      a panel that goes vague about it reads as a failure.
-                    */}
-                    {alreadySubscribed
-                      ? dict.offerPopup.alreadyBody
-                      : benefit.mode === "WELCOME_DISCOUNT"
-                        ? dict.offerPopup.successBody
-                        : benefit.mode === "REWARD_POINTS"
-                          ? dict.offerPopup.successBodyPoints
-                          : dict.offerPopup.successBodyPlain}
-                  </p>
-
-                  {code ? (
-                    /*
-                      The code is shown as well as sent. Somebody who has just
-                      typed their address is about to shop, not about to open
-                      their inbox — and it is a real grant by the time it
-                      reaches this line, written in their name by
-                      `claim_subscriber_offer()`.
-                    */
-                    <p className="border border-ground-accent/30 bg-gold/5 px-4 py-3 text-[12px] tracking-[0.08em] text-gold-soft">
-                      {interpolate(dict.offerPopup.successCode, { code })}
-                    </p>
-                  ) : null}
-
-                  <button
-                    type="button"
-                    onClick={() => setIsOpen(false)}
-                    className="w-full cursor-pointer border border-ground-accent/40 px-8 py-3.5 font-heading text-xs uppercase tracking-[0.2em] text-ground-accent transition-colors duration-300 hover:bg-gold/10"
-                  >
-                    {dict.offerPopup.close}
-                  </button>
-                </div>
               )}
             </div>
           </motion.div>
         </motion.div>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+/**
+ * Copies the welcome code. A refused clipboard (an older browser, an app view)
+ * leaves the code on screen, where it is selectable.
+ */
+function CopyCode({
+  code,
+  labels,
+}: {
+  code: string;
+  labels: { copy: string; copied: string };
+}) {
+  const [copied, setCopied] = useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard
+          ?.writeText(code)
+          .then(() => setCopied(true))
+          .catch(() => undefined);
+      }}
+      className="min-h-9 shrink-0 cursor-pointer rounded-[2px] border border-ivory/50 px-3.5 text-[11px] uppercase tracking-[0.14em] text-ivory transition-colors duration-300 hover:bg-ivory hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
+    >
+      <span aria-live="polite">{copied ? labels.copied : labels.copy}</span>
+    </button>
   );
 }

@@ -2308,6 +2308,12 @@ export const en = {
     successCode: "Your code is {code}. Enter it at checkout.",
     alreadyBody: "You are already with us. Nothing has changed.",
     disclaimer: "One letter a month. Leave whenever you wish.",
+    /** The full-photo card (prompts/offer-popup-redesign.md). */
+    notNow: "Not now",
+    copy: "Copy",
+    copied: "Copied",
+    continue: "Continue browsing",
+    successEyebrow: "Welcome",
   },
 
   unsubscribe: {
