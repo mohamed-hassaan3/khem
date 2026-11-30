@@ -314,7 +314,7 @@ export default function MarketingSettingsForm({
             onChange={setOfferPopupBody}
             error={fieldErrors.offerPopupBody}
             rows={3}
-            hint="Optional. Leave empty and the panel prints the offer sentence on its own."
+            hint="Kept on file, but not shown in the current card: over the photograph it would cover the bottle. The card prints the eyebrow, heading and offer sentence."
           />
           <AdminTextarea
             id="offerPopupBodyAr"
@@ -334,7 +334,7 @@ export default function MarketingSettingsForm({
           onChange={setOfferPopupImageUrl}
           error={fieldErrors.offerPopupImageUrl}
           required
-          hint="A portrait crop reads best — it fills half the panel on a laptop and a band above the form on a phone."
+          hint="It fills the whole card, with the words over it. Portrait 2:3, the bottle in the middle third, dark empty space above and below. Prompts: src/docs/offer-popup-image-prompts.md §4B."
         />
 
         <div className="grid gap-4 md:gap-6 sm:grid-cols-2">

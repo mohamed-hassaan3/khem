@@ -1917,6 +1917,11 @@ export const ar: Dictionary = {
     successCode: "رمزك هو {code}. أدخله عند إتمام الطلب.",
     alreadyBody: "أنت معنا بالفعل، ولم يتغيّر شيء.",
     disclaimer: "رسالة واحدة شهريًا. يمكنك المغادرة متى شئت.",
+    notNow: "ليس الآن",
+    copy: "نسخ",
+    copied: "تم النسخ",
+    continue: "متابعة التصفح",
+    successEyebrow: "أهلًا بك",
   },
 
   unsubscribe: {

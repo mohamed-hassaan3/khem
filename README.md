@@ -326,6 +326,8 @@ obsidian and ivory grounds, pale gold, Cinzel display, **no spring, no bounce**.
 Home page photography (one full-screen image per section, with the real
 product): the prompts, house style and crop rules are in
 `src/docs/home-gallery-image-prompts.md`.
+The welcome popup's photograph has its own guide:
+`src/docs/offer-popup-image-prompts.md`.
 
 Arabic is RTL: `dir` is set on `<html>`, and `src/lib/i18n/rtl.ts` holds
 direction-aware helpers. Test both trees.
