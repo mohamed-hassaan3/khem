@@ -198,3 +198,32 @@ offer line is printed):
 
 Not exercised: the success state and Copy (submitting would write to the
 production database; the mock shows it), and a real phone.
+
+### Admin audit (2026-11-30, signed in, production DB, with the user's permission)
+
+The original settings were recorded first: signup benefit NONE, Rewards off,
+signup points 100. Every switch was off.
+
+- **WELCOME_DISCOUNT** (the welcome code is KHEM15, 15%):
+  - The offer line read "Subscribe and receive 15% off your first order."
+  - A real signup to the test admin's `+popup` address showed "Welcome to the
+    Circle", the code KHEM15 and Copy, and stored `outcome: subscribed`.
+  - Submitting the same address again showed "You are already with us…" with
+    the code.
+- **REWARD_POINTS:**
+  - The admin warned that the popup would promise 100 points while Rewards is
+    off, so nothing would be awarded. Good.
+  - The popup line read "Create your account and begin with 100 KHEM Points."
+  - A signup to `+popup2` succeeded.
+- **Restored** to NONE and checked after a reload. Rewards was never switched
+  on, so no live orders earned points during the test.
+- **Fixed:** Copy did nothing when the clipboard was refused (as in this test
+  browser). It now selects the code instead. Not re-run in the browser, because
+  that would need the welcome discount switched live again.
+
+**Findings (not changed):**
+- In points mode the success line says "Your KHEM Points are already on your
+  account", but a popup signup creates no account. The wording was there
+  before this change.
+- Two test subscribers (`+popup`, `+popup2`) are now in the production
+  subscriber list.

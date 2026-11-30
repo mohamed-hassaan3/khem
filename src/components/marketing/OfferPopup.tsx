@@ -564,13 +564,6 @@ export default function OfferPopup({
                         <span className="sr-only">
                           {interpolate(dict.offerPopup.successCode, { code })}
                         </span>
-                        <b
-                          aria-hidden="true"
-                          dir="ltr"
-                          className="font-heading text-[15px] font-medium tracking-[0.2em] text-ivory tabular-nums select-all"
-                        >
-                          {code}
-                        </b>
                         <CopyCode
                           code={code}
                           labels={{ copy: dict.offerPopup.copy, copied: dict.offerPopup.copied }}
@@ -597,8 +590,11 @@ export default function OfferPopup({
 }
 
 /**
- * Copies the welcome code. A refused clipboard (an older browser, an app view)
- * leaves the code on screen, where it is selectable.
+ * The welcome code and its Copy button.
+ *
+ * A refused clipboard (a headless or in-app browser, an older Safari) selects
+ * the code instead, so the visitor's own Copy works on it at once — the button
+ * never just does nothing.
  */
 function CopyCode({
   code,
@@ -608,19 +604,42 @@ function CopyCode({
   labels: { copy: string; copied: string };
 }) {
   const [copied, setCopied] = useState(false);
+  const codeRef = useRef<HTMLElement>(null);
+
+  function selectCode() {
+    const node = codeRef.current;
+    const selection = window.getSelection();
+    if (!node || !selection) return;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
 
   return (
-    <button
-      type="button"
-      onClick={() => {
-        void navigator.clipboard
-          ?.writeText(code)
-          .then(() => setCopied(true))
-          .catch(() => undefined);
-      }}
-      className="min-h-9 shrink-0 cursor-pointer rounded-[2px] border border-ivory/50 px-3.5 text-[11px] uppercase tracking-[0.14em] text-ivory transition-colors duration-300 hover:bg-ivory hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
-    >
-      <span aria-live="polite">{copied ? labels.copied : labels.copy}</span>
-    </button>
+    <>
+      <b
+        ref={codeRef}
+        aria-hidden="true"
+        dir="ltr"
+        className="font-heading text-[15px] font-medium tracking-[0.2em] text-ivory tabular-nums select-all"
+      >
+        {code}
+      </b>
+      <button
+        type="button"
+        onClick={() => {
+          const write = navigator.clipboard?.writeText(code);
+          if (!write) {
+            selectCode();
+            return;
+          }
+          write.then(() => setCopied(true)).catch(selectCode);
+        }}
+        className="min-h-9 shrink-0 cursor-pointer rounded-[2px] border border-ivory/50 px-3.5 text-[11px] uppercase tracking-[0.14em] text-ivory transition-colors duration-300 hover:bg-ivory hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
+      >
+        <span aria-live="polite">{copied ? labels.copied : labels.copy}</span>
+      </button>
+    </>
   );
 }
