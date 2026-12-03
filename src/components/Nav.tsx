@@ -21,24 +21,6 @@ import {
   X,
 } from "lucide-react";
 
-/*
- * The `.webp` mark, not the `.svg`.
- *
- * `name-logo-transparent.svg` is 425 KB and `logo-transparent.svg` is 442 KB —
- * both are traced bitmaps carrying seven decimal places per path coordinate.
- * `next/image` passes SVG through untouched, so the larger of the two was the
- * single biggest asset on every page of the site, ahead of every photograph
- * and every JavaScript chunk.
- *
- * A vector earns its size when it is going to be scaled. This mark renders at
- * 40-56 CSS pixels tall and never scales past it, so that precision was paying
- * for resolution nobody can resolve. Through the optimizer the same artwork is
- * a few kilobytes of AVIF at the size it is actually drawn.
- *
- * The SVGs stay in `public/logo/` for print and for anything that genuinely
- * needs to scale. They are simply off the critical path now.
- */
-import nameLogo from "@/public/logo/name-logo-transparent.webp";
 
 import AccountMenu from "./account/AccountMenu";
 import SignOutButton from "./account/SignOutButton";
@@ -370,6 +352,32 @@ function CollectionsList({
  * renders precisely what it rendered before. Delete the prop and its six guards
  * to remove the feature. See `src/docs/prelaunch.md`.
  */
+
+/**
+ * The header's wordmark — the name alone (owner, 2026-12-04;
+ * prompts/pdp-materials-story.md Stage 0).
+ *
+ * Every reference house leads its header with its name — Xerjoff, Creed,
+ * Parfums de Marly, Byredo, Diptyque — and keeps its emblem for bottles and
+ * boxes; at header size the falcon read as a smudge. The falcon stays in the
+ * footer, the loader and the icon.
+ *
+ * Live text in the heading face the site already loads: no image request,
+ * sharp at every size, and it takes the ground's colour — ink on ivory,
+ * ivory on obsidian — without a second asset. The trailing letter-space is
+ * cancelled with an equal start padding so the word sits optically centred.
+ */
+function KhemWordmark() {
+  return (
+    <span
+      className="font-heading text-[17px] font-normal leading-none tracking-[0.42em] ps-[0.42em] text-[var(--ground-fg,var(--color-ivory))] sm:text-[19px] lg:text-[24px]"
+      aria-label="KHEM Perfumes"
+    >
+      KHEM
+    </span>
+  );
+}
+
 export default function Nav({
   tree,
   features,
@@ -608,14 +616,7 @@ export default function Nav({
             />
           </LocaleLink>
           <LocaleLink href="/" className="flex items-center no-underline">
-            <Image
-              src={nameLogo}
-              alt="KHEM Perfumes"
-              loading="eager"
-              fetchPriority="low"
-              sizes="(min-width: 1024px) 132px, 94px"
-              className="h-9 w-auto sm:h-10 lg:h-14"
-            />
+            <KhemWordmark />
           </LocaleLink>
           <p className="flex items-center gap-1.5 justify-self-end pe-3 text-[10px] uppercase tracking-[0.16em] text-ground-muted">
             <Lock width={13} height={13} strokeWidth={1.25} aria-hidden="true" />
@@ -780,27 +781,7 @@ export default function Nav({
             closeDrawer();
           }}
         >
-          {/*
-           * Static import, not a string path — see the matching note in
-           * `Footer.tsx`. A relative `src` resolves against the *directory* of
-           * the current URL, so `"logo/…"` became `/logo/…` on `/ar` (which
-           * sits at the root and worked by accident) but `/ar/logo/…` on every
-           * deeper prefixed route — a 404 the catch-all answered with a full
-           * page render, on a `priority` image preloaded on every page. It is `loading="eager"`
-           * rather than `priority` for the same reason in reverse: a preload
-           * hint on every route competes with the hero for the LCP bandwidth.
-           * Importing the asset makes a relative path unrepresentable.
-           */}
-          <Image
-            src={nameLogo}
-            alt="KHEM Perfumes"
-            loading="eager"
-            // Low, so React does not auto-preload it ahead of the page's LCP
-            // image (React 19 preloads every eager <img> it server-renders).
-            fetchPriority="low"
-            sizes="(min-width: 1024px) 132px, (min-width: 640px) 113px, 94px"
-            className="h-9 w-auto sm:h-10 lg:h-14"
-          />
+          <KhemWordmark />
         </LocaleLink>
 
         {/*
