@@ -473,3 +473,14 @@ export function revalidateBenefits(): void {
 export function revalidateHome(): void {
   revalidateAllLocales(HOME);
 }
+
+/**
+ * After the natural-oils block changes (prompts/pdp-materials-story.md).
+ *
+ * Every perfume page prints it, so the route pattern is revalidated rather
+ * than each slug — the same reasoning as {@link revalidateLocaleTree}: a
+ * concrete-locale path would tag nothing.
+ */
+export function revalidateOilsStory(): void {
+  revalidatePath("/[locale]/perfume/[slug]", "page");
+}

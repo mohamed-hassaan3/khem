@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
 import ProductForm from "@/src/components/admin/ProductForm";
 import ProductImageEditor from "@/src/components/admin/ProductImageEditor";
+import ProductStoryEditor from "@/src/components/admin/ProductStoryEditor";
+import { getAdminProductStory, listIngredientOptions } from "@/src/services/admin/story";
 import { AdminNotice } from "@/src/components/admin/fields";
 import StatusToggle from "@/src/components/admin/StatusToggle";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
@@ -87,6 +89,23 @@ export default async function EditProductPage({
 
         <ProductImageEditor productSlug={product.slug} images={product.images} />
       </section>
+
+      {collection?.kind === "FRAGRANCE" ? (
+        <section className="mt-10 md:mt-16 max-w-3xl border-t border-ground-border pt-10">
+          <h2 className="mb-2 font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
+            Story &amp; media
+          </h2>
+          <p className="mb-6 max-w-xl text-[11px] leading-relaxed text-ground-muted">
+            The three materials, the film and the bottle cut-out on this
+            perfume&apos;s page. Anything left empty is simply not shown.
+          </p>
+          <ProductStoryEditor
+            productSlug={product.slug}
+            initial={await getAdminProductStory(product.slug)}
+            ingredients={await listIngredientOptions()}
+          />
+        </section>
+      ) : null}
 
       <section className="mt-10 md:mt-16 max-w-3xl border-t border-ground-border pt-8">
         <h2 className="font-heading text-[10px] uppercase tracking-[0.25em] text-danger/70">
