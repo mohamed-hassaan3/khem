@@ -29,9 +29,20 @@ import { DEFAULT_LOCALE, LOCALES } from "./src/lib/i18n/config";
  */
 const MOVED_CATEGORY_PATHS: ReadonlyArray<readonly [string, string]> = [
   ["/body-care", "/collections/body-care"],
-  ["/room-fragrance", "/collections/home-fragrance"],
+  ["/room-fragrance", "/collections/body-care"],
   ["/discovery", "/collections/discovery"],
   ["/gift-set", "/collections/gift-set"],
+  /*
+   * Room Spray became Hair Mist under Body Care (0084_hair_mist_range.sql,
+   * prompts/hair-mist-under-body-care.md). Home Fragrance has no collection
+   * left, so its page sends visitors to Body Care.
+   */
+  ["/collections/home-fragrance", "/collections/body-care"],
+  ["/collections/room-spray", "/collections/hair-mist"],
+  ["/ritual/onyx-night-room-spray", "/ritual/onyx-night-hair-mist"],
+  ["/ritual/ivory-temple-room-spray", "/ritual/ivory-temple-hair-mist"],
+  ["/ritual/silk-serenity-room-spray", "/ritual/silk-serenity-hair-mist"],
+  ["/ritual/sunlit-citrine-room-spray", "/ritual/sunlit-citrine-hair-mist"],
 ];
 
 /**

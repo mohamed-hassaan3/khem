@@ -2,8 +2,8 @@
  * The product types — what an object *is*.
  *
  * A product type is **what an object is**, as opposed to the shelf it is sold
- * from. A Body Mist and a Room Spray are kinds of thing; Body Care and Home
- * Fragrances are the categories they are sold under.
+ * from. A Body Mist and a Hair Mist are kinds of thing; Body Care is the
+ * category they are sold under.
  *
  * ## This file no longer routes anything
  *
@@ -39,12 +39,16 @@ import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
  * The stored enum, mirroring `public."ProductType"` after
  * `0052_product_type_and_volume.sql`.
  *
- * Seven values doing one job — naming what an object *is*. The first five are
+ * Eight values doing one job — naming what an object *is*. The first five are
  * what the house sells beside its fragrances, added when the catalogue grew to
- * hold objects that are not measured in millilitres at all; the last two are the
- * original pair, which additionally name a range and are the only two with a
- * page of their own. See {@link PRODUCT_TYPES} for why that list is shorter than
- * this one.
+ * hold objects that are not measured in millilitres at all. `BODY_MIST` and
+ * `HAIR_MIST` additionally name a range and have a page of their own. See
+ * {@link PRODUCT_TYPES} for why that list is shorter than this one.
+ *
+ * `ROOM_SPRAY` is **retired** (`0084_hair_mist_range.sql` turned the four room
+ * sprays into hair mists) but stays: Postgres cannot drop an enum value safely,
+ * and a row read with an unknown value would fail validation. It is no longer
+ * offered for new products — see {@link RETIRED_PRODUCT_TYPES}.
  */
 export const PRODUCT_TYPE_VALUES = [
   "PERFUME",
@@ -53,10 +57,18 @@ export const PRODUCT_TYPE_VALUES = [
   "ANTIQUE",
   "DECORATIVE",
   "BODY_MIST",
+  "HAIR_MIST",
   "ROOM_SPRAY",
 ] as const;
 
 export type ProductType = (typeof PRODUCT_TYPE_VALUES)[number];
+
+/**
+ * Values kept for the rows that may still carry them, but not offered when an
+ * editor chooses a type. The admin picker shows a retired value only on a
+ * product that already has it, so nothing is silently re-typed on save.
+ */
+export const RETIRED_PRODUCT_TYPES: readonly ProductType[] = ["ROOM_SPRAY"];
 
 /** Whether a catalog object is allowed in scent usage and scent-profile surfaces. */
 export function isScentItem(input: {
@@ -70,6 +82,7 @@ export function isScentItem(input: {
   if (
     input.productType === "PERFUME" ||
     input.productType === "BODY_MIST" ||
+    input.productType === "HAIR_MIST" ||
     input.productType === "ROOM_SPRAY"
   ) {
     return true;
@@ -83,8 +96,8 @@ export function isScentItem(input: {
   );
 }
 
-/** The two that name a range, and so answer to a collection kind. */
-export type RangeProductType = Extract<ProductType, "BODY_MIST" | "ROOM_SPRAY">;
+/** The types that name a range, and so answer to a collection kind. */
+export type RangeProductType = Extract<ProductType, "BODY_MIST" | "HAIR_MIST">;
 
 /**
  * What the dashboard calls each value.
@@ -100,7 +113,8 @@ export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
   ANTIQUE: "Antique",
   DECORATIVE: "Decorative item",
   BODY_MIST: "Body Mist",
-  ROOM_SPRAY: "Room Spray",
+  HAIR_MIST: "Hair Mist",
+  ROOM_SPRAY: "Room Spray (retired)",
 };
 
 /** Product type label for the admin ingredient picker, with a safe range fallback. */
@@ -151,6 +165,7 @@ export function usageTypeLabel(
 const VOLUME_BEARING_TYPES: readonly ProductType[] = [
   "PERFUME",
   "BODY_MIST",
+  "HAIR_MIST",
   "ROOM_SPRAY",
 ];
 
@@ -190,7 +205,7 @@ export function typeHasContents(type: ProductType | null): boolean {
  * `0046_range_collections.sql` — but kept as the link between the column's
  * vocabulary and the shelf, which is what `parentSlug` below points at.
  */
-export type ProductTypeSlug = "body-mist" | "room-spray";
+export type ProductTypeSlug = "body-mist" | "hair-mist";
 
 /**
  * One product type: its stored value, its page, and the range it belongs to.
@@ -205,7 +220,7 @@ export interface ProductTypeEntry {
   value: RangeProductType;
   parentKind: Extract<CollectionKind, "BODY" | "HOME">;
   /**
-   * The **category** this type is sold under — `body-care`, `home-fragrance`.
+   * The **category** this type is sold under — `body-care`.
    *
    * It named a collection before the restructure, because the range *was* one.
    * The value is unchanged: `0045` seeded each category at the slug its range
@@ -239,12 +254,12 @@ export const PRODUCT_TYPES: readonly ProductTypeEntry[] = [
     navKey: "bodyMist",
   },
   {
-    slug: "room-spray",
-    value: "ROOM_SPRAY",
-    parentKind: "HOME",
-    parentSlug: "home-fragrance",
-    copyKey: "roomSpray",
-    navKey: "roomSpray",
+    slug: "hair-mist",
+    value: "HAIR_MIST",
+    parentKind: "BODY",
+    parentSlug: "body-care",
+    copyKey: "hairMist",
+    navKey: "hairMist",
   },
 ];
 

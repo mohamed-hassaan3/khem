@@ -144,13 +144,9 @@ export const en = {
         label: "Body Mist",
         desc: "The accords, worn closer and lighter",
       },
-      homeFragrance: {
-        label: "All Home Fragrances",
-        desc: "Scent your sanctuary",
-      },
-      roomSpray: {
-        label: "Room Spray",
-        desc: "The accords, given to a room",
+      hairMist: {
+        label: "Hair Mist",
+        desc: "The accords, carried in the hair",
       },
     },
     /*
@@ -162,7 +158,6 @@ export const en = {
       fragrances: "Fragrances",
       scentProfiles: "Scent Profiles",
       bodyCare: "Body Care",
-      homeFragrance: "Home Fragrances",
     },
     worldItems: {
       heritage: { label: "Our Heritage" },
@@ -347,10 +342,10 @@ export const en = {
     meta: {
       title: "Collections",
       description:
-        "The complete KHEM catalogue , browse by collection: Signature, Noir, and Gemstone alongside body care, home fragrance, discovery sets, and gift sets.",
+        "The complete KHEM catalogue , browse by collection: Signature, Noir, and Gemstone alongside body care, discovery sets, and gift sets.",
       ogTitle: "Collections | The Complete KHEM Library",
       ogDescription:
-        "Browse everything KHEM makes in one place , three fragrance collections, body care, home fragrance, and sets.",
+        "Browse everything KHEM makes in one place , three fragrance collections, body care, and sets.",
     },
     all: {
       name: "The Complete Library",
@@ -409,7 +404,7 @@ export const en = {
         meta: {
           title: "Best Sellers",
           description:
-            "The most sought-after KHEM pieces, across every collection , fragrance, body care, home fragrance, and the sets composed for giving.",
+            "The most sought-after KHEM pieces, across every collection , fragrance, body care, and the sets composed for giving.",
           ogTitle: "Best Sellers | KHEM",
           ogDescription:
             "What our customers reach for most, drawn from every KHEM collection.",
@@ -426,7 +421,7 @@ export const en = {
      * rewrite a profile's story without a deploy.
      */
     /*
-     * The product-type pages , `/collections/body-mist`, `/collections/room-spray`.
+     * The product-type pages , `/collections/body-mist`, `/collections/hair-mist`.
      *
      * A type is what the object *is*, where the range above is where it is
      * sold; `src/lib/product-types.ts` explains why that distinction is a typed
@@ -447,17 +442,17 @@ export const en = {
             "The Gemstone accords, worn closer and lighter on skin and hair.",
         },
       },
-      roomSpray: {
-        name: "Room Spray",
+      hairMist: {
+        name: "Hair Mist",
         description:
-          "The same accords, given to a room instead of to skin. Five pumps into the air and it holds at head height for hours, without settling into anything heavy.",
+          "The KHEM accords, made for the hair. Lighter than the perfume, a hair mist moves when you move and leaves the scent where you have been.",
         meta: {
-          title: "Room Spray",
+          title: "Hair Mist",
           description:
-            "KHEM room sprays in the Amber, Opal, Lapis and Turquoise accords. Made for the hour before people arrive.",
-          ogTitle: "Room Spray | KHEM",
+            "KHEM hair mists in the four Signature accords. Worn alone or over their matching eau de parfum.",
+          ogTitle: "Hair Mist | KHEM",
           ogDescription:
-            "The KHEM accords, given to a room instead of to skin.",
+            "The KHEM accords, carried in the hair.",
         },
       },
     },
@@ -995,7 +990,7 @@ export const en = {
     /*
      * What an object *is*, printed wherever a name alone would be ambiguous ,
      * the "Found in" list on `/ingredients` and in the home rail's panel, where
-     * a perfume, a body mist and a room spray can all be called the same thing.
+     * a perfume, a body mist and a hair mist can all be called the same thing.
      *
      * Keyed by `ProductType` for the reason `concentrations` is keyed by
      * `Concentration`: an eighth value added to the enum is a compile error
@@ -1012,6 +1007,7 @@ export const en = {
       ANTIQUE: "Antique",
       DECORATIVE: "Decorative",
       BODY_MIST: "Body Mist",
+      HAIR_MIST: "Hair Mist",
       ROOM_SPRAY: "Room Spray",
     } satisfies Record<ProductType, string>,
     /*
@@ -1147,23 +1143,10 @@ export const en = {
     empty: "New rituals are being prepared. Please return shortly.",
   },
 
-  homeFragrance: {
-    meta: {
-      title: "Home Fragrances",
-      description:
-        "Room sprays and home scents that turn an interior into a temple of olfactory experience.",
-      ogTitle: "Home Fragrances | KHEM",
-      ogDescription:
-        "KHEM Room Sprays create an immediate impression through refined fragrance, turning everyday spaces into beautifully scented surroundings.",
-    },
-    eyebrow: "Scent Your Sanctuary",
-    titleLead: "Home",
-    titleAccent: "Fragrances",
-    description:
-      "Bring the essence of KHEM into your surroundings. Discover fragrances created to transform rooms and rituals into atmospheric expressions of warmth, character, and heritage.",
-    filterLabel: "Filter by type",
-    filterAll: "All",
-    empty: "New home fragrances are being prepared. Please return shortly.",
+  /** `<MerchGrid>`'s filter bar, by format (Body Mist, Hair Mist, …). */
+  merchFilter: {
+    label: "Filter by type",
+    all: "All",
   },
 
   /**
@@ -1178,10 +1161,10 @@ export const en = {
     meta: {
       title: "The Ritual",
       description:
-        "Body care and home fragrance from KHEM , each object presented with the materials it is made from and the story behind it.",
+        "Body care from KHEM , each object presented with the materials it is made from and the story behind it.",
       ogTitle: "The Ritual | KHEM",
       ogDescription:
-        "Three photographs and a short story for every mist and every room spray the house makes.",
+        "Three photographs and a short story for every body mist and hair mist the house makes.",
     },
     /* Only `BODY` and `HOME` reach this page; the other kinds have no entry. */
     eyebrow: {
@@ -1241,7 +1224,7 @@ export const en = {
     closing: {
       eyebrow: "The Full Library",
       heading: "Everything else the house makes",
-      body: "Three fragrance collections, body care, home fragrance, and the sets composed for giving , all in one place.",
+      body: "Three fragrance collections, body care, and the sets composed for giving , all in one place.",
       cta: "Browse the Collection",
     },
     empty: "The next release is being prepared. Please return shortly.",
@@ -2362,7 +2345,7 @@ export const en = {
       title: "Search",
       titleWithQuery: "Search: {query}",
       description:
-        "Search the KHEM library by name, note, or feeling , the Signature, Noir, and Gemstone fragrances alongside body care, home fragrance, and sets.",
+        "Search the KHEM library by name, note, or feeling , the Signature, Noir, and Gemstone fragrances alongside body care and sets.",
       ogTitle: "Search | KHEM Perfumes",
       ogDescription: "Find a fragrance by its name, its notes, or the mood you are after.",
     },

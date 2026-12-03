@@ -266,7 +266,7 @@ export default function IngredientRail({ ingredients }: IngredientRailProps) {
                               aria-hidden="true"
                             />
                             {/* Name *and* type: a perfume, a body mist and a
-                                room spray can share one name, and a bare list
+                                hair mist can share one name, and a bare list
                                 of names made those three the same row. */}
                             <span>
                               <span className="block">{product.name}</span>

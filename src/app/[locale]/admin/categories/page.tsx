@@ -62,7 +62,7 @@ export default async function AdminCategoriesPage({
     <>
       <AdminPageHeader
         title="Categories"
-        description="A category is the shelf a collection stands on — Fragrances, Body Care, Home Fragrances. It decides how the goods beneath it are sold, and it has a page of its own listing everything on it."
+        description="A category is the shelf a collection stands on — Fragrances, Body Care, Gift Sets. It decides how the goods beneath it are sold, and it has a page of its own listing everything on it."
         action={
           <AdminLinkButton
             href={localizePath(activeLocale, "/admin/categories/new")}

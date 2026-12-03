@@ -25,6 +25,14 @@ const options: GroupableProductOption[] = [
     selected: false,
   },
   {
+    slug: "nile-hair",
+    name: "Nile",
+    collectionSlug: "hair-mist",
+    productType: "HAIR_MIST",
+    collectionKind: "BODY",
+    selected: false,
+  },
+  {
     slug: "nile-spray",
     name: "Nile",
     collectionSlug: "room-spray",
@@ -58,8 +66,21 @@ test("groupProductOptions places types and null types in their groups", () => {
     [
       ["perfumes", ["nile-perfume", "legacy"]],
       ["body-mists", ["nile-mist"]],
+      ["hair-mists", ["nile-hair"]],
       ["room-sprays", ["nile-spray"]],
     ],
+  );
+});
+
+test("the retired room-spray group disappears when nothing is left in it", () => {
+  const groups = groupProductOptions(
+    options.filter((option) => option.productType !== "ROOM_SPRAY"),
+    "",
+    false,
+  );
+  assert.deepEqual(
+    groups.map((group) => group.key),
+    ["perfumes", "body-mists", "hair-mists"],
   );
 });
 
@@ -67,7 +88,7 @@ test("groupProductOptions searches names without case sensitivity", () => {
   const groups = groupProductOptions(options, "nIlE", false);
   assert.deepEqual(
     groups.flatMap((group) => group.products.map((product) => product.slug)),
-    ["nile-perfume", "nile-mist", "nile-spray"],
+    ["nile-perfume", "nile-mist", "nile-hair", "nile-spray"],
   );
 });
 

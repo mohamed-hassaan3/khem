@@ -93,7 +93,7 @@ export function toAdminTestimonial(row: unknown): AdminTestimonial | null {
  * column on an embed that was already being made.
  *
  * `productType` rides the same embed for the same reason. A perfume, a body
- * mist and a room spray can share one name, and the list printed all three
+ * mist and a hair mist can share one name, and the list printed all three
  * identically; the column that tells them apart already exists
  * (`0052_product_type_and_volume.sql`), so naming it here is one more column,
  * not a migration.

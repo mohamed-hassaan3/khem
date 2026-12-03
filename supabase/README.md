@@ -149,6 +149,23 @@ as 0072b intended. `npm run db:migrate` is safe to use again.
 
 `0082` was applied directly (above) and is not in the ledger; the next
 `npm run db:migrate` re-runs it harmlessly (it is idempotent) and records it.
+**Done 2026-12-03:** `npm run db:migrate` re-ran `0082` (no rows changed —
+`homeStyle` stayed `EDITORIAL`) and recorded it together with `0083`.
+
+- `0083_hair_mist_type.sql` (the `HAIR_MIST` value of `"ProductType"`) **is
+  applied** (2026-12-03, through `npm run db:migrate`). Additive; harmless to
+  code that does not know the value, because no row carries it until `0084`.
+
+- `0084_hair_mist_range.sql` — Room Spray becomes Hair Mist under Body Care
+  (`prompts/hair-mist-under-body-care.md`). **Apply only after the code that
+  knows `HAIR_MIST` is deployed**: the storefront validates every product's
+  type against `PRODUCT_TYPE_VALUES`, and the old build would reject the
+  re-typed rows. Take a snapshot first:
+  `npx tsx --env-file-if-exists=.env.local scripts/backup-hair-mist-rows.ts <dir outside the repo>`.
+  Rehearsed on 2026-12-03 inside a rolled-back transaction on production —
+  every statement, trigger and the closing assertions passed, and a second run
+  changed nothing. After applying: re-save the Hair Mist collection in admin
+  (revalidation) and run `npm run embed` for the four renamed products.
 
 ## After a migration: reload the schema cache
 

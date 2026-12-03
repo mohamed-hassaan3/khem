@@ -69,12 +69,12 @@ export default function MerchGrid({
     <>
       {showBar ? (
         <nav
-          aria-label={dict.homeFragrance.filterLabel}
+          aria-label={dict.merchFilter.label}
           className="border-b border-ground-border"
         >
           <div className="mx-auto flex max-w-350 gap-5 md:gap-9 overflow-x-auto px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
             <FilterTab
-              label={dict.homeFragrance.filterAll}
+              label={dict.merchFilter.all}
               isActive={active === ALL}
               onSelect={() => setActive(ALL)}
             />

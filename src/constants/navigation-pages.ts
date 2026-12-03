@@ -88,7 +88,11 @@ export type CollectionEntry =
  * `"Ingredient"` → `"IngredientUsage"`; see `src/lib/scent-profiles.ts`.
  */
 /**
- * The two non-fragrance ranges, and the three dictionary keys each one needs.
+ * The non-fragrance range, and the three dictionary keys it needs.
+ *
+ * Home Fragrance left the menu, the footer and the search index when its only
+ * collection, Room Spray, became Hair Mist under Body Care
+ * (`0084_hair_mist_range.sql`). Its category row is disabled, not deleted.
  *
  * Written here rather than in `src/lib/product-types.ts` because these are
  * *navigation* facts — which heading the disclosure prints and which row means
@@ -101,13 +105,8 @@ const RANGES = {
     groupKey: "bodyCare",
     allKey: "bodyCare",
   },
-  HOME: {
-    slug: "home-fragrance",
-    groupKey: "homeFragrance",
-    allKey: "homeFragrance",
-  },
 } as const satisfies Record<
-  "BODY" | "HOME",
+  "BODY",
   { slug: string; groupKey: CollectionGroupKey; allKey: CollectionKey }
 >;
 
@@ -150,7 +149,7 @@ export const collections: ReadonlyArray<CollectionEntry> = [
    * menu would strand it — so it is printed as "All Body Care" beneath its own
    * heading, the way `allProducts` opens the column above.
    */
-  ...(["BODY", "HOME"] as const).map((kind) => {
+  ...(["BODY"] as const).map((kind) => {
     const range = RANGES[kind];
 
     return {

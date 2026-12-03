@@ -682,7 +682,7 @@ function checkProductRules(
         code: "custom",
         path: ["volumeMl"],
         message:
-          "A perfume, body mist or room spray is measured in millilitres — state how many, or change the type.",
+          "A perfume, body mist or hair mist is measured in millilitres — state how many, or change the type.",
       });
     }
   } else {
