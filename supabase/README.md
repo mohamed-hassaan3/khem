@@ -172,6 +172,12 @@ as 0072b intended. `npm run db:migrate` is safe to use again.
   **Admin → Navigation** (`revalidateNavigation()` → the whole `[locale]`
   tree) clears both.
 
+- `0085_scent_profile_hair_mist.sql` — **applied 2026-12-04**. Fixes a
+  regression from 0084: the public read policy on `"ScentProfileProduct"`
+  still listed `ROOM_SPRAY`/`HOME`, so the hair mists' 16 family memberships
+  were invisible to visitors. Policy now mirrors `isScentItem()`. Verified
+  through the publishable key: 16 rows readable.
+
 ## After a migration: reload the schema cache
 
 `npm run db:migrate` changes Postgres. It does **not** tell Supabase's API layer
