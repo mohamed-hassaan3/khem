@@ -39,16 +39,15 @@ import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
  * The stored enum, mirroring `public."ProductType"` after
  * `0052_product_type_and_volume.sql`.
  *
- * Eight values doing one job — naming what an object *is*. The first five are
+ * Seven values doing one job — naming what an object *is*. The first five are
  * what the house sells beside its fragrances, added when the catalogue grew to
  * hold objects that are not measured in millilitres at all. `BODY_MIST` and
  * `HAIR_MIST` additionally name a range and have a page of their own. See
  * {@link PRODUCT_TYPES} for why that list is shorter than this one.
  *
- * `ROOM_SPRAY` is **retired** (`0084_hair_mist_range.sql` turned the four room
- * sprays into hair mists) but stays: Postgres cannot drop an enum value safely,
- * and a row read with an unknown value would fail validation. It is no longer
- * offered for new products — see {@link RETIRED_PRODUCT_TYPES}.
+ * The database enum still holds `ROOM_SPRAY` (Postgres cannot drop an enum
+ * value safely), but since `0084_hair_mist_range.sql` no row carries it and the
+ * application no longer knows it.
  */
 export const PRODUCT_TYPE_VALUES = [
   "PERFUME",
@@ -58,17 +57,10 @@ export const PRODUCT_TYPE_VALUES = [
   "DECORATIVE",
   "BODY_MIST",
   "HAIR_MIST",
-  "ROOM_SPRAY",
 ] as const;
 
 export type ProductType = (typeof PRODUCT_TYPE_VALUES)[number];
 
-/**
- * Values kept for the rows that may still carry them, but not offered when an
- * editor chooses a type. The admin picker shows a retired value only on a
- * product that already has it, so nothing is silently re-typed on save.
- */
-export const RETIRED_PRODUCT_TYPES: readonly ProductType[] = ["ROOM_SPRAY"];
 
 /** Whether a catalog object is allowed in scent usage and scent-profile surfaces. */
 export function isScentItem(input: {
@@ -82,17 +74,14 @@ export function isScentItem(input: {
   if (
     input.productType === "PERFUME" ||
     input.productType === "BODY_MIST" ||
-    input.productType === "HAIR_MIST" ||
-    input.productType === "ROOM_SPRAY"
+    input.productType === "HAIR_MIST"
   ) {
     return true;
   }
 
   return (
     input.productType === null &&
-    (input.collectionKind === "FRAGRANCE" ||
-      input.collectionKind === "BODY" ||
-      input.collectionKind === "HOME")
+    (input.collectionKind === "FRAGRANCE" || input.collectionKind === "BODY")
   );
 }
 
@@ -114,7 +103,6 @@ export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
   DECORATIVE: "Decorative item",
   BODY_MIST: "Body Mist",
   HAIR_MIST: "Hair Mist",
-  ROOM_SPRAY: "Room Spray (retired)",
 };
 
 /** Product type label for the admin ingredient picker, with a safe range fallback. */
@@ -166,7 +154,6 @@ const VOLUME_BEARING_TYPES: readonly ProductType[] = [
   "PERFUME",
   "BODY_MIST",
   "HAIR_MIST",
-  "ROOM_SPRAY",
 ];
 
 /**
@@ -218,7 +205,7 @@ export type ProductTypeSlug = "body-mist" | "hair-mist";
 export interface ProductTypeEntry {
   slug: ProductTypeSlug;
   value: RangeProductType;
-  parentKind: Extract<CollectionKind, "BODY" | "HOME">;
+  parentKind: Extract<CollectionKind, "BODY">;
   /**
    * The **category** this type is sold under — `body-care`.
    *

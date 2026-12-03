@@ -5,8 +5,6 @@ export const SKU_COLLECTION_CODES: Readonly<Record<string, string>> = {
   noir: "NOI",
   "body-mist": "BOD",
   "hair-mist": "HAI",
-  /* Retired with the Room Spray collection (0084); kept so an old SKU still parses. */
-  "room-spray": "HOM",
   "discovery-sets": "DIS",
   "gift-sets": "GFT",
 };

@@ -12,17 +12,16 @@ import { isScentItem } from "../src/lib/product-types";
 test("isScentItem accepts scent product types and legacy fragrance rows", () => {
   assert.equal(isScentItem({ productType: "PERFUME", collectionKind: "FRAGRANCE" }), true);
   assert.equal(isScentItem({ productType: "BODY_MIST", collectionKind: "BODY" }), true);
-  assert.equal(isScentItem({ productType: "ROOM_SPRAY", collectionKind: "HOME" }), true);
+  assert.equal(isScentItem({ productType: "HAIR_MIST", collectionKind: "BODY" }), true);
   assert.equal(isScentItem({ productType: null, collectionKind: "FRAGRANCE" }), true);
   assert.equal(isScentItem({ productType: null, collectionKind: "BODY" }), true);
-  assert.equal(isScentItem({ productType: null, collectionKind: "HOME" }), true);
 });
 
 test("isScentItem rejects boxes, non-scent types and set collection kinds", () => {
   assert.equal(isScentItem({ productType: "BOX", collectionKind: "DISCOVERY" }), false);
   assert.equal(isScentItem({ productType: "GIFT", collectionKind: "GIFT" }), false);
   assert.equal(isScentItem({ productType: "ANTIQUE", collectionKind: "FRAGRANCE" }), false);
-  assert.equal(isScentItem({ productType: "DECORATIVE", collectionKind: "HOME" }), false);
+  assert.equal(isScentItem({ productType: "DECORATIVE", collectionKind: "BODY" }), false);
   assert.equal(isScentItem({ productType: null, collectionKind: "GIFT" }), false);
   assert.equal(isScentItem({ productType: null, collectionKind: "DISCOVERY" }), false);
   assert.equal(isScentItem({ productType: "PERFUME", collectionKind: "DISCOVERY" }), false);
@@ -59,7 +58,7 @@ test("groupProductOptions excludes every ineligible option", () => {
       name: "Antique Bottle",
       collectionSlug: "decorative-objects",
       productType: "ANTIQUE",
-      collectionKind: "HOME",
+      collectionKind: "BODY",
       selected: false,
     },
     {

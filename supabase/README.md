@@ -164,8 +164,19 @@ as 0072b intended. `npm run db:migrate` is safe to use again.
   `npx tsx --env-file-if-exists=.env.local scripts/backup-hair-mist-rows.ts <dir outside the repo>`.
   Rehearsed on 2026-12-03 inside a rolled-back transaction on production —
   every statement, trigger and the closing assertions passed, and a second run
-  changed nothing. After applying: re-save the Hair Mist collection in admin
-  (revalidation) and run `npm run embed` for the four renamed products.
+  changed nothing. **Applied 2026-12-04**, after the deploy; `npm run embed`
+  run (5 products). A migration writes behind the admin's back, so nothing
+  revalidates: pages *and* the fetch cache they were built from keep the old
+  rows until their ISR window ends — a fresh `next build` reuses
+  `.next/cache/fetch-cache` and bakes them in again. One save in
+  **Admin → Navigation** (`revalidateNavigation()` → the whole `[locale]`
+  tree) clears both.
+
+- `0085_scent_profile_hair_mist.sql` — **applied 2026-12-04**. Fixes a
+  regression from 0084: the public read policy on `"ScentProfileProduct"`
+  still listed `ROOM_SPRAY`/`HOME`, so the hair mists' 16 family memberships
+  were invisible to visitors. Policy now mirrors `isScentItem()`. Verified
+  through the publishable key: 16 rows readable.
 
 ## After a migration: reload the schema cache
 

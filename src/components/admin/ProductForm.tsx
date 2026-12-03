@@ -45,7 +45,6 @@ import { generateProductSku } from "@/src/lib/admin/sku";
 import {
   PRODUCT_TYPE_LABELS,
   PRODUCT_TYPE_VALUES,
-  RETIRED_PRODUCT_TYPES,
   typeHasContents,
   typeIsScented,
   typeTakesVolume,
@@ -77,19 +76,6 @@ const PRODUCT_TYPE_OPTIONS = [
   })),
 ] as const;
 
-/**
- * The type options for one product: every live type, plus a retired one only
- * when this product already carries it — so opening and saving an old record
- * never re-types it behind the editor's back, and a new product cannot pick it.
- */
-function productTypeOptionsFor(current: string) {
-  return PRODUCT_TYPE_OPTIONS.filter(
-    (option) =>
-      option.value === "" ||
-      option.value === current ||
-      !RETIRED_PRODUCT_TYPES.some((retired) => retired === option.value),
-  );
-}
 
 const CONCENTRATION_OPTIONS = [
   { value: "", label: "None — this is not a fragrance" },
@@ -580,7 +566,7 @@ export default function ProductForm({
           id="productType"
           label="Type"
           value={productType}
-          options={productTypeOptionsFor(productType)}
+          options={PRODUCT_TYPE_OPTIONS}
           error={fieldErrors.productType}
           hint="What the object is. A Perfume, Body Mist or Hair Mist states a volume; a Gift, Box, Antique or Decorative item does not. Body Mist and Hair Mist are sold from Body Care."
           onChange={setProductType}

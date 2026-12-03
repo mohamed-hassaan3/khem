@@ -204,7 +204,6 @@ const costEgpField = z
 const collectionKindField = z.enum([
   "FRAGRANCE",
   "BODY",
-  "HOME",
   "DISCOVERY",
   "GIFT",
 ]);

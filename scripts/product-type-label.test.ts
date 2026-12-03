@@ -17,9 +17,6 @@ test("admin type labels distinguish same-named product types", () => {
   assert.equal(new Set(labels).size, 3);
 });
 
-test("a retired type still has a label, marked as retired", () => {
-  assert.equal(adminTypeLabel("ROOM_SPRAY", "room-spray"), "Room Spray (retired)");
-});
 
 test("admin type label falls back to the collection slug for a null type", () => {
   assert.equal(adminTypeLabel(null, "body-care"), "body-care");

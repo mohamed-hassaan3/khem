@@ -6,9 +6,8 @@
  * used to promise it would be.
  *
  * Three page shapes, three URL spaces. A fragrance opens on `/perfume/[slug]` —
- * a pyramid, an ingredient list, a scent-ranked rail. Body care and home
- * fragrance open on `/ritual/[slug]` — three photographs, three captions, a
- * story. Discovery and gift sets open on `/set/[slug]` — a boxed composition
+ * a pyramid, an ingredient list, a scent-ranked rail. Body care opens on
+ * `/ritual/[slug]` — three photographs, three captions, a story. Discovery and gift sets open on `/set/[slug]` — a boxed composition
  * and the list of what is in it.
  *
  * No route will render another's goods (see `RITUAL_KINDS` and `SET_KINDS` in
@@ -40,7 +39,6 @@ export function productHref(product: LinkableProduct): string {
     case "FRAGRANCE":
       return `/perfume/${product.slug}`;
     case "BODY":
-    case "HOME":
       return `/ritual/${product.slug}`;
     case "DISCOVERY":
     case "GIFT":
@@ -69,7 +67,6 @@ export function hasDetailPage(product: LinkableProduct): boolean {
   switch (product.collectionKind) {
     case "FRAGRANCE":
     case "BODY":
-    case "HOME":
     case "DISCOVERY":
     case "GIFT":
       return true;

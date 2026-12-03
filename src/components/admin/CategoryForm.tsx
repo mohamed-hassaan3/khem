@@ -45,7 +45,6 @@ const KIND_OPTIONS = [
     label: "Fragrance — each product gets its own detail page",
   },
   { value: "BODY", label: "Body care — sold from the grid, ritual layout" },
-  { value: "HOME", label: "Home fragrances — sold from the grid, ritual layout" },
   { value: "DISCOVERY", label: "Discovery — sample sets, sold from the grid" },
   { value: "GIFT", label: "Gift sets — sold from the grid" },
 ] as const;
