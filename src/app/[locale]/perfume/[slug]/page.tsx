@@ -12,8 +12,15 @@ import ProductIngredients from "@/src/components/ecommerce/ProductIngredients";
 import ProductPurchase from "@/src/components/ecommerce/ProductPurchase";
 import ProductPyramid from "@/src/components/ecommerce/ProductPyramid";
 import ProductScentProfile from "@/src/components/ecommerce/ProductScentProfile";
-import ProductStory from "@/src/components/ecommerce/ProductStory";
 import RelatedProducts from "@/src/components/ecommerce/RelatedProducts";
+import ChapterBar, { type Chapter } from "@/src/components/product/ChapterBar";
+import OilsJourney from "@/src/components/product/OilsJourney";
+import ProductFilm from "@/src/components/product/ProductFilm";
+import ProductMaterials from "@/src/components/product/ProductMaterials";
+import ProductRitual, { type RitualItem } from "@/src/components/product/ProductRitual";
+import ProductStoryBand from "@/src/components/product/ProductStoryBand";
+import { productHref } from "@/src/lib/routes";
+import { getOilsStory, getProductStory, getRitualCompanions } from "@/src/services/product-story";
 import { LOCALES, isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { interpolate } from "@/src/lib/i18n/interpolate";
@@ -108,7 +115,7 @@ export default async function PerfumePage({
   const product = await getProductBySlug(activeLocale, slug);
   if (!product) notFound();
 
-  const [dict, collection, related, ingredients, productProfileSlugs, rating] =
+  const [dict, collection, related, ingredients, productProfileSlugs, rating, story, companions, oils] =
     await Promise.all([
       getDictionary(activeLocale),
       getCollectionBySlug(activeLocale, product.collectionSlug),
@@ -117,7 +124,83 @@ export default async function PerfumePage({
       getProductScentProfileSlugs(product.slug),
       // Memoised: `<ProductComments>` reads the same summary in this request.
       getProductRatingSummary(product.slug),
+      // The story chapters (prompts/pdp-materials-story.md, Stage B).
+      getProductStory(product.slug, activeLocale, product.name),
+      getRitualCompanions(product.name, activeLocale),
+      getOilsStory(activeLocale),
     ]);
+
+  /*
+   * Below the purchase block the page is a sequence of chapters, each present
+   * only when it has something to show: a perfume with no film has no film
+   * chapter, and the bar above them lists exactly what follows.
+   */
+  const notesForTier = {
+    TOP: product.topNotes,
+    HEART: product.heartNotes,
+    BASE: product.baseNotes,
+  } as const;
+  const notesByTier = Object.fromEntries(
+    story.materials.map((material) => [
+      material.tier,
+      // The featured material leaves the list, matched both ways: "Black Oud"
+      // contains "Oud", and "Amber" is contained in "Ambergris".
+      notesForTier[material.tier].filter((note) => {
+        const n = note.toLowerCase();
+        const m = material.ingredient.name.toLowerCase();
+        return !n.includes(m) && !m.includes(n);
+      }),
+    ]),
+  ) as Record<"TOP" | "HEART" | "BASE", string[]>;
+
+  const primary = [...product.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
+  const ritualItems: RitualItem[] = [];
+  if ((companions.bodyMist || companions.hairMist) && primary) {
+    ritualItems.push({
+      role: "wear",
+      id: product.id,
+      name: product.name,
+      kind: product.concentration
+        ? dict.product.concentrations[product.concentration]
+        : dict.product.productTypes.PERFUME,
+      href: `/perfume/${product.slug}`,
+      imageUrl: primary.url,
+      imageAlt: primary.alt,
+      priceInCents: product.priceInCents,
+      promotion: product.promotion,
+      volumeMl: product.volumeMl,
+      inventory: product.inventory,
+    });
+    for (const [role, card] of [
+      ["layer", companions.bodyMist],
+      ["carry", companions.hairMist],
+    ] as const) {
+      if (!card) continue;
+      ritualItems.push({
+        role,
+        id: card.id,
+        name: card.name,
+        kind: card.productType ? dict.product.productTypes[card.productType] : (card.format ?? ""),
+        href: productHref({ slug: card.slug, collectionKind: card.collectionKind }),
+        imageUrl: card.primaryImage.url,
+        imageAlt: card.primaryImage.alt,
+        priceInCents: card.priceInCents,
+        promotion: card.promotion,
+        volumeMl: card.volumeMl,
+        inventory: card.inventory,
+      });
+    }
+  }
+
+  const copy = dict.productStory;
+  const chapters: Chapter[] = [
+    { id: "pdp-story", label: copy.chapters.story },
+    ...(story.materials.length > 0 ? [{ id: "pdp-materials", label: copy.chapters.materials }] : []),
+    ...(story.filmUrl ? [{ id: "pdp-film", label: copy.chapters.film }] : []),
+    ...(ritualItems.length > 1 ? [{ id: "pdp-ritual", label: copy.chapters.ritual }] : []),
+    { id: "pdp-reviews", label: copy.chapters.reviews },
+    ...(oils ? [{ id: "pdp-oils", label: copy.chapters.oils }] : []),
+  ];
 
   const gallery = [...product.images].sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -196,6 +279,7 @@ export default async function PerfumePage({
             collectionName={collection?.name ?? "KHEM"}
             locale={activeLocale}
             rating={rating}
+            bottleCutout={story.bottleCutout}
           />
 
           <div className="flex flex-col gap-3">
@@ -209,17 +293,7 @@ export default async function PerfumePage({
           </div>
 
           <div className="-mx-4 px-4 sm:mx-0 sm:px-0">
-            {product.story ? (
-              <ProductAccordion title={dict.product.storyHeading} defaultOpen>
-                <ProductStory
-                  story={product.story}
-                  heading={dict.product.storyHeading}
-                  showHeading={false}
-                />
-              </ProductAccordion>
-            ) : null}
-
-            {ingredients.length > 0 ? (
+            {ingredients.length > 0 && story.materials.length === 0 ? (
               <ProductAccordion
                 title={
                   ingredients.length === 1
@@ -244,7 +318,24 @@ export default async function PerfumePage({
         </div>
       </section>
 
-      <ProductComments slug={product.slug} locale={activeLocale} />
+      <ChapterBar chapters={chapters} label={copy.chapters.label} />
+      <ProductStoryBand
+        id="pdp-story"
+        eyebrow={copy.storyEyebrow}
+        description={product.description}
+        story={product.story}
+      />
+      {story.materials.length > 0 ? (
+        <ProductMaterials id="pdp-materials" materials={story.materials} notesByTier={notesByTier} />
+      ) : null}
+      {story.filmUrl ? (
+        <ProductFilm id="pdp-film" url={story.filmUrl} title={interpolate(copy.filmTitle, { name: product.name })} />
+      ) : null}
+      {ritualItems.length > 1 ? <ProductRitual id="pdp-ritual" items={ritualItems} /> : null}
+      <div id="pdp-reviews" className="scroll-mt-[calc(var(--chrome-h,3.5rem)+3.25rem)]">
+        <ProductComments slug={product.slug} locale={activeLocale} />
+      </div>
+      {oils ? <OilsJourney id="pdp-oils" story={oils} sealText={copy.seal} /> : null}
 
       <RelatedProducts products={related} locale={activeLocale} />
     </div>

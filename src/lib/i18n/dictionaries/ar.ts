@@ -968,6 +968,48 @@ export const ar: Dictionary = {
     },
   },
 
+  productStory: {
+    chapters: {
+      label: "في هذه الصفحة",
+      story: "الحكاية",
+      materials: "المواد",
+      film: "الفيلم",
+      ritual: "الطقس",
+      reviews: "الآراء",
+      oils: "الزيوت",
+    },
+    storyEyebrow: "الحكاية",
+    materialsEyebrow: "المواد · من الدقيقة الأولى إلى الأثر الأخير",
+    materialsTitle: "ثلاث مواد، ثلاث مراحل",
+    tiers: {
+      TOP: "النفحة العليا",
+      HEART: "نفحة القلب",
+      BASE: "نفحة القاعدة",
+    },
+    tierShort: { TOP: "العليا", HEART: "القلب", BASE: "القاعدة" },
+    stage: "المرحلة",
+    alongside: "إلى جانبها",
+    origin: "المنشأ",
+    filmEyebrow: "الفيلم",
+    filmTitle: "{name} في حركة",
+    play: "تشغيل الفيلم",
+    pause: "إيقاف الفيلم",
+    ritualEyebrow: "الطقس",
+    ritualTitle: "ارتده · ضعه طبقات · احمله معك",
+    ritualIntro: "الأكورد نفسه بثلاث صيغ. كل منها يُرتدى وحده، ومعًا يدوم أطول ويمتدّ أبعد.",
+    verbs: { wear: "ارتده", layer: "طبقة فوق طبقة", carry: "احمله معك" },
+    when: {
+      wear: "على نقاط النبض، التركيبة كاملة.",
+      layer: "بعد الاستحمام على بشرة دافئة، ليستقرّ الأكورد أولًا.",
+      carry: "على شعر ممشّط. يتحرّك العطر حين تتحرّك.",
+    },
+    addOne: "أضف {name} إلى الحقيبة",
+    addAll: "أضف الثلاثة",
+    addedAll: "أُضيفت إلى حقيبتك",
+    reviewsEmpty: "كن أول من يكتب رأيه",
+    seal: "زيوت طبيعية · غراس · كِيم ·",
+  },
+
   set: {
     meta: {
       title: "المجموعات",
