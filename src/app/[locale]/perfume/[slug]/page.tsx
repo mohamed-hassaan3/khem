@@ -332,7 +332,11 @@ export default async function PerfumePage({
         <ProductFilm id="pdp-film" url={story.filmUrl} title={interpolate(copy.filmTitle, { name: product.name })} />
       ) : null}
       {ritualItems.length > 1 ? <ProductRitual id="pdp-ritual" items={ritualItems} /> : null}
-      <div id="pdp-reviews" className="scroll-mt-[calc(var(--chrome-h,3.5rem)+3.25rem)]">
+      {/*
+        * The reviews section pads only its top; the dark oils chapter follows
+        * directly now, so the space under the last review is given here.
+        */}
+      <div id="pdp-reviews" className="scroll-mt-[calc(var(--chrome-h,3.5rem)+3.25rem)] pb-16 lg:pb-24">
         <ProductComments slug={product.slug} locale={activeLocale} />
       </div>
       {oils ? <OilsJourney id="pdp-oils" story={oils} sealText={copy.seal} /> : null}

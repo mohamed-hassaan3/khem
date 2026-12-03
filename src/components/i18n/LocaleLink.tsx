@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
 
 import { localizePath, stripLocale } from "@/src/lib/i18n/config";
+import { NAVIGATION_START_EVENT } from "@/src/lib/navigation-events";
 import { useLocale } from "@/src/providers/i18n-provider";
 
 type LocaleLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
@@ -45,7 +46,7 @@ function pathOf(href: string): string {
  * fading the whole region for it would read as a reload.
  * prompts/motion-and-first-impression-stage-8.md.
  */
-export default function LocaleLink({ href, transitionTypes, ...props }: LocaleLinkProps) {
+export default function LocaleLink({ href, transitionTypes, onNavigate, ...props }: LocaleLinkProps) {
   const locale = useLocale();
   const pathname = usePathname();
   const external = isExternal(href);
@@ -58,6 +59,11 @@ export default function LocaleLink({ href, transitionTypes, ...props }: LocaleLi
     <Link
       href={resolved}
       transitionTypes={transitionTypes ?? (samePage ? undefined : PAGE_TRANSITION)}
+      onNavigate={(event) => {
+        onNavigate?.(event);
+        // Only a navigation to another page waits on anything worth a loader.
+        if (!samePage) window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
+      }}
       {...props}
     />
   );

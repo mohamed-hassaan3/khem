@@ -107,7 +107,7 @@ export default function StickyPurchaseBar({
             alt={bottleCutout.alt}
             loading="lazy"
             decoding="async"
-            className={`pointer-events-none absolute bottom-1 start-4 h-[6.75rem] w-auto object-contain drop-shadow-[0_14px_16px_rgba(13,13,13,0.28)] transition-[transform,opacity] delay-150 duration-700 ease-luxury-bezier sm:start-7 sm:h-[7.5rem] ${
+            className={`pointer-events-none absolute bottom-1 start-4 h-[6.75rem] w-auto max-w-[3.5rem] object-contain object-bottom sm:max-w-[4.25rem] drop-shadow-[0_14px_16px_rgba(13,13,13,0.28)] transition-[transform,opacity] delay-150 duration-700 ease-luxury-bezier sm:start-7 sm:h-[7.5rem] ${
               isVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
             }`}
           />
