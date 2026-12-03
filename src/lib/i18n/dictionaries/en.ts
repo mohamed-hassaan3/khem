@@ -148,9 +148,9 @@ export const en = {
         label: "All Home Fragrances",
         desc: "Scent your sanctuary",
       },
-      roomSpray: {
-        label: "Room Spray",
-        desc: "The accords, given to a room",
+      hairMist: {
+        label: "Hair Mist",
+        desc: "The accords, carried in the hair",
       },
     },
     /*
@@ -426,7 +426,7 @@ export const en = {
      * rewrite a profile's story without a deploy.
      */
     /*
-     * The product-type pages , `/collections/body-mist`, `/collections/room-spray`.
+     * The product-type pages , `/collections/body-mist`, `/collections/hair-mist`.
      *
      * A type is what the object *is*, where the range above is where it is
      * sold; `src/lib/product-types.ts` explains why that distinction is a typed
@@ -447,17 +447,17 @@ export const en = {
             "The Gemstone accords, worn closer and lighter on skin and hair.",
         },
       },
-      roomSpray: {
-        name: "Room Spray",
+      hairMist: {
+        name: "Hair Mist",
         description:
-          "The same accords, given to a room instead of to skin. Five pumps into the air and it holds at head height for hours, without settling into anything heavy.",
+          "The KHEM accords, made for the hair. Lighter than the perfume, a hair mist moves when you move and leaves the scent where you have been.",
         meta: {
-          title: "Room Spray",
+          title: "Hair Mist",
           description:
-            "KHEM room sprays in the Amber, Opal, Lapis and Turquoise accords. Made for the hour before people arrive.",
-          ogTitle: "Room Spray | KHEM",
+            "KHEM hair mists in the four Signature accords. Worn alone or over their matching eau de parfum.",
+          ogTitle: "Hair Mist | KHEM",
           ogDescription:
-            "The KHEM accords, given to a room instead of to skin.",
+            "The KHEM accords, carried in the hair.",
         },
       },
     },
@@ -995,7 +995,7 @@ export const en = {
     /*
      * What an object *is*, printed wherever a name alone would be ambiguous ,
      * the "Found in" list on `/ingredients` and in the home rail's panel, where
-     * a perfume, a body mist and a room spray can all be called the same thing.
+     * a perfume, a body mist and a hair mist can all be called the same thing.
      *
      * Keyed by `ProductType` for the reason `concentrations` is keyed by
      * `Concentration`: an eighth value added to the enum is a compile error
@@ -1012,6 +1012,7 @@ export const en = {
       ANTIQUE: "Antique",
       DECORATIVE: "Decorative",
       BODY_MIST: "Body Mist",
+      HAIR_MIST: "Hair Mist",
       ROOM_SPRAY: "Room Spray",
     } satisfies Record<ProductType, string>,
     /*
@@ -1178,10 +1179,10 @@ export const en = {
     meta: {
       title: "The Ritual",
       description:
-        "Body care and home fragrance from KHEM , each object presented with the materials it is made from and the story behind it.",
+        "Body care from KHEM , each object presented with the materials it is made from and the story behind it.",
       ogTitle: "The Ritual | KHEM",
       ogDescription:
-        "Three photographs and a short story for every mist and every room spray the house makes.",
+        "Three photographs and a short story for every body mist and hair mist the house makes.",
     },
     /* Only `BODY` and `HOME` reach this page; the other kinds have no entry. */
     eyebrow: {

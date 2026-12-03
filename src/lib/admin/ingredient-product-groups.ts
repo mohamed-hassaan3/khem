@@ -13,6 +13,7 @@ export interface GroupableProductOption {
 export type IngredientProductGroupKey =
   | "perfumes"
   | "body-mists"
+  | "hair-mists"
   | "room-sprays";
 
 export interface IngredientProductGroup {
@@ -36,18 +37,23 @@ const GROUP_DEFINITIONS: ReadonlyArray<{
 }> = [
   { key: "perfumes", label: "Perfumes", productType: "PERFUME" },
   { key: "body-mists", label: "Body Mists", productType: "BODY_MIST" },
-  { key: "room-sprays", label: "Room Sprays", productType: "ROOM_SPRAY" },
+  { key: "hair-mists", label: "Hair Mists", productType: "HAIR_MIST" },
+  { key: "room-sprays", label: "Room Sprays (retired)", productType: "ROOM_SPRAY" },
 ];
 
 function groupKeyFor(option: Pick<GroupableProductOption, "productType" | "collectionKind">): IngredientProductGroupKey {
   const { productType, collectionKind } = option;
   if (productType === "PERFUME") return "perfumes";
   if (productType === "BODY_MIST") return "body-mists";
+  if (productType === "HAIR_MIST") return "hair-mists";
   if (productType === "ROOM_SPRAY") return "room-sprays";
   if (collectionKind === "BODY") return "body-mists";
   if (collectionKind === "HOME") return "room-sprays";
   return "perfumes";
 }
+
+/** Groups that exist only for rows a migration may have left behind; hidden when empty. */
+const RETIRED_GROUPS: ReadonlySet<IngredientProductGroupKey> = new Set(["room-sprays"]);
 
 /** Search and selected-only views; counts always describe the complete options. */
 export function groupProductOptions(
@@ -64,12 +70,15 @@ export function groupProductOptions(
     }),
   );
 
-  return GROUP_DEFINITIONS.map((definition) => {
+  return GROUP_DEFINITIONS.flatMap((definition) => {
     const completeGroup = eligibleOptions.filter(
       (option) => groupKeyFor(option) === definition.key,
     );
+    if (completeGroup.length === 0 && RETIRED_GROUPS.has(definition.key)) {
+      return [];
+    }
 
-    return {
+    return [{
       key: definition.key,
       label: definition.label,
       selectedCount: completeGroup.filter((option) => option.selected).length,
@@ -80,7 +89,7 @@ export function groupProductOptions(
           option.name.toLocaleLowerCase().includes(normalizedQuery);
         return matchesQuery && (!selectedOnly || option.selected);
       }),
-    };
+    }];
   });
 }
 

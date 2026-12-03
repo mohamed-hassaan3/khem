@@ -363,7 +363,7 @@ export default function IngredientExplorer({
                                       aria-hidden="true"
                                     />
                                     {/* Name *and* type: the house sells a
-                                        perfume, a body mist and a room spray
+                                        perfume, a body mist and a hair mist
                                         under one name, and a bare list of
                                         names made those three the same row. */}
                                     <span>

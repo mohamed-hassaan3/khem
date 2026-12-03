@@ -221,7 +221,7 @@ export function joinTokens(
  *
  * A fragrance states its concentration, in *translated* dictionary copy. Body
  * care, home fragrance, and discovery sets have no concentration, so they carry
- * a stored `format` string ("Room Spray", "6 × 3 ML Vials") instead — English
+ * a stored `format` string ("Hair Mist", "6 × 3 ML Vials") instead — English
  * in both trees, like every other catalog record.
  *
  * One function so the two never drift apart across the card, the cart line, and

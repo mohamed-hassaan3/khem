@@ -267,7 +267,7 @@ export function postgresFailure(
           message: "Some fields need attention.",
           fieldErrors: {
             productType:
-              "A Body Mist is sold from Body Care and a Room Spray from Home Fragrance. Change the type or the collection.",
+              "A Body Mist or Hair Mist is sold from Body Care. Change the type or the collection.",
           },
         };
       }

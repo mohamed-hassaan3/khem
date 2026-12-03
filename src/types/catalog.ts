@@ -202,13 +202,13 @@ export interface Product {
   /** Editorial background story — the `story` column. */
   story: string | null;
   /**
-   * `null` for anything that is not a fragrance: a room spray has no *eau de
+   * `null` for anything that is not a fragrance: a hair mist has no *eau de
    * parfum* concentration. Those products carry {@link Product.format} instead,
    * and every display site prints one or the other.
    */
   concentration: Concentration | null;
   /**
-   * Human format line for non-fragrances — "Room Spray", "6 × 3 ML Vials".
+   * Human format line for non-fragrances — "Hair Mist", "6 × 3 ML Vials".
    *
    * `null` for fragrances, whose format line is the *translated*
    * `dict.product.concentrations[…]` copy rather than a stored English string.

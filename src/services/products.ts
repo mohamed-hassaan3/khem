@@ -114,7 +114,7 @@ const DETAIL_PAGE_KINDS: readonly CollectionKind[] = [
  * detail page these should move together — but they answer different questions,
  * and collapsing them would hide the day one needs to change without the other.
  *
- * A body mist's neighbours are its own room-spray twin, the other mists, and
+ * A body mist's neighbours are its own hair-mist twin, the other mists, and
  * the eau de parfum it was drawn from. `related_products()` breaks ties toward
  * the same kind first, so the rail opens on the shelf the visitor is standing
  * at before it reaches across to the perfumes.

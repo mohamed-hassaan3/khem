@@ -11,7 +11,7 @@
  * Two rules the storefront depends on and this form has to make legible:
  *
  * - **Concentration or format, never neither.** A fragrance has a strength; a
- *   room spray has a format line. The database enforces it
+ *   hair mist has a format line. The database enforces it
  *   (`product_strength_or_format`); the hint under the field says which one to
  *   fill in for what.
  * - **Notes are ordered.** The card grids render `topNotes[1]`, so the list
@@ -45,6 +45,7 @@ import { generateProductSku } from "@/src/lib/admin/sku";
 import {
   PRODUCT_TYPE_LABELS,
   PRODUCT_TYPE_VALUES,
+  RETIRED_PRODUCT_TYPES,
   typeHasContents,
   typeIsScented,
   typeTakesVolume,
@@ -75,6 +76,20 @@ const PRODUCT_TYPE_OPTIONS = [
     label: PRODUCT_TYPE_LABELS[value],
   })),
 ] as const;
+
+/**
+ * The type options for one product: every live type, plus a retired one only
+ * when this product already carries it — so opening and saving an old record
+ * never re-types it behind the editor's back, and a new product cannot pick it.
+ */
+function productTypeOptionsFor(current: string) {
+  return PRODUCT_TYPE_OPTIONS.filter(
+    (option) =>
+      option.value === "" ||
+      option.value === current ||
+      !RETIRED_PRODUCT_TYPES.some((retired) => retired === option.value),
+  );
+}
 
 const CONCENTRATION_OPTIONS = [
   { value: "", label: "None — this is not a fragrance" },
@@ -565,9 +580,9 @@ export default function ProductForm({
           id="productType"
           label="Type"
           value={productType}
-          options={PRODUCT_TYPE_OPTIONS}
+          options={productTypeOptionsFor(productType)}
           error={fieldErrors.productType}
-          hint="What the object is. A Perfume, Body Mist or Room Spray states a volume; a Gift, Box, Antique or Decorative item does not. Body Mist and Room Spray also decide which range page lists it."
+          hint="What the object is. A Perfume, Body Mist or Hair Mist states a volume; a Gift, Box, Antique or Decorative item does not. Body Mist and Hair Mist are sold from Body Care."
           onChange={setProductType}
         />
 
@@ -614,7 +629,7 @@ export default function ProductForm({
             error={fieldErrors.format}
             hint={
               isScented
-                ? 'For non-fragrances: "Room Spray", "6 × 3 ML Vials".'
+                ? 'For non-fragrances: "Hair Mist", "6 × 3 ML Vials".'
                 : 'Required for this type — it stands where a fragrance states its concentration: "Alabaster Sphinx", "Gift Box — 3 Vials".'
             }
             onChange={setFormat}

@@ -45,7 +45,7 @@ export interface IngredientUsage {
   /**
    * What the object *is* — `"Product"."productType"`.
    *
-   * The house sells a perfume, a body mist and a room spray under one name, and
+   * The house sells a perfume, a body mist and a hair mist under one name, and
    * the "Found in" list printed the three as three identical lines. This is the
    * column that tells them apart; `0052_product_type_and_volume.sql` says so in
    * its header, which is why nothing new had to be stored to answer it.
