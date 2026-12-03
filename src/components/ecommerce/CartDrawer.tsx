@@ -23,6 +23,7 @@ import { useFormatPrice } from "@/src/providers/currency-provider";
 import { useDeliveryTerms } from "@/src/providers/delivery-provider";
 import { useDictionary, useLocale } from "@/src/providers/i18n-provider";
 import type { ProductCardData } from "@/src/types/catalog";
+import { lockPageScroll } from "@/src/lib/scroll-lock";
 
 /**
  * The shopping bag as a panel — a modal dialog that slides in from the logical
@@ -155,12 +156,8 @@ export default function CartDrawer() {
   useEffect(() => {
     if (!isOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    // <html> and <body> both — see `lockPageScroll`.
+    return lockPageScroll();
   }, [isOpen]);
 
   const onKeyDown = useCallback(

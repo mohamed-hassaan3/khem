@@ -17,6 +17,7 @@ import { interpolate } from "@/src/lib/i18n/interpolate";
 import { ltrIsland } from "@/src/lib/i18n/rtl";
 import { useDictionary, useDir } from "@/src/providers/i18n-provider";
 import type { ProductCommentImage } from "@/src/types/comments";
+import { lockPageScroll } from "@/src/lib/scroll-lock";
 
 /**
  * A visitor's photographs, and the way into them.
@@ -162,12 +163,8 @@ export default function CommentLightbox({
   useEffect(() => {
     if (!isOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    // <html> and <body> both — see `lockPageScroll`.
+    return lockPageScroll();
   }, [isOpen]);
 
   const goTo = useCallback(

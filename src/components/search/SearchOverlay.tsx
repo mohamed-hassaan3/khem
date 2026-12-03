@@ -42,6 +42,7 @@ import type {
   ProductSuggestion,
   SearchSuggestionsPayload,
 } from "@/src/types/search";
+import { lockPageScroll } from "@/src/lib/scroll-lock";
 
 /**
  * The search panel — a modal dialog that slides in from the logical end edge.
@@ -198,12 +199,8 @@ export default function SearchOverlay({
   useEffect(() => {
     if (!open) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    // <html> and <body> both — see `lockPageScroll`.
+    return lockPageScroll();
   }, [open]);
 
   /*

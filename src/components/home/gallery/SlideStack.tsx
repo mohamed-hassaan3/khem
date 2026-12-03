@@ -37,7 +37,10 @@ import {
  *
  * Left alone, so the browser handles them as always: horizontal swipes,
  * anything inside a form field, a dialog or a menu, Tab focus,
- * find-in-page and links, and the footer below the last section.
+ * find-in-page and links, and the footer below the last section. And — the
+ * bug this rule fixes — every gesture while an overlay has locked the page,
+ * and every gesture inside something that scrolls by itself (the phone menu
+ * drawer's list), until that reaches its own end.
  *
  * Off — a plain scrolling page — for visitors who ask their device for less
  * motion, and before hydration, so the first paint is never the stacked
@@ -66,6 +69,39 @@ function isExempt(target: EventTarget | null): boolean {
       'input, textarea, select, [contenteditable="true"], [role="dialog"], [aria-modal="true"], [role="menu"], [data-stack-exempt]',
     ) !== null
   );
+}
+
+/**
+ * Whether an open overlay has locked the page — the menu drawer, search, the
+ * bag, a popup. They all lock it the same way, with `overflow: hidden` on
+ * `<html>` or `<body>`, and while it is locked every gesture belongs to the
+ * overlay. (`scrollTo` still moves a locked page, so without this check a
+ * swipe in the menu slid the page behind it and the menu itself froze.)
+ */
+function pageLocked(): boolean {
+  return [document.documentElement, document.body].some((element) => {
+    const inline = element.style.overflow || element.style.overflowY;
+    return inline === "hidden" || getComputedStyle(element).overflowY === "hidden";
+  });
+}
+
+/**
+ * Whether something between the gesture's target and the page scrolls by
+ * itself in that direction — a long list inside a section, say. It keeps the
+ * gesture until it reaches its own end.
+ */
+function scrollsItself(target: Element, boundary: Element, direction: 1 | -1): boolean {
+  for (let node: Element | null = target; node && node !== boundary; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (overflowY !== "auto" && overflowY !== "scroll") continue;
+    if (node.scrollHeight <= node.clientHeight + 1) continue;
+    const atEnd =
+      direction === 1
+        ? node.scrollTop + node.clientHeight >= node.scrollHeight - 1
+        : node.scrollTop <= 0;
+    if (!atEnd) return true;
+  }
+  return false;
 }
 
 /** "3" → "03". Western digits in both languages, like the craft numbers. */
@@ -201,6 +237,22 @@ export default function SlideStack({
 
     const last = () => starts.current[starts.current.length - 1] ?? 0;
 
+    /*
+     * Whether a gesture is the stack's to take at all.
+     *
+     * Not while an overlay has locked the page (the menu drawer, search, the
+     * bag), not inside a form field or a dialog, and not inside anything that
+     * scrolls by itself in that direction (the drawer's list, a long menu) —
+     * that is what lets the menu scroll. Everything else is the page's, the
+     * header bar included: a cursor resting on the header still moves a
+     * section, as it would scroll an ordinary page.
+     */
+    const claims = (target: EventTarget | null, direction: 1 | -1): boolean => {
+      if (pageLocked() || isExempt(target)) return false;
+      if (!(target instanceof Element)) return true;
+      return !scrollsItself(target, document.documentElement, direction);
+    };
+
     /** Whether the stack, not the browser, should handle a move this way. */
     const owns = (direction: 1 | -1) => {
       const y = window.scrollY;
@@ -208,6 +260,7 @@ export default function SlideStack({
     };
 
     const go = (target: number) => {
+      if (pageLocked()) return;
       const from = window.scrollY;
       if (Math.abs(target - from) < 2) return;
       cancelAnimationFrame(frame);
@@ -244,10 +297,10 @@ export default function SlideStack({
     };
 
     const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || isExempt(event.target)) return;
+      if (event.ctrlKey) return;
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const direction = event.deltaY > 0 ? 1 : -1;
-      if (event.deltaY === 0 || !owns(direction)) return;
+      if (event.deltaY === 0 || !owns(direction) || !claims(event.target, direction)) return;
 
       event.preventDefault();
       const now = performance.now();
@@ -259,13 +312,16 @@ export default function SlideStack({
       travel(direction);
     };
 
+    let touchTarget: EventTarget | null = null;
+
     const onTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1 || isExempt(event.target)) {
+      if (event.touches.length !== 1 || pageLocked() || isExempt(event.target)) {
         touchStart = null;
         return;
       }
       const touch = event.touches[0];
       touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+      touchTarget = event.target;
     };
 
     const onTouchMove = (event: TouchEvent) => {
@@ -280,7 +336,11 @@ export default function SlideStack({
         return;
       }
       const direction = dy < 0 ? 1 : -1;
-      if (!owns(direction)) return;
+      if (!owns(direction) || !claims(touchTarget, direction)) {
+        // Not ours — let the menu, drawer or list under the finger scroll.
+        touchStart = null;
+        return;
+      }
       event.preventDefault();
       if (travelling || Math.abs(dy) < SWIPE_PX) return;
       touchStart = null;
@@ -288,14 +348,15 @@ export default function SlideStack({
     };
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || isExempt(event.target)) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       const down = ["ArrowDown", "PageDown"].includes(event.key) || (event.key === " " && !event.shiftKey);
       const up = ["ArrowUp", "PageUp"].includes(event.key) || (event.key === " " && event.shiftKey);
       if (!down && !up) return;
       // A focused button or link keeps Space for itself.
       if (event.key === " " && event.target instanceof Element && event.target.closest("a, button")) return;
       const direction = down ? 1 : -1;
-      if (!owns(direction)) return;
+      // Focus in the header, a menu or an overlay keeps its keys.
+      if (!owns(direction) || !claims(event.target, direction)) return;
       event.preventDefault();
       if (!travelling) travel(direction);
     };

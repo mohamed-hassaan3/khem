@@ -30,6 +30,7 @@ import { useCurrency } from "@/src/providers/currency-provider";
 import { useDictionary, useLocale } from "@/src/providers/i18n-provider";
 import type { SignupBenefit } from "@/src/types/benefits";
 import type { MarketingSettings } from "@/src/types/marketing";
+import { lockPageScroll } from "@/src/lib/scroll-lock";
 
 /**
  * The subscribe-and-earn offer, as a modal.
@@ -210,8 +211,8 @@ export default function OfferPopup({
   useEffect(() => {
     if (!isOpen) return;
 
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
+    // <html> and <body> both — see `lockPageScroll`.
+    const unlockPage = lockPageScroll();
 
     panelRef.current?.focus();
 
@@ -247,7 +248,7 @@ export default function OfferPopup({
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = overflow;
+      unlockPage();
       returnFocusRef.current?.focus();
     };
   }, [isOpen, close]);
