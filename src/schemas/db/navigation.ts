@@ -306,7 +306,7 @@ export function resolveNavigation(
        * the row — and beneath it come the entries an editor placed by hand,
        * then every remaining collection assigned to that category. Create
        * "Body Cream" under Body Care and it is in the menu on the next render;
-       * create "Candles" under Home Fragrances and the same.
+       * create "Body Cream" under Body Care and the same.
        *
        * Every child row is claimed, visible or not, so hiding one entry does
        * not hand its collection back to the automatic pass.

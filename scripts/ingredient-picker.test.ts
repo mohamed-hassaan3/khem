@@ -30,14 +30,6 @@ const options: GroupableProductOption[] = [
     collectionSlug: "hair-mist",
     productType: "HAIR_MIST",
     collectionKind: "BODY",
-    selected: false,
-  },
-  {
-    slug: "nile-spray",
-    name: "Nile",
-    collectionSlug: "room-spray",
-    productType: "ROOM_SPRAY",
-    collectionKind: "HOME",
     selected: true,
   },
   {
@@ -67,20 +59,7 @@ test("groupProductOptions places types and null types in their groups", () => {
       ["perfumes", ["nile-perfume", "legacy"]],
       ["body-mists", ["nile-mist"]],
       ["hair-mists", ["nile-hair"]],
-      ["room-sprays", ["nile-spray"]],
     ],
-  );
-});
-
-test("the retired room-spray group disappears when nothing is left in it", () => {
-  const groups = groupProductOptions(
-    options.filter((option) => option.productType !== "ROOM_SPRAY"),
-    "",
-    false,
-  );
-  assert.deepEqual(
-    groups.map((group) => group.key),
-    ["perfumes", "body-mists", "hair-mists"],
   );
 });
 
@@ -88,7 +67,7 @@ test("groupProductOptions searches names without case sensitivity", () => {
   const groups = groupProductOptions(options, "nIlE", false);
   assert.deepEqual(
     groups.flatMap((group) => group.products.map((product) => product.slug)),
-    ["nile-perfume", "nile-mist", "nile-hair", "nile-spray"],
+    ["nile-perfume", "nile-mist", "nile-hair"],
   );
 });
 
@@ -98,7 +77,7 @@ test("selected-only filters visible products but preserves selection and counts"
 
   assert.deepEqual(
     selectedOnly.flatMap((group) => group.products.map((product) => product.slug)),
-    ["nile-perfume", "nile-spray"],
+    ["nile-perfume", "nile-hair"],
   );
   assert.deepEqual(
     selectedOnly.map(({ key, selectedCount, total }) => [key, selectedCount, total]),
@@ -106,7 +85,7 @@ test("selected-only filters visible products but preserves selection and counts"
   );
   assert.deepEqual(
     options.filter((product) => product.selected).map((product) => product.slug),
-    ["nile-perfume", "nile-spray"],
+    ["nile-perfume", "nile-hair"],
   );
 });
 

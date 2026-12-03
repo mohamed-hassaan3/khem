@@ -30,7 +30,6 @@ import { parseList } from "./catalog";
 const collectionKindSchema = z.enum([
   "FRAGRANCE",
   "BODY",
-  "HOME",
   "DISCOVERY",
   "GIFT",
 ]);

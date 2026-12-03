@@ -45,7 +45,6 @@ function initialOpenGroups(
     perfumes: true,
     "body-mists": selectedProducts.some((product) => product.productType === "BODY_MIST" || (product.productType === null && product.collectionKind === "BODY")),
     "hair-mists": selectedProducts.some((product) => product.productType === "HAIR_MIST"),
-    "room-sprays": selectedProducts.some((product) => product.productType === "ROOM_SPRAY" || (product.productType === null && product.collectionKind === "HOME")),
   };
 }
 

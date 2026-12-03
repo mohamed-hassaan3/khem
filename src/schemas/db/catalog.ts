@@ -65,7 +65,6 @@ const concentrationSchema = z.enum([
 const collectionKindSchema = z.enum([
   "FRAGRANCE",
   "BODY",
-  "HOME",
   "DISCOVERY",
   "GIFT",
 ]);

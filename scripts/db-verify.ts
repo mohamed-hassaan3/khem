@@ -145,8 +145,8 @@ async function verifyIntegrity(client: Client): Promise<void> {
        join public."Collection" c on c.slug = p."collectionSlug"
       where c.kind in ('DISCOVERY', 'GIFT')
          or not (
-           p."productType"::text in ('PERFUME', 'BODY_MIST', 'ROOM_SPRAY')
-           or (p."productType" is null and c.kind in ('FRAGRANCE', 'BODY', 'HOME'))
+           p."productType"::text in ('PERFUME', 'BODY_MIST', 'HAIR_MIST')
+           or (p."productType" is null and c.kind in ('FRAGRANCE', 'BODY'))
          )`,
   );
   check(Number(ineligibleProfileMembers) === 0, "all scent-profile members are eligible scent items", `${ineligibleProfileMembers} ineligible rows`);

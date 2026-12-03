@@ -109,7 +109,6 @@ export const INGREDIENT_COLUMNS =
 const collectionKindSchema = z.enum([
   "FRAGRANCE",
   "BODY",
-  "HOME",
   "DISCOVERY",
   "GIFT",
 ]);

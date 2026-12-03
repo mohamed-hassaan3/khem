@@ -10,12 +10,12 @@ import type { IngredientUsage } from "../src/types/content";
 test("scent item eligibility follows product type and collection kind", () => {
   assert.equal(isScentItem({ productType: "PERFUME", collectionKind: "FRAGRANCE" }), true);
   assert.equal(isScentItem({ productType: "BODY_MIST", collectionKind: "BODY" }), true);
-  assert.equal(isScentItem({ productType: "ROOM_SPRAY", collectionKind: "HOME" }), true);
+  assert.equal(isScentItem({ productType: "HAIR_MIST", collectionKind: "BODY" }), true);
   assert.equal(isScentItem({ productType: null, collectionKind: "FRAGRANCE" }), true);
   assert.equal(isScentItem({ productType: "BOX", collectionKind: "DISCOVERY" }), false);
   assert.equal(isScentItem({ productType: "GIFT", collectionKind: "GIFT" }), false);
   assert.equal(isScentItem({ productType: "ANTIQUE", collectionKind: "FRAGRANCE" }), false);
-  assert.equal(isScentItem({ productType: "DECORATIVE", collectionKind: "HOME" }), false);
+  assert.equal(isScentItem({ productType: "DECORATIVE", collectionKind: "BODY" }), false);
   assert.equal(isScentItem({ productType: null, collectionKind: "GIFT" }), false);
   assert.equal(isScentItem({ productType: null, collectionKind: "DISCOVERY" }), false);
 });
@@ -65,18 +65,18 @@ function usage(slug: string, productType: IngredientUsage["productType"], collec
 
 test("Found in orders scent types, filters boxes, and limits collapsed lists to six", () => {
   const products = [
-    usage("spray", "ROOM_SPRAY", "HOME"),
-    usage("legacy-home", null, "HOME"),
+    usage("hair", "HAIR_MIST", "BODY"),
     usage("mist", "BODY_MIST", "BODY"),
     usage("legacy-body", null, "BODY"),
     usage("perfume", "PERFUME", "FRAGRANCE"),
     usage("legacy-fragrance", null, "FRAGRANCE"),
+    usage("second-hair", "HAIR_MIST", "BODY"),
     usage("box", "BOX", "DISCOVERY"),
   ];
   const ordered = orderedFoundInProducts(products);
-  assert.deepEqual(ordered.map((product) => product.slug), ["perfume", "legacy-fragrance", "mist", "legacy-body", "spray", "legacy-home"]);
+  assert.deepEqual(ordered.map((product) => product.slug), ["perfume", "legacy-fragrance", "mist", "legacy-body", "hair", "second-hair"]);
   assert.equal(visibleFoundInProducts(ordered, false).length, 6);
-  const seven = [...ordered, usage("second-spray", "ROOM_SPRAY", "HOME")];
+  const seven = [...ordered, usage("third-hair", "HAIR_MIST", "BODY")];
   assert.equal(visibleFoundInProducts(seven, false).length, 6);
   assert.equal(visibleFoundInProducts(seven, true).length, 7);
 });

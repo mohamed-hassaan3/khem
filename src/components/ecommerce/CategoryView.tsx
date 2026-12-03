@@ -121,32 +121,6 @@ export default async function CategoryView({
       );
     }
 
-    /*
-     * Home Fragrance was retired with Room Spray (0084_hair_mist_range.sql):
-     * no category or collection carries this kind any more. The value stays in
-     * the database enum, so a row that ever came back renders as a plain grid
-     * under its own name rather than failing the exhaustive switch.
-     */
-    case "HOME": {
-      return (
-        <div className="ground-ivory min-h-screen">
-          <CategoryHero
-            eyebrow={collection.name}
-            titleLead={collection.name}
-            description={collection.description}
-            imageUrl={collection.bannerUrl}
-            imageAlt={collection.bannerAlt}
-          />
-
-          <MerchGrid
-            items={products}
-            locale={locale}
-            emptyLabel={dict.bodyCare.empty}
-          />
-        </div>
-      );
-    }
-
     /* The way in — sample vials, and the comparison table that ranks them. */
     case "DISCOVERY": {
       const copy = dict.discovery;

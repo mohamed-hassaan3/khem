@@ -124,7 +124,7 @@ export default async function RitualPage({
    * read leaves the page fully renderable on the body-care wording rather than
    * dropping the eyebrow.
    */
-  const kind = collection?.kind === "HOME" ? "HOME" : "BODY";
+  const kind = "BODY" as const;
 
   /*
    * The trail `<ProductBreadcrumb>` renders below, as data — Home →

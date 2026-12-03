@@ -40,7 +40,6 @@ export type Concentration =
 export type CollectionKind =
   | "FRAGRANCE"
   | "BODY"
-  | "HOME"
   | "DISCOVERY"
   | "GIFT";
 

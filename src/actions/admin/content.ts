@@ -85,7 +85,6 @@ import {
 const collectionKindValues = [
   "FRAGRANCE",
   "BODY",
-  "HOME",
   "DISCOVERY",
   "GIFT",
 ] as const;

@@ -120,9 +120,6 @@ function categoryMeta(
   switch (row.kind) {
     case "BODY":
       return dict.bodyCare.meta;
-    /* Home Fragrance was retired (0084); a HOME row, if one returned, uses its own name. */
-    case "HOME":
-      return null;
     case "DISCOVERY":
       return dict.discovery.meta;
     case "GIFT":

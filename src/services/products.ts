@@ -76,7 +76,7 @@ function logFailure(query: string, message: string): void {
  * Typed as `CollectionKind[]` rather than left to inference so a renamed member
  * of the union is a compile error here, in the file that queries on it.
  */
-const RITUAL_KINDS: readonly CollectionKind[] = ["BODY", "HOME"];
+const RITUAL_KINDS: readonly CollectionKind[] = ["BODY"];
 
 /**
  * The collection kinds served by `/set/[slug]`.

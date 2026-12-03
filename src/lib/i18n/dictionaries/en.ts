@@ -1008,7 +1008,6 @@ export const en = {
       DECORATIVE: "Decorative",
       BODY_MIST: "Body Mist",
       HAIR_MIST: "Hair Mist",
-      ROOM_SPRAY: "Room Spray",
     } satisfies Record<ProductType, string>,
     /*
      * The fallback for a product whose type was never stated , the column is
@@ -1018,7 +1017,6 @@ export const en = {
     collectionKinds: {
       FRAGRANCE: "Perfume",
       BODY: "Body Care",
-      HOME: "Home Fragrance",
       DISCOVERY: "Discovery Set",
       GIFT: "Gift Set",
     } satisfies Record<CollectionKind, string>,
@@ -1166,11 +1164,10 @@ export const en = {
       ogDescription:
         "Three photographs and a short story for every body mist and hair mist the house makes.",
     },
-    /* Only `BODY` and `HOME` reach this page; the other kinds have no entry. */
+    /* Only `BODY` reaches this page; the other kinds have no entry. */
     eyebrow: {
       BODY: "The Ritual",
-      HOME: "Scent Your Sanctuary",
-    } satisfies Record<Extract<CollectionKind, "BODY" | "HOME">, string>,
+    } satisfies Record<Extract<CollectionKind, "BODY">, string>,
   },
 
   /**

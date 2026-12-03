@@ -845,12 +845,10 @@ export const ar: Dictionary = {
       DECORATIVE: "قطعة زينة",
       BODY_MIST: "رذاذ الجسم",
       HAIR_MIST: "رذاذ الشعر",
-      ROOM_SPRAY: "معطر الغرفة",
     },
     collectionKinds: {
       FRAGRANCE: "عطر",
       BODY: "العناية بالجسم",
-      HOME: "عطور المنزل",
       DISCOVERY: "علبة الاكتشاف",
       GIFT: "علبة هدايا",
     },
@@ -967,7 +965,6 @@ export const ar: Dictionary = {
     },
     eyebrow: {
       BODY: "الطقس",
-      HOME: "عطِّر ملاذك",
     },
   },
 
