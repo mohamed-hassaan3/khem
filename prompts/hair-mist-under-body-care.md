@@ -87,8 +87,19 @@ written from the matching perfume's notes (§4.9, Appendix A). Prices unchanged
 3. **SKU** `KHEM-HOM-XXX-200` → `KHEM-HAI-XXX-100`; Body Mist SKUs untouched.
 4. **Prices unchanged**: Hair Mist EGP 490, Body Mist EGP 390.
 5. **Stock counts unchanged** (57–60 each) — confirmed: the units are hair mists.
-6. **Home Fragrance category is disabled, not deleted** (`isEnabled = false`,
-   nav link hidden). Reversible, keeps history.
+6. **Home Fragrance is removed** (owner, 2026-12-03, revising the earlier
+   "disable"): the category row and its nav link are deleted in 0084 (both in
+   the snapshot); every storefront and admin string naming it is gone. The
+   `HOME` value stays in the `CollectionKind` enum and in the TypeScript union
+   for now — removing it from the code before 0084 runs would break the window
+   between deploy and migration. **Follow-up after 0084:** drop `HOME` from the
+   code paths (`CategoryView`, `productHref`, ritual eyebrow, kind labels).
+11. **Temple Hearth gift set** contains two Signature perfumes only — Onyx
+    Night 100 ml and Sunlit Citrine 100 ml (owner, 2026-12-03). 0084 rewrites
+    its description, format, contents list (EN + AR) and the Arabic photo
+    description; ⚠ the photograph itself may still show the old contents.
+12. Left as history: `order_item_sales_ledger` (5 past sales recorded under
+    "Room Spray") and `schema_migrations` file names.
 7. **The active promotion on `room-spray`** follows the collection to
    `hair-mist` (cascade) — confirmed.
 8. **Banner + card images** for the Hair Mist collection: the current ones show a

@@ -30,8 +30,12 @@ const QUERIES: Readonly<Record<string, string>> = {
                "sortOrder", inventory, "inventoryOnline", "inventoryOffline"
              from public."Product"
              where "collectionSlug" in ('room-spray', 'body-mist', 'hair-mist')
-                or slug like '%-room-spray' or slug like '%-hair-mist'`,
-  productImages: `select * from public."ProductImage" where "productSlug" like '%-room-spray'`,
+                or slug like '%-room-spray' or slug like '%-hair-mist'
+                or slug = 'temple-hearth-set'`,
+  giftSetCopy: `select slug, subtitle_ar, description, description_ar, format, format_ar, includes, includes_ar
+                from public."Product" where slug = 'temple-hearth-set'`,
+  merchPages: `select * from public."MerchPage" where slug = 'all-collections'`,
+  productImages: `select * from public."ProductImage" where "productSlug" like '%-room-spray' or "productSlug" = 'temple-hearth-set'`,
   ingredientUsage: `select * from public."IngredientUsage" where "productSlug" like '%-room-spray'`,
   scentProfileProducts: `select * from public."ScentProfileProduct" where "productSlug" like '%-room-spray'`,
   orderItems: `select id, "orderId", "productSlug", "productName", quantity from public."OrderItem" where "productSlug" like '%-room-spray'`,

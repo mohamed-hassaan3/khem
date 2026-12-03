@@ -122,24 +122,17 @@ export default async function CategoryView({
     }
 
     /*
-     * Scent for a room. The filter bar lives inside `<MerchGrid>` and derives
-     * its tabs from the products present, so a candle or a diffuser added to the
-     * catalog appears as a filter with no edit here.
+     * Home Fragrance was retired with Room Spray (0084_hair_mist_range.sql):
+     * no category or collection carries this kind any more. The value stays in
+     * the database enum, so a row that ever came back renders as a plain grid
+     * under its own name rather than failing the exhaustive switch.
      */
     case "HOME": {
-      const copy = dict.homeFragrance;
-      const isHomeFragranceCategory = collection.slug === "home-fragrance";
-
       return (
         <div className="ground-ivory min-h-screen">
           <CategoryHero
-            eyebrow={copy.eyebrow}
-            titleLead={
-              isHomeFragranceCategory ? copy.titleLead : collection.name
-            }
-            titleAccent={
-              isHomeFragranceCategory ? copy.titleAccent : undefined
-            }
+            eyebrow={collection.name}
+            titleLead={collection.name}
             description={collection.description}
             imageUrl={collection.bannerUrl}
             imageAlt={collection.bannerAlt}
@@ -148,8 +141,7 @@ export default async function CategoryView({
           <MerchGrid
             items={products}
             locale={locale}
-            emptyLabel={copy.empty}
-            showFilters
+            emptyLabel={dict.bodyCare.empty}
           />
         </div>
       );

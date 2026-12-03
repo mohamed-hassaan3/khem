@@ -204,20 +204,56 @@ update public."Collection"
    set slug = 'hair-mist'
  where slug = 'room-spray';
 
--- 8. Home Fragrance has no collection left: off the storefront, kept as a row.
-update public."Category"
-   set "isEnabled" = false, "updatedAt" = now()
- where slug = 'home-fragrance';
+-- 8. The Temple Hearth gift set holds two Signature perfumes (owner,
+--    2026-12-03) — no room spray, candle or incense. Its English contents
+--    list already said so; the rest of the record did not.
+update public."Product" set
+  subtitle_ar = 'عطر Signature، يُهدى كاملاً',
+  description = $t$Two Signature eaux de parfum, presented together: Onyx Night, the temple incense, and Sunlit Citrine, the season's first light on resin. Night and morning, given in one box.$t$,
+  description_ar = $t$عطران من مجموعة Signature في علبة واحدة: ONYX NIGHT بخور المعبد، وSUNLIT CITRINE أول ضوء للموسم على الراتنج. الليل والصباح في هدية واحدة.$t$,
+  format = 'Two Eaux de Parfum · 100 ml each',
+  format_ar = 'عطران · 100 مل لكل منهما',
+  includes = array['Onyx Night · Eau de Parfum 100 ml', 'Sunlit Citrine · Eau de Parfum 100 ml'],
+  includes_ar = array['ONYX NIGHT · ماء عطر 100 مل', 'SUNLIT CITRINE · ماء عطر 100 مل'],
+  "updatedAt" = now()
+ where slug = 'temple-hearth-set'
+   and format like 'Room Spray%';
 
-update public."NavLink"
-   set "isEnabled" = false
- where id = 'nav-home-fragrance';
+update public."ProductImage"
+   set alt_ar = 'مجموعة Signature أمام جدار داخلي داكن'
+ where "productSlug" = 'temple-hearth-set'
+   and alt_ar like '%للمكان%';
 
--- 9. Refuse to commit a half-finished move.
+-- 9. The catalogue page no longer promises home scents.
+update public."MerchPage" set
+  description = $t$The complete KHEM catalogue: every fragrance, body care piece, discovery set and gift set in one place.$t$,
+  description_ar = $t$كتالوج كِيم الكامل: كل العطور والعناية بالجسم وأطقم الاكتشاف والهدايا في مكان واحد.$t$,
+  "updatedAt" = now()
+ where slug = 'all-collections'
+   and description like '%home scent%';
+
+-- 10. Home Fragrance is removed (owner, 2026-12-03). It holds no collection
+--     now; its nav link goes with it (ON DELETE CASCADE). Both rows are in
+--     the snapshot. The HOME value of "CollectionKind" stays in the enum —
+--     enum values cannot be dropped safely — but no row carries it.
+delete from public."NavLink" where id = 'nav-home-fragrance';
+delete from public."Category"
+ where slug = 'home-fragrance'
+   and not exists (select 1 from public."Collection" where "categorySlug" = 'home-fragrance');
+
+-- 11. Refuse to commit a half-finished move.
 do $$
 begin
   if exists (select 1 from public."Product" where slug like '%-room-spray') then
     raise exception 'Room spray products remain after 0084.';
+  end if;
+  if exists (select 1 from public."Category" where slug = 'home-fragrance')
+     or exists (select 1 from public."Collection" where kind = 'HOME') then
+    raise exception 'Home Fragrance remains after 0084.';
+  end if;
+  if exists (select 1 from public."Product"
+              where format ilike '%room spray%' or format_ar like '%للمكان%') then
+    raise exception 'A product still names a room spray after 0084.';
   end if;
   if (select count(*) from public."Product"
        where "collectionSlug" = 'hair-mist' and "productType" = 'HAIR_MIST' and "volumeMl" = 100) <> 4 then
@@ -231,8 +267,8 @@ $$;
 
 notify pgrst, 'reload schema';
 
--- Rollback (by hand, from the JSON snapshot): rename the slugs back, restore
--- the Product / Collection / ProductImage / IngredientUsage columns from the
--- snapshot, set the collection's categorySlug back to 'home-fragrance', and
--- re-enable the category and its nav link. The function change in step 1 and
--- the foreign key in step 2 are safe to leave in place.
+-- Rollback (by hand, from the JSON snapshot): re-insert the Category and
+-- NavLink rows, rename the slugs back, restore the Product / Collection /
+-- ProductImage / IngredientUsage / MerchPage columns from the snapshot, and set
+-- the collection's categorySlug back to 'home-fragrance'. The function change
+-- in step 1 and the foreign key in step 2 are safe to leave in place.

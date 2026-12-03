@@ -144,10 +144,6 @@ export const en = {
         label: "Body Mist",
         desc: "The accords, worn closer and lighter",
       },
-      homeFragrance: {
-        label: "All Home Fragrances",
-        desc: "Scent your sanctuary",
-      },
       hairMist: {
         label: "Hair Mist",
         desc: "The accords, carried in the hair",
@@ -162,7 +158,6 @@ export const en = {
       fragrances: "Fragrances",
       scentProfiles: "Scent Profiles",
       bodyCare: "Body Care",
-      homeFragrance: "Home Fragrances",
     },
     worldItems: {
       heritage: { label: "Our Heritage" },
@@ -347,10 +342,10 @@ export const en = {
     meta: {
       title: "Collections",
       description:
-        "The complete KHEM catalogue , browse by collection: Signature, Noir, and Gemstone alongside body care, home fragrance, discovery sets, and gift sets.",
+        "The complete KHEM catalogue , browse by collection: Signature, Noir, and Gemstone alongside body care, discovery sets, and gift sets.",
       ogTitle: "Collections | The Complete KHEM Library",
       ogDescription:
-        "Browse everything KHEM makes in one place , three fragrance collections, body care, home fragrance, and sets.",
+        "Browse everything KHEM makes in one place , three fragrance collections, body care, and sets.",
     },
     all: {
       name: "The Complete Library",
@@ -409,7 +404,7 @@ export const en = {
         meta: {
           title: "Best Sellers",
           description:
-            "The most sought-after KHEM pieces, across every collection , fragrance, body care, home fragrance, and the sets composed for giving.",
+            "The most sought-after KHEM pieces, across every collection , fragrance, body care, and the sets composed for giving.",
           ogTitle: "Best Sellers | KHEM",
           ogDescription:
             "What our customers reach for most, drawn from every KHEM collection.",
@@ -1148,23 +1143,10 @@ export const en = {
     empty: "New rituals are being prepared. Please return shortly.",
   },
 
-  homeFragrance: {
-    meta: {
-      title: "Home Fragrances",
-      description:
-        "Room sprays and home scents that turn an interior into a temple of olfactory experience.",
-      ogTitle: "Home Fragrances | KHEM",
-      ogDescription:
-        "KHEM Room Sprays create an immediate impression through refined fragrance, turning everyday spaces into beautifully scented surroundings.",
-    },
-    eyebrow: "Scent Your Sanctuary",
-    titleLead: "Home",
-    titleAccent: "Fragrances",
-    description:
-      "Bring the essence of KHEM into your surroundings. Discover fragrances created to transform rooms and rituals into atmospheric expressions of warmth, character, and heritage.",
-    filterLabel: "Filter by type",
-    filterAll: "All",
-    empty: "New home fragrances are being prepared. Please return shortly.",
+  /** `<MerchGrid>`'s filter bar, by format (Body Mist, Hair Mist, …). */
+  merchFilter: {
+    label: "Filter by type",
+    all: "All",
   },
 
   /**
@@ -1242,7 +1224,7 @@ export const en = {
     closing: {
       eyebrow: "The Full Library",
       heading: "Everything else the house makes",
-      body: "Three fragrance collections, body care, home fragrance, and the sets composed for giving , all in one place.",
+      body: "Three fragrance collections, body care, and the sets composed for giving , all in one place.",
       cta: "Browse the Collection",
     },
     empty: "The next release is being prepared. Please return shortly.",
@@ -2363,7 +2345,7 @@ export const en = {
       title: "Search",
       titleWithQuery: "Search: {query}",
       description:
-        "Search the KHEM library by name, note, or feeling , the Signature, Noir, and Gemstone fragrances alongside body care, home fragrance, and sets.",
+        "Search the KHEM library by name, note, or feeling , the Signature, Noir, and Gemstone fragrances alongside body care and sets.",
       ogTitle: "Search | KHEM Perfumes",
       ogDescription: "Find a fragrance by its name, its notes, or the mood you are after.",
     },
