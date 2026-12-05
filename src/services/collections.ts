@@ -1,0 +1,81 @@
+import "server-only";
+
+import { cache } from "react";
+
+import type { RitualGroup, RitualItem } from "@/src/components/product/ProductRitual";
+import { accordsFor } from "@/src/lib/collections/derive";
+import type { Locale } from "@/src/lib/i18n/config";
+import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
+import { productHref } from "@/src/lib/routes";
+import { getIngredients } from "@/src/services/content";
+import { getProductCardsByCategory } from "@/src/services/products";
+import type { ProductCardData } from "@/src/types/catalog";
+
+/**
+ * The extra reads behind the collection editions
+ * (`prompts/collection-pages-journeys.md`). Each is request-memoised, so a
+ * page that asks twice — or two bands on one page — costs one query. Every
+ * reader degrades to empty, and an empty result hides its band.
+ */
+
+/** The ingredient library, for the posters. */
+export const getEditionIngredients = cache((locale: Locale) => getIngredients(locale));
+
+/** Every live mist (Body Care's shelf), for the wear · layer · carry pairs. */
+export const getEditionMists = cache((locale: Locale) =>
+  getProductCardsByCategory(locale, "body-care"),
+);
+
+/** Every live set — discovery and gift — for the "sets" and "still choosing" bands. */
+export const getEditionSets = cache(async (locale: Locale) => {
+  const [discovery, gift] = await Promise.all([
+    getProductCardsByCategory(locale, "discovery"),
+    getProductCardsByCategory(locale, "gift-set"),
+  ]);
+  return { discovery, gift };
+});
+
+function ritualItem(
+  card: ProductCardData,
+  role: RitualItem["role"],
+  dict: Dictionary,
+): RitualItem {
+  return {
+    role,
+    id: card.id,
+    name: card.name,
+    kind: card.concentration
+      ? dict.product.concentrations[card.concentration]
+      : card.productType
+        ? dict.product.productTypes[card.productType]
+        : (card.format ?? ""),
+    href: productHref(card),
+    imageUrl: card.primaryImage.url,
+    imageAlt: card.primaryImage.alt,
+    priceInCents: card.priceInCents,
+    promotion: card.promotion,
+    volumeMl: card.volumeMl,
+    inventory: card.inventory,
+  };
+}
+
+/**
+ * The tabbed ritual for a shelf: each perfume that has a namesake mist, with
+ * its Body Mist and Hair Mist (decision 6's name rule, `accordsFor()`).
+ * The perfume's name labels its tab.
+ */
+export function ritualGroups(
+  perfumes: readonly ProductCardData[],
+  mists: readonly ProductCardData[],
+  dict: Dictionary,
+): RitualGroup[] {
+  return accordsFor(perfumes, mists).map((accord) => ({
+    key: accord.key,
+    label: accord.perfume.name,
+    items: [
+      ritualItem(accord.perfume, "wear", dict),
+      ...(accord.bodyMist ? [ritualItem(accord.bodyMist, "layer", dict)] : []),
+      ...(accord.hairMist ? [ritualItem(accord.hairMist, "carry", dict)] : []),
+    ],
+  }));
+}

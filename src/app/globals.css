@@ -3419,3 +3419,49 @@ form.acct-details-body {
     transition: none;
   }
 }
+
+/*
+ * ── Collection editions ────────────────────────────────────────
+ * (`prompts/collection-pages-journeys.md`)
+ *
+ * The notes ticker: the list is printed twice and slides by half its width,
+ * so the seam never shows. Decorative (`aria-hidden`); still for reduced
+ * motion; runs toward the reading start in both directions.
+ */
+@keyframes edition-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.edition-ticker-run {
+  display: flex;
+  width: max-content;
+  animation: edition-ticker 60s linear infinite;
+}
+/* In Arabic the row hangs from the right edge, so it slides the other way. */
+@keyframes edition-ticker-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+[dir="rtl"] .edition-ticker-run {
+  animation-name: edition-ticker-rtl;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edition-ticker-run {
+    animation: none;
+  }
+}
+
+/*
+ * Gemstone colour posters — one fixed hue per stone slug, like the scent
+ * family dots. An unknown stone takes the house gold (`.gem-default`).
+ */
+.gem-sapphire { background: #1d3466; color: var(--color-ivory); }
+.gem-lapis { background: #2b4c9b; color: var(--color-ivory); }
+.gem-amber { background: #a8631a; color: var(--color-ivory); }
+.gem-emerald { background: #1e6a4c; color: var(--color-ivory); }
+.gem-turquoise { background: #2a8f8c; color: var(--color-ivory); }
+.gem-opal {
+  background: linear-gradient(150deg, #efe9f4, #cfe4e6 45%, #f2dcc8);
+  color: var(--color-ink);
+}
+.gem-default { background: var(--color-gold-deep); color: var(--color-ivory); }

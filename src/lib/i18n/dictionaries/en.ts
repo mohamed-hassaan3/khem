@@ -1188,6 +1188,53 @@ export const en = {
    * Stage B). The story, the materials and the oils block are content in the
    * database; only the frame around them lives here.
    */
+  /*
+   * The collection editions (`prompts/collection-pages-journeys.md`). Bands
+   * reuse `productStory` for the ritual and `product.trust` for the services;
+   * these are the lines only the collection pages print.
+   */
+  editions: {
+    meta: {
+      fragrances: "Fragrances",
+      pieces: "Creations",
+      flacon: "Flacon",
+      from: "From",
+    },
+    eyebrows: {
+      signature: "Chapter I · Eaux de Parfum",
+      noir: "Chapter II · Extraits for the night",
+      gemstone: "Chapter III · The stones",
+    },
+    manifestos: {
+      signature: "Worn close, remembered long after the room has emptied.",
+      noir: "Darkness, distilled — for the hours that ask for more.",
+    },
+    posters: {
+      eyebrow: "The materials",
+      title: "What it is made of",
+      kicker: "The material",
+      open: "Discover {name}",
+    },
+    spotlight: {
+      eyebrow: "In the spotlight",
+      discover: "Discover",
+    },
+    stones: {
+      label: "Choose a stone",
+      all: "All stones",
+      kicker: "The stone",
+    },
+    sets: {
+      eyebrow: "Presented",
+      title: "The {name} sets",
+    },
+    discovery: {
+      eyebrow: "Still choosing?",
+      cta: "Begin with the set",
+    },
+    services: "The house services",
+  },
+
   productStory: {
     chapters: {
       label: "On this page",
@@ -1225,6 +1272,7 @@ export const en = {
     },
     addOne: "Add {name} to bag",
     addAll: "Add all three",
+    addBoth: "Add both",
     addedAll: "Added to your bag",
     reviewsEmpty: "Be the first to review",
     seal: "Natural oils · Grasse · KHEM ·",

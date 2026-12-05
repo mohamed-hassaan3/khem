@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import FragranceEdition from "@/src/components/collections/FragranceEdition";
 
 import CategoryView from "@/src/components/ecommerce/CategoryView";
 import CollectionView, {
@@ -344,8 +345,9 @@ export default async function CollectionPage({
     );
   }
 
+  /* A fragrance collection is an edition (`prompts/collection-pages-journeys.md`). */
   return (
-    <CollectionView
+    <FragranceEdition
       locale={activeLocale}
       collection={collection}
       products={products}

@@ -970,6 +970,48 @@ export const ar: Dictionary = {
     },
   },
 
+  editions: {
+    meta: {
+      fragrances: "العطور",
+      pieces: "الإبداعات",
+      flacon: "القارورة",
+      from: "ابتداءً من",
+    },
+    eyebrows: {
+      signature: "الفصل الأول · أو دو بارفان",
+      noir: "الفصل الثاني · خلاصات لليل",
+      gemstone: "الفصل الثالث · الأحجار",
+    },
+    manifestos: {
+      signature: "يُرتدى قريبًا، ويبقى في الذاكرة بعد أن تخلو الغرفة.",
+      noir: "العتمة مقطّرة — للساعات التي تطلب المزيد.",
+    },
+    posters: {
+      eyebrow: "المواد",
+      title: "ممّا صُنع",
+      kicker: "المادة",
+      open: "اكتشف {name}",
+    },
+    spotlight: {
+      eyebrow: "تحت الضوء",
+      discover: "اكتشف",
+    },
+    stones: {
+      label: "اختر حجرًا",
+      all: "كل الأحجار",
+      kicker: "الحجر",
+    },
+    sets: {
+      eyebrow: "مُقدَّمة",
+      title: "أطقم {name}",
+    },
+    discovery: {
+      eyebrow: "ما زلت تختار؟",
+      cta: "ابدأ بالطقم",
+    },
+    services: "خدمات الدار",
+  },
+
   productStory: {
     chapters: {
       label: "في هذه الصفحة",
@@ -1007,6 +1049,7 @@ export const ar: Dictionary = {
     },
     addOne: "أضف {name} إلى الحقيبة",
     addAll: "أضف الثلاثة",
+    addBoth: "أضف الاثنين",
     addedAll: "أُضيفت إلى حقيبتك",
     reviewsEmpty: "كن أول من يكتب رأيه",
     seal: "زيوت طبيعية · غراس · كِيم ·",
