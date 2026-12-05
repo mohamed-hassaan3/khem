@@ -26,6 +26,11 @@ export const getEditionMists = cache((locale: Locale) =>
   getProductCardsByCategory(locale, "body-care"),
 );
 
+/** Every live perfume (the Fragrances shelf), for the mists' namesakes. */
+export const getEditionPerfumes = cache((locale: Locale) =>
+  getProductCardsByCategory(locale, "fragrances"),
+);
+
 /** Every live set — discovery and gift — for the "sets" and "still choosing" bands. */
 export const getEditionSets = cache(async (locale: Locale) => {
   const [discovery, gift] = await Promise.all([
@@ -44,11 +49,16 @@ function ritualItem(
     role,
     id: card.id,
     name: card.name,
-    kind: card.concentration
-      ? dict.product.concentrations[card.concentration]
-      : card.productType
+    // A mist is named by what it is ("Hair Mist"), never by its stored
+    // concentration; a perfume by its concentration ("Eau de Parfum").
+    kind:
+      card.productType === "BODY_MIST" || card.productType === "HAIR_MIST"
         ? dict.product.productTypes[card.productType]
-        : (card.format ?? ""),
+        : card.concentration
+          ? dict.product.concentrations[card.concentration]
+          : card.productType
+            ? dict.product.productTypes[card.productType]
+            : (card.format ?? ""),
     href: productHref(card),
     imageUrl: card.primaryImage.url,
     imageAlt: card.primaryImage.alt,

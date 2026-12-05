@@ -1,23 +1,19 @@
 import {
   BadgePercent,
   Clock,
-  Droplet,
   Feather,
-  Gem,
   Gift,
   Package,
   PackageCheck,
-  Sparkles,
 } from "lucide-react";
 
-import NavGround from "@/src/components/NavGround";
+import BodyEdition from "@/src/components/collections/BodyEdition";
 import Reveal from "@/src/components/animation/Reveal";
 import { revealStagger } from "@/src/components/animation/stagger";
 import CategoryHero from "@/src/components/ecommerce/CategoryHero";
 import DiscoveryComparison from "@/src/components/ecommerce/DiscoveryComparison";
 import DiscoverySetCard from "@/src/components/ecommerce/DiscoverySetCard";
 import FeatureTriptych from "@/src/components/ecommerce/FeatureTriptych";
-import ProductCard from "@/src/components/ecommerce/ProductCard";
 import type { Locale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { getBenefitSettings } from "@/src/services/benefits";
@@ -86,57 +82,8 @@ export default async function CategoryView({
 
   switch (collection.kind) {
     /* Rituals for the skin. */
-    case "BODY": {
-      const copy = dict.bodyCare;
-      const ritual = copy.ritual;
-      const isBodyCareCategory = collection.slug === "body-care";
-
-      return (
-        <div className="ground-ivory min-h-screen">
-      <NavGround ground="ivory" />
-          <CategoryHero
-            eyebrow={copy.eyebrow}
-            titleLead={isBodyCareCategory ? copy.titleLead : collection.name}
-            titleAccent={isBodyCareCategory ? copy.titleAccent : undefined}
-            description={collection.description}
-            imageUrl={collection.bannerUrl}
-            imageAlt={collection.bannerAlt}
-          />
-
-          {/* The SPA drew these three with `✦ ◆ ◇`; they are Lucide icons now. */}
-          <FeatureTriptych
-            items={[
-              { icon: Sparkles, ...ritual.layering },
-              { icon: Gem, ...ritual.natural },
-              { icon: Droplet, ...ritual.practice },
-            ]}
-          />
-
-          {/*
-            Product card v2, the same card as every perfume grid (Stage C).
-            This was `<MerchGrid>`/`<MerchCard>`, a client sibling of the card
-            whose format filter no caller ever switched on.
-          */}
-          <section className="px-4 py-12 sm:px-6 md:px-10 md:pb-32 lg:px-12 xl:px-16">
-            <div className="mx-auto max-w-350">
-              {products.length === 0 ? (
-                <p className="py-14 text-center text-[13px] leading-loose text-ground-muted md:py-24">
-                  {copy.empty}
-                </p>
-              ) : (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:grid-cols-4">
-                  {products.map((product, index) => (
-                    <Reveal key={product.id} delay={revealStagger(index)} className="h-full">
-                      <ProductCard product={product} locale={locale} />
-                    </Reveal>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-      );
-    }
+    case "BODY":
+      return <BodyEdition locale={locale} collection={collection} products={products} />;
 
     /* The way in — sample vials, and the comparison table that ranks them. */
     case "DISCOVERY": {

@@ -260,7 +260,7 @@ the three stages 2026-12-05.
 | Stage | State | Commit |
 |---|---|---|
 | D1 — shared bands, derivations, Signature · Noir · Gemstone | done (local) | see git log |
-| D2 — Body Care · Body Mist · Hair Mist | next | — |
+| D2 — Body Care · Body Mist · Hair Mist | done (local) | see git log |
 | D3 — Fragrances · scent profiles · `/collections` | — | — |
 
 D1 notes:
@@ -278,5 +278,17 @@ D1 notes:
   `/[locale]/collections/[slug]` route.
 - `INGREDIENT_PARAM` moved to `src/components/ingredients/ingredient-param.ts`
   (a server component cannot import a value from a `"use client"` module).
-- Data notes for the owner: Natural oils steps have no photographs yet; the
-  Arabic name of Noir is stored as "نور" (means "light").
+- Data note for the owner: the Arabic name of Noir is stored as "نور"
+  (means "light").
+
+D2 notes:
+- `BodyEdition.tsx` (category / hair / skin shapes) replaces the BODY branch
+  of `CategoryView` (the old triptych is gone; `dict.bodyCare.ritual` copy is
+  now unused). Two doors use each collection's portrait card image.
+- Body Care shelf: `ScopedGrid` (client chips by product type, in place).
+- Mists read the pyramid their card prints (`cardPyramid`), so the ticker and
+  accord rows have notes although seven mists store none.
+- Hair Mist rows: "the same accord in other forms" = namesake EDP + Body Mist,
+  live prices. Labels: a mist by its type, a perfume by its concentration
+  (also fixed in the ritual tabs, which printed "Attar Oil" / "Parfum").
+- Skin gestures are light so ritual · gestures · oils alternate grounds.

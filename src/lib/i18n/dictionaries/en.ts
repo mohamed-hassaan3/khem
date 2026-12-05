@@ -1233,6 +1233,38 @@ export const en = {
       cta: "Begin with the set",
     },
     services: "The house services",
+    body: {
+      eyebrows: {
+        bodyCare: "Body care · Two rituals",
+        bodyMist: "Body care · Chapter I · The skin",
+        hairMist: "Body care · Chapter II · The hair",
+      },
+      mists: "Mists",
+      enter: "Enter {name}",
+      door: "Enter",
+      allRituals: "Both rituals",
+      filterLabel: "Show a ritual",
+      gestures: {
+        eyebrow: "The gestures",
+        skinTitle: "Three gestures for the skin",
+        hairTitle: "Three gestures for the hair",
+        skin: [
+          { title: "After the bath", text: "On warm, damp skin, so the accord settles before you dress." },
+          { title: "Before the perfume", text: "Mist where you will wear the Eau de Parfum; the two hold each other longer." },
+          { title: "Through the day", text: "A veil to renew the accord — lighter than the perfume, never louder." },
+        ],
+        hair: [
+          { title: "Brush", text: "Mist the brush, then draw it through dry hair." },
+          { title: "Lift", text: "From a hand's length, over the lengths — never the roots." },
+          { title: "Move", text: "The scent follows when you turn, and stays where you have been." },
+        ],
+      },
+      accord: {
+        otherForms: "The same accord in other forms",
+        here: "This page",
+        lighter: "The heart of the Eau de Parfum, made lighter for the hair.",
+      },
+    },
   },
 
   productStory: {
