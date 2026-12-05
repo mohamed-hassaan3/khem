@@ -7,6 +7,9 @@ import { accordsFor } from "@/src/lib/collections/derive";
 import type { Locale } from "@/src/lib/i18n/config";
 import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
 import { productHref } from "@/src/lib/routes";
+import { SCENT_PROFILE_BANNERS, SCENT_PROFILE_SLUGS, type ScentProfileSlug } from "@/src/lib/scent-profiles";
+import { getSupabasePublic } from "@/src/lib/supabase";
+import { SCENT_PROFILE_COLUMNS, toScentProfile } from "@/src/schemas/db/catalog";
 import { getIngredients } from "@/src/services/content";
 import { getProductCardsByCategory } from "@/src/services/products";
 import type { ProductCardData } from "@/src/types/catalog";
@@ -89,3 +92,39 @@ export function ritualGroups(
     ],
   }));
 }
+
+/** One family in the finder: its page, name and round portrait. */
+export interface FamilyPortrait {
+  slug: ScentProfileSlug;
+  name: string;
+  imageUrl: string;
+  imageAlt: string;
+}
+
+/**
+ * The five scent families for the family finder, in canonical order — one
+ * query for all five. A missing or unreadable row falls back to the
+ * dictionary name and the constant banner, as the profile page itself does.
+ */
+export const getFamilyPortraits = cache(async (locale: Locale, dict: Dictionary): Promise<FamilyPortrait[]> => {
+  const supabase = getSupabasePublic();
+  const stored = new Map<string, { name: string; bannerUrl: string; bannerAlt: string }>();
+  if (supabase) {
+    const { data, error } = await supabase.from("ScentProfile").select(SCENT_PROFILE_COLUMNS);
+    if (error) console.error(`[collections] getFamilyPortraits failed: ${error.message}`);
+    for (const row of data ?? []) {
+      const profile = toScentProfile(row, locale);
+      if (profile) stored.set(profile.slug, profile);
+    }
+  }
+  return SCENT_PROFILE_SLUGS.map((slug) => {
+    const row = stored.get(slug);
+    const copy = dict.collections.scentProfiles[slug];
+    return {
+      slug,
+      name: row?.name ?? copy.name,
+      imageUrl: row?.bannerUrl ?? SCENT_PROFILE_BANNERS[slug],
+      imageAlt: row?.bannerAlt ?? copy.bannerAlt,
+    };
+  });
+});

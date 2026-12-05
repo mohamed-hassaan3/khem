@@ -1,13 +1,15 @@
-import { ChevronRight } from "lucide-react";
-import Image from "next/image";
+import type { ReactNode } from "react";
 
 import NavGround from "@/src/components/NavGround";
+import EditionOpener from "@/src/components/collections/EditionOpener";
+import ServicesStrip from "@/src/components/collections/ServicesStrip";
+import ProductPrice from "@/src/components/ecommerce/ProductPrice";
+import { editionMeta } from "@/src/lib/collections/derive";
 
 import CollectionGrid, {
   type CollectionGridItem,
 } from "@/src/components/ecommerce/CollectionGrid";
 import ProductCard from "@/src/components/ecommerce/ProductCard";
-import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { facetVocabulary, productFacets } from "@/src/lib/facets";
 import { getCategories } from "@/src/services/products";
 import { unitPriceInCents } from "@/src/lib/pricing";
@@ -67,6 +69,12 @@ export interface CollectionViewProps {
    * merchandising pages, which draw from body care and the sets as well.
    */
   countsEverything?: boolean;
+  /** The opener's eyebrow ("Every creation"). */
+  eyebrow?: string;
+  /** Bands between the opener and the grid (the overview's chapter rail). */
+  before?: ReactNode;
+  /** Bands after the grid (the overview's chapters, ritual, oils, families). */
+  after?: ReactNode;
 }
 
 /** Hero fallback for the overview, carried over from the original design. */
@@ -78,7 +86,6 @@ const ALL_HERO_IMAGE =
  * home page. Keyed by slug rather than branched inline so a new collection can
  * opt in without touching the JSX.
  */
-const DARK_COLLECTIONS = new Set(["noir"]);
 
 const CARD_SIZES = "(min-width: 1024px) 33vw, 50vw";
 
@@ -88,10 +95,12 @@ export default async function CollectionView({
   overviewPage = null,
   products,
   countsEverything = false,
+  eyebrow,
+  before = null,
+  after = null,
 }: CollectionViewProps) {
   const dict = await getDictionary(locale);
 
-  const isDark = collection !== null && DARK_COLLECTIONS.has(collection.slug);
   const heroImage = collection?.bannerUrl ?? overviewPage?.bannerUrl ?? ALL_HERO_IMAGE;
   const heroAlt = collection?.bannerAlt ?? overviewPage?.bannerAlt ?? "";
   const title = collection?.name ?? overviewPage?.name ?? dict.collections.all.name;
@@ -149,6 +158,7 @@ export default async function CollectionView({
     labels.set(label, (labels.get(label) ?? 0) + 1);
   }
 
+  const meta = editionMeta(products);
   const campaign =
     labels.size === 1
       ? (() => {
@@ -176,107 +186,49 @@ export default async function CollectionView({
         painted an invisible header onto a pale limestone photograph.
       */}
       <NavGround ground="ivory" />
-      {/* ── HERO ───────────────────────────────────── */}
       {/*
-        ── COLLECTION BANNER ─── §14 ────────────────
-
-        Charcoal type on the photograph, not ivory type on a darkened one.
-
-        This is the shape §14 names for a collection banner: the imagery, and
-        the collection's name set in the structural colour. It reads as an
-        editorial cover rather than as the same dark strip every page used to
-        open with, and it lets the photography carry its own light — which is
-        the entire argument for having commissioned it.
+        The shared edition opener (`prompts/collection-pages-journeys.md`):
+        banner, the page's one h1, the description as its lede, and the count
+        and "from" price derived from the products.
       */}
-      {/*
-        Stage 2 (D6): 220px on a phone, so the first row of products is on the
-        first screen; the original 60vh banner from `md` up. Breadcrumb, then
-        the title with its count on one baseline, then two lines of intro
-        (phone only; from `md` the grid's bar carries the full description).
-      */}
-      <section className="ground-ivory relative flex h-55 items-end overflow-hidden md:h-[60vh] md:min-h-105">
-        <Image
-          src={heroImage}
-          alt={heroAlt}
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="100vw"
-          className={`object-cover ${isDark ? "brightness-105" : ""}`}
-        />
-        <div aria-hidden="true" className="banner-scrim banner-scrim-base" />
-        <div className="relative z-1 w-full px-4 pb-4 md:px-20 md:pb-18">
-          <div className="mx-auto max-w-350">
-            <nav
-              aria-label={dict.collections.home}
-              className="mb-2 flex items-center gap-1.5 md:mb-8 md:gap-2"
-            >
-              <LocaleLink
-                href="/"
-                className="text-[11px] tracking-wide text-ground-muted no-underline transition-colors duration-300 ease-out hover:text-ground"
-              >
-                {dict.collections.home}
-              </LocaleLink>
-              <ChevronRight
-                size={12}
-                strokeWidth={1.25}
-                aria-hidden="true"
-                className="text-ground-muted rtl:rotate-180"
-              />
-              <span
-                aria-current="page"
-                className="text-[11px] tracking-wide text-ground"
-                dir="auto"
-              >
-                {title}
-              </span>
-            </nav>
+      <EditionOpener
+        tone="light"
+        homeLabel={dict.collections.home}
+        eyebrow={eyebrow ?? null}
+        title={title}
+        lede={description}
+        image={{ url: heroImage, alt: heroAlt }}
+        meta={[
+          {
+            label: countsEverything ? dict.editions.meta.pieces : dict.editions.meta.fragrances,
+            value: String(products.length),
+          },
+          ...(meta.fromInCents !== null
+            ? [{ label: dict.editions.meta.from, value: <ProductPrice priceInCents={meta.fromInCents} promotion={null} inline className="tabular-nums" /> }]
+            : []),
+        ]}
+      >
+        {campaign ? (
+          <p
+            dir="auto"
+            className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] tracking-[0.08em] text-ground-muted md:mt-6"
+          >
+            <span className="border border-ground-accent/40 px-2.5 py-1 font-heading text-[9px] uppercase tracking-[0.2em] text-ground-accent">
+              {campaign.label}
+            </span>
+            <span>
+              {interpolate(
+                campaign.count === 1
+                  ? dict.collections.campaignOne
+                  : dict.collections.campaign,
+                { count: campaign.count },
+              )}
+            </span>
+          </p>
+        ) : null}
+      </EditionOpener>
 
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 md:flex-col-reverse md:items-start md:gap-4">
-              <h1
-                className="font-heading text-[30px] font-normal leading-tight text-ground sm:text-5xl md:text-7xl"
-                dir="auto"
-              >
-                {title}
-              </h1>
-              <p className="eyebrow">
-                {interpolate(
-                  countsEverything
-                    ? dict.collections.countLabelAll
-                    : dict.collections.countLabel,
-                  { count: products.length },
-                )}
-              </p>
-            </div>
-
-            <p
-              dir="auto"
-              className="mt-1.5 line-clamp-2 max-w-[330px] text-xs leading-normal text-ground-muted md:hidden"
-            >
-              {description}
-            </p>
-
-            {campaign ? (
-              <p
-                dir="auto"
-                className="mt-2 inline-flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] tracking-[0.08em] text-ground-muted md:mt-6"
-              >
-                <span className="border border-ground-accent/40 px-2.5 py-1 font-heading text-[9px] uppercase tracking-[0.2em] text-ground-accent">
-                  {campaign.label}
-                </span>
-                <span>
-                  {interpolate(
-                    campaign.count === 1
-                      ? dict.collections.campaignOne
-                      : dict.collections.campaign,
-                    { count: campaign.count },
-                  )}
-                </span>
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </section>
+      {before}
 
       <CollectionGrid
         items={items}
@@ -284,20 +236,12 @@ export default async function CollectionView({
         facetOrder={facets.order}
         facetLabels={facets.labels}
         showSort
-        description={
-          /*
-           * A collection's own description comes from the database, which has
-           * carried Arabic columns since `0007_i18n_content.sql` — so `dir="auto"`
-           * resolves direction from the text that actually rendered.
-           */
-          <p
-            className="max-w-lg text-[13px] leading-loose text-ground-muted"
-            dir="auto"
-          >
-            {description}
-          </p>
-        }
+        // The opener's lede already carries the description.
+        description={null}
       />
+
+      {after}
+      <ServicesStrip tone="light" />
     </div>
   );
 }

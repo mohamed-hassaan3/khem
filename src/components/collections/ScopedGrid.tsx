@@ -18,12 +18,15 @@ export default function ScopedGrid({
   allLabel,
   label,
   emptyLabel,
+  heading,
 }: {
   items: readonly { id: string; scope: string; node: ReactNode }[];
   scopes: readonly { key: string; label: string }[];
   allLabel: string;
   label: string;
   emptyLabel: string;
+  /** Visually hidden h2 over the cards (their names are h3s). */
+  heading: string;
 }) {
   const [scope, setScope] = useState<string | null>(null);
   const shown = scope ? items.filter((item) => item.scope === scope) : items;
@@ -32,6 +35,7 @@ export default function ScopedGrid({
   return (
     <section className={`ground-ivory bg-ground-bg pb-16 pt-8 md:pb-28 md:pt-12 ${GUTTER}`}>
       <div className="mx-auto max-w-350">
+        <h2 className="sr-only">{heading}</h2>
         {offered.length > 1 ? (
           <nav aria-label={label} className="khem-scroll-track mb-6 flex gap-2 overflow-x-auto md:mb-10">
             {[{ key: null, label: allLabel }, ...offered].map((option) => (

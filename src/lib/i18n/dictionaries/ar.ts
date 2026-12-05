@@ -1010,6 +1010,27 @@ export const ar: Dictionary = {
       cta: "ابدأ بالطقم",
     },
     services: "خدمات الدار",
+    shelf: "الرفّ",
+    families: {
+      eyebrow: "العائلات العطرية",
+      title: "ابحث بما تحبّ",
+    },
+    chapters: {
+      label: "الفصول",
+      number: "الفصل {n}",
+      enter: "ادخل الفصل",
+    },
+    library: "مكتبة العطور",
+    overview: "كل الإبداعات",
+    profile: {
+      eyebrow: "عائلة عطرية",
+      groups: {
+        wear: { title: "ارتدِه", sub: "الأو دو بارفان" },
+        layer: { title: "اجعله طبقة", sub: "بخّاخات الجسم" },
+        carry: { title: "احمله", sub: "بخّاخات الشعر" },
+        other: { title: "أيضًا في العائلة", sub: "أطقم وغيرها" },
+      },
+    },
     body: {
       eyebrows: {
         bodyCare: "العناية بالجسم · طقسان",
@@ -1017,7 +1038,6 @@ export const ar: Dictionary = {
         hairMist: "العناية بالجسم · الفصل الثاني · الشعر",
       },
       mists: "البخّاخات",
-      enter: "ادخل إلى {name}",
       door: "ادخل",
       allRituals: "الطقسان معًا",
       filterLabel: "اعرض طقسًا",

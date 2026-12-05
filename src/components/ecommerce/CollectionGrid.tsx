@@ -314,6 +314,8 @@ export default function CollectionGrid({
       </div>
 
       <section className="px-4 pb-14 pt-4 sm:px-6 md:px-10 md:pb-28 md:pt-8 lg:px-12 xl:px-16">
+        {/* The cards are h3s; this keeps the outline h1 → h2 → h3. */}
+        <h2 className="sr-only">{dict.editions.shelf}</h2>
         {/*
           A filter from a shared `?facet=` link, or a sort left set, is never
           applied silently: this line names it and offers to clear it.

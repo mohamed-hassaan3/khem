@@ -2,7 +2,6 @@ import Image from "next/image";
 
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { GUTTER } from "@/src/components/collections/tone";
-import { interpolate } from "@/src/lib/i18n/interpolate";
 import type { Collection } from "@/src/types/catalog";
 
 /**
@@ -11,13 +10,10 @@ import type { Collection } from "@/src/types/catalog";
  */
 export default function TwoDoors({
   collections,
-  enterLabel,
   doorLabel,
 }: {
   collections: readonly Collection[];
-  /** Accessible name, "Enter {name}". */
-  enterLabel: string;
-  /** The short visible call, "Enter". */
+  /** The short visible call, "Enter" — the link is named by its visible text. */
   doorLabel: string;
 }) {
   if (collections.length < 2) return null;
@@ -28,7 +24,6 @@ export default function TwoDoors({
           <li key={collection.slug}>
             <LocaleLink
               href={`/collections/${collection.slug}`}
-              aria-label={interpolate(enterLabel, { name: collection.name })}
               className="group relative flex aspect-4/5 flex-col justify-end overflow-hidden rounded-md p-4 text-ivory no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:aspect-16/10 md:p-8"
             >
               <Image

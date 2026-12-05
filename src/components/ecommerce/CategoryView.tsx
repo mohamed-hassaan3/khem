@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import BodyEdition from "@/src/components/collections/BodyEdition";
+import ServicesStrip from "@/src/components/collections/ServicesStrip";
 import Reveal from "@/src/components/animation/Reveal";
 import { revealStagger } from "@/src/components/animation/stagger";
 import CategoryHero from "@/src/components/ecommerce/CategoryHero";
@@ -131,6 +132,8 @@ export default async function CategoryView({
             locale={locale}
             showCreditRow={discoveryCreditEnabled}
           />
+          {/* The house services close every collection page (Phase 3). */}
+          <ServicesStrip tone="light" />
         </div>
       );
     }
@@ -168,6 +171,8 @@ export default async function CategoryView({
               { icon: PackageCheck, ...ritual.delivery },
             ]}
           />
+          {/* The house services close every collection page (Phase 3). */}
+          <ServicesStrip tone="light" />
         </div>
       );
     }

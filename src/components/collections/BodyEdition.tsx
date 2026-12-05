@@ -138,7 +138,7 @@ export default async function BodyEdition({
       <div className="ground-ivory min-h-screen bg-ground-bg">
         <NavGround ground="ivory" />
         {opener}
-        <TwoDoors collections={doors} enterLabel={body.enter} doorLabel={body.door} />
+        <TwoDoors collections={doors} doorLabel={body.door} />
         <ScopedGrid
           items={products.map((product) => ({
             id: product.id,
@@ -152,6 +152,7 @@ export default async function BodyEdition({
           allLabel={body.allRituals}
           label={body.filterLabel}
           emptyLabel={dict.bodyCare.empty}
+          heading={copy.shelf}
         />
         {ritual}
         {oilsBand}

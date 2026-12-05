@@ -170,3 +170,9 @@ export function singleCampaign(
   const [[label, count]] = [...labels];
   return { label, count };
 }
+
+/** I, II, III … for chapter numbers (1-based); beyond 20, the digits. */
+export function roman(n: number): string {
+  const numerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
+  return numerals[n - 1] ?? String(n);
+}

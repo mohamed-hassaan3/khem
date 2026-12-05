@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import FamilyEdition from "@/src/components/collections/FamilyEdition";
 import FragranceEdition from "@/src/components/collections/FragranceEdition";
+import LibraryEdition from "@/src/components/collections/LibraryEdition";
 
 import CategoryView from "@/src/components/ecommerce/CategoryView";
 import CollectionView, {
@@ -308,13 +310,8 @@ export default async function CollectionPage({
     const products = await getProductCardsByCategory(activeLocale, category.slug);
 
     return category.kind === "FRAGRANCE" ? (
-      <CollectionView
-        locale={activeLocale}
-        collection={category}
-        products={products}
-        // A category spans its whole shelf, so its count is of everything on it.
-        countsEverything
-      />
+      // The perfume library: one act per fragrance collection.
+      <LibraryEdition locale={activeLocale} category={category} products={products} />
     ) : (
       <CategoryView
         locale={activeLocale}
@@ -447,14 +444,9 @@ async function renderScentProfile(locale: Locale, slug: string) {
    */
   const products = await getProductCardsByScentProfile(locale, profileSlug);
 
+  // Grouped by how it is worn: wear it, layer it, carry it.
   return (
-    <CollectionView
-      locale={locale}
-      collection={header}
-      products={products}
-      // A profile crosses the fragrance boundary: a cedar candle is woody too.
-      countsEverything
-    />
+    <FamilyEdition locale={locale} family={profileSlug} header={header} products={products} />
   );
 }
 

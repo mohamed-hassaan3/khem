@@ -261,7 +261,7 @@ the three stages 2026-12-05.
 |---|---|---|
 | D1 — shared bands, derivations, Signature · Noir · Gemstone | done (local) | see git log |
 | D2 — Body Care · Body Mist · Hair Mist | done (local) | see git log |
-| D3 — Fragrances · scent profiles · `/collections` | — | — |
+| D3 — Fragrances · scent profiles · `/collections` | done (local) | see git log |
 
 D1 notes:
 - Bands live in `src/components/collections/`; composition in
@@ -292,3 +292,25 @@ D2 notes:
   live prices. Labels: a mist by its type, a perfume by its concentration
   (also fixed in the ritual tabs, which printed "Attar Oil" / "Parfum").
 - Skin gestures are light so ritual · gestures · oils alternate grounds.
+
+D3 notes:
+- `/collections/fragrances` → `LibraryEdition` (family finder, one act per
+  fragrance collection with one unrepeated poster; Noir's act dark).
+- Families → `FamilyEdition` (switcher with the current family marked,
+  ticker, Wear / Layer / Carry / Also in the family, materials wall).
+  Portraits: one query for all five (`getFamilyPortraits`).
+- `/collections` overview keeps the full chips + sort grid; adds a chapter
+  rail above it and, after it, the chapters as **doors** (`ChapterPlate`),
+  accord tabs, oils, family finder. Deviation from the plan: chapter bands
+  with cards were built, then replaced by doors because the full grid
+  already shows every product (bands showed each twice, page ~14,000px).
+- `CollectionView` (overview + Best Sellers / New) now uses `EditionOpener`
+  and ends on the services strip; Discovery / Gift pages end on it too.
+- Accessibility: sr-only "The shelf" h2 over product grids (outline
+  h1 → h2 → card h3); door links named by their visible text.
+- Lighthouse (local `next start`, mobile): Signature perf 70 / a11y 94→95 /
+  SEO 100, Body Care perf 73. Untouched pages on the same build score
+  65–72 with the same ~3.5 s FCP, so the editions do not regress; the 95
+  performance target is a site-wide task (FCP), not this phase's. Remaining
+  a11y findings are site-wide: footer link contrast (`text-ground-muted/70`)
+  and no `<main>` landmark in the storefront layout.

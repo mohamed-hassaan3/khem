@@ -21,7 +21,7 @@ export default function PosterWall({
         <h2 className="mt-3 font-heading text-[clamp(1.9rem,4vw,3.6rem)] font-normal leading-tight">{copy.title}</h2>
       </div>
       <ul
-        className={`khem-scroll-track m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 md:gap-4 ${GUTTER} lg:mx-auto lg:max-w-[calc(87.5rem+6rem)]`}
+        className={`khem-scroll-track m-0 flex list-none snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto p-0 pb-2 sm:scroll-px-6 md:gap-4 md:scroll-px-10 lg:scroll-px-12 xl:scroll-px-16 ${GUTTER} lg:mx-auto lg:max-w-[calc(87.5rem+6rem)]`}
       >
         {posters.map((ingredient) => (
           <li key={ingredient.id} className="w-[64%] shrink-0 snap-start sm:w-[38%] lg:w-[calc((100%-3rem)/4)]">

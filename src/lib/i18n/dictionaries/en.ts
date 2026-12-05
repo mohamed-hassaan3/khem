@@ -1233,6 +1233,28 @@ export const en = {
       cta: "Begin with the set",
     },
     services: "The house services",
+    /** Visually hidden heading over a product grid (heading order h1 → h2 → card h3). */
+    shelf: "The shelf",
+    families: {
+      eyebrow: "Scent families",
+      title: "Find it by what you like",
+    },
+    chapters: {
+      label: "The chapters",
+      number: "Chapter {n}",
+      enter: "Enter the chapter",
+    },
+    library: "The perfume library",
+    overview: "Every creation",
+    profile: {
+      eyebrow: "Scent family",
+      groups: {
+        wear: { title: "Wear it", sub: "The Eaux de Parfum" },
+        layer: { title: "Layer it", sub: "Body mists" },
+        carry: { title: "Carry it", sub: "Hair mists" },
+        other: { title: "Also in the family", sub: "Sets and more" },
+      },
+    },
     body: {
       eyebrows: {
         bodyCare: "Body care · Two rituals",
@@ -1240,7 +1262,6 @@ export const en = {
         hairMist: "Body care · Chapter II · The hair",
       },
       mists: "Mists",
-      enter: "Enter {name}",
       door: "Enter",
       allRituals: "Both rituals",
       filterLabel: "Show a ritual",
