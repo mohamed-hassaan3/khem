@@ -15,7 +15,7 @@ import { z } from "zod";
 
 import { MERCH_PAGE_SLUGS } from "@/src/lib/facets";
 import { PRODUCT_TYPE_VALUES } from "@/src/lib/product-types";
-import { SCENT_PROFILE_SLUGS } from "@/src/lib/scent-profiles";
+import { SCENT_PROFILE_SLUGS, orderScentProfiles } from "@/src/lib/scent-profiles";
 import type { Locale } from "@/src/lib/i18n/config";
 import { resolveList, resolveOptionalText, resolveText } from "@/src/lib/i18n/resolve";
 import type {
@@ -517,6 +517,12 @@ export const productCardRowSchema = productRowSchema
     productType: z.enum(PRODUCT_TYPE_VALUES).nullable(),
     collection: embeddedCollection,
     images: z.array(imageRowSchema).default([]),
+    /*
+     * The scent-family memberships, embedded through the
+     * `ScentProfileProduct.productSlug` foreign key. Its RLS policy hides rows
+     * for sets and objects, so those arrive as `[]` rather than failing.
+     */
+    profiles: z.array(z.object({ profileSlug: z.string() })).default([]),
   });
 
 export const PRODUCT_CARD_COLUMNS =
@@ -525,6 +531,7 @@ export const PRODUCT_CARD_COLUMNS =
   "volumeMl, priceInCents, collectionSlug, inventory:inventoryOnline, concentration, " +
   "format, format_ar, includes, includes_ar, badge, badge_ar, isBestseller, tags, productType, " +
   "collection:Collection!inner(name, name_ar, kind, categorySlug), " +
+  "profiles:ScentProfileProduct(profileSlug), " +
   `images:ProductImage(${IMAGE_COLUMNS})`;
 
 /**
@@ -600,7 +607,7 @@ export function toProductCard(
   const parsed = productCardRowSchema.safeParse(row);
   if (!parsed.success) return null;
 
-  const { collection, images, ...product } = parsed.data;
+  const { collection, images, profiles, ...product } = parsed.data;
   const parent = firstOf(collection);
 
   const gallery = images.map((image) => toImage(image, locale));
@@ -612,6 +619,7 @@ export function toProductCard(
     collectionName: resolveText(parent.name, parent.name_ar, locale),
     collectionKind: parent.kind,
     categorySlug: parent.categorySlug,
+    scentProfiles: orderScentProfiles(profiles.map((row) => row.profileSlug)),
     primaryImage,
     hoverImage: resolveHoverImage(gallery, primaryImage),
     promotion: promotions?.get(product.slug) ?? null,

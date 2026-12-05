@@ -1,18 +1,19 @@
-import type { Locale } from "@/src/lib/i18n/config";
+import { LOCALE_DIRECTION, type Locale } from "@/src/lib/i18n/config";
 import { ltrIsland } from "@/src/lib/i18n/rtl";
 
 /**
  * The gold pill in the corner of a product card.
  *
  * Presentational and hook-free on purpose: `<ProductCard>` is an async Server
- * Component and `<MerchCard>` / `<DiscoverySetCard>` are client ones, and all
- * three print the same badge. Whichever card renders it resolves the *label*
+ * Component and `<DiscoverySetCard>` is a client one, and both
+ * print the same badge. Whichever card renders it resolves the *label*
  * first — a product's free-text `badge`, else its merchandising flag — so this
  * component decides nothing about what a card says, only how it looks saying it.
  *
- * Placement is the inline-**start** corner across all three cards, because
- * every card spends the end corner on the add-to-bag control. Both insets are
- * logical, so the pair swaps sides together in Arabic and never collides.
+ * Placement is the reading-**start** top corner, because card v2 spends the
+ * end corner on its turn button. The sides are chosen by locale rather than
+ * with logical insets, because a stored badge is an LTR island whose own
+ * `start` would otherwise point left on an Arabic page.
  *
  * On phones the pill sits flush against that edge (`start-0`) and drops a type
  * size: at 375px the grid is two-up, a card is ~170px wide, and an inset pill
@@ -96,7 +97,14 @@ export default function ProductFlag({
   return (
     <p
       {...(island ? ltrIsland(locale) : { dir: "auto" as const })}
-      className={`absolute start-2 top-2 z-2 rounded-[3px] px-[7px] py-[3px] text-[8px] font-medium uppercase tracking-[0.18em] sm:start-3 sm:top-3 sm:text-[9px] ${TONES[tone]}`}
+      /*
+       * Physical sides by locale, not `start-*`: an island carries `dir="ltr"`,
+       * which flips its own `start` to the left on an Arabic page — under the
+       * card's turn button, which sits on the reading-end side.
+       */
+      className={`absolute top-2 z-2 rounded-[3px] px-[7px] py-[3px] text-[8px] font-medium uppercase tracking-[0.18em] sm:top-3 sm:text-[9px] ${
+        LOCALE_DIRECTION[locale] === "rtl" ? "right-2 sm:right-3" : "left-2 sm:left-3"
+      } ${TONES[tone]}`}
     >
       {label}
       {detail ? (

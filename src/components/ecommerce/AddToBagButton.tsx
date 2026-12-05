@@ -43,8 +43,13 @@ export interface AddToBagButtonProps {
    * `round`: the Stage 2 card's "+" on the photograph — a 36px ivory disc
    * whose 44px hit area extends past the disc. `square` is the original bag
    * icon box, still used where a card has no image to sit on.
+   *
+   * `frosted`: product card v2. Frosted glass so the photograph shows through.
+   * A round "+" on touch screens; on a device that can hover, from `md`, a
+   * small "Add +" pill (the card decides when it rises into view). The 44px
+   * hit area is kept in both shapes.
    */
-  variant?: "square" | "round";
+  variant?: "square" | "round" | "frosted";
 }
 
 export default function AddToBagButton({
@@ -87,7 +92,11 @@ export default function AddToBagButton({
        * `bg-background/70` could only ever be right on one of them.
        */
       className={
-        variant === "round"
+        variant === "frosted"
+          ? `group grid min-h-11 min-w-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-none ${
+              isSoldOut ? "pointer-events-none opacity-40" : ""
+            }`
+          : variant === "round"
           ? `group grid size-11 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:outline-none ${
               isSoldOut ? "pointer-events-none opacity-40" : ""
             }`
@@ -96,7 +105,17 @@ export default function AddToBagButton({
             }`
       }
     >
-      {variant === "round" ? (
+      {variant === "frosted" ? (
+        <span className="frost-control inline-flex size-8 items-center justify-center gap-2 rounded-full group-hover:bg-ivory/55 group-active:scale-95 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-gold can-hover:md:w-auto can-hover:md:px-3.5 can-hover:md:group-hover:border-transparent can-hover:md:group-hover:bg-ink/72 can-hover:md:group-hover:text-ivory motion-reduce:transition-none">
+          <span
+            aria-hidden="true"
+            className="hidden text-[9.5px] uppercase leading-none tracking-[0.22em] can-hover:md:inline"
+          >
+            {dict.collections.card.add}
+          </span>
+          <Plus size={15} strokeWidth={1.4} aria-hidden="true" />
+        </span>
+      ) : variant === "round" ? (
         <span className="grid size-9 place-items-center rounded-full bg-ivory/94 text-ink shadow-[0_4px_12px_rgba(0,0,0,0.18)] transition-[transform,background-color] duration-300 ease-out group-hover:bg-ivory group-active:scale-95 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-gold motion-reduce:transition-none">
           <Plus size={16} strokeWidth={1.4} aria-hidden="true" />
         </span>

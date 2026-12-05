@@ -546,6 +546,18 @@ export const en = {
     /** The same control when the product has no stock left. */
     soldOut: "{name} is sold out",
     empty: "New fragrances are being prepared. Please return shortly.",
+    /*
+     * Product card v2 (`prompts/pdp-materials-story.md`, Stage C). The turn
+     * button's accessible names, the short visible "Add" on the desktop pill,
+     * and the two fixed lines on the card's back.
+     */
+    card: {
+      turn: "Turn the card of {name}",
+      add: "Add",
+      theNotes: "The notes",
+      families: "Scent families",
+      naturalOils: "Natural oils · Grasse",
+    },
   },
 
   about: {
@@ -1141,11 +1153,6 @@ export const en = {
     empty: "New rituals are being prepared. Please return shortly.",
   },
 
-  /** `<MerchGrid>`'s filter bar, by format (Body Mist, Hair Mist, …). */
-  merchFilter: {
-    label: "Filter by type",
-    all: "All",
-  },
 
   /**
    * `/ritual/[slug]` , the body-care and home-fragrance detail page.

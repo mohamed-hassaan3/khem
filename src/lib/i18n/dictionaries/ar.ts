@@ -432,6 +432,13 @@ export const ar: Dictionary = {
     addToBag: "أضف {name} إلى الحقيبة",
     soldOut: "نفدت كمية {name}",
     empty: "يجري تحضير عطور جديدة. عد إلينا قريبًا.",
+    card: {
+      turn: "اقلب بطاقة {name}",
+      add: "أضف",
+      theNotes: "النفحات",
+      families: "العائلات العطرية",
+      naturalOils: "زيوت طبيعية · غراس",
+    },
   },
 
   about: {
@@ -949,10 +956,6 @@ export const ar: Dictionary = {
     empty: "يجري تحضير طقوس جديدة. نرجو العودة قريبًا.",
   },
 
-  merchFilter: {
-    label: "تصفية حسب النوع",
-    all: "الكل",
-  },
 
   ritual: {
     meta: {

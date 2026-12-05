@@ -234,7 +234,31 @@ Branch `feat/pdp-materials-story` (stacked on `chore/retire-home-kind`).
 | B — the perfume page as a story of its materials | done | 35b5dfd |
 | (owner) stay-on-page + bottom falcon loader, whole site; space under reviews | done | 1b145fa |
 | (owner) oils seal: falcon instead of "K" | done | see git log |
-| **C — product card v2 across all grids** | **next** | — |
+| C — product card v2 across all grids | done (local, not pushed) | see git log |
+
+### Stage C outcome (2026-12-05)
+
+- Families: `PRODUCT_CARD_COLUMNS` embeds `profiles:ScentProfileProduct(profileSlug)`
+  (same select, no N+1); `ProductCardData.scentProfiles` is in canonical order
+  (`orderScentProfiles()`), the order the perfume page's chips use.
+- Card: `src/components/ecommerce/ProductCard.tsx` (still a Server Component).
+  Rules in `src/lib/product-card.ts` (`cardKicker`, `showsEpigraphOnFront` —
+  slug `noir`), tested in `scripts/product-card.test.ts`.
+- Turn: plain server button `data-card-turn`; one delegated listener
+  `CardTurnController` in the `[locale]` layout toggles `data-turned`,
+  `aria-pressed`, the back's `aria-hidden`/`inert`, and the add control's
+  `inert`. Escape turns back. CSS `.turn-flip` in `globals.css` (perspective in
+  the transform so the controls stay above the stretched link); reduced motion
+  fades instead of rotating.
+- Add: `AddToBagButton variant="frosted"` — round "+" on touch, "Add +" pill on
+  `can-hover` devices from `md`, rising on hover/focus. Sold out: no control.
+- Body Care now renders card v2; `MerchGrid`/`MerchCard` (format filter never
+  enabled) and `merchFilter` strings removed. Discovery/Gift keep
+  `DiscoverySetCard`; the Gallery home keeps its own cards.
+- `ProductFlag` sides are now physical by locale (an LTR badge island used to
+  drift left in Arabic, under the turn button).
+- Back without notes shows the description (3–4 lines); phone back uses
+  compact dotted families so four families fit a half-width card.
 
 Data already saved on production: Onyx Night materials — TOP frankincense,
 HEART oud, BASE ambergris (owner: "amber" is the Ambergris ingredient), with

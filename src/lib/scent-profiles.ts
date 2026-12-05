@@ -32,6 +32,17 @@ export const SCENT_PROFILE_SLUGS = [
 export type ScentProfileSlug = (typeof SCENT_PROFILE_SLUGS)[number];
 
 /**
+ * A product's stored memberships, narrowed to known profiles and put in the
+ * canonical order above — de-duplicated, unknown slugs dropped.
+ *
+ * The order the perfume page's chips already print in, so the product card's
+ * "first two families" are the same two the page leads with.
+ */
+export function orderScentProfiles(slugs: readonly string[]): ScentProfileSlug[] {
+  return SCENT_PROFILE_SLUGS.filter((profile) => slugs.includes(profile));
+}
+
+/**
  * Narrow an untrusted `/collections/[slug]` segment to a profile.
  *
  * Called only after the seeded collections and the merchandising pages have
