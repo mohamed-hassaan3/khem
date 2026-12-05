@@ -554,7 +554,6 @@ export const en = {
     card: {
       turn: "Turn the card of {name}",
       add: "Add",
-      theNotes: "The notes",
       families: "Scent families",
       naturalOils: "Natural oils · Grasse",
     },

@@ -435,7 +435,6 @@ export const ar: Dictionary = {
     card: {
       turn: "اقلب بطاقة {name}",
       add: "أضف",
-      theNotes: "النفحات",
       families: "العائلات العطرية",
       naturalOils: "زيوت طبيعية · غراس",
     },

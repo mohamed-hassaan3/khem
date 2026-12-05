@@ -259,6 +259,12 @@ Branch `feat/pdp-materials-story` (stacked on `chore/retire-home-kind`).
   drift left in Arabic, under the turn button).
 - Back without notes shows the description (3–4 lines); phone back uses
   compact dotted families so four families fit a half-width card.
+- Owner adjustments (2026-12-05): the back's first line is the kicker alone
+  (collection name, or Body Mist / Hair Mist). A mist with no notes of its own
+  borrows its namesake perfume's pyramid (`cardPyramid()` +
+  request-cached `getPerfumePyramids()`); a mist's own notes always win, so
+  entering notes on a mist in admin overrides the borrowed ones. With more than
+  three families, "Natural oils · Grasse" hides on phones so nothing clips.
 
 Data already saved on production: Onyx Night materials — TOP frankincense,
 HEART oud, BASE ambergris (owner: "amber" is the Ambergris ingredient), with

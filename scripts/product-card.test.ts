@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cardKicker, showsEpigraphOnFront } from "../src/lib/product-card";
+import { accordKey, cardKicker, cardPyramid, showsEpigraphOnFront, type NotesPyramid } from "../src/lib/product-card";
 import { orderScentProfiles } from "../src/lib/scent-profiles";
 import { en } from "../src/lib/i18n/dictionaries/en";
 
@@ -48,4 +48,24 @@ test("families follow the canonical order, unknown and duplicate slugs dropped",
   assert.deepEqual(orderScentProfiles(["woody", "fresh", "oriental"]), ["oriental", "fresh", "woody"]);
   assert.deepEqual(orderScentProfiles(["gourmand", "smoky", "gourmand"]), ["gourmand"]);
   assert.deepEqual(orderScentProfiles([]), []);
+});
+
+const onyx: NotesPyramid = { top: ["Frankincense"], heart: ["Black Oud"], base: ["Amber"] };
+const pyramids = new Map([[accordKey("Onyx Night"), onyx]]);
+const empty = { topNotes: [], heartNotes: [], baseNotes: [] };
+
+test("a mist without notes borrows its namesake perfume's pyramid", () => {
+  assert.deepEqual(cardPyramid({ name: "ONYX NIGHT", productType: "HAIR_MIST", ...empty }, pyramids), onyx);
+  assert.deepEqual(cardPyramid({ name: " onyx night ", productType: "BODY_MIST", ...empty }, pyramids), onyx);
+});
+
+test("own notes win; no namesake or not a mist means no borrowed pyramid", () => {
+  const own = cardPyramid(
+    { name: "ONYX NIGHT", productType: "BODY_MIST", topNotes: ["Pepper"], heartNotes: [], baseNotes: [] },
+    pyramids,
+  );
+  assert.deepEqual(own, { top: ["Pepper"], heart: [], base: [] });
+  assert.equal(cardPyramid({ name: "Lotus Dusk", productType: "HAIR_MIST", ...empty }, pyramids), null);
+  assert.equal(cardPyramid({ name: "Onyx Night", productType: "BOX", ...empty }, pyramids), null);
+  assert.equal(cardPyramid({ name: "Onyx Night", productType: null, ...empty }, pyramids), null);
 });

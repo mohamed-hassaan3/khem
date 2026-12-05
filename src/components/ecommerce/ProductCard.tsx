@@ -15,11 +15,13 @@ import {
   FAMILY_DOT_CLASS,
   FRONT_FAMILY_LIMIT,
   cardKicker,
+  cardPyramid,
   showsEpigraphOnFront,
 } from "@/src/lib/product-card";
 import { isScentItem } from "@/src/lib/product-types";
 import { productHref } from "@/src/lib/routes";
 import type { ScentProfileSlug } from "@/src/lib/scent-profiles";
+import { getPerfumePyramids } from "@/src/services/products";
 import type { ProductCardData } from "@/src/types/catalog";
 
 /**
@@ -44,8 +46,10 @@ import type { ProductCardData } from "@/src/types/catalog";
  * ## The turn
  *
  * Every card turns. A frosted round button on the photograph flips it to an
- * obsidian back: the product's line, the notes pyramid (or its description,
- * for a product without notes), all its families, and "Natural oils · Grasse"
+ * obsidian back: the kicker alone, the product's line, the notes pyramid (a
+ * mist without its own borrows its namesake perfume's — `cardPyramid()`; a
+ * product with none shows its description), all its families, and "Natural
+ * oils · Grasse"
  * for anything that is a scent. The button is plain server HTML; the one
  * shared `<CardTurnController>` in the layout handles every card, so the turn
  * adds no client component per card. The back is `aria-hidden` and `inert`
@@ -108,10 +112,22 @@ export default async function ProductCard({
   const frontFamilies = product.scentProfiles.slice(0, FRONT_FAMILY_LIMIT);
   const familyName = (slug: ScentProfileSlug) => dict.collections.scentProfiles[slug].name;
 
+  /*
+   * A mist with no notes of its own borrows its namesake perfume's pyramid
+   * (`cardPyramid()`). The lookup is one request-cached query, and is only
+   * made when a card actually needs it.
+   */
+  const needsAccord =
+    (product.productType === "BODY_MIST" || product.productType === "HAIR_MIST") &&
+    product.topNotes.length + product.heartNotes.length + product.baseNotes.length === 0;
+  const pyramid = cardPyramid(
+    product,
+    needsAccord ? await getPerfumePyramids(locale) : new Map(),
+  );
   const tierNotes = {
-    TOP: product.topNotes,
-    HEART: product.heartNotes,
-    BASE: product.baseNotes,
+    TOP: pyramid?.top ?? [],
+    HEART: pyramid?.heart ?? [],
+    BASE: pyramid?.base ?? [],
   } as const;
   const hasNotes = TIERS.some((tier) => tierNotes[tier].length > 0);
   const isScent = isScentItem(product);
@@ -181,7 +197,6 @@ export default async function ProductCard({
               className="truncate pe-8 text-[8.5px] uppercase tracking-[0.2em] text-gold-soft sm:text-[9px] sm:tracking-[0.24em]"
             >
               {kicker}
-              {hasNotes ? ` · ${copy.theNotes}` : ""}
             </p>
             {product.subtitle ? (
               <p
@@ -235,7 +250,15 @@ export default async function ProductCard({
                 </ul>
               ) : null}
               {isScent ? (
-                <p className="text-[8px] uppercase tracking-[0.22em] text-ivory/55 sm:text-[8.5px]">
+                /*
+                  On a phone's half-width card, four or five families wrap to a
+                  third row; the house line, the same on every card, yields.
+                */
+                <p
+                  className={`text-[8px] uppercase tracking-[0.22em] text-ivory/55 sm:block sm:text-[8.5px] ${
+                    product.scentProfiles.length > 3 ? "hidden" : ""
+                  }`}
+                >
                   {copy.naturalOils}
                 </p>
               ) : null}

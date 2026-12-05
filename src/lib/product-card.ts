@@ -65,3 +65,38 @@ export const FAMILY_DOT_CLASS: Record<ScentProfileSlug, string> = {
   woody: "bg-family-woody",
   gourmand: "bg-family-gourmand",
 };
+
+/** A notes pyramid, already resolved to the visitor's language. */
+export interface NotesPyramid {
+  top: readonly string[];
+  heart: readonly string[];
+  base: readonly string[];
+}
+
+/** The key an accord is matched on: the name, trimmed, case-insensitive. */
+export function accordKey(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+/**
+ * The pyramid a card's back prints.
+ *
+ * A product's own notes always win. A Body Mist or Hair Mist with none of its
+ * own borrows the pyramid of the perfume that shares its name — the accord it
+ * is made from (owner, 2026-12-05) — by the same exact, case-insensitive name
+ * rule as the perfume page's Wear · Layer · Carry (decision 6). Anything else,
+ * or a mist with no namesake perfume, has no pyramid.
+ */
+export function cardPyramid(
+  product: Pick<ProductCardData, "name" | "productType" | "topNotes" | "heartNotes" | "baseNotes">,
+  perfumePyramids: ReadonlyMap<string, NotesPyramid>,
+): NotesPyramid | null {
+  const own: NotesPyramid = {
+    top: product.topNotes,
+    heart: product.heartNotes,
+    base: product.baseNotes,
+  };
+  if (own.top.length + own.heart.length + own.base.length > 0) return own;
+  if (product.productType !== "BODY_MIST" && product.productType !== "HAIR_MIST") return null;
+  return perfumePyramids.get(accordKey(product.name)) ?? null;
+}
