@@ -221,3 +221,44 @@ tests: ritual trio derivation, material ordering, film URL validation) ·
 - Steps: I The botanicals · II Distilled in Grasse · III Composed by KHEM ·
   IV Finished by hand (wording as in the mockup; Arabic drafted at build time for
   owner review).
+
+## Progress (updated 2026-12-05) — read this first in a new chat
+
+Branch `feat/pdp-materials-story` (stacked on `chore/retire-home-kind`).
+
+| Stage | State | Commit |
+|---|---|---|
+| 0 — header wordmark "KHEM" | done | 4f0ffd4 |
+| (fix) 0085 hair mists readable in scent families | applied to prod | a1bc390 |
+| A — 0086 schema (applied), Story & media editor, Content → Natural oils | done | c220769, ffd4f59 |
+| B — the perfume page as a story of its materials | done | 35b5dfd |
+| (owner) stay-on-page + bottom falcon loader, whole site; space under reviews | done | 1b145fa |
+| (owner) oils seal: falcon instead of "K" | done | see git log |
+| **C — product card v2 across all grids** | **next** | — |
+
+Data already saved on production: Onyx Night materials — TOP frankincense,
+HEART oud, BASE ambergris (owner: "amber" is the Ambergris ingredient), with
+EN + AR lines. Film and bottle cut-out are empty (owner adds them in admin).
+
+### Stage C brief (decision 10 + owner refinements, 2026-12-03/04)
+
+Card v2 everywhere `ProductCard` renders (collection grids, search, related,
+home rails). Under the photograph, in order: **kicker** (collection name, or
+the type for mists/sets) → **name** (own line, never shares the row with the
+price) → **up to two scent families with colour dots** (one line, nowrap) →
+**the product's own line (subtitle) only in the Noir collection** → **price ·
+size** pinned to the bottom so prices align across a row. Front: frosted
+round **turn** button top-right on the photo (every card turns); desktop: a
+small frosted **"Add +"** pill that rises on hover, phone: a round frosted
+"+". Back (obsidian): the subtitle, the notes pyramid (or one line for
+products without notes), all families, "Natural oils · Grasse". The flag
+stays top-left. Families need `ProductCardData` to carry scent profiles —
+add them to the card query without slowing grids (one joined select, no N+1).
+Family colour tokens per slug in `globals.css` (oriental, floral, fresh,
+woody, gourmand; unknown → gold). Mockup: tab "Product card", version 7 of
+https://claude.ai/artifact/XLqKWE6zEtfefSzfrV1Pqi (the mockup source is in a
+past session's scratchpad; rebuild from this brief if it is gone).
+
+Rules that still apply: never touch pricing / checkout / auth / data logic
+unasked; production DB writes only with the owner's OK; commit locally, push
+only on OK; never name the oils supplier.

@@ -6,6 +6,8 @@
  */
 import Image from "next/image";
 
+import falcon from "@/public/logo/logo-transparent.webp";
+
 import type { OilsStory } from "@/src/services/product-story";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
@@ -52,7 +54,7 @@ export default function OilsJourney({ id, story, sealText }: { id: string; story
   );
 }
 
-/** The rotating seal: the claim set in a ring around the falcon's initial. */
+/** The rotating seal: the claim set in a ring around the house falcon (owner, 2026-12-05). */
 function Seal({ text }: { text: string }) {
   return (
     <span className="relative block size-24 shrink-0 text-ground-accent" aria-hidden="true">
@@ -66,7 +68,9 @@ function Seal({ text }: { text: string }) {
           </textPath>
         </text>
       </svg>
-      <span className="absolute inset-0 grid place-items-center font-heading text-[13px] tracking-[0.1em]">K</span>
+      <span className="absolute inset-0 grid place-items-center">
+        <Image src={falcon} alt="" width={26} height={31} sizes="26px" className="h-[1.9rem] w-auto" />
+      </span>
     </span>
   );
 }
