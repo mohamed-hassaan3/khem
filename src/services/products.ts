@@ -32,6 +32,8 @@ import { getSupabaseAdmin, getSupabasePublic } from "@/src/lib/supabase";
 import { getProductPromotions } from "@/src/services/marketing";
 import type { MerchPageSlug } from "@/src/lib/facets";
 import { isScentItem } from "@/src/lib/product-types";
+import { accordKey, type NotesPyramid } from "@/src/lib/product-card";
+import { resolveList } from "@/src/lib/i18n/resolve";
 import type { ScentProfileSlug } from "@/src/lib/scent-profiles";
 import type { LinkableProduct } from "@/src/lib/routes";
 import {
@@ -557,6 +559,64 @@ async function toCards(
     return card ? { ...card, isBestseller: bestSellers.has(card.slug) } : null;
   });
 }
+
+/* ── Accord pyramids (product card v2) ───────────────────────────────── */
+
+/**
+ * Every live perfume's notes pyramid, keyed by `accordKey(name)` — what a
+ * mist with no notes of its own borrows on its card's back (`cardPyramid()`).
+ *
+ * One small query per request (`cache`), however many cards the page prints,
+ * so no card list query had to grow for it. An error yields an empty map: the
+ * mist's back then shows its description, as it did before.
+ */
+export const getPerfumePyramids = cache(async function getPerfumePyramids(
+  locale: Locale,
+): Promise<ReadonlyMap<string, NotesPyramid>> {
+  const supabase = getSupabasePublic();
+  if (!supabase) return new Map();
+
+  const { data, error } = await supabase
+    .from("Product")
+    .select("name, topNotes, topNotes_ar, heartNotes, heartNotes_ar, baseNotes, baseNotes_ar")
+    .eq("productType", "PERFUME")
+    .eq("isArchived", false)
+    .is("deletedAt", null);
+
+  if (error) {
+    logFailure("getPerfumePyramids", error.message);
+    return new Map();
+  }
+
+  const map = new Map<string, NotesPyramid>();
+  for (const row of data ?? []) {
+    const parsed = perfumePyramidRowSchema.safeParse(row);
+    if (!parsed.success) continue;
+    const r = parsed.data;
+    const pyramid: NotesPyramid = {
+      top: resolveList(r.topNotes, r.topNotes_ar, locale),
+      heart: resolveList(r.heartNotes, r.heartNotes_ar, locale),
+      base: resolveList(r.baseNotes, r.baseNotes_ar, locale),
+    };
+    const key = accordKey(r.name);
+    // First perfume of a name wins; two live perfumes sharing one is a data error.
+    if (pyramid.top.length + pyramid.heart.length + pyramid.base.length > 0 && !map.has(key)) {
+      map.set(key, pyramid);
+    }
+  }
+  return map;
+});
+
+const notesColumn = z.array(z.string()).nullable().transform((v) => v ?? []);
+const perfumePyramidRowSchema = z.object({
+  name: z.string(),
+  topNotes: notesColumn,
+  topNotes_ar: z.array(z.string()).nullable(),
+  heartNotes: notesColumn,
+  heartNotes_ar: z.array(z.string()).nullable(),
+  baseNotes: notesColumn,
+  baseNotes_ar: z.array(z.string()).nullable(),
+});
 
 /* ── Best sellers ─────────────────────────────────────────────────────── */
 

@@ -50,6 +50,7 @@ import { I18nProvider } from "@/src/providers/i18n-provider";
 import { hasEmbeddingCredentials } from "@/src/lib/search/embed";
 import { NavGroundProvider } from "@/src/providers/nav-ground-provider";
 import NavigationProgress from "@/src/components/NavigationProgress";
+import CardTurnController from "@/src/components/ecommerce/CardTurnController";
 
 /**
  * Both locale trees are prerendered. Without this, the `[locale]` segment would
@@ -585,6 +586,11 @@ export default async function RootLayout({
                     <Suspense fallback={null}>
                       <NavigationProgress />
                     </Suspense>
+                    {/*
+                     * The one listener behind every product card's turn
+                     * button (card v2) — renders nothing.
+                     */}
+                    <CardTurnController />
                     {/*
                      * The cookie banner and the offer popup, mounted after the
                      * page is idle (see `DeferredOverlays`). Both are `fixed`,

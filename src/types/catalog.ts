@@ -18,6 +18,7 @@
 
 import type { ProductPromotion } from "./marketing";
 import type { ProductType } from "@/src/lib/product-types";
+import type { ScentProfileSlug } from "@/src/lib/scent-profiles";
 
 /** Mirrors the `Concentration` enum in AGENTS.md §9. */
 export type Concentration =
@@ -363,6 +364,16 @@ export type ProductCardData = Pick<
    * query per card.
    */
   categorySlug: string;
+  /**
+   * The product's scent families (`ScentProfileProduct`), in the house's
+   * canonical order (`SCENT_PROFILE_SLUGS`) — the order the perfume page's
+   * chips use, so a card and its page name the same two first.
+   *
+   * Card v2 prints the first two on the front and all of them on the back.
+   * Carried by the card query's own embed (one select, no second round trip).
+   * Empty for sets and objects, which the membership policy never exposes.
+   */
+  scentProfiles: ScentProfileSlug[];
   /** The single `isPrimary` image; a list query never needs the full gallery. */
   primaryImage: ProductImage;
   /**
