@@ -1177,6 +1177,53 @@ export const en = {
    * route is its own: the two pages carry different goods and their copy should
    * be free to diverge without one of them acquiring a key it never prints.
    */
+  /**
+   * The perfume page as a story of its materials (prompts/pdp-materials-story.md,
+   * Stage B). The story, the materials and the oils block are content in the
+   * database; only the frame around them lives here.
+   */
+  productStory: {
+    chapters: {
+      label: "On this page",
+      story: "The story",
+      materials: "The materials",
+      film: "The film",
+      ritual: "The ritual",
+      reviews: "Reviews",
+      oils: "The oils",
+    },
+    storyEyebrow: "The story",
+    materialsEyebrow: "The materials · from first minute to last trace",
+    materialsTitle: "Three materials, three stages",
+    tiers: {
+      TOP: "The top note",
+      HEART: "The heart note",
+      BASE: "The base note",
+    },
+    tierShort: { TOP: "Top", HEART: "Heart", BASE: "Base" },
+    stage: "Stage",
+    alongside: "Alongside",
+    origin: "Origin",
+    filmEyebrow: "The film",
+    filmTitle: "{name}, in motion",
+    play: "Play the film",
+    pause: "Pause the film",
+    ritualEyebrow: "The ritual",
+    ritualTitle: "Wear it · Layer it · Carry it",
+    ritualIntro: "The same accord, made three ways. Each can be worn alone; together they last longer and travel further.",
+    verbs: { wear: "Wear it", layer: "Layer it", carry: "Carry it" },
+    when: {
+      wear: "On the pulse points, the composition in full.",
+      layer: "After bathing, on warm skin, so the accord settles first.",
+      carry: "Over brushed hair. The scent moves when you do.",
+    },
+    addOne: "Add {name} to bag",
+    addAll: "Add all three",
+    addedAll: "Added to your bag",
+    reviewsEmpty: "Be the first to review",
+    seal: "Natural oils · Grasse · KHEM ·",
+  },
+
   set: {
     meta: {
       title: "The Sets",

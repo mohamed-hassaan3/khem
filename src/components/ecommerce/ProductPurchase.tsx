@@ -69,6 +69,11 @@ export interface ProductPurchaseProps {
    * `getProductRatingSummary`, so it costs no second query).
    */
   rating?: { average: number; count: number };
+  /**
+   * The bottle alone, for the sticky bar to stand up half above its edge
+   * (prompts/pdp-materials-story.md). Absent, the bar shows no bottle.
+   */
+  bottleCutout?: { url: string; alt: string } | null;
 }
 
 const CONFIRMATION_MS = 2500;
@@ -78,6 +83,7 @@ export default function ProductPurchase({
   collectionName,
   locale,
   rating,
+  bottleCutout = null,
 }: ProductPurchaseProps) {
   const dict = useDictionary();
   const { currency, formatPrice } = useCurrency();
@@ -365,6 +371,7 @@ export default function ProductPurchase({
         onAddToCart={handleAddToCart}
         justAdded={justAdded}
         locale={locale}
+        bottleCutout={bottleCutout}
       />
     </section>
   );

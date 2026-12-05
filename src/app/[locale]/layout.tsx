@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { SessionProvider } from "@/src/providers/session-provider";
 import { notFound } from "next/navigation";
@@ -48,6 +49,7 @@ import { DeliveryProvider } from "@/src/providers/delivery-provider";
 import { I18nProvider } from "@/src/providers/i18n-provider";
 import { hasEmbeddingCredentials } from "@/src/lib/search/embed";
 import { NavGroundProvider } from "@/src/providers/nav-ground-provider";
+import NavigationProgress from "@/src/components/NavigationProgress";
 
 /**
  * Both locale trees are prerendered. Without this, the `[locale]` segment would
@@ -575,6 +577,14 @@ export default async function RootLayout({
                      * from the product grid as well as from the header.
                      */}
                     <CartDrawer />
+                    {/*
+                     * The page-change indicator at the foot of the screen,
+                     * replacing the shared `loading.tsx` screen (owner,
+                     * 2026-12-04). Suspense because it reads the search params.
+                     */}
+                    <Suspense fallback={null}>
+                      <NavigationProgress />
+                    </Suspense>
                     {/*
                      * The cookie banner and the offer popup, mounted after the
                      * page is idle (see `DeferredOverlays`). Both are `fixed`,

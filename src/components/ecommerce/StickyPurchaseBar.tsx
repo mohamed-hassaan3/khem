@@ -44,6 +44,13 @@ export interface StickyPurchaseBarProps {
   onAddToCart: () => void;
   justAdded: boolean;
   locale: Locale;
+  /**
+   * The bottle alone (a transparent cut-out), standing in the bar: its lower
+   * half inside, its upper half above the bar's edge. Fades with the bar,
+   * because the bar fades as well as slides — nothing is left hanging over the
+   * page when it hides. Absent, the bar is exactly as before.
+   */
+  bottleCutout?: { url: string; alt: string } | null;
 }
 
 /**
@@ -65,6 +72,7 @@ export default function StickyPurchaseBar({
   onAddToCart,
   justAdded,
   locale,
+  bottleCutout = null,
 }: StickyPurchaseBarProps) {
   const dict = useDictionary();
   const isSoldOut = inventory === 0;
@@ -85,7 +93,25 @@ export default function StickyPurchaseBar({
           : "pointer-events-none translate-y-full opacity-0 motion-reduce:translate-y-0",
       ].join(" ")}
     >
-      <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 pt-2.5 sm:gap-6 sm:px-6">
+      <div
+        className={`relative mx-auto flex max-w-3xl items-center gap-3 px-3 pt-2.5 sm:gap-6 sm:px-6 ${
+          bottleCutout ? "ps-[4.75rem] sm:ps-[6.25rem]" : ""
+        }`}
+      >
+        {bottleCutout ? (
+          // A transparent cut-out at its natural shape; `next/image` would need
+          // its proportions in advance, and the bar is the only place it shows.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={bottleCutout.url}
+            alt={bottleCutout.alt}
+            loading="lazy"
+            decoding="async"
+            className={`pointer-events-none absolute bottom-1 start-4 h-[6.75rem] w-auto max-w-[3.5rem] object-contain object-bottom sm:max-w-[4.25rem] drop-shadow-[0_14px_16px_rgba(13,13,13,0.28)] transition-[transform,opacity] delay-150 duration-700 ease-luxury-bezier sm:start-7 sm:h-[7.5rem] ${
+              isVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+            }`}
+          />
+        ) : null}
         <div className="min-w-0 flex-1" {...ltrIsland(locale)}>
           <p className="truncate font-heading text-[13px] tracking-wide text-ground rtl:text-right">
             {name}
