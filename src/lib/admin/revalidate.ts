@@ -196,6 +196,13 @@ export function revalidateProduct(input: {
   revalidateAllLocales("/collections");
   revalidateAllLocales(`/collections/${input.collectionSlug}`);
   revalidateAllLocales(`/collections/${input.categorySlug}`);
+  /*
+   * The collection editions quote products beyond their own shelf — a mist's
+   * price in Signature's ritual tabs, a set on Noir's "sets" band
+   * (`prompts/collection-pages-journeys.md`) — so every collection page
+   * re-renders, in one call for the dynamic route.
+   */
+  revalidatePath("/[locale]/collections/[slug]", "page");
 
   /*
    * The product's own page, whichever of the three it is.
@@ -364,6 +371,14 @@ export function revalidateIngredients(productSlugs: readonly string[] = []): voi
     revalidateAllLocales(`/collections/${profile}`);
   }
 
+  /*
+   * Every collection edition prints ingredient posters
+   * (`prompts/collection-pages-journeys.md`). Which pages show a given
+   * material depends on usage, so all of them re-render — one call for the
+   * whole dynamic route, as the oils block does for perfume pages.
+   */
+  revalidatePath("/[locale]/collections/[slug]", "page");
+
   for (const slug of new Set(productSlugs)) {
     revalidateAllLocales(`/perfume/${slug}`);
     revalidateAllLocales(`/ritual/${slug}`);
@@ -483,4 +498,6 @@ export function revalidateHome(): void {
  */
 export function revalidateOilsStory(): void {
   revalidatePath("/[locale]/perfume/[slug]", "page");
+  // The collection editions close on the same block.
+  revalidatePath("/[locale]/collections/[slug]", "page");
 }

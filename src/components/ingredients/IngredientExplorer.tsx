@@ -1,6 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
+
+import { INGREDIENT_PARAM } from "@/src/components/ingredients/ingredient-param";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -57,8 +59,7 @@ const EASE_LUXURY: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const DURATION_SECONDS = 0.6;
 const TRAVEL_PX = 48;
 
-/** The query parameter carrying the open ingredient's slug. */
-export const INGREDIENT_PARAM = "ingredient";
+export { INGREDIENT_PARAM } from "@/src/components/ingredients/ingredient-param";
 
 /**
  * The grid's column count per breakpoint, widest first — the same `sm:`/`lg:`

@@ -32,7 +32,7 @@ const socialLinkClass =
   "text-[10px] tracking-[0.15em] text-ground-muted no-underline transition-colors duration-300 hover:text-ground-accent";
 
 const legalLinkClass =
-  "text-[11px] tracking-[0.08em] text-ground-muted/70 no-underline transition-colors duration-300 hover:text-ground";
+  "text-[11px] tracking-[0.08em] text-ground-muted no-underline transition-colors duration-300 hover:text-ground";
 
 /**
  * ⚠️ TEMPORARY — `prelaunch` exists only while the pre-launch cover does; it
@@ -295,7 +295,7 @@ export default async function Footer({
             ))}
           </nav>
           <div>
-            <p className="mb-3 font-body text-[10px] uppercase tracking-[0.2em] text-ground-muted/70">
+            <p className="mb-3 font-body text-[10px] uppercase tracking-[0.2em] text-ground-muted">
               {dict.footer.boutique}
             </p>
             <p className="whitespace-pre-line text-xs leading-[1.8] text-ground-muted">
@@ -313,7 +313,7 @@ export default async function Footer({
       </div>
 
       <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-4 border-t border-ground-border px-4 py-6 sm:px-6 md:flex-row md:items-center md:px-10 lg:px-12 xl:px-16">
-        <p className="text-[11px] tracking-[0.1em] text-ground-muted/70">
+        <p className="text-[11px] tracking-[0.1em] text-ground-muted">
           {interpolate(dict.footer.rights, { year })}
         </p>
         <div className="flex flex-wrap gap-4 md:gap-7">
@@ -345,7 +345,7 @@ export default async function Footer({
          * position so the bar still reads as three parts at `md` and above.
          */}
         <div className="flex items-center gap-5">
-          <p className="text-[11px] tracking-[0.08em] text-ground-muted/60">
+          <p className="text-[11px] tracking-[0.08em] text-ground-muted">
             {dict.footer.craftedIn}
           </p>
         </div>

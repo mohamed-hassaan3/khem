@@ -110,6 +110,13 @@ const RANGES = {
   { slug: string; groupKey: CollectionGroupKey; allKey: CollectionKey }
 >;
 
+/**
+ * The five scent families side by side — the page behind "All Scent
+ * Profiles" (`prompts/collection-pages-journeys.md`, D4). Resolved in
+ * `/collections/[slug]` before the single families.
+ */
+export const SCENT_FAMILIES_PATH = "/collections/scent-families";
+
 export const collections: ReadonlyArray<CollectionEntry> = [
   { kind: "link", key: "allProducts", path: "/collections" },
   {
@@ -126,6 +133,7 @@ export const collections: ReadonlyArray<CollectionEntry> = [
     kind: "group",
     key: "scentProfiles",
     children: [
+      { key: "allScentProfiles", path: SCENT_FAMILIES_PATH },
       { key: "oriental", path: "/collections/oriental" },
       { key: "floral", path: "/collections/floral" },
       { key: "fresh", path: "/collections/fresh" },

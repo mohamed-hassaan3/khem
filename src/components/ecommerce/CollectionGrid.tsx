@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   FACET_PARAM,
@@ -112,7 +112,17 @@ export interface CollectionGridProps {
    * control, and the sort control's state lives here — so the bar is assembled
    * in this component from a slot rather than duplicated in the page.
    */
+  /** `null` when the page has already said it (the editions' opener lede). */
   description: ReactNode;
+  /**
+   * Editorial tiles standing in the grid between the cards — the collection
+   * editions' ingredient and stone posters (`prompts/collection-pages-journeys.md`).
+   * Each goes after the card at `afterIndex` (0-based). Shown only on the
+   * unfiltered, featured-order shelf: a filtered or price-sorted grid is a
+   * buying tool and holds products only. A tile after the last visible card is
+   * dropped rather than left dangling.
+   */
+  inserts?: readonly { key: string; afterIndex: number; node: ReactNode }[];
 }
 
 /** Cards per "Show more" step. Three rows of four on desktop, six of two on a phone. */
@@ -125,6 +135,7 @@ export default function CollectionGrid({
   facetLabels,
   showSort = false,
   description,
+  inserts = [],
 }: CollectionGridProps) {
   const dict = useDictionary();
   const [sort, setSortState] = useState<SortKey>("featured");
@@ -201,6 +212,7 @@ export default function CollectionGrid({
 
   const isFiltered = facet !== null;
   const isSorted = sort !== "featured";
+  const showInserts = !isFiltered && !isSorted;
 
   const filtered = useMemo(
     () =>
@@ -230,9 +242,11 @@ export default function CollectionGrid({
         hero above (two lines), so repeating it here would push the products
         down by the screen the redesign exists to give back.
       */}
-      <section className="hidden border-b border-ground-border px-6 py-8 md:block md:px-10 lg:px-12 xl:px-16">
+{description ? (
+            <section className="hidden border-b border-ground-border px-6 py-8 md:block md:px-10 lg:px-12 xl:px-16">
         <div className="mx-auto max-w-350">{description}</div>
       </section>
+      ) : null}
 
       {/*
         One sticky toolbar: chips (when this view offers them), then the result
@@ -260,7 +274,7 @@ export default function CollectionGrid({
         ) : null}
 
         <div className="mx-auto flex min-h-12 max-w-350 items-center justify-between gap-4 px-4 py-1 text-xs text-ground-muted sm:px-6 md:px-10 lg:px-12 xl:px-16">
-          <p aria-live="polite">
+          <p aria-live="polite" className={showFacets ? "" : "invisible"}>
             {sorted.length === 1
               ? dict.collections.resultCountOne
               : interpolate(dict.collections.resultCount, {
@@ -300,6 +314,8 @@ export default function CollectionGrid({
       </div>
 
       <section className="px-4 pb-14 pt-4 sm:px-6 md:px-10 md:pb-28 md:pt-8 lg:px-12 xl:px-16">
+        {/* The cards are h3s; this keeps the outline h1 → h2 → h3. */}
+        <h2 className="sr-only">{dict.editions.shelf}</h2>
         {/*
           A filter from a shared `?facet=` link, or a sort left set, is never
           applied silently: this line names it and offers to clear it.
@@ -342,13 +358,26 @@ export default function CollectionGrid({
               className="khem-fade mx-auto grid max-w-350 grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4 md:gap-y-8 lg:grid-cols-4"
             >
               {sorted.map((item, index) => (
-                <div key={item.id} hidden={index >= limit} className="h-full">
-                  {/* Cards below the fold arrive a row at a time; the first
-                      screen is never hidden (see `<Reveal>`). */}
-                  <Reveal delay={revealStagger(index)} className="h-full">
-                    {item.card}
-                  </Reveal>
-                </div>
+                <Fragment key={item.id}>
+                  <div hidden={index >= limit} className="h-full">
+                    {/* Cards below the fold arrive a row at a time; the first
+                        screen is never hidden (see `<Reveal>`). */}
+                    <Reveal delay={revealStagger(index)} className="h-full">
+                      {item.card}
+                    </Reveal>
+                  </div>
+                  {showInserts && index < Math.min(limit, sorted.length) - 1
+                    ? inserts
+                        .filter((insert) => insert.afterIndex === index)
+                        .map((insert) => (
+                          <div key={insert.key} className="h-full">
+                            <Reveal delay={revealStagger(index + 1)} className="h-full">
+                              {insert.node}
+                            </Reveal>
+                          </div>
+                        ))
+                    : null}
+                </Fragment>
               ))}
             </div>
 

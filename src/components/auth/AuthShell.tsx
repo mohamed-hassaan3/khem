@@ -63,7 +63,7 @@ export default function AuthShell({
      * the header and the guest links in the first column and lets the card
      * span both rows of the second, so nothing is rendered twice.
      */
-    <main className="ground-ivory px-4 pb-14 pt-6 sm:px-8 sm:pt-12 lg:flex lg:min-h-[calc(100svh-var(--header-h,0px))] lg:items-center lg:justify-center lg:px-12 lg:py-12">
+    <div className="ground-ivory px-4 pb-14 pt-6 sm:px-8 sm:pt-12 lg:flex lg:min-h-[calc(100svh-var(--header-h,0px))] lg:items-center lg:justify-center lg:px-12 lg:py-12">
       <NavGround ground="ivory" />
 
       <div className="mx-auto flex w-full max-w-md flex-col items-center lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_auto] lg:items-center lg:gap-x-20 xl:gap-x-28">
@@ -132,6 +132,6 @@ export default function AuthShell({
           </div>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

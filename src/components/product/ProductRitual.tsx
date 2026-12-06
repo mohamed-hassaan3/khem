@@ -38,7 +38,32 @@ export interface RitualItem {
 
 const CONFIRMATION_MS = 2400;
 
-export default function ProductRitual({ id, items }: { id: string; items: RitualItem[] }) {
+/** One accord's row, for the collection pages' tabbed ritual. */
+export interface RitualGroup {
+  key: string;
+  /** The accord's name, printed on its tab. */
+  label: string;
+  items: RitualItem[];
+}
+
+/**
+ * `items`: one accord (the perfume page). `groups`: several accords behind tabs
+ * (the collection editions, `prompts/collection-pages-journeys.md`); a single
+ * group prints no tabs.
+ */
+export default function ProductRitual({
+  id,
+  items,
+  groups,
+}: {
+  id: string;
+  items?: RitualItem[];
+  groups?: readonly RitualGroup[];
+}) {
+  const all: readonly RitualGroup[] = groups ?? (items ? [{ key: "only", label: "", items }] : []);
+  const [activeKey, setActiveKey] = useState(all[0]?.key ?? "");
+  const current = all.find((group) => group.key === activeKey) ?? all[0];
+  const shown = current?.items ?? [];
   const dict = useDictionary();
   const copy = dict.productStory;
   const { addLine } = useCart();
@@ -51,7 +76,7 @@ export default function ProductRitual({ id, items }: { id: string; items: Ritual
     timer.current = setTimeout(() => setAdded(null), CONFIRMATION_MS);
   }
 
-  const buyable = items.filter((item) => item.inventory > 0);
+  const buyable = shown.filter((item) => item.inventory > 0);
 
   return (
     <section id={id} className="ground-obsidian scroll-mt-[calc(var(--chrome-h,3.5rem)+3.25rem)] bg-ground-bg px-4 py-16 text-ground sm:px-8 lg:px-12 lg:py-24">
@@ -60,8 +85,32 @@ export default function ProductRitual({ id, items }: { id: string; items: Ritual
         <h2 className="mt-3 font-heading text-[clamp(1.9rem,4vw,3.6rem)] font-normal leading-tight">{copy.ritualTitle}</h2>
         <p className="mt-4 max-w-[54ch] text-[14px] leading-relaxed text-ground-muted">{copy.ritualIntro}</p>
 
+        {all.length > 1 ? (
+          <div role="group" aria-label={copy.ritualTitle} className="khem-scroll-track mt-8 flex gap-2 overflow-x-auto">
+            {all.map((group) => (
+              <button
+                key={group.key}
+                type="button"
+                aria-pressed={group.key === current?.key}
+                onClick={() => {
+                  setActiveKey(group.key);
+                  setAdded(null);
+                }}
+                dir="auto"
+                className={`h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 font-heading text-[12px] tracking-[0.12em] transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ground-accent ${
+                  group.key === current?.key
+                    ? "border-ivory bg-ivory text-ink"
+                    : "border-ground-border text-ground-muted hover:border-ground-accent/60 hover:text-ground"
+                }`}
+              >
+                {group.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
         <ul className="mt-10 grid gap-3 lg:grid-cols-3 lg:gap-5">
-          {items.map((item) => {
+          {shown.map((item) => {
             const soldOut = item.inventory === 0;
             const volume = formatVolume(item.volumeMl);
             return (
@@ -127,7 +176,7 @@ export default function ProductRitual({ id, items }: { id: string; items: Ritual
               }}
               className="btn btn-primary h-12 rounded-md px-8 text-[11px] tracking-[0.22em]"
             >
-              {copy.addAll}
+              {buyable.length === 2 ? copy.addBoth : copy.addAll}
             </button>
           </div>
         ) : null}

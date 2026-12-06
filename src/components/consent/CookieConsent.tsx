@@ -265,7 +265,7 @@ export default function CookieConsent() {
 
             <LocaleLink
               href="/cookie-policy"
-              className="mt-2 inline-block text-xs tracking-[0.08em] sm:mt-3 text-ground-accent/80 underline-offset-4 transition-colors duration-300 hover:text-ground-accent hover:underline"
+              className="mt-2 inline-block text-xs tracking-[0.08em] sm:mt-3 text-ground-accent underline-offset-4 transition-colors duration-300 hover:text-ground-accent hover:underline"
             >
               {copy.policyLink}
             </LocaleLink>

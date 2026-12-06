@@ -202,7 +202,7 @@ function Desk({
         </aside>
 
         {/* ── Panel ────────────────────────────────────────── */}
-        <main className="min-w-0 px-4 pb-12 pt-5 sm:px-8 lg:px-12 lg:pb-16 lg:pt-8">
+        <div className="min-w-0 px-4 pb-12 pt-5 sm:px-8 lg:px-12 lg:pb-16 lg:pt-8">
           <div className="mx-auto max-w-[1180px]">
             {entry?.tabs ? (
               <nav
@@ -233,7 +233,7 @@ function Desk({
 
             <div id="admin-panel">{children}</div>
           </div>
-        </main>
+        </div>
       </div>
 
       {/* ── Phone tab bar ──────────────────────────────────── */}

@@ -7,9 +7,10 @@
  *
  * It replaces the shared `[locale]/loading.tsx` screen, which swapped the page
  * for a centred spinner the instant a link was pressed — so the visitor was
- * thrown to the top of an empty page before anything had arrived. Collections,
- * search and the dashboard keep their own skeletons; everything else now waits
- * on the page the visitor is reading.
+ * thrown to the top of an empty page before anything had arrived. Search and
+ * the dashboard keep their own skeletons; everything else — the collection
+ * pages too, since Phase 3 (owner, 2026-12-06) — waits on the page the visitor
+ * is reading.
  *
  * App Router has no global navigation events, so the site's one link,
  * `<LocaleLink>`, announces each client-side navigation to another page through

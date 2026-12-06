@@ -73,7 +73,7 @@ export default async function UnsubscribePage({
   const token = readToken(query.token);
 
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-6 py-24 sm:py-32">
+    <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-6 py-24 sm:py-32">
       {token.length === 0 ? (
         // No token at all — the same wording as a token that matches nothing,
         // so neither case tells a prober anything the other does not.
@@ -98,6 +98,6 @@ export default async function UnsubscribePage({
       >
         {dict.unsubscribe.home}
       </Link>
-    </main>
+    </div>
   );
 }

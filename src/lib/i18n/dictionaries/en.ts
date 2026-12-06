@@ -136,6 +136,10 @@ export const en = {
         label: "All Fragrances",
         desc: "The complete KHEM fragrance collection",
       },
+      allScentProfiles: {
+        label: "All Scent Profiles",
+        desc: "The five families, side by side",
+      },
       bodyCare: {
         label: "All Body Care",
         desc: "Rituals for the skin",
@@ -159,6 +163,8 @@ export const en = {
       scentProfiles: "Scent Profiles",
       bodyCare: "Body Care",
     },
+    /** "All {name}" — the first row of a category disclosure without one. */
+    allOf: "All {name}",
     worldItems: {
       heritage: { label: "Our Heritage" },
       craftsmanship: { label: "Craftsmanship" },
@@ -1188,6 +1194,116 @@ export const en = {
    * Stage B). The story, the materials and the oils block are content in the
    * database; only the frame around them lives here.
    */
+  /*
+   * The collection editions (`prompts/collection-pages-journeys.md`). Bands
+   * reuse `productStory` for the ritual and `product.trust` for the services;
+   * these are the lines only the collection pages print.
+   */
+  editions: {
+    meta: {
+      fragrances: "Fragrances",
+      pieces: "Creations",
+      flacon: "Flacon",
+      from: "From",
+    },
+    eyebrows: {
+      signature: "Chapter I · Eaux de Parfum",
+      noir: "Chapter II · Extraits for the night",
+      gemstone: "Chapter III · The stones",
+    },
+    /** The small line above the Signature manifesto. */
+    manifestoEyebrow: "The chapter",
+    manifestos: {
+      signature: "Fragrances for the hours of the sun, from the first light on resin to the kingship of noon.",
+      noir: "Darkness, distilled — for the hours that ask for more.",
+    },
+    posters: {
+      eyebrow: "The materials",
+      title: "What it is made of",
+      kicker: "The material",
+      open: "Discover {name}",
+    },
+    spotlight: {
+      eyebrow: "In the spotlight",
+      discover: "Discover",
+    },
+    stones: {
+      label: "Choose a stone",
+      all: "All stones",
+      kicker: "The stone",
+    },
+    sets: {
+      eyebrow: "Presented",
+      title: "The {name} sets",
+    },
+    discovery: {
+      eyebrow: "Still choosing?",
+      cta: "Begin with the set",
+    },
+    services: "The house services",
+    /** Visually hidden heading over a product grid (heading order h1 → h2 → card h3). */
+    shelf: "The shelf",
+    families: {
+      eyebrow: "Scent families",
+      title: "Find it by what you like",
+      open: "Open {name}",
+      label: "Choose a scent family",
+      page: {
+        title: "Scent Families",
+        lede: "Five families, five ways a fragrance can feel — choose one and its perfumes, mists and materials gather beneath it.",
+        metaDescription: "The five KHEM scent families — oriental, floral, fresh, woody and gourmand — with the perfumes and mists of each.",
+      },
+    },
+    chapters: {
+      label: "The chapters",
+      number: "Chapter {n}",
+      enter: "Enter the chapter",
+    },
+    library: "The perfume library",
+    overview: "Every creation",
+    profile: {
+      eyebrow: "Scent family",
+      groups: {
+        wear: { title: "Wear it", sub: "The Eaux de Parfum" },
+        layer: { title: "Layer it", sub: "Body mists" },
+        carry: { title: "Carry it", sub: "Hair mists" },
+        other: { title: "Also in the family", sub: "Sets and more" },
+      },
+    },
+    body: {
+      eyebrows: {
+        bodyCare: "Body care · Two rituals",
+        bodyMist: "Body care · Chapter I · The skin",
+        hairMist: "Body care · Chapter II · The hair",
+      },
+      mists: "Mists",
+      door: "Enter",
+      allRituals: "Both rituals",
+      filterLabel: "Show a ritual",
+      gestures: {
+        eyebrow: "The gestures",
+        skinTitle: "Three gestures for the skin",
+        hairTitle: "Three gestures for the hair",
+        skin: [
+          { title: "After the bath", text: "On warm, damp skin, so the accord settles before you dress." },
+          { title: "Before the perfume", text: "Mist where you will wear the Eau de Parfum; the two hold each other longer." },
+          { title: "Through the day", text: "A veil to renew the accord — lighter than the perfume, never louder." },
+        ],
+        hair: [
+          { title: "Brush", text: "Mist the brush, then draw it through dry hair." },
+          { title: "Lift", text: "From a hand's length, over the lengths — never the roots." },
+          { title: "Move", text: "The scent follows when you turn, and stays where you have been." },
+        ],
+      },
+      accord: {
+        otherForms: "The same accord in other forms",
+        here: "This page",
+        lighter: "The heart of the Eau de Parfum, made lighter for the hair.",
+        lighterSkin: "The heart of the Eau de Parfum, made lighter for the skin.",
+      },
+    },
+  },
+
   productStory: {
     chapters: {
       label: "On this page",
@@ -1225,6 +1341,7 @@ export const en = {
     },
     addOne: "Add {name} to bag",
     addAll: "Add all three",
+    addBoth: "Add both",
     addedAll: "Added to your bag",
     reviewsEmpty: "Be the first to review",
     seal: "Natural oils · Grasse · KHEM ·",

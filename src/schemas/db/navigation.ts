@@ -23,7 +23,8 @@ import { z } from "zod";
 import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
 import type { Locale } from "@/src/lib/i18n/config";
 import { resolveText } from "@/src/lib/i18n/resolve";
-import { navPageCopy, NAV_PAGES, parseNavPageKey } from "@/src/constants/navigation-pages";
+import { navPageCopy, NAV_PAGES, parseNavPageKey, SCENT_FAMILIES_PATH } from "@/src/constants/navigation-pages";
+import { interpolate } from "@/src/lib/i18n/interpolate";
 import type {
   NavColumnKey,
   NavEntry,
@@ -277,9 +278,31 @@ export function resolveNavigation(
        * "Scent Profiles" names five code-owned pages — where a `CATEGORY` is a
        * heading over a shelf the database knows the contents of.
        */
-      const children = ordered(byParent.get(row.id) ?? [])
+      const listed = ordered(byParent.get(row.id) ?? [])
         .map((child) => toLink(child, locale, dict, targets))
         .filter((child): child is NavLinkEntry => child !== null);
+
+      /*
+       * Scent Profiles opens on its own page too — "All Scent Profiles",
+       * the five families side by side (`/collections/scent-families`) —
+       * unless a row already links there.
+       */
+      const children =
+        row.groupKey === "scentProfiles" &&
+        listed.length > 0 &&
+        !listed.some((child) => child.href === SCENT_FAMILIES_PATH)
+          ? [
+              {
+                kind: "link" as const,
+                id: `${row.id}:auto:all`,
+                label: dict.nav.collectionItems.allScentProfiles.label,
+                desc: dict.nav.collectionItems.allScentProfiles.desc,
+                href: SCENT_FAMILIES_PATH,
+                isShelf: true,
+              },
+              ...listed,
+            ]
+          : listed;
 
       // A disclosure with nothing behind it is a chevron that opens onto
       // nothing. Dropped rather than printed.
@@ -318,7 +341,30 @@ export function resolveNavigation(
             .filter((slug): slug is string => slug !== null),
         );
 
+        /*
+         * "All Body Care": a category disclosure opens on its own page, the
+         * way "All Fragrances" does — added here when no child row (visible
+         * or hidden) already points at the category itself, so an editor's
+         * own wording or a deliberately hidden row is never overridden.
+         */
+        const hasSelf = childRows.some(
+          (child) => child.targetType === "CATEGORY" && child.categorySlug === row.categorySlug,
+        );
+        const self: NavLinkEntry[] = hasSelf
+          ? []
+          : [
+              {
+                kind: "link",
+                id: `${row.id}:auto:all`,
+                label: interpolate(dict.nav.allOf, { name: link.label }),
+                desc: null,
+                href: link.href,
+                isShelf: true,
+              },
+            ];
+
         const children = [
+          ...self,
           ...explicit,
           ...autoChildren(row.categorySlug, taken, targets, row.id),
         ];

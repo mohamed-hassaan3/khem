@@ -125,6 +125,10 @@ export const ar: Dictionary = {
         label: "كل العطور",
         desc: "مجموعة عطور كيم الكاملة",
       },
+      allScentProfiles: {
+        label: "كل العائلات العطرية",
+        desc: "العائلات الخمس جنبًا إلى جنب",
+      },
       bodyCare: {
         label: "كل منتجات العناية بالجسم",
         desc: "طقوس للبشرة",
@@ -138,6 +142,8 @@ export const ar: Dictionary = {
         desc: "الأنفاس نفسها، يحملها الشعر",
       },
     },
+    /** "All {name}" — the first row of a category disclosure without one. */
+    allOf: "كل {name}",
     collectionGroups: {
       fragrances: "العطور",
       scentProfiles: "العائله العطرية",
@@ -970,6 +976,109 @@ export const ar: Dictionary = {
     },
   },
 
+  editions: {
+    meta: {
+      fragrances: "العطور",
+      pieces: "الإبداعات",
+      flacon: "القارورة",
+      from: "ابتداءً من",
+    },
+    eyebrows: {
+      signature: "الفصل الأول · أو دو بارفان",
+      noir: "الفصل الثاني · خلاصات لليل",
+      gemstone: "الفصل الثالث · الأحجار",
+    },
+    manifestoEyebrow: "الفصل",
+    manifestos: {
+      signature: "عطور لساعات الشمس، من أول الضوء على الراتنج إلى مُلك الظهيرة.",
+      noir: "العتمة مقطّرة — للساعات التي تطلب المزيد.",
+    },
+    posters: {
+      eyebrow: "المواد",
+      title: "ممّا صُنع",
+      kicker: "المادة",
+      open: "اكتشف {name}",
+    },
+    spotlight: {
+      eyebrow: "تحت الضوء",
+      discover: "اكتشف",
+    },
+    stones: {
+      label: "اختر حجرًا",
+      all: "كل الأحجار",
+      kicker: "الحجر",
+    },
+    sets: {
+      eyebrow: "مُقدَّمة",
+      title: "أطقم {name}",
+    },
+    discovery: {
+      eyebrow: "ما زلت تختار؟",
+      cta: "ابدأ بالطقم",
+    },
+    services: "خدمات الدار",
+    shelf: "الرفّ",
+    families: {
+      eyebrow: "العائلات العطرية",
+      title: "ابحث بما تحبّ",
+      open: "افتح {name}",
+      label: "اختر عائلة عطرية",
+      page: {
+        title: "العائلات العطرية",
+        lede: "خمس عائلات، وخمس طرق يمكن أن يُحَسّ بها العطر — اختر واحدة فتجتمع تحتها عطورها وبخّاخاتها وموادها.",
+        metaDescription: "عائلات كِيم العطرية الخمس — الشرقية والزهرية والمنعشة والخشبية والحلوة — مع عطور وبخّاخات كل منها.",
+      },
+    },
+    chapters: {
+      label: "الفصول",
+      number: "الفصل {n}",
+      enter: "ادخل الفصل",
+    },
+    library: "مكتبة العطور",
+    overview: "كل الإبداعات",
+    profile: {
+      eyebrow: "عائلة عطرية",
+      groups: {
+        wear: { title: "ارتدِه", sub: "الأو دو بارفان" },
+        layer: { title: "اجعله طبقة", sub: "بخّاخات الجسم" },
+        carry: { title: "احمله", sub: "بخّاخات الشعر" },
+        other: { title: "أيضًا في العائلة", sub: "أطقم وغيرها" },
+      },
+    },
+    body: {
+      eyebrows: {
+        bodyCare: "العناية بالجسم · طقسان",
+        bodyMist: "العناية بالجسم · الفصل الأول · البشرة",
+        hairMist: "العناية بالجسم · الفصل الثاني · الشعر",
+      },
+      mists: "البخّاخات",
+      door: "ادخل",
+      allRituals: "الطقسان معًا",
+      filterLabel: "اعرض طقسًا",
+      gestures: {
+        eyebrow: "الإيماءات",
+        skinTitle: "ثلاث إيماءات للبشرة",
+        hairTitle: "ثلاث إيماءات للشعر",
+        skin: [
+          { title: "بعد الاستحمام", text: "على بشرة دافئة ورطبة، ليستقرّ الأكورد قبل أن ترتدي ملابسك." },
+          { title: "قبل العطر", text: "رشّه حيث ستضع الأو دو بارفان؛ فيتمسّك كلٌّ منهما بالآخر أطول." },
+          { title: "خلال اليوم", text: "غلالة تجدّد الأكورد — أخفّ من العطر، ولا تعلو عليه." },
+        ],
+        hair: [
+          { title: "الفرشاة", text: "رشّ الفرشاة، ثم مرّرها في شعر جاف." },
+          { title: "الرفع", text: "من مسافة كفّ، على الأطراف — لا على الجذور." },
+          { title: "الحركة", text: "يتبعك العطر حين تلتفت، ويبقى حيث مررت." },
+        ],
+      },
+      accord: {
+        otherForms: "الأكورد نفسه بصيغ أخرى",
+        here: "هذه الصفحة",
+        lighter: "قلب الأو دو بارفان، أخفّ وزنًا للشعر.",
+        lighterSkin: "قلب الأو دو بارفان، أخفّ وزنًا للبشرة.",
+      },
+    },
+  },
+
   productStory: {
     chapters: {
       label: "في هذه الصفحة",
@@ -1007,6 +1116,7 @@ export const ar: Dictionary = {
     },
     addOne: "أضف {name} إلى الحقيبة",
     addAll: "أضف الثلاثة",
+    addBoth: "أضف الاثنين",
     addedAll: "أُضيفت إلى حقيبتك",
     reviewsEmpty: "كن أول من يكتب رأيه",
     seal: "زيوت طبيعية · غراس · كِيم ·",

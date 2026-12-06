@@ -3419,3 +3419,126 @@ form.acct-details-body {
     transition: none;
   }
 }
+
+/*
+ * ── Collection editions ────────────────────────────────────────
+ * (`prompts/collection-pages-journeys.md`)
+ *
+ * The notes ticker: the list is printed twice and slides by half its width,
+ * so the seam never shows. Decorative (`aria-hidden`); still for reduced
+ * motion; runs toward the reading start in both directions.
+ */
+@keyframes edition-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.edition-ticker-run {
+  display: flex;
+  width: max-content;
+  animation: edition-ticker 60s linear infinite;
+}
+/* In Arabic the row hangs from the right edge, so it slides the other way. */
+@keyframes edition-ticker-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+[dir="rtl"] .edition-ticker-run {
+  animation-name: edition-ticker-rtl;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edition-ticker-run {
+    animation: none;
+  }
+}
+
+
+/*
+ * ── Scent-family grounds (D4) ──────────────────────────────────
+ *
+ * Each family owns a ground taken from its banner photograph — Oriental's
+ * wine, Floral's blush, Fresh's teal, Woody's walnut, Gourmand's caramel
+ * — deepened or softened so cards and type stay legible on it. Used by
+ * the family explorer (it changes ground as the family changes) and the
+ * family pages, so a family is the same colour wherever it is met. Every
+ * token a ground carries is restated, as `.ground-obsidian` does.
+ */
+.ground-family-oriental,
+.ground-family-fresh,
+.ground-family-woody {
+  --ground-fg: var(--color-ivory);
+  --ground-muted: color-mix(in srgb, var(--color-ivory) 72%, transparent);
+  --ground-subtle: color-mix(in srgb, var(--color-ivory) 55%, transparent);
+  --ground-accent: var(--color-gold-soft);
+  --ground-border: rgb(247 245 240 / 0.16);
+  --btn-primary-bg: var(--color-ivory);
+  --btn-primary-fg: var(--color-ink);
+  --btn-primary-hover-bg: var(--color-gold-soft);
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --color-ground: var(--color-ivory);
+  --color-ground-muted: color-mix(in srgb, var(--color-ivory) 72%, transparent);
+  --color-ground-subtle: color-mix(in srgb, var(--color-ivory) 55%, transparent);
+  --color-ground-accent: var(--color-gold-soft);
+  --color-ground-border: rgb(247 245 240 / 0.16);
+}
+.ground-family-floral,
+.ground-family-gourmand {
+  --ground-fg: var(--color-ink);
+  --ground-muted: var(--color-ink-muted);
+  --ground-subtle: var(--color-ink-subtle);
+  --ground-accent: var(--color-gold-deep);
+  --ground-border: rgb(36 35 33 / 0.14);
+  --btn-primary-bg: var(--color-ink);
+  --btn-primary-fg: var(--color-ivory);
+  --btn-primary-hover-bg: var(--color-black);
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --color-ground: var(--color-ink);
+  --color-ground-muted: var(--color-ink-muted);
+  --color-ground-subtle: var(--color-ink-subtle);
+  --color-ground-accent: var(--color-gold-deep);
+  --color-ground-border: rgb(36 35 33 / 0.14);
+}
+.ground-family-oriental { --ground-bg: #3a161a; --color-ground-bg: #3a161a; --card-bg: #4a2025; --field-bg: #4a2025; }
+.ground-family-floral { --ground-bg: #f3e2d6; --color-ground-bg: #f3e2d6; --card-bg: #ead3c4; --field-bg: #faf0e9; }
+.ground-family-fresh { --ground-bg: #153d40; --color-ground-bg: #153d40; --card-bg: #1d4b4e; --field-bg: #1d4b4e; }
+.ground-family-woody { --ground-bg: #33241a; --color-ground-bg: #33241a; --card-bg: #423024; --field-bg: #423024; }
+/*
+ * Gourmand is caramel (owner, 2026-12-06) — warmer and deeper than Floral's
+ * blush so the two light families never read as one. Caramel is dark enough
+ * that the shared ink-muted and gold-deep fall under 4.5:1, so it carries its
+ * own deep-brown muted, subtle and accent tones.
+ */
+.ground-family-gourmand {
+  --ground-bg: #d8b48a;
+  --color-ground-bg: #d8b48a;
+  --card-bg: #cda67a;
+  --field-bg: #e6caa6;
+  --ground-muted: #4a3724;
+  --ground-subtle: #5a4430;
+  --ground-accent: #5e3a16;
+  --ground-border: rgb(36 35 33 / 0.2);
+  --color-ground-muted: #4a3724;
+  --color-ground-subtle: #5a4430;
+  --color-ground-accent: #5e3a16;
+  --color-ground-border: rgb(36 35 33 / 0.2);
+}
+
+/*
+ * The gem facet (mockup "Gemstone"): a five-sided cut stone. Small and solid
+ * in the stone selector; large and faint behind a colour poster, where it
+ * turns on hover — and when its stone is chosen in the selector.
+ */
+.gem-facet-shape {
+  clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
+}
+.gem-poster-facet {
+  transition: transform 2s var(--ease-luxury-bezier);
+}
+.group:hover .gem-poster-facet,
+.group:focus-visible .gem-poster-facet {
+  transform: rotate(14deg) scale(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem-poster-facet { transition: none; }
+}
