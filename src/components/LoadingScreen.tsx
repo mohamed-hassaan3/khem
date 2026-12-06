@@ -37,7 +37,7 @@ import falcon from "@/public/logo/logo-transparent.webp";
  * it. Under reduced motion the ring stands still.
  *
  * Where the incoming page has a strong, predictable shape, a skeleton of that
- * shape reads better still — see `<CollectionSkeleton>` and `/search`.
+ * shape reads better still — see `/search`.
  */
 export default function LoadingScreen() {
   return (
