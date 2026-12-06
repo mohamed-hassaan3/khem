@@ -64,7 +64,7 @@ export default function FooterDisclosure({
         className={`flex w-full cursor-pointer items-center justify-between gap-3 text-start font-body text-[10px] uppercase tracking-[0.2em] transition-colors duration-300 ${
           open
             ? "text-ground-accent"
-            : "text-ground-muted/70 hover:text-ground-accent"
+            : "text-ground-muted hover:text-ground-accent"
         }`}
       >
         {title}

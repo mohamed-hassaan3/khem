@@ -1,6 +1,5 @@
 import IngredientPoster from "@/src/components/collections/IngredientPoster";
 import { GUTTER, groundClass, type EditionTone } from "@/src/components/collections/tone";
-import { interpolate } from "@/src/lib/i18n/interpolate";
 import type { Ingredient } from "@/src/types/content";
 
 /** The page's materials as a rail of posters — Server Component; hidden when empty. */
@@ -28,7 +27,6 @@ export default function PosterWall({
             <IngredientPoster
               ingredient={ingredient}
               kicker={copy.kicker}
-              label={interpolate(copy.open, { name: ingredient.name })}
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 38vw, 64vw"
               className="aspect-3/4"
             />

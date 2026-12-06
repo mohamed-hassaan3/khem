@@ -11,7 +11,8 @@ import { SCENT_PROFILE_BANNERS, SCENT_PROFILE_SLUGS, type ScentProfileSlug } fro
 import { getSupabasePublic } from "@/src/lib/supabase";
 import { SCENT_PROFILE_COLUMNS, toScentProfile } from "@/src/schemas/db/catalog";
 import { getIngredients } from "@/src/services/content";
-import { getProductCardsByCategory } from "@/src/services/products";
+import { isScentItem } from "@/src/lib/product-types";
+import { getCatalogProductCards, getProductCardsByCategory } from "@/src/services/products";
 import type { ProductCardData } from "@/src/types/catalog";
 
 /**
@@ -97,6 +98,7 @@ export function ritualGroups(
 export interface FamilyPortrait {
   slug: ScentProfileSlug;
   name: string;
+  description: string;
   imageUrl: string;
   imageAlt: string;
 }
@@ -108,7 +110,7 @@ export interface FamilyPortrait {
  */
 export const getFamilyPortraits = cache(async (locale: Locale, dict: Dictionary): Promise<FamilyPortrait[]> => {
   const supabase = getSupabasePublic();
-  const stored = new Map<string, { name: string; bannerUrl: string; bannerAlt: string }>();
+  const stored = new Map<string, { name: string; description: string; bannerUrl: string; bannerAlt: string }>();
   if (supabase) {
     const { data, error } = await supabase.from("ScentProfile").select(SCENT_PROFILE_COLUMNS);
     if (error) console.error(`[collections] getFamilyPortraits failed: ${error.message}`);
@@ -123,8 +125,45 @@ export const getFamilyPortraits = cache(async (locale: Locale, dict: Dictionary)
     return {
       slug,
       name: row?.name ?? copy.name,
+      description: row?.description ?? copy.description,
       imageUrl: row?.bannerUrl ?? SCENT_PROFILE_BANNERS[slug],
       imageAlt: row?.bannerAlt ?? copy.bannerAlt,
     };
   });
 });
+
+/**
+ * Every scent family's shelf, for the family explorer — two queries for all
+ * five (the memberships, and the catalogue's cards, which the page usually
+ * has in hand already), not ten. Membership order is the family's own
+ * `sortOrder`; sets and objects never belong (`isScentItem`).
+ */
+export const getFamilyShelves = cache(
+  async (locale: Locale): Promise<Record<ScentProfileSlug, ProductCardData[]>> => {
+    const shelves = (): Record<ScentProfileSlug, ProductCardData[]> => ({
+      oriental: [],
+      floral: [],
+      fresh: [],
+      woody: [],
+      gourmand: [],
+    });
+    const supabase = getSupabasePublic();
+    if (!supabase) return shelves();
+    const [{ data, error }, cards] = await Promise.all([
+      supabase.from("ScentProfileProduct").select("profileSlug, productSlug, sortOrder").order("sortOrder"),
+      getCatalogProductCards(locale),
+    ]);
+    if (error) {
+      console.error(`[collections] getFamilyShelves failed: ${error.message}`);
+      return shelves();
+    }
+    const bySlug = new Map(cards.filter((card) => isScentItem(card)).map((card) => [card.slug, card]));
+    const result = shelves();
+    for (const row of data ?? []) {
+      const profile = SCENT_PROFILE_SLUGS.find((slug) => slug === row.profileSlug);
+      const card = typeof row.productSlug === "string" ? bySlug.get(row.productSlug) : undefined;
+      if (profile && card) result[profile].push(card);
+    }
+    return result;
+  },
+);

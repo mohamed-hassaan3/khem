@@ -66,7 +66,6 @@ export default async function LibraryEdition({
         lede={category.description}
         image={{ url: category.bannerUrl, alt: category.bannerAlt }}
         meta={[
-          { label: copy.meta.fragrances, value: String(meta.count) },
           { label: copy.chapters.label, value: String(acts.length) },
           ...(meta.fromInCents !== null
             ? [{ label: copy.meta.from, value: <ProductPrice priceInCents={meta.fromInCents} promotion={null} inline className="tabular-nums" /> }]
@@ -92,7 +91,6 @@ export default async function LibraryEdition({
                   <IngredientPoster
                     ingredient={poster}
                     kicker={copy.posters.kicker}
-                    label={interpolate(copy.posters.open, { name: poster.name })}
                     sizes={CARD_SIZES}
                   />
                 ) : null}

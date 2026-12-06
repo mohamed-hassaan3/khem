@@ -63,12 +63,6 @@ export interface CollectionViewProps {
   /** Editable presentation for the `/collections` overview. */
   overviewPage?: MerchPage | null;
   products: ProductCardData[];
-  /**
-   * Count the goods as "pieces" rather than as fragrances. True wherever the
-   * listing crosses the fragrance boundary — the overview, and both
-   * merchandising pages, which draw from body care and the sets as well.
-   */
-  countsEverything?: boolean;
   /** The opener's eyebrow ("Every creation"). */
   eyebrow?: string;
   /** Bands between the opener and the grid (the overview's chapter rail). */
@@ -94,7 +88,6 @@ export default async function CollectionView({
   collection,
   overviewPage = null,
   products,
-  countsEverything = false,
   eyebrow,
   before = null,
   after = null,
@@ -199,10 +192,6 @@ export default async function CollectionView({
         lede={description}
         image={{ url: heroImage, alt: heroAlt }}
         meta={[
-          {
-            label: countsEverything ? dict.editions.meta.pieces : dict.editions.meta.fragrances,
-            value: String(products.length),
-          },
           ...(meta.fromInCents !== null
             ? [{ label: dict.editions.meta.from, value: <ProductPrice priceInCents={meta.fromInCents} promotion={null} inline className="tabular-nums" /> }]
             : []),

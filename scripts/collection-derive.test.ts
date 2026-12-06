@@ -51,7 +51,7 @@ test("posters: only materials used by the page's products, with a photograph, in
 });
 
 test("spotlight: in stock first, then best sellers, then catalogue order; no repeats", () => {
-  const p = (id: string, isBestseller: boolean, inventory: number) => ({ id, isBestseller, inventory });
+  const p = (id: string, isBestseller: boolean, inventory: number) => ({ id, slug: id, isBestseller, inventory });
   const picks = spotlightPicks([p("a", false, 5), p("b", true, 0), p("c", true, 3), p("d", false, 2)], 3);
   assert.deepEqual(picks.map((x) => x.id), ["c", "a", "d"]);
   assert.deepEqual(spotlightPicks([], 2), []);
@@ -97,4 +97,12 @@ test("sets naming a collection: name, line or contents", () => {
     "The Complete Library",
   ]);
   assert.deepEqual(setsNaming(sets, " "), []);
+});
+
+test("spotlight: the house's chosen product leads while in stock", () => {
+  const p = (id: string, isBestseller: boolean, inventory: number) => ({ id, slug: id, isBestseller, inventory });
+  const list = [p("silk", true, 5), p("onyx", false, 5), p("amber", false, 0)];
+  assert.deepEqual(spotlightPicks(list, 1, ["onyx"]).map((x) => x.id), ["onyx"]);
+  assert.deepEqual(spotlightPicks(list, 1, ["amber"]).map((x) => x.id), ["silk"]);
+  assert.deepEqual(spotlightPicks(list, 1, ["missing"]).map((x) => x.id), ["silk"]);
 });

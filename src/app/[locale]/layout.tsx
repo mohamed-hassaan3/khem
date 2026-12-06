@@ -568,7 +568,12 @@ export default async function RootLayout({
                       default="none"
                       update={{ "khem-page": "khem-page-fade", default: "none" }}
                     >
-                      <div className="pt-[var(--header-h)]">{children}</div>
+                      {/*
+                       * The page's one landmark (D4). Account, admin, auth and
+                       * unsubscribe render plain wrappers inside it, so no page
+                       * nests a second <main>.
+                       */}
+                      <main id="main" className="pt-[var(--header-h)]">{children}</main>
                     </ViewTransition>
                     <StorefrontOnly>
                     <Footer locale={locale} socials={socialProfiles} prelaunch={prelaunch} />

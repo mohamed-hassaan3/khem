@@ -86,6 +86,7 @@ export async function generateStaticParams() {
     ...collections.map((collection) => collection.slug),
     ...MERCH_PAGE_FACETS,
     ...SCENT_PROFILE_SLUGS,
+    SCENT_FAMILIES_SLUG,
   ];
 
   return LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
@@ -107,6 +108,14 @@ const MERCH_PAGE_BANNERS: Record<MerchPageFacet, string> = {
 };
 
 type RouteParams = { locale: string; slug: string };
+
+/**
+ * "All Scent Profiles" (D4): the five families side by side in the explorer,
+ * which switches in place. Resolved after the merchandising pages and before
+ * the single families. Its words are the dictionary's; its photograph the
+ * first family's banner.
+ */
+const SCENT_FAMILIES_SLUG = "scent-families";
 
 /**
  * The dictionary section that carries a category's editorial copy, by kind.
@@ -207,6 +216,18 @@ export async function generateMetadata({
     // Then the five scent profiles, whose stored row is an override of the
     // dictionary copy — so a rewritten description reaches the search result
     // as well as the page.
+    if (slug === SCENT_FAMILIES_SLUG) {
+      const page = dict.editions.families.page;
+      return localeMetadata({
+        locale: activeLocale,
+        path: `/collections/${SCENT_FAMILIES_SLUG}`,
+        title: page.title,
+        description: page.metaDescription,
+        ogTitle: `${page.title} | KHEM`,
+        ogDescription: page.metaDescription,
+      });
+    }
+
     const profileSlug = parseScentProfileSlug(slug);
 
     if (profileSlug) {
@@ -396,8 +417,6 @@ async function renderMerchPage(locale: Locale, slug: string) {
       products={catalog.filter((product) =>
         productFacets(product).includes(facet),
       )}
-      // The cut draws from body care and the sets as well as the perfumes.
-      countsEverything
     />
   );
 }
@@ -419,6 +438,7 @@ async function renderMerchPage(locale: Locale, slug: string) {
  * The last of the four resolution steps — an unknown segment 404s from here.
  */
 async function renderScentProfile(locale: Locale, slug: string) {
+  if (slug === SCENT_FAMILIES_SLUG) return renderScentFamilies(locale);
   const profileSlug = parseScentProfileSlug(slug);
   // The last resolution step: an unknown segment 404s from here.
   if (!profileSlug) notFound();
@@ -450,3 +470,21 @@ async function renderScentProfile(locale: Locale, slug: string) {
   );
 }
 
+
+/** `/collections/scent-families` — the five families side by side (D4). */
+async function renderScentFamilies(locale: Locale) {
+  const [dict, oriental, products] = await Promise.all([
+    getDictionary(locale),
+    getScentProfile(locale, "oriental"),
+    getCatalogProductCards(locale),
+  ]);
+  const page = dict.editions.families.page;
+  const header: CollectionHeader = {
+    slug: SCENT_FAMILIES_SLUG,
+    name: page.title,
+    description: page.lede,
+    bannerUrl: oriental?.bannerUrl ?? SCENT_PROFILE_BANNERS.oriental,
+    bannerAlt: oriental?.bannerAlt ?? dict.collections.scentProfiles.oriental.bannerAlt,
+  };
+  return <FamilyEdition locale={locale} family={null} header={header} products={products} />;
+}

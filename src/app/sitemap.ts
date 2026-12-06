@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { MERCH_PAGE_FACETS } from "@/src/lib/facets";
 import { SCENT_PROFILE_SLUGS } from "@/src/lib/scent-profiles";
+import { SCENT_FAMILIES_PATH } from "@/src/constants/navigation-pages";
 import { LOCALES, localizePath, type Locale } from "@/src/lib/i18n/config";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
 import { getJournalArticles } from "@/src/services/content";
@@ -185,6 +186,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...SCENT_PROFILE_SLUGS.flatMap((profile) =>
       localizedEntries(`/collections/${profile}`, { priority: 0.8 }),
     ),
+    // The five side by side — "All Scent Profiles".
+    ...localizedEntries(SCENT_FAMILIES_PATH, { priority: 0.7 }),
 
     // Product detail pages — the deepest and most valuable URLs on the site.
     // `getProductSlugs()` is fragrance-only, exactly like `generateStaticParams`,

@@ -106,9 +106,9 @@ export default async function AccountLayout({
           </div>
         </aside>
 
-        <main className="min-w-0 px-4 pb-12 pt-6 sm:px-8 lg:px-12 lg:pb-16 lg:pt-12 xl:px-16">
+        <div className="min-w-0 px-4 pb-12 pt-6 sm:px-8 lg:px-12 lg:pb-16 lg:pt-12 xl:px-16">
           <div className="mx-auto max-w-[1080px]">{children}</div>
-        </main>
+        </div>
 
         <AccountTabBar />
       </div>

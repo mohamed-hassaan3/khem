@@ -3451,17 +3451,75 @@ form.acct-details-body {
   }
 }
 
+
 /*
- * Gemstone colour posters — one fixed hue per stone slug, like the scent
- * family dots. An unknown stone takes the house gold (`.gem-default`).
+ * ── Scent-family grounds (D4) ──────────────────────────────────
+ *
+ * Each family owns a ground taken from its banner photograph — Oriental's
+ * wine, Floral's blush, Fresh's teal, Woody's walnut, Gourmand's caramel
+ * cream — deepened or softened so cards and type stay legible on it. Used by
+ * the family explorer (it changes ground as the family changes) and the
+ * family pages, so a family is the same colour wherever it is met. Every
+ * token a ground carries is restated, as `.ground-obsidian` does.
  */
-.gem-sapphire { background: #1d3466; color: var(--color-ivory); }
-.gem-lapis { background: #2b4c9b; color: var(--color-ivory); }
-.gem-amber { background: #a8631a; color: var(--color-ivory); }
-.gem-emerald { background: #1e6a4c; color: var(--color-ivory); }
-.gem-turquoise { background: #2a8f8c; color: var(--color-ivory); }
-.gem-opal {
-  background: linear-gradient(150deg, #efe9f4, #cfe4e6 45%, #f2dcc8);
-  color: var(--color-ink);
+.ground-family-oriental,
+.ground-family-fresh,
+.ground-family-woody {
+  --ground-fg: var(--color-ivory);
+  --ground-muted: color-mix(in srgb, var(--color-ivory) 72%, transparent);
+  --ground-subtle: color-mix(in srgb, var(--color-ivory) 55%, transparent);
+  --ground-accent: var(--color-gold-soft);
+  --ground-border: rgb(247 245 240 / 0.16);
+  --btn-primary-bg: var(--color-ivory);
+  --btn-primary-fg: var(--color-ink);
+  --btn-primary-hover-bg: var(--color-gold-soft);
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --color-ground: var(--color-ivory);
+  --color-ground-muted: color-mix(in srgb, var(--color-ivory) 72%, transparent);
+  --color-ground-subtle: color-mix(in srgb, var(--color-ivory) 55%, transparent);
+  --color-ground-accent: var(--color-gold-soft);
+  --color-ground-border: rgb(247 245 240 / 0.16);
 }
-.gem-default { background: var(--color-gold-deep); color: var(--color-ivory); }
+.ground-family-floral,
+.ground-family-gourmand {
+  --ground-fg: var(--color-ink);
+  --ground-muted: var(--color-ink-muted);
+  --ground-subtle: var(--color-ink-subtle);
+  --ground-accent: var(--color-gold-deep);
+  --ground-border: rgb(36 35 33 / 0.14);
+  --btn-primary-bg: var(--color-ink);
+  --btn-primary-fg: var(--color-ivory);
+  --btn-primary-hover-bg: var(--color-black);
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --color-ground: var(--color-ink);
+  --color-ground-muted: var(--color-ink-muted);
+  --color-ground-subtle: var(--color-ink-subtle);
+  --color-ground-accent: var(--color-gold-deep);
+  --color-ground-border: rgb(36 35 33 / 0.14);
+}
+.ground-family-oriental { --ground-bg: #3a161a; --color-ground-bg: #3a161a; --card-bg: #4a2025; --field-bg: #4a2025; }
+.ground-family-floral { --ground-bg: #f3e2d6; --color-ground-bg: #f3e2d6; --card-bg: #ead3c4; --field-bg: #faf0e9; }
+.ground-family-fresh { --ground-bg: #153d40; --color-ground-bg: #153d40; --card-bg: #1d4b4e; --field-bg: #1d4b4e; }
+.ground-family-woody { --ground-bg: #33241a; --color-ground-bg: #33241a; --card-bg: #423024; --field-bg: #423024; }
+.ground-family-gourmand { --ground-bg: #ecdecc; --color-ground-bg: #ecdecc; --card-bg: #e2cfb9; --field-bg: #f5ece1; }
+
+/*
+ * The gem facet (mockup "Gemstone"): a five-sided cut stone. Small and solid
+ * in the stone selector; large and faint behind a colour poster, where it
+ * turns on hover — and when its stone is chosen in the selector.
+ */
+.gem-facet-shape {
+  clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
+}
+.gem-poster-facet {
+  transition: transform 2s var(--ease-luxury-bezier);
+}
+.group:hover .gem-poster-facet,
+.group:focus-visible .gem-poster-facet {
+  transform: rotate(14deg) scale(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem-poster-facet { transition: none; }
+}

@@ -136,6 +136,10 @@ export const en = {
         label: "All Fragrances",
         desc: "The complete KHEM fragrance collection",
       },
+      allScentProfiles: {
+        label: "All Scent Profiles",
+        desc: "The five families, side by side",
+      },
       bodyCare: {
         label: "All Body Care",
         desc: "Rituals for the skin",
@@ -159,6 +163,8 @@ export const en = {
       scentProfiles: "Scent Profiles",
       bodyCare: "Body Care",
     },
+    /** "All {name}" — the first row of a category disclosure without one. */
+    allOf: "All {name}",
     worldItems: {
       heritage: { label: "Our Heritage" },
       craftsmanship: { label: "Craftsmanship" },
@@ -1205,8 +1211,10 @@ export const en = {
       noir: "Chapter II · Extraits for the night",
       gemstone: "Chapter III · The stones",
     },
+    /** The small line above the Signature manifesto. */
+    manifestoEyebrow: "The chapter",
     manifestos: {
-      signature: "Worn close, remembered long after the room has emptied.",
+      signature: "Fragrances for the hours of the sun, from the first light on resin to the kingship of noon.",
       noir: "Darkness, distilled — for the hours that ask for more.",
     },
     posters: {
@@ -1238,6 +1246,13 @@ export const en = {
     families: {
       eyebrow: "Scent families",
       title: "Find it by what you like",
+      open: "Open {name}",
+      label: "Choose a scent family",
+      page: {
+        title: "Scent Families",
+        lede: "Five families, five ways a fragrance can feel — choose one and its perfumes, mists and materials gather beneath it.",
+        metaDescription: "The five KHEM scent families — oriental, floral, fresh, woody and gourmand — with the perfumes and mists of each.",
+      },
     },
     chapters: {
       label: "The chapters",
@@ -1284,6 +1299,7 @@ export const en = {
         otherForms: "The same accord in other forms",
         here: "This page",
         lighter: "The heart of the Eau de Parfum, made lighter for the hair.",
+        lighterSkin: "The heart of the Eau de Parfum, made lighter for the skin.",
       },
     },
   },

@@ -13,21 +13,17 @@ import type { Ingredient } from "@/src/types/content";
 export default function IngredientPoster({
   ingredient,
   kicker,
-  label,
   sizes,
   className = "h-full min-h-60",
 }: {
   ingredient: Ingredient;
   kicker: string;
-  /** Accessible name of the link ("Discover Frankincense"). */
-  label: string;
   sizes: string;
   className?: string;
 }) {
   return (
     <LocaleLink
       href={`/ingredients?${INGREDIENT_PARAM}=${encodeURIComponent(ingredient.slug)}`}
-      aria-label={label}
       className={`group relative flex flex-col justify-end overflow-hidden rounded-md bg-background p-4 text-ivory no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:p-5 ${className}`}
     >
       <Image

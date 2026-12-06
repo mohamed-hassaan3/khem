@@ -19,7 +19,6 @@ import { facetVocabulary, productFacets } from "@/src/lib/facets";
 import { formatVolume } from "@/src/lib/format";
 import type { Locale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
-import { interpolate } from "@/src/lib/i18n/interpolate";
 import { unitPriceInCents } from "@/src/lib/pricing";
 import { cardPyramid } from "@/src/lib/product-card";
 import {
@@ -48,7 +47,7 @@ import type { ProductCardData } from "@/src/types/catalog";
  * pyramid each mist's card would print (`cardPyramid()` — its own, else its
  * namesake perfume's).
  */
-type Shape = "category" | "hair" | "skin";
+type Shape = "category" | "hair" | "skin" | "range";
 
 const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
 
@@ -62,7 +61,13 @@ export default async function BodyEdition({
   products: ProductCardData[];
 }) {
   const shape: Shape =
-    collection.slug === "body-care" ? "category" : collection.slug === "hair-mist" ? "hair" : "skin";
+    collection.slug === "body-care"
+      ? "category"
+      : collection.slug === "hair-mist"
+        ? "hair"
+        : collection.slug === "body-mist"
+          ? "skin"
+          : "range";
   const tone: EditionTone = shape === "hair" ? "dark" : "light";
 
   const [dict, ingredients, perfumes, allMists, pyramids, oils, doors] = await Promise.all([
@@ -115,12 +120,11 @@ export default async function BodyEdition({
     <EditionOpener
       tone={tone}
       homeLabel={dict.collections.home}
-      eyebrow={body.eyebrows[shape === "category" ? "bodyCare" : shape === "hair" ? "hairMist" : "bodyMist"]}
+      eyebrow={shape === "range" ? null : body.eyebrows[shape === "category" ? "bodyCare" : shape === "hair" ? "hairMist" : "bodyMist"]}
       title={collection.name}
       lede={collection.description}
       image={{ url: collection.bannerUrl, alt: collection.bannerAlt }}
       meta={[
-        { label: body.mists, value: String(meta.count) },
         ...(volume ? [{ label: copy.meta.flacon, value: volume }] : []),
         ...(meta.fromInCents !== null
           ? [{ label: copy.meta.from, value: <ProductPrice priceInCents={meta.fromInCents} promotion={null} inline className="tabular-nums" /> }]
@@ -161,42 +165,56 @@ export default async function BodyEdition({
     );
   }
 
-  if (shape === "hair") {
+  /*
+   * Hair Mist (dark) and Body Mist (light, owner 2026-12-06) share one design:
+   * the gestures as a timeline, then one full row per accord linking its
+   * Eau de Parfum and its other mist at live prices.
+   */
+  if (shape === "hair" || shape === "skin") {
+    const hair = shape === "hair";
+    const rowTone: EditionTone = hair ? "dark" : "light";
     return (
-      <div className="ground-obsidian min-h-screen bg-ground-bg">
-        <NavGround ground="obsidian" />
+      <div className={`${hair ? "ground-obsidian" : "ground-ivory"} min-h-screen bg-ground-bg`}>
+        <NavGround ground={hair ? "obsidian" : "ivory"} />
         {opener}
-        <NotesTicker notes={notes} tone="dark" />
-        <Gestures tone="dark" layout="timeline" eyebrow={body.gestures.eyebrow} title={body.gestures.hairTitle} steps={body.gestures.hair} />
+        <NotesTicker notes={notes} tone={rowTone} />
+        <Gestures
+          tone={rowTone}
+          layout="timeline"
+          eyebrow={body.gestures.eyebrow}
+          title={hair ? body.gestures.hairTitle : body.gestures.skinTitle}
+          steps={hair ? body.gestures.hair : body.gestures.skin}
+        />
         {products.length === 0 ? (
           <p className="py-16 text-center text-[13px] text-ground-muted">{dict.bodyCare.empty}</p>
         ) : (
           products.map((mist, index) => {
-            const accord = accords.find((entry) => entry.hairMist?.id === mist.id) ?? null;
+            const accord =
+              accords.find((entry) => (hair ? entry.hairMist : entry.bodyMist)?.id === mist.id) ?? null;
             const pyramid = pyramidOf(mist);
             return (
               <AccordRow
                 key={mist.id}
                 mist={mist}
                 perfume={accord?.perfume ?? null}
-                sibling={accord?.bodyMist ?? null}
+                sibling={(hair ? accord?.bodyMist : accord?.hairMist) ?? null}
                 locale={locale}
-                tone="dark"
+                tone={rowTone}
                 reversed={index % 2 === 1}
                 kind={kind}
                 notes={pyramid ? [...pyramid.top.slice(0, 2), ...pyramid.heart.slice(0, 1)] : []}
-                copy={body.accord}
+                copy={{ ...body.accord, lighter: hair ? body.accord.lighter : body.accord.lighterSkin }}
               />
             );
           })
         )}
         {oilsBand}
-        <ServicesStrip tone="dark" />
+        <ServicesStrip tone={rowTone} />
       </div>
     );
   }
 
-  /* skin — Body Mist, and any other body collection */
+  /* range — any other body collection: a grid, the accord tabs, the gestures */
   const facets = facetVocabulary([], dict.collections.facets);
   const items: CollectionGridItem[] = products.map((product) => ({
     id: product.id,
@@ -228,7 +246,6 @@ export default async function BodyEdition({
                     <IngredientPoster
                       ingredient={poster}
                       kicker={copy.posters.kicker}
-                      label={interpolate(copy.posters.open, { name: poster.name })}
                       sizes={CARD_SIZES}
                     />
                   ),

@@ -125,6 +125,10 @@ export const ar: Dictionary = {
         label: "كل العطور",
         desc: "مجموعة عطور كيم الكاملة",
       },
+      allScentProfiles: {
+        label: "كل العائلات العطرية",
+        desc: "العائلات الخمس جنبًا إلى جنب",
+      },
       bodyCare: {
         label: "كل منتجات العناية بالجسم",
         desc: "طقوس للبشرة",
@@ -138,6 +142,8 @@ export const ar: Dictionary = {
         desc: "الأنفاس نفسها، يحملها الشعر",
       },
     },
+    /** "All {name}" — the first row of a category disclosure without one. */
+    allOf: "كل {name}",
     collectionGroups: {
       fragrances: "العطور",
       scentProfiles: "العائله العطرية",
@@ -982,8 +988,9 @@ export const ar: Dictionary = {
       noir: "الفصل الثاني · خلاصات لليل",
       gemstone: "الفصل الثالث · الأحجار",
     },
+    manifestoEyebrow: "الفصل",
     manifestos: {
-      signature: "يُرتدى قريبًا، ويبقى في الذاكرة بعد أن تخلو الغرفة.",
+      signature: "عطور لساعات الشمس، من أول الضوء على الراتنج إلى مُلك الظهيرة.",
       noir: "العتمة مقطّرة — للساعات التي تطلب المزيد.",
     },
     posters: {
@@ -1014,6 +1021,13 @@ export const ar: Dictionary = {
     families: {
       eyebrow: "العائلات العطرية",
       title: "ابحث بما تحبّ",
+      open: "افتح {name}",
+      label: "اختر عائلة عطرية",
+      page: {
+        title: "العائلات العطرية",
+        lede: "خمس عائلات، وخمس طرق يمكن أن يُحَسّ بها العطر — اختر واحدة فتجتمع تحتها عطورها وبخّاخاتها وموادها.",
+        metaDescription: "عائلات كِيم العطرية الخمس — الشرقية والزهرية والمنعشة والخشبية والحلوة — مع عطور وبخّاخات كل منها.",
+      },
     },
     chapters: {
       label: "الفصول",
@@ -1060,6 +1074,7 @@ export const ar: Dictionary = {
         otherForms: "الأكورد نفسه بصيغ أخرى",
         here: "هذه الصفحة",
         lighter: "قلب الأو دو بارفان، أخفّ وزنًا للشعر.",
+        lighterSkin: "قلب الأو دو بارفان، أخفّ وزنًا للبشرة.",
       },
     },
   },

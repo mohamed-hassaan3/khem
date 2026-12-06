@@ -61,18 +61,26 @@ export function postersFor(
 }
 
 /**
- * The products a page puts in the spotlight: best sellers first, then
- * catalogue order; in-stock before sold out. Never the same product twice.
+ * The products a page puts in the spotlight: the house's chosen products
+ * first, then best sellers, then catalogue order; in-stock before sold out.
+ * Never the same product twice.
  */
-export function spotlightPicks<T extends Pick<ProductCardData, "id" | "isBestseller" | "inventory">>(
+export function spotlightPicks<T extends Pick<ProductCardData, "id" | "slug" | "isBestseller" | "inventory">>(
   products: readonly T[],
   count: number,
+  /** Slugs the house chose for this page, in order; they lead while in stock. */
+  preferred: readonly string[] = [],
 ): T[] {
+  const rank = (product: T) => {
+    const at = preferred.indexOf(product.slug);
+    return at === -1 ? preferred.length : at;
+  };
   return products
     .map((product, index) => ({ product, index }))
     .sort(
       (a, b) =>
         Number(b.product.inventory > 0) - Number(a.product.inventory > 0) ||
+        rank(a.product) - rank(b.product) ||
         Number(b.product.isBestseller) - Number(a.product.isBestseller) ||
         a.index - b.index,
     )

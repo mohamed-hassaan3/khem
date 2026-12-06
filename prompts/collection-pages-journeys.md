@@ -314,3 +314,49 @@ D3 notes:
   performance target is a site-wide task (FCP), not this phase's. Remaining
   a11y findings are site-wide: footer link contrast (`text-ground-muted/70`)
   and no `<main>` landmark in the storefront layout.
+
+## Owner adjustments (2026-12-06) — D4
+
+1. **Signature**: the manifesto becomes eyebrow "The chapter" + "Fragrances
+   for the hours of the sun, from the first light on resin to the kingship of
+   noon." The opener no longer prints a product count (on every edition — the
+   number changes as the house grows); flacon and "from" stay. Spotlight is
+   **Onyx Night** (Gemstone: **Amber**) — a per-collection preferred slug in
+   code, falling back to best seller when that product is missing or sold out.
+2. **Gemstone**: the stone selector copies the mockup — a faceted gem in the
+   stone's hue, the name in the heading face, the first top note beneath;
+   hovered/selected gem lifts and turns. Colour posters carry the same facet
+   (large, faint) that turns on hover and turns when their stone is selected;
+   posters stay beside their own bottle; they print the price.
+3. **Navigation**: every group gets an "All …" first row when the stored menu
+   has none — Body Care → "All Body Care" (`/collections/body-care`), Scent
+   Profiles → "All Scent Profiles" (new page `/collections/scent-families`).
+   Done in the resolver, not by writing the production menu table.
+4. **Body Mist** takes the Hair Mist design (gestures timeline + one row per
+   accord, linking its Eau de Parfum and Hair Mist), on a light ground.
+5. **Scent families as an explorer**: a family section (five portraits +
+   that family's Wear / Layer / Carry shelf) that switches in place — only
+   the section changes. Each family owns a ground colour taken from its
+   banner photograph (Oriental wine, Floral blush, Fresh teal, Woody walnut,
+   Gourmand caramel cream), the same on every page it appears: the five family
+   pages, the new `/collections/scent-families`, Fragrances and `/collections`.
+6. **Accessibility**: one `<main>` landmark in the storefront layout; footer
+   small links at full muted contrast.
+7. Owner notes: "نور" is Noir's Arabic *name* — keep. "Room Spray" photos are
+   being replaced. The terminal's "Cannot send a message through a Bridge…"
+   comes from the React DevTools browser extension, not the site.
+
+D4 outcome (2026-12-06, local commit):
+- All seven adjustments above are in. Files: `FamilyExplorer.tsx` (client,
+  switches in place), `FamilyShelf.tsx`, `FamilySection.tsx`, `FamilyEdition`
+  (family pages + `/collections/scent-families`), `.ground-family-*` grounds
+  in `globals.css`, `getFamilyShelves` / `getFamilyPortraits` (3 queries for
+  all five), `src/lib/collections/gems.ts`, nav resolver "All …" rows,
+  `SCENT_FAMILIES_PATH` (+ sitemap, metadata, static params).
+- Edition grids hide the "N results" line (no filters there); `/collections`
+  keeps it beside its chips.
+- Lighthouse (local production build, mobile): Accessibility 100 and SEO 100
+  on Signature, Gemstone, Woody, Body Mist, Scent Families. Also fixed on the
+  way: footer copyright and cookie-banner link contrast, poster links named by
+  their visible text, one `<main>` (account/admin/auth/unsubscribe now use
+  plain wrappers inside it).

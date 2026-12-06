@@ -274,7 +274,7 @@ export default function CollectionGrid({
         ) : null}
 
         <div className="mx-auto flex min-h-12 max-w-350 items-center justify-between gap-4 px-4 py-1 text-xs text-ground-muted sm:px-6 md:px-10 lg:px-12 xl:px-16">
-          <p aria-live="polite">
+          <p aria-live="polite" className={showFacets ? "" : "invisible"}>
             {sorted.length === 1
               ? dict.collections.resultCountOne
               : interpolate(dict.collections.resultCount, {

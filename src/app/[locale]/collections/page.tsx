@@ -110,7 +110,6 @@ export default async function Collections({
       collection={null}
       products={products}
       overviewPage={page}
-      countsEverything
       eyebrow={copy.overview}
       before={
         <ChapterRail

@@ -7,7 +7,16 @@ import { groundClass, type EditionTone } from "@/src/components/collections/tone
  */
 const MIN_ITEMS = 12;
 
-export default function NotesTicker({ notes, tone }: { notes: readonly string[]; tone: EditionTone }) {
+export default function NotesTicker({
+  notes,
+  tone,
+  grounded = true,
+}: {
+  notes: readonly string[];
+  tone: EditionTone;
+  /** `false`: take the ground of the wrapper (a scent family's colour). */
+  grounded?: boolean;
+}) {
   if (notes.length === 0) return null;
   // Repeat a short list so one copy always spans a wide screen.
   const run: string[] = [];
@@ -16,7 +25,7 @@ export default function NotesTicker({ notes, tone }: { notes: readonly string[];
   return (
     <div
       aria-hidden="true"
-      className={`${groundClass(tone)} overflow-hidden border-y border-ground-border bg-ground-bg py-3 md:py-5`}
+      className={`${grounded ? groundClass(tone) : ""} overflow-hidden border-y border-ground-border bg-ground-bg py-3 md:py-5`}
     >
       <div className="edition-ticker-run">
         {[0, 1].map((copy) => (

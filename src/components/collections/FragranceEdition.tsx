@@ -25,6 +25,7 @@ import {
   singleCampaign,
   spotlightPicks,
 } from "@/src/lib/collections/derive";
+import { gemHue } from "@/src/lib/collections/gems";
 import { facetVocabulary, productFacets } from "@/src/lib/facets";
 import { formatVolume } from "@/src/lib/format";
 import type { Locale } from "@/src/lib/i18n/config";
@@ -57,6 +58,17 @@ type Edition = "signature" | "noir" | "gemstone" | "default";
 const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
 const POSTER_SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
 
+/**
+ * The product each edition puts in the spotlight, by the house's choice
+ * (owner, 2026-12-06). Missing or sold out → the best seller instead.
+ */
+const SPOTLIGHT: Record<Edition, readonly string[]> = {
+  signature: ["onyx-night"],
+  gemstone: ["amber"],
+  noir: [],
+  default: [],
+};
+
 function editionOf(slug: string): Edition {
   return slug === "signature" || slug === "noir" || slug === "gemstone" ? slug : "default";
 }
@@ -85,8 +97,8 @@ export default async function FragranceEdition({
 
   const meta = editionMeta(products);
   const volume = formatVolume(meta.volumeMl);
+  /* No count: the number changes as the house grows (owner, 2026-12-06). */
   const metaItems = [
-    { label: copy.meta.fragrances, value: String(meta.count) },
     ...(volume ? [{ label: copy.meta.flacon, value: volume }] : []),
     ...(meta.fromInCents !== null
       ? [{ label: copy.meta.from, value: <ProductPrice priceInCents={meta.fromInCents} promotion={null} inline className="tabular-nums" /> }]
@@ -134,12 +146,12 @@ export default async function FragranceEdition({
           .map((product, position) => ({ product, position }))
           .filter(({ position }) => position % 2 === 0)
           .slice(0, 3)
-          .map(({ product, position }, index) => ({
+          .map(({ product, position }) => ({
             key: `gem-${product.slug}`,
             afterIndex: position,
             node: (
               <div data-stone-item={product.slug} className="h-full transition-[opacity,filter] duration-700 ease-luxury-bezier">
-                <GemPoster product={product} locale={locale} index={index} kicker={copy.stones.kicker} />
+                <GemPoster product={product} locale={locale} kicker={copy.stones.kicker} />
               </div>
             ),
           }))
@@ -150,7 +162,6 @@ export default async function FragranceEdition({
             <IngredientPoster
               ingredient={ingredient}
               kicker={posterCopy.kicker}
-              label={interpolate(posterCopy.open, { name: ingredient.name })}
               sizes={POSTER_SIZES}
             />
           ),
@@ -171,7 +182,7 @@ export default async function FragranceEdition({
     </div>
   );
 
-  const spotlights = spotlightPicks(products, edition === "noir" ? 2 : 1);
+  const spotlights = spotlightPicks(products, edition === "noir" ? 2 : 1, SPOTLIGHT[edition]);
   const spotlight = (product: ProductCardData, reversed = false) => (
     <Spotlight
       key={product.id}
@@ -263,9 +274,13 @@ export default async function FragranceEdition({
           <div className={`ground-ivory bg-ground-bg pt-8 md:pt-12 ${GUTTER}`}>
             <div className="mx-auto max-w-350">
               <StoneSelector
-                stones={products.map((product) => ({ slug: product.slug, name: product.name }))}
+                stones={products.map((product) => ({
+                  slug: product.slug,
+                  name: product.name,
+                  note: product.topNotes[0] ?? null,
+                  hue: gemHue(product.slug),
+                }))}
                 label={copy.stones.label}
-                allLabel={copy.stones.all}
               />
             </div>
           </div>
@@ -284,7 +299,7 @@ export default async function FragranceEdition({
       <NavGround ground="ivory" />
       {opener}
       <NotesTicker notes={notes} tone="light" />
-      {edition === "signature" ? <Manifesto text={copy.manifestos.signature} tone="light" /> : null}
+      {edition === "signature" ? <Manifesto text={copy.manifestos.signature} tone="light" eyebrow={copy.manifestoEyebrow} /> : null}
       {grid}
       {spotlights[0] ? spotlight(spotlights[0]) : null}
       {wallPosters.length > 1 ? <PosterWall posters={wallPosters} tone="light" copy={posterCopy} /> : null}
