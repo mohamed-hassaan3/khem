@@ -172,7 +172,7 @@ Keep these layers separate:
 | **AI Experience** | OpenAI + Vercel AI SDK | Scent Recommendation Engine, Fragrance Matcher |
 | **Forms & Rules** | React Hook Form + Zod | Schema validation on Client & Server Actions |
 | **Icons** | Lucide React | Minimal weight stroke icons (`strokeWidth={1.25}`) |
-| **Hosting** | Hostinger KVM 2 VPS (Germany) | nginx → one `next start` under PM2, Let's Encrypt TLS, system crontab. Runbook: `src/docs/hostinger-vps.md`; server files: `deploy/`. **No Vercel platform features** — no `vercel.json`, no `@vercel/*`, no `x-vercel-*` headers |
+| **Hosting** | Hostinger KVM 2 VPS (Germany), behind Cloudflare once switched (Free: DNS + proxy for apex/`www` only; status and steps in `prompts/cdn-cloudflare.md`) | Cloudflare → nginx → one `next start` under PM2, Let's Encrypt TLS (Full strict), system crontab. nginx restores the visitor IP from Cloudflare's ranges only (`deploy/nginx/khem-cloudflare-realip.conf`). Runbook: `src/docs/hostinger-vps.md`; server files: `deploy/`. **No Vercel platform features** — no `vercel.json`, no `@vercel/*`, no `x-vercel-*` headers |
 | **Vector** | pgvector similarity queries and article embedding storage
 | **Analytics** | Umami v3 (self-hosted, Docker on the VPS) | Cookieless, counts every visit (not consent-gated; DNT honoured), first-party `/hk.js` + `/api/hk` via nginx, CSP unchanged. Runbook: `src/docs/umami-analytics.md` |
 
