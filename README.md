@@ -46,7 +46,7 @@ Actual installed versions (`package.json`):
 | Icons | lucide-react | ^1.30.0 |
 | Auth | `@clerk/nextjs` | ^7.7.4 |
 | Database | Supabase Postgres via `@supabase/supabase-js` | **2.109.0** (pinned) |
-| Payments | `stripe` + `@stripe/react-stripe-js` | ^22.5.0 / ^6.8.2 |
+| Payments | Paymob (REST, no SDK) — `src/lib/paymob/` | Intention API + Unified Checkout |
 | Email | `resend` | ^6.20.0 |
 | AI | `ai` (Vercel AI SDK) via AI Gateway — `cohere/embed-v4.0` | ^7.0.173 |
 | Validation | `zod` | ^4.4.3 |
@@ -83,7 +83,7 @@ src/
 ├── actions/               Server Actions. 12 public + 21 under admin/.
 ├── services/              Data access. 22 public + 21 under admin/.
 ├── components/            195 components, by domain
-├── lib/                   Infrastructure: supabase, auth, stripe, email, i18n,
+├── lib/                   Infrastructure: supabase, auth, paymob, email, i18n,
 │                          cart, currency, pricing, search, structured-data
 ├── schemas/               Zod schemas — the validation boundary
 ├── types/                 Shared TypeScript types
@@ -347,9 +347,11 @@ Cart (localStorage, {productId, quantity} only)
         9 place_order()          one transaction: order + stock, under row locks
   ├─ CASH → PROCESSING/UNPAID, both emails sent now
   └─ CARD → PROCESSING/UNPAID, stock reserved, NO customer email yet
-        └─► POST /api/checkout/intent  { orderId } → { clientSecret }
+        └─► POST /api/checkout/intent  { orderId } → { checkoutUrl }
               amount read from the order row, never from the request
-        └─► Stripe → webhook → settle_order_payment() → PAID → emails
+        └─► Paymob hosted checkout (card / wallet, 3-D Secure)
+        └─► Paymob → /api/webhooks/paymob (HMAC-SHA512) → settle_order_payment_paymob() → PAID → emails
+              safety net: /api/cron/reconcile-payments (every 10 min)
 ```
 
 **The browser sends only `{ productId, quantity }`.** Every figure — line
@@ -369,18 +371,21 @@ the Hobby plan allows only one cron run per day.
 |---|---|
 | Creation | `place_order()` — `supabase/sql/0016_checkout.sql` |
 | Payment intent | `src/app/api/checkout/intent/route.ts` |
-| Settlement | `src/app/api/webhooks/stripe/route.ts` → `settle_order_payment()` |
+| Settlement | `src/app/api/webhooks/paymob/route.ts` → `settle_order_payment_paymob()` (also `/api/cron/reconcile-payments`) |
+| Refunds | Admin order page → "Refund via Paymob" (`src/actions/admin/refunds.ts`) |
 | Status changes | `set_order_status()` — restocks on CANCELLED/REFUNDED |
 | Customer view | `/account/orders` |
 | Admin view | `/admin/orders` |
 | Emails | `src/lib/email/send-order-mail.ts` |
 
-**A browser can never mark an order paid.** Only the signature-verified Stripe
-webhook can, and it verifies the intent's **amount and currency** against the
-order row before settling. A success redirect is presentation only.
+**A browser can never mark an order paid.** Only Paymob's HMAC-verified callback
+(or reconciliation reading Paymob's API) can, and both verify the transaction's
+**amount and currency** against the order row before settling. The return from
+Paymob's page is presentation only.
 
-Idempotency is two-layered: `record_stripe_event()` (per event) and
-`settle_order_payment()` returning true exactly once (per order).
+Idempotency is two-layered: `record_paymob_event()` (per transaction and
+outcome) and `settle_order_payment_paymob()` returning true exactly once (per
+order). Design: `prompts/paymob-payments.md`; setup: `PAYMOB-SETUP.md`.
 
 ---
 
@@ -521,10 +526,12 @@ belong in `/srv/khem/shared/.env.production` on the VPS
 | `SUPABASE_SECRET_KEY` | yes | **server** | **Bypasses RLS.** Never `NEXT_PUBLIC_` |
 | `SUPABASE_DB_URL` | tooling | **server** | Direct Postgres for `db:*` scripts |
 | `ADMIN_EMAILS` | no | **server** | Admin allowlist. Default: the house account |
-| `STRIPE_SECRET_KEY` | for cards | **server** | Stripe API |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | for cards | public | Stripe Elements |
-| `STRIPE_WEBHOOK_SECRET` | for cards | **server** | Verifies the Stripe webhook |
-| `STRIPE_PAYMENT_ENABLED` | for cards | **server** | Kill switch — `true`/`1` only |
+| `PAYMOB_SECRET_KEY` | for cards | **server** | Paymob intentions, refunds |
+| `PAYMOB_HMAC_SECRET` | for cards | **server** | Verifies the Paymob callback |
+| `PAYMOB_API_KEY` | for cards | **server** | Inquiry (reconciliation, refund confirmation) |
+| `PAYMOB_PUBLIC_KEY` | for cards | public | Hosted checkout URL |
+| `PAYMOB_INTEGRATION_ID_CARD` / `_WALLET` | for cards | server | Payment methods offered |
+| `PAYMOB_PAYMENT_ENABLED` | for cards | **server** | Kill switch — `true`/`1` only. Test keys = admins only |
 | `RESEND_API_KEY` | for email | **server** | Resend |
 | `RESEND_FROM_EMAIL` | no | server | No-reply sender |
 | `RESEND_HOUSE_FROM_EMAIL` | no | server | Replyable sender |
@@ -592,12 +599,10 @@ Available scripts:
    `user.updated`, `user.deleted`; copy the signing secret.
 4. **Supabase** — run `npm run db:migrate` against production. Confirm the
    PostgREST cache reload.
-5. **Stripe** — live keys, webhook to
-   `https://khemperfumes.com/api/webhooks/stripe`, subscribed to
-   `payment_intent.succeeded`, `payment_intent.payment_failed`,
-   `payment_intent.canceled`, `payment_intent.processing`, `charge.refunded`.
-   Copy the signing secret. Then set `STRIPE_PAYMENT_ENABLED=true` — keys alone
-   do **not** enable cards. Full procedure: `STRIPE-SETUP.md`.
+5. **Paymob** — keys and integration ids from the dashboard; apply
+   `supabase/sql/0088_paymob_payments.sql` first; then set
+   `PAYMOB_PAYMENT_ENABLED=true` — keys alone do **not** enable cards. Test keys
+   give an admin-only sandbox on the live site. Full procedure: `PAYMOB-SETUP.md`.
 6. **Resend** — verify `khemperfumes.com`; set the sender addresses.
 7. **Cron** — `CRON_SECRET` in both `/srv/khem/shared/.env.production` and
    `.cron.env` on the VPS; schedule in `deploy/cron/khem.crontab`. See
@@ -683,8 +688,8 @@ Both locales, and a real mobile device.
    sends `{ productId, quantity }`. Everything else is derived server-side.
 3. **Never trust a client-supplied user or customer id.** Identity comes from
    `getUserId()` / `getViewer()` / `currentUser()`. Always.
-4. **Never mark an order paid from a redirect.** Only the signature-verified
-   Stripe webhook may settle a payment.
+4. **Never mark an order paid from a redirect.** Only the HMAC-verified Paymob
+   callback (or reconciliation via Paymob's API) may settle a payment.
 5. **Always verify webhook signatures**, and read the **raw body** — a
    re-serialised body has a different signature. A missing secret is a 500,
    never a bypass.
@@ -710,8 +715,8 @@ Both locales, and a real mobile device.
 | A feature renders empty after a migration | **Stale PostgREST cache.** `notify pgrst, 'reload schema';` (§6) |
 | Search results look poor; related products empty | **F15** (§24) — the RPCs are 401ing |
 | Storefront shows stale content after an admin edit | Path missing from `src/lib/admin/revalidate.ts` |
-| Card payment option missing | `STRIPE_PAYMENT_ENABLED` is not `true`, or keys absent |
-| Card orders stuck PENDING/UNPAID | `STRIPE_WEBHOOK_SECRET` wrong, or the endpoint is not subscribed |
+| Card payment option missing | `PAYMOB_PAYMENT_ENABLED` not `true`, keys absent/mode-mismatched, or test keys and you are not signed in as admin |
+| Card orders stuck UNPAID | `PAYMOB_HMAC_SECRET` wrong (callbacks get 401 — see `pm2 logs khem`); reconciliation settles them within 10 min if `PAYMOB_API_KEY` is right |
 | No emails | `RESEND_API_KEY` absent (sends log a warning and return), or domain unverified |
 | Scheduled campaigns stopped | `CRON_SECRET` was rotated (§13) |
 | `/admin` returns 404 for the right person | Email not **verified** in Clerk, or not in `ADMIN_EMAILS` |
@@ -777,12 +782,11 @@ give the build phase a finite bound rather than none.
 - **No test framework** (§21).
 - **Rate limiting is per-instance memory** — `src/lib/email/rate-limit.ts`.
   Adequate for launch; use a shared store when traffic grows.
-- **CSP is enforcing** as of 2026-09-07, after a browser-measured sweep of 14
-  routes and a full Stripe.js load found zero violations. The one path that
-  could not be exercised locally is mounting a real Payment Element and a 3-D
-  Secure challenge (no publishable key on that machine) — smoke-test it on the
-  first preview with live Stripe keys. Reverting is one word: rename the header
-  key back to `Content-Security-Policy-Report-Only` in `next.config.ts`.
+- **CSP is enforcing** as of 2026-09-07. No payment provider is in it: Paymob's
+  checkout is a hosted page the browser navigates to, so nothing of Paymob runs
+  on khemperfumes.com (the Stripe origins were removed on 2026-12-08).
+  Reverting is one word: rename the header key back to
+  `Content-Security-Policy-Report-Only` in `next.config.ts`.
 - **Unsplash placeholder images** remain on part of the catalogue.
 - **AGENTS.md §9/§10** describe an architecture that does not exist (§4).
 
