@@ -26,6 +26,7 @@ import AccountMenu from "./account/AccountMenu";
 import SignOutButton from "./account/SignOutButton";
 import LocaleRegionSwitcher from "./i18n/LocaleRegionSwitcher";
 import LocaleLink from "./i18n/LocaleLink";
+import { LinkPrefetchScope } from "./i18n/link-prefetch";
 import SearchOverlay from "./search/SearchOverlay";
 import { useHeaderVisibility } from "@/src/hooks/use-header-visibility";
 import { signInPathWithReturn } from "@/src/lib/auth-redirect";
@@ -848,8 +849,18 @@ export default function Nav({
              * the layout of every route, which opts all of them out of static
              * rendering. Facet state on a listing page is the only thing lost,
              * and it is not worth thirty dynamic pages.
+             *
+             * Never prefetched (prompts/site-speed.md, A5). The sign-in route is
+             * an optional catch-all (`[[...sign-in]]`), and Next 16 prerenders
+             * a catch-all's RSC payload with its stylesheet hints *without* the
+             * `?dpl=` deployment suffix that the HTML carries. Prefetching it
+             * made React preload the site's main stylesheet a second time under
+             * the bare URL — 40 KB at the highest priority, on every page, for
+             * every signed-out visitor. The page itself is prerendered, so a
+             * tap on the icon is still quick.
              */
             <Link
+              prefetch={false}
               href={signInPathWithReturn(locale, pathname)}
               className={`nav-link shrink-0 ${ICON_HIT}`}
               aria-label={dict.nav.account}
@@ -924,6 +935,13 @@ export default function Nav({
             : "-translate-x-full rtl:translate-x-full",
         ].join(" ")}
       >
+        {/*
+          Parked off-screen while closed, where Next would still count its
+          links as "near the viewport" and prefetch every one of them on page
+          load. Closed, they warm on intent; opened, they prefetch as usual.
+          prompts/site-speed.md, A4.
+        */}
+        <LinkPrefetchScope mode={drawerOpen ? "viewport" : "intent"}>
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-ground-border ps-5 pe-2">
           <p className="eyebrow">{dict.nav.menu}</p>
           <button
@@ -1070,6 +1088,7 @@ export default function Nav({
             <LocaleRegionSwitcher variant="full" />
           </section>
         </div>
+        </LinkPrefetchScope>
       </div>
 
       {drawerOpen && (

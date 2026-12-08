@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import Image from "next/image";
 
 import ProductPrice from "@/src/components/ecommerce/ProductPrice";
 import type { Locale } from "@/src/lib/i18n/config";
@@ -99,14 +100,24 @@ export default function StickyPurchaseBar({
         }`}
       >
         {bottleCutout ? (
-          // A transparent cut-out at its natural shape; `next/image` would need
-          // its proportions in advance, and the bar is the only place it shows.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          /*
+           * A transparent cut-out at its natural shape, through the optimizer
+           * so a phone receives a ~56px-wide AVIF/WebP (alpha kept) instead of
+           * the editor's original PNG — 455 KB for a 922x1152 upload
+           * (prompts/site-speed.md, A3). `width`/`height` only state a bottle-
+           * like ratio for the moment before it loads; the classes size the
+           * box (fixed height, `w-auto`, `object-contain`), the bar is `fixed`,
+           * and the image is absolutely placed in it, so a different real
+           * ratio can shift nothing. The URL is admin-validated to the hosts
+           * `next.config.ts` already lets the optimizer fetch.
+           */
+          <Image
             src={bottleCutout.url}
             alt={bottleCutout.alt}
+            width={256}
+            height={320}
+            sizes="(min-width: 640px) 68px, 56px"
             loading="lazy"
-            decoding="async"
             className={`pointer-events-none absolute bottom-1 start-4 h-[6.75rem] w-auto max-w-[3.5rem] object-contain object-bottom sm:max-w-[4.25rem] drop-shadow-[0_14px_16px_rgba(13,13,13,0.28)] transition-[transform,opacity] delay-150 duration-700 ease-luxury-bezier sm:start-7 sm:h-[7.5rem] ${
               isVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
             }`}

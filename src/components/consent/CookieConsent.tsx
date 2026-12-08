@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import ConsentToggle from "./ConsentToggle";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
+import { LinkPrefetchScope } from "@/src/components/i18n/link-prefetch";
 import {
   BANNER_CATEGORIES,
   toConsentChoices,
@@ -263,12 +264,16 @@ export default function CookieConsent() {
               {copy.bodyShort}
             </p>
 
-            <LocaleLink
-              href="/cookie-policy"
-              className="mt-2 inline-block text-xs tracking-[0.08em] sm:mt-3 text-ground-accent underline-offset-4 transition-colors duration-300 hover:text-ground-accent hover:underline"
-            >
-              {copy.policyLink}
-            </LocaleLink>
+            {/* Warmed on intent: most visitors answer the card without
+                opening the policy (prompts/site-speed.md, A4). */}
+            <LinkPrefetchScope mode="intent">
+              <LocaleLink
+                href="/cookie-policy"
+                className="mt-2 inline-block text-xs tracking-[0.08em] sm:mt-3 text-ground-accent underline-offset-4 transition-colors duration-300 hover:text-ground-accent hover:underline"
+              >
+                {copy.policyLink}
+              </LocaleLink>
+            </LinkPrefetchScope>
 
             {/* ── PREFERENCES PANEL ──────────────────────── */}
             <AnimatePresence initial={false}>

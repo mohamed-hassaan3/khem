@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import HomePage from "@/src/components/home/HomePage";
+import IntroLogoPreload from "@/src/components/intro/IntroLogoPreload";
 import { isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
@@ -54,5 +55,11 @@ export default async function Home({
 
   const style = await getHomeStyle();
 
-  return <HomePage locale={activeLocale} style={style} />;
+  return (
+    <>
+      {/* The intro plays here only, and its artwork is this page's LCP. */}
+      <IntroLogoPreload />
+      <HomePage locale={activeLocale} style={style} />
+    </>
+  );
 }

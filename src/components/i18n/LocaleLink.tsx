@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ComponentProps } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useRef, type ComponentProps } from "react";
 
 import { localizePath, stripLocale } from "@/src/lib/i18n/config";
 import { NAVIGATION_START_EVENT } from "@/src/lib/navigation-events";
 import { useLocale } from "@/src/providers/i18n-provider";
+
+import { useLinkPrefetchMode } from "./link-prefetch";
 
 type LocaleLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
   href: string;
@@ -46,23 +48,62 @@ function pathOf(href: string): string {
  * fading the whole region for it would read as a reload.
  * prompts/motion-and-first-impression-stage-8.md.
  */
-export default function LocaleLink({ href, transitionTypes, onNavigate, ...props }: LocaleLinkProps) {
+export default function LocaleLink({
+  href,
+  transitionTypes,
+  onNavigate,
+  prefetch,
+  onPointerEnter,
+  onFocus,
+  onTouchStart,
+  ...props
+}: LocaleLinkProps) {
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
+  const scopeMode = useLinkPrefetchMode();
+  const warmed = useRef(false);
   const external = isExternal(href);
   const resolved = external ? href : localizePath(locale, href);
 
   const samePage =
     external || stripLocale(pathOf(resolved)).path === stripLocale(pathname).path;
 
+  /*
+   * Inside a `LinkPrefetchScope mode="intent"` (and with no explicit
+   * `prefetch` here), Next's viewport prefetch is off and the page is warmed
+   * the first time the visitor points at, focuses or touches the link — the
+   * same request Next would have made, just not for links nobody can see.
+   * See `link-prefetch.tsx`.
+   */
+  const onIntent = prefetch === undefined && scopeMode === "intent";
+  const warm = () => {
+    if (!onIntent || external || samePage || warmed.current) return;
+    warmed.current = true;
+    router.prefetch(resolved);
+  };
+
   return (
     <Link
       href={resolved}
+      prefetch={onIntent ? false : prefetch}
       transitionTypes={transitionTypes ?? (samePage ? undefined : PAGE_TRANSITION)}
       onNavigate={(event) => {
         onNavigate?.(event);
         // Only a navigation to another page waits on anything worth a loader.
         if (!samePage) window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
+      }}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        warm();
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        warm();
+      }}
+      onTouchStart={(event) => {
+        onTouchStart?.(event);
+        warm();
       }}
       {...props}
     />
