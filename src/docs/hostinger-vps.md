@@ -27,6 +27,7 @@ each file. The migration that set this up: `prompts/hostinger-vps-migration.md`.
 | Cron log | `/srv/khem/logs/cron.log` (idle campaign ticks are not logged) |
 | nginx | `/etc/nginx/sites-available/khemperfumes.conf`, `/etc/nginx/snippets/khem-*.inc`; access log `/var/log/nginx/khem.access.log` (no query strings) |
 | TLS | `/etc/letsencrypt/live/khemperfumes.com/`, renewed by `certbot.timer` |
+| Cloudflare (CDN, DNS) | Real-IP config `/etc/nginx/conf.d/khem-cloudflare-realip.conf`, refreshed by `deploy/cloudflare-ips.sh` (root cron, monthly). See "Cloudflare" below |
 
 SSH as `khem` for everything below unless it says root.
 
@@ -136,3 +137,75 @@ country starts unselected. To detect the country from the IP instead:
    then copy it to `/etc/nginx/snippets/`, run `nginx -t` and reload.
 
 No application change is needed: `src/lib/geo.ts` already reads the header.
+
+## Cloudflare
+
+Plan and reasoning: `prompts/cdn-cloudflare.md`. Cloudflare (Free plan) answers
+DNS for `khemperfumes.com` and proxies **only the apex and `www`**. Everything
+else is DNS-only (grey cloud): Clerk's records (`clerk`, `accounts`, `clkmail`,
+`clk._domainkey`, `clk2._domainkey`, which Clerk requires unproxied), mail (MX,
+SPF, DKIM, DMARC, Resend's `send`), and `analytics`. Hosting, mail and the
+domain registration stay at Hostinger.
+
+```
+visitor ──TLS──▶ Cloudflare edge (near the visitor) ──TLS──▶ nginx :443 ──▶ next start
+```
+
+### The real visitor IP (install before the DNS switch)
+
+Behind Cloudflare, nginx's `$remote_addr` is a Cloudflare edge. The rate limits
+and Umami read the address nginx forwards, so nginx must restore the real one
+from `CF-Connecting-IP`, trusting only Cloudflare's own ranges. As root:
+
+```bash
+install -m 0644 /srv/khem/current/deploy/nginx/khem-cloudflare-realip.conf /etc/nginx/conf.d/
+nginx -t && systemctl reload nginx
+/srv/khem/current/deploy/cloudflare-ips.sh   # refresh from Cloudflare now; prints the counts
+crontab -e   # add:
+# 17 4 1 * * /srv/khem/current/deploy/cloudflare-ips.sh >> /var/log/khem-cloudflare-ips.log 2>&1
+```
+
+Doing this before the switch is harmless: no request comes from those ranges yet.
+The updater only replaces the file when every line is a CIDR, the list is not
+suspiciously short, and `nginx -t` accepts it; otherwise it keeps the current one.
+
+### Dashboard settings
+
+- **SSL/TLS:** Full (strict). The Let's Encrypt certificate stays the origin
+  certificate; `certbot renew` keeps working (HTTP-01 passes through on port 80).
+- **Edge certificates:** Always Use HTTPS on. HSTS **off** (nginx sends it). TLS 1.3 on.
+- **Speed:** Brotli on, HTTP/3 on, 0-RTT **off**. Rocket Loader **off**.
+- **Scrape Shield:** Email Address Obfuscation **off**, Server-side Excludes **off**.
+- **Security:** Bot Fight Mode **off** (it challenges the Stripe and Clerk webhooks).
+  Never turn on "Under Attack" mode without skipping `/api/webhooks/*`.
+- **Automatic HTTPS Rewrites:** off. **Always Online:** off.
+- **Caching:** default level (HTML is never cached). One Cache Rule: URI path
+  starts with `/_next/image` → eligible for cache, respect origin TTL.
+  `/_next/static/*` is cached by default (immutable headers from nginx).
+
+Admin edits need no purge: pages are not cached at the edge, and images and
+build files change URL when their content changes.
+
+### Rollback
+
+- **Minutes:** Cloudflare → DNS → switch the apex and `www` records to DNS-only
+  (grey). Traffic goes straight to the VPS; the real-IP config does nothing for
+  non-Cloudflare traffic.
+- **Full:** set the nameservers back to `ns1.dns-parking.com` /
+  `ns2.dns-parking.com` in Hostinger hPanel.
+
+### Health
+
+```bash
+curl -sI https://khemperfumes.com | grep -iE 'server|cf-ray|cf-cache-status|alt-svc'
+tail -n 5 /var/log/khem-cloudflare-ips.log
+```
+
+The `cf-ray` suffix names the edge that answered (e.g. `-CAI` is Cairo).
+
+With Cloudflare in front, the optional GeoIP step above can also be done
+without MaxMind: Cloudflare sends `CF-IPCountry`. Using it means putting
+`$http_cf_ipcountry` in `khem-proxy.inc`'s `x-khem-country`. That only works
+because nginx then trusts the header from Cloudflare's ranges alone. It changes
+currency detection, so it is the owner's call, not part of the CDN switch.
+

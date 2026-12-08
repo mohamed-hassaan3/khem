@@ -298,7 +298,8 @@ HTTP/1.1 penalty described above, which is why live is the yardstick.
   so no visitor sees it; it costs ~1 Lighthouse point on home only.
   **Options for the owner:** (a) on phones, the two buttons share the row in two
   equal columns (`grid grid-cols-2`); (b) on phones, they stack full-width; or
-  (c) leave it.
+  (c) leave it. **Owner decision (2026-12-08): (c), the layout stays as is.**
+  Don't re-open this unless the owner asks.
 - **B1 (Brotli) skipped.** Measured gain: ~9% (PDP HTML 63.1 → 53.0 KB, home
   51.4 → 44.0 KB, ~38 KB on a cold first visit). It needs a root package install
   on the VPS, an nginx change *and* `compress: false` in Next, all applied
