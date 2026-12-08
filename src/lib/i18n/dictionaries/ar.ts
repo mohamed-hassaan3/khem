@@ -1172,9 +1172,8 @@ export const ar: Dictionary = {
     sets: {
       showMore: "+ {count} أخرى",
       showLess: "عرض أقل",
-      vials: "{count} قوارير",
-      vialsOne: "قارورة واحدة",
-      pieces: "{count} قطع",
+      vialUnit: "قوارير",
+      pieceUnit: "قطع",
       credit: "يُحتسب رصيدًا عند شراء القارورة الكاملة",
     },
     arrival: {

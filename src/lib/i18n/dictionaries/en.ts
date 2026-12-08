@@ -1408,9 +1408,8 @@ export const en = {
     sets: {
       showMore: "+ {count} more",
       showLess: "Show less",
-      vials: "{count} vials",
-      vialsOne: "1 vial",
-      pieces: "{count} pieces",
+      vialUnit: "Vials",
+      pieceUnit: "Pieces",
       credit: "Credited toward a full-size flacon",
     },
     arrival: {
