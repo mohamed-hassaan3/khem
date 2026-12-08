@@ -149,6 +149,11 @@ export interface OrderConfirmation {
   orderNumber: string;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
+  /**
+   * Whether the money has arrived. A card order can land here (back from
+   * Paymob) before its callback, so the page shows "confirming" until PAID.
+   */
+  paymentStatus: "UNPAID" | "PAID" | "FAILED" | "REFUNDED";
   placedAt: string;
   subtotalInCents: number;
   shipInCents: number;

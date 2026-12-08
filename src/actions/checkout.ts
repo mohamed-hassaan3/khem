@@ -37,8 +37,9 @@
  *          PROCESSING when it actually starts preparing the parcel.
  *   CARD → PROCESSING and UNPAID, stock already reserved. **No customer email
  *          yet** — an unpaid order is not a confirmed one. The client then asks
- *          `/api/checkout/intent` for a client secret, and the webhook marks it
- *          paid and sends the mail once Stripe says the money moved. Paying
+ *          `/api/checkout/intent` for Paymob's hosted checkout, and the
+ *          callback (`/api/webhooks/paymob`) marks it paid and sends the mail
+ *          once Paymob says the money moved. Paying
  *          does not advance the status either: see
  *          `supabase/sql/0017_order_events.sql`.
  *
@@ -61,7 +62,8 @@ import { shippingInCents } from "@/src/lib/cart";
 import { clientKey, isRateLimited } from "@/src/lib/email/rate-limit";
 import { announceOrder } from "@/src/lib/email/send-order-mail";
 import { SHIPPING_COUNTRY } from "@/src/lib/shipping";
-import { isCardPaymentAvailable } from "@/src/lib/stripe/server";
+import { getAdminActor } from "@/src/lib/admin/auth";
+import { canPayOnline, paymentRail } from "@/src/lib/paymob/server";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import { discountRefusalCodeSchema } from "@/src/schemas/db/discount-preview";
 import {
@@ -340,22 +342,30 @@ export async function placeCustomerOrder(
    * `PaymentStep` hides the card panel when the server says it is unavailable,
    * and that is all it is: a courtesy to the visitor. The method arrives in the
    * request body like everything else on this form, so a request that simply
-   * says `CARD` while Stripe is off would otherwise be written straight through
+   * says `CARD` while the rail is off would otherwise be written straight through
    * — creating an order that reserves bottles, can never be paid for, and holds
    * that stock until the sweeper reaches it thirty minutes later. No downstream
    * check catches it: `/api/checkout/intent` correctly refuses, but by then the
    * order exists and the stock has already moved.
    *
-   * Asked of `isCardPaymentAvailable()` rather than of key presence, so that
-   * switching `STRIPE_PAYMENT_ENABLED` off closes this door too.
+   * Asked of `canPayOnline()` rather than of key presence, so that switching
+   * `PAYMOB_PAYMENT_ENABLED` off closes this door too — and, while the keys are
+   * Paymob *test* keys, so that only a signed-in admin can place a card order
+   * (the admin-only sandbox, prompts/paymob-payments.md decision 4). Decided
+   * here, on the server, not by what the payment step chose to show.
    *
    * `unconfigured` rather than a new key: the visitor's problem is identical to
    * a missing Supabase key below — the house cannot take this order right now —
    * and the dictionary already says so in both languages.
    */
-  if (parsed.data.paymentMethod === "CARD" && !isCardPaymentAvailable()) {
-    console.error("[checkout] CARD requested while the card rail is off.");
-    return { ok: false, formError: "unconfigured" };
+  const rail = paymentRail();
+  const isSandboxOrder = parsed.data.paymentMethod === "CARD" && rail === "test";
+  if (parsed.data.paymentMethod === "CARD") {
+    const isAdmin = rail === "test" ? Boolean(await getAdminActor()) : false;
+    if (!canPayOnline(isAdmin)) {
+      console.error(`[checkout] CARD requested while the rail is ${rail === "test" ? "test (admins only)" : "off"}.`);
+      return { ok: false, formError: "unconfigured" };
+    }
   }
 
   const supabase = getSupabaseAdmin();
@@ -557,6 +567,23 @@ export async function placeCustomerOrder(
   // Card: the order id is needed for the payment intent, so it is read now.
   const order = await getOrderForMailByNumber(orderNumber);
 
+  /*
+   * A sandbox order (Paymob test keys, admin only) is marked as such before any
+   * payment starts: `/api/checkout/intent` refuses to pay a test order with
+   * live keys or a real order with test keys, and finance leaves test orders
+   * out. Written with the server key, never from the request.
+   */
+  if (order && isSandboxOrder) {
+    const { error: testFlagError } = await supabase
+      .from("Order")
+      .update({ paymentTest: true })
+      .eq("id", order.id);
+    if (testFlagError) {
+      console.error(`[checkout] ${orderNumber} sandbox flag not set: ${testFlagError.message}`);
+      return { ok: false, formError: "server" };
+    }
+  }
+
   if (!order) {
     // The row exists — `place_order()` returned its number — so this is a read
     // failure, not a write one.
@@ -569,8 +596,8 @@ export async function placeCustomerOrder(
   }
 
   // Card: the order is PROCESSING and its stock is held. No customer email — an
-  // unpaid order is not a confirmed one, and the webhook sends both messages
-  // once Stripe confirms the money moved.
+  // unpaid order is not a confirmed one, and the Paymob callback sends both
+  // messages once the money moved.
   return {
     ok: true,
     orderNumber,

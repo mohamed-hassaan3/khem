@@ -1359,8 +1359,8 @@ export const ar: Dictionary = {
     payment: {
       heading: "كيف تودّ الدفع؟",
       card: {
-        title: "الدفع بالبطاقة",
-        body: "فيزا وماستركارد وميزة. مشفّرة ومعالَجة عبر Stripe.",
+        title: "البطاقة أو المحفظة الإلكترونية",
+        body: "فيزا وماستركارد وميزة والمحافظ الإلكترونية. تُكمل الدفع على صفحة Paymob الآمنة ثم تعود إلى هنا.",
       },
       cash: {
         title: "الدفع عند الاستلام",
@@ -1371,7 +1371,7 @@ export const ar: Dictionary = {
         "يرجى تجهيز المبلغ بالضبط، فمندوب التوصيل لا يحمل فكة.",
       settlement:
         "يتم التحصيل بالجنيه المصري ({amount})، أيًّا كانت العملة التي تتصفح بها.",
-      securedBy: "مؤمَّن بواسطة Stripe",
+      securedBy: "مؤمَّن بواسطة Paymob",
     },
 
     discount: {
@@ -1476,7 +1476,7 @@ export const ar: Dictionary = {
       cashTotal: "تأكيد الطلب · {amount}",
       card: "ادفع {amount}",
       working: "جاري تأمين طلبك",
-      preparing: "جاري تجهيز دفع آمن",
+      preparing: "جاري فتح صفحة الدفع الآمنة",
     },
 
     empty: {
@@ -1530,6 +1530,16 @@ export const ar: Dictionary = {
       meta: {
         title: "تم تأكيد الطلب",
         description: "تم استلام طلبك من كِيم.",
+      },
+      payment: {
+        confirmingHeading: "جاري تأكيد الدفع",
+        confirmingBody: "الطلب {order} محجوز لك. ننتظر تأكيد البنك، ويستغرق ذلك عادةً ثوانيَ قليلة.",
+        failedHeading: "لم تكتمل عملية الدفع",
+        failedBody: "لم يُخصم أي مبلغ للطلب {order}. ما اخترته ما زال محجوزًا لدقائق قليلة.",
+        retry: "إعادة محاولة الدفع",
+        retrying: "جاري فتح صفحة الدفع الآمنة",
+        retryUnavailable: "انتهت مدة الحجز. يرجى العودة إلى حقيبتك وإتمام الطلب من جديد.",
+        backToBag: "العودة إلى الحقيبة",
       },
       eyebrow: "شكرًا لك",
       heading: "تم تأكيد طلبك",

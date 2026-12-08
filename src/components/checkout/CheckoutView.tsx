@@ -18,9 +18,10 @@
  *
  *   CASH → the action left it PROCESSING for the desk and sent both emails.
  *          Clear the bag, go to the confirmation.
- *   CARD → the order is PROCESSING. Ask `/api/checkout/intent` for a client
- *          secret, mount the Payment Element, and let Stripe take it from
- *          there. The bag is cleared only once the payment is confirmed.
+ *   CARD → the order is PROCESSING. Ask `/api/checkout/intent` for Paymob's
+ *          hosted checkout and go there (`src/lib/checkout/paymob-redirect.ts`).
+ *          The customer returns to `/checkout/confirmed`, which empties the bag
+ *          only once the payment is confirmed.
  *
  * The card path therefore has two phases, and `placedOrder` is what
  * distinguishes them: null means "collecting details", set means "an order
@@ -73,7 +74,6 @@ import type { ProductCardData } from "@/src/types/catalog";
 import type { DiscountPreview } from "@/src/types/discount";
 import type { OfferPreview } from "@/src/types/offer";
 
-import CardPaymentForm from "./CardPaymentForm";
 import CheckoutDisclosure from "./CheckoutDisclosure";
 import CheckoutProgress from "./CheckoutProgress";
 import CheckoutSummaryBar from "./CheckoutSummaryBar";
@@ -90,6 +90,7 @@ import PointsStep, {
 import type { CheckoutVoucher } from "./VoucherPicker";
 import OrderReview from "./OrderReview";
 import PaymentStep from "./PaymentStep";
+import { rememberPendingPayment, startPaymobPayment } from "@/src/lib/checkout/paymob-redirect";
 
 export interface CheckoutViewProps {
   locale: Locale;
@@ -97,7 +98,7 @@ export interface CheckoutViewProps {
   catalog: readonly ProductCardData[];
   /** Pre-fill from the Clerk session. Null for a guest. */
   viewer: { fullName: string | null; primaryEmail: string | null } | null;
-  /** Whether both Stripe keys are present. Decided on the server. */
+  /** Whether this visitor may pay online (Paymob). Decided on the server. */
   cardAvailable: boolean;
   /**
    * The customer's Egyptian saved addresses, default first. Empty for a guest.
@@ -260,7 +261,7 @@ export default function CheckoutView({
   /** "Save this address to my profile". Off until the customer ticks it. */
   const [saveToProfile, setSaveToProfile] = useState(false);
 
-  // Cash is the default when Stripe is not configured, and the safer default
+  // Cash is the default when online payment is off, and the safer default
   // generally: it is the method that always works.
   const [method, setMethod] = useState<PaymentMethod>(
     cardAvailable ? "CARD" : "CASH",
@@ -270,7 +271,7 @@ export default function CheckoutView({
    * The visitor's currency, for the one figure a refusal can carry — the
    * minimum an offer applies from. The module-level `formatPrice` above stays
    * where it is: it prints the base-currency total on the card button, which is
-   * the amount Stripe is actually given.
+   * the amount Paymob is actually asked for.
    */
   const formatDisplayPrice = useFormatPrice();
 
@@ -279,7 +280,6 @@ export default function CheckoutView({
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
 
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
 
@@ -806,32 +806,14 @@ export default function CheckoutView({
       const placed = { orderId: result.orderId, orderNumber: result.orderNumber };
       setPlacedOrder(placed);
 
-      try {
-        const response = await fetch("/api/checkout/intent", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ orderId: placed.orderId }),
-        });
+      // Remembered in this tab so the confirmation page can retry the payment
+      // or empty the bag once Paymob confirms it. A direct purchase never took
+      // anything out of the bag, so it must not clear it.
+      rememberPendingPayment({ ...placed, clearBag: directLine === null });
 
-        const payload: unknown = await response.json();
-
-        const secret =
-          typeof payload === "object" &&
-          payload !== null &&
-          "clientSecret" in payload &&
-          typeof (payload as { clientSecret: unknown }).clientSecret === "string"
-            ? (payload as { clientSecret: string }).clientSecret
-            : null;
-
-        if (!response.ok || secret === null) {
-          showFailure("paymentSetup");
-          return;
-        }
-
-        setClientSecret(secret);
-      } catch {
-        showFailure("paymentSetup");
-      }
+      const started = await startPaymobPayment(placed.orderId);
+      // On success the browser is already leaving for Paymob's page.
+      if (!started.ok) showFailure("paymentSetup");
     });
   }
 
@@ -974,15 +956,7 @@ export default function CheckoutView({
             cardAvailable={cardAvailable}
             totalInCents={totalInCents}
           >
-            {clientSecret && placedOrder ? (
-              <CardPaymentForm
-                clientSecret={clientSecret}
-                locale={locale}
-                returnUrl={confirmationUrl(locale, placedOrder.orderNumber)}
-                totalInCents={totalInCents}
-                onSucceeded={() => goToConfirmation(placedOrder.orderNumber)}
-              />
-            ) : awaitingPayment ? (
+            {awaitingPayment ? (
               <p className="text-[12px] tracking-wide text-ground-muted">
                 {dict.checkout.submit.preparing}
               </p>
@@ -1126,8 +1100,8 @@ export default function CheckoutView({
             The submit. On a phone it rides in a bar fixed to the bottom of the
             screen (still inside this <form>, still type="submit"), and steps
             aside while the footer is on screen. From `lg` it sits in the flow
-            as before. Hidden while a card payment is being taken, where
-            Stripe's own form has the button.
+            as before. Hidden once a card order is placed, while the browser
+            leaves for Paymob's page.
           */}
           {!awaitingPayment ? (
             <div
@@ -1177,7 +1151,3 @@ function fieldsFrom(
   };
 }
 
-function confirmationUrl(locale: Locale, orderNumber: string): string {
-  const path = localizePath(locale, "/checkout/confirmed");
-  return `${window.location.origin}${path}?order=${encodeURIComponent(orderNumber)}`;
-}

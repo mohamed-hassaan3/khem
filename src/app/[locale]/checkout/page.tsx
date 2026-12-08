@@ -9,7 +9,8 @@ import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
 import { visitorCountry } from "@/src/lib/geo";
 import { SHIPPING_COUNTRY } from "@/src/lib/shipping";
-import { isCardPaymentAvailable } from "@/src/lib/stripe/server";
+import { getAdminActor } from "@/src/lib/admin/auth";
+import { canPayOnline, paymentRail } from "@/src/lib/paymob/server";
 import { getAddressesForUser } from "@/src/services/account";
 import { getBenefitSettings } from "@/src/services/benefits";
 import { spendableCreditsForUser } from "@/src/services/credits";
@@ -227,9 +228,11 @@ export default async function CheckoutPage({
           ? { fullName: viewer.fullName, primaryEmail: viewer.primaryEmail }
           : null
       }
-      // Decided on the server: `STRIPE_SECRET_KEY` is not visible to the
-      // browser, so the client cannot answer this question for itself.
-      cardAvailable={isCardPaymentAvailable()}
+      // Decided on the server: the Paymob keys are not visible to the browser,
+      // and while they are *test* keys only an admin is offered the rail
+      // (prompts/paymob-payments.md, decision 4). The checkout action and the
+      // intent route ask the same question again; this only shapes the page.
+      cardAvailable={canPayOnline(paymentRail() === "test" && Boolean(await getAdminActor()))}
       // Prefills the delivery fields. Empty for a guest and for a customer with
       // no Egyptian address, in which case the form starts as it always has.
       savedAddresses={savedAddresses}
