@@ -151,6 +151,26 @@ domain registration stay at Hostinger.
 visitor ──TLS──▶ Cloudflare edge (near the visitor) ──TLS──▶ nginx :443 ──▶ next start
 ```
 
+### Switching (or re-adding the zone) safely
+
+Cloudflare issues its edge certificate only **after** the zone turns Active.
+On 2026-12-08 the apex and `www` were set to orange before that, and for a few
+minutes every visitor whose resolver already knew the Cloudflare nameservers got
+a TLS handshake failure. The safe order:
+
+1. Import the zone and check it against the old one line by line (mail, Clerk
+   and Resend records are easy for the scan to miss).
+2. Set **every** record grey, including the apex and `www`.
+3. Change the nameservers and wait for the zone to be **Active**.
+4. Wait for SSL/TLS → Edge Certificates → **Universal: Active**. Prove it from
+   outside: `curl --resolve khemperfumes.com:443:<a Cloudflare IP> https://khemperfumes.com/`
+   answers 200.
+5. Only then turn the apex and `www` orange.
+
+Also check right after: **Email Address Obfuscation** defaults to on for a new
+zone and rewrites `mailto:` links into `/cdn-cgi/l/email-protection` plus an
+injected script. It must be off (`curl -s https://khemperfumes.com/contact | grep -c email-protection` → 0).
+
 ### The real visitor IP (install before the DNS switch)
 
 Behind Cloudflare, nginx's `$remote_addr` is a Cloudflare edge. The rate limits
