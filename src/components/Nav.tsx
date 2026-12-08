@@ -26,6 +26,7 @@ import AccountMenu from "./account/AccountMenu";
 import SignOutButton from "./account/SignOutButton";
 import LocaleRegionSwitcher from "./i18n/LocaleRegionSwitcher";
 import LocaleLink from "./i18n/LocaleLink";
+import { LinkPrefetchScope } from "./i18n/link-prefetch";
 import SearchOverlay from "./search/SearchOverlay";
 import { useHeaderVisibility } from "@/src/hooks/use-header-visibility";
 import { signInPathWithReturn } from "@/src/lib/auth-redirect";
@@ -924,6 +925,13 @@ export default function Nav({
             : "-translate-x-full rtl:translate-x-full",
         ].join(" ")}
       >
+        {/*
+          Parked off-screen while closed, where Next would still count its
+          links as "near the viewport" and prefetch every one of them on page
+          load. Closed, they warm on intent; opened, they prefetch as usual.
+          prompts/site-speed.md, A4.
+        */}
+        <LinkPrefetchScope mode={drawerOpen ? "viewport" : "intent"}>
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-ground-border ps-5 pe-2">
           <p className="eyebrow">{dict.nav.menu}</p>
           <button
@@ -1070,6 +1078,7 @@ export default function Nav({
             <LocaleRegionSwitcher variant="full" />
           </section>
         </div>
+        </LinkPrefetchScope>
       </div>
 
       {drawerOpen && (

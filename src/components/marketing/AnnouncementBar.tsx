@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import LocaleLink from "@/src/components/i18n/LocaleLink";
+import { LinkPrefetchScope } from "@/src/components/i18n/link-prefetch";
 import { useDictionary } from "@/src/providers/i18n-provider";
 import type { Announcement, AnnouncementMode } from "@/src/types/marketing";
 
@@ -328,13 +329,20 @@ function Message({
 
   if (announcement.href) {
     return (
-      <LocaleLink
-        href={announcement.href}
-        dir="auto"
-        className={`${className} text-inherit no-underline transition-colors duration-300 hover:text-ground`}
-      >
-        {body}
-      </LocaleLink>
+      /*
+       * On intent, not on sight: the marquee repeats its track off-screen, and
+       * every copy would otherwise prefetch its page on load
+       * (prompts/site-speed.md, A4).
+       */
+      <LinkPrefetchScope mode="intent">
+        <LocaleLink
+          href={announcement.href}
+          dir="auto"
+          className={`${className} text-inherit no-underline transition-colors duration-300 hover:text-ground`}
+        >
+          {body}
+        </LocaleLink>
+      </LinkPrefetchScope>
     );
   }
 

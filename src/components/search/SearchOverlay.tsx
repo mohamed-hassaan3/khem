@@ -23,6 +23,7 @@ import {
 } from "./recent-searches";
 import ProductPrice from "@/src/components/ecommerce/ProductPrice";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
+import { LinkPrefetchScope } from "@/src/components/i18n/link-prefetch";
 import { formatProductType } from "@/src/lib/format";
 import type { NavLinkEntry } from "@/src/types/navigation";
 import { localizePath } from "@/src/lib/i18n/config";
@@ -393,6 +394,12 @@ export default function SearchOverlay({
           open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full",
         ].join(" ")}
       >
+        {/*
+          Parked off-screen while closed, where Next would count its shortcut
+          and result links as visible and prefetch them all on page load.
+          Closed: on intent. Open: as usual. prompts/site-speed.md, A4.
+        */}
+        <LinkPrefetchScope mode={open ? "viewport" : "intent"}>
         {/* Header */}
         <div className="flex h-14 shrink-0 items-center justify-between px-4 md:h-20 md:px-12">
           <p className="eyebrow">{dict.search.eyebrow}</p>
@@ -618,6 +625,7 @@ export default function SearchOverlay({
             </span>
           ) : null}
         </div>
+        </LinkPrefetchScope>
       </div>
     </>
   );
