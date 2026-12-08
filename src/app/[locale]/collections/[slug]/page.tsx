@@ -5,9 +5,8 @@ import FragranceEdition from "@/src/components/collections/FragranceEdition";
 import LibraryEdition from "@/src/components/collections/LibraryEdition";
 
 import CategoryView from "@/src/components/ecommerce/CategoryView";
-import CollectionView, {
-  type CollectionHeader,
-} from "@/src/components/ecommerce/CollectionView";
+import BestSellersView from "@/src/components/ecommerce/BestSellersView";
+import type { CollectionHeader } from "@/src/components/ecommerce/CollectionView";
 import {
   MERCH_PAGE_FACETS,
   parseMerchPageFacet,
@@ -24,6 +23,7 @@ import { LOCALES, isLocale, type Locale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
 import {
+  getBestSellerSlugs,
   getCatalogProductCards,
   getCategories,
   getCategoryBySlug,
@@ -391,18 +391,19 @@ async function renderMerchPage(locale: Locale, slug: string) {
   const facet = parseMerchPageFacet(slug);
   if (!facet) return renderScentProfile(locale, slug);
 
-  const [dict, catalog, stored] = await Promise.all([
+  const [dict, catalog, stored, ranked, giftCategory] = await Promise.all([
     getDictionary(locale),
     getCatalogProductCards(locale),
     getMerchPage(locale, facet),
+    getBestSellerSlugs(),
+    getCategoryBySlug(locale, "gift-set"),
   ]);
 
   const copy = dict.collections.merchPages[facet];
 
   /*
-   * The stored row wins whole, rather than field by field: a half-database,
-   * half-dictionary header would put an editor's new hero above the old
-   * description and give nobody a way to reason about what they are looking at.
+   * The stored row (`"MerchPage"`) is what the dashboard edits; the dictionary
+   * copy and the constant banner are the floor under it.
    */
   const header: CollectionHeader = stored ?? {
     slug: facet,
@@ -412,33 +413,41 @@ async function renderMerchPage(locale: Locale, slug: string) {
     bannerAlt: copy.bannerAlt,
   };
 
+  /*
+   * Rank order (prompts/quick-access-pages-redesign.md): `getBestSellerSlugs()`
+   * is a Set in rank order — units sold over the window, then the admin flag —
+   * and the podium reads that order. Anything carrying the facet but missing
+   * from the set keeps its catalogue position after the ranked ones.
+   */
+  const order = [...ranked];
+  const rank = (slug: string) => {
+    const at = order.indexOf(slug);
+    return at === -1 ? Number.MAX_SAFE_INTEGER : at;
+  };
+  const products = catalog
+    .filter((product) => productFacets(product).includes(facet))
+    .map((product, index) => ({ product, index }))
+    .sort((a, b) => rank(a.product.slug) - rank(b.product.slug) || a.index - b.index)
+    .map(({ product }) => product);
+
   return (
-    <CollectionView
+    <BestSellersView
       locale={locale}
-      collection={header}
-      products={catalog.filter((product) =>
-        productFacets(product).includes(facet),
-      )}
+      header={header}
+      products={products}
+      giftImage={giftCategory ? { url: giftCategory.bannerUrl, alt: giftCategory.bannerAlt } : null}
+      arrivalImage={{ url: BEST_SELLERS_ARRIVAL_IMAGE, alt: dict.quickAccess.arrival.heroImageAlt }}
     />
   );
 }
 
 /**
- * One scent profile, as a collection page.
- *
- * The products explicitly assigned to this profile through
- * `ScentProfileProduct`.
- *
- * The stored row wins whole or not at all, exactly as it does above: with the
- * table empty, unparseable, or unreachable, the page renders the dictionary copy
- * and the banner constant, so the page still renders.
- *
- * An empty result renders the hero and the grid's empty state rather than a 404,
- * for the reason `renderMerchPage()` gives: five menu links point here, and none
- * of them may break because nothing in the catalogue currently smells of figs.
- *
- * The last of the four resolution steps — an unknown segment 404s from here.
+ * The New Arrival panel's photograph on Best Sellers — the same incense smoke
+ * the New Arrival hero opens with, so the panel looks like the page it leads to.
  */
+const BEST_SELLERS_ARRIVAL_IMAGE =
+  "https://images.unsplash.com/photo-1723997774348-545a51f8f50b?w=1200&q=80&auto=format&fit=crop";
+
 async function renderScentProfile(locale: Locale, slug: string) {
   if (slug === SCENT_FAMILIES_SLUG) return renderScentFamilies(locale);
   const profileSlug = parseScentProfileSlug(slug);

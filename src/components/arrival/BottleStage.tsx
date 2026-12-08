@@ -15,7 +15,7 @@ import type { ProductImage } from "@/src/types/catalog";
  *
  * The stage is a fixed box per size, so nothing shifts when the image arrives.
  */
-export type BottleStageSize = "hero" | "chapter" | "tile";
+export type BottleStageSize = "hero" | "chapter" | "podium" | "tile";
 
 const BOX: Record<BottleStageSize, { frame: string; cutout: string; halo: string; floor: string; sizes: string }> = {
   hero: {
@@ -31,6 +31,13 @@ const BOX: Record<BottleStageSize, { frame: string; cutout: string; halo: string
     halo: "size-[22rem] md:size-[34rem]",
     floor: "h-7 w-52 md:h-9 md:w-72",
     sizes: "(min-width: 768px) 240px, 208px",
+  },
+  podium: {
+    frame: "w-36 md:w-44",
+    cutout: "h-56 md:h-72",
+    halo: "size-72 md:size-[26rem]",
+    floor: "h-6 w-40 md:h-7 md:w-52",
+    sizes: "(min-width: 768px) 176px, 144px",
   },
   tile: {
     frame: "w-24 md:w-32",
