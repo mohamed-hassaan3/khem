@@ -22,3 +22,4 @@ LOG=/srv/khem/logs/cron.log
 0  9  * * *  flock -n /tmp/khem-feedback.lock        $CRON order-feedback      >> $LOG 2>&1
 0  4  * * *  flock -n /tmp/khem-search-purge.lock    $CRON purge-search-events >> $LOG 2>&1
 */5 * * * *  flock -n /tmp/khem-promotions.lock       $CRON promotion-boundaries >> $LOG 2>&1
+*/10 * * * * flock -n /tmp/khem-reconcile.lock        $CRON reconcile-payments >> $LOG 2>&1
