@@ -23,7 +23,7 @@ import { requireAdmin } from "@/src/lib/admin/auth";
  * ## No secret is on this page
  *
  * `supabase/AGENTS.md` §17 requires it, and it is worth saying plainly rather
- * than leaving as an absence: the Stripe keys, the Clerk secret, the Resend key,
+ * than leaving as an absence: the Paymob keys, the Clerk secret, the Resend key,
  * the Supabase secret key and the connection string live in environment
  * variables. Nothing here reads one, and no action behind it could return one.
  *
