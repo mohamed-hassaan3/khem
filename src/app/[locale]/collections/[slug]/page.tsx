@@ -39,7 +39,7 @@ import type { Category } from "@/src/types/catalog";
 import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
 
 /**
- * ISR, 1 hour — a backstop, not the freshness mechanism.
+ * ISR, 15 minutes — a backstop, not the freshness mechanism.
  *
  * `src/lib/admin/revalidate.ts` re-renders this page on the write that changes
  * it — a product, a collection, a category or a promotion — so the window only
@@ -48,10 +48,12 @@ import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
  * The window was ten minutes. At this site's traffic a page is requested far less often
  * than that, so nearly every request landed past the window and paid for a
  * regeneration: ISR writes tracked page views one-for-one and ran over the
- * Vercel allowance. A short window only pays for itself under traffic dense
- * enough to amortise it. See `prompts/vercel-usage-reduction.md`.
+ * Vercel allowance (`prompts/vercel-usage-reduction.md`), so it became an hour.
+ * On the VPS a regeneration is one render with no bill attached, and fifteen
+ * minutes bounds how long an edit made outside the admin (SQL Editor, a
+ * migration) can stay unseen. See `prompts/seo-sitemap.md`.
  */
-export const revalidate = 3600;
+export const revalidate = 900;
 
 /**
  * Prerender every locale × collection pair. Without it the `[slug]` segment

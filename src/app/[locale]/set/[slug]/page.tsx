@@ -25,8 +25,8 @@ import {
   getSetProductSlugs,
 } from "@/src/services/products";
 
-/** ISR, 1 hour — the same as `/perfume/[slug]` and `/ritual/[slug]`, for the reason given there. */
-export const revalidate = 3600;
+/** ISR, 15 minutes — the same as `/perfume/[slug]` and `/ritual/[slug]`, for the reason given there. */
+export const revalidate = 900;
 
 /**
  * Prerender every locale × set pair. Without it the `[slug]` segment would

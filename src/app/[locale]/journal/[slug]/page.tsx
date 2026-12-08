@@ -19,15 +19,16 @@ import {
 } from "@/src/services/content";
 
 /**
- * ISR, 24 hours — a backstop, not the freshness mechanism.
+ * ISR, 1 hour — a backstop, not the freshness mechanism.
  *
  * `revalidateArticle(slug)` re-renders this page whenever its article is saved,
  * so the window only has to catch what that misses.
  *
- * It was an hour, which at this site's traffic meant most requests landed past
- * the window and paid for a regeneration. See `prompts/vercel-usage-reduction.md`.
+ * On Vercel it was a day, to keep ISR writes inside the plan. On the VPS a
+ * regeneration is one render, and an hour bounds how long an edit made outside
+ * the admin (SQL Editor, a migration) can stay unseen. See `prompts/seo-sitemap.md`.
  */
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 /**
  * Prerender every locale × article pair. Without it the `[slug]` segment would

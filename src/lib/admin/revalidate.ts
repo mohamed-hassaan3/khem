@@ -2,17 +2,17 @@
  * What to re-render after an admin write.
  *
  * Every public route that quotes the catalog is cached — `/perfume/[slug]` and
- * `/collections/[slug]` at an hour, the editorial pages at a day — which is
+ * `/collections/[slug]` for 15 minutes, the editorial pages for an hour — which is
  * exactly why the dashboard needs this file. Without it, an editor fixes a
  * price, reloads the storefront, sees the old one, and concludes the save
  * failed.
  *
- * Those windows used to be five and ten minutes, and were lengthened because at
- * this site's traffic they turned nearly every page view into a regeneration
- * (`prompts/vercel-usage-reduction.md`). That makes this file load-bearing in a
- * way it was not before: it is now the *only* thing standing between a save and
- * a day-stale page, so a surface missing from a list here is a defect, not a
- * few minutes of lag.
+ * Those windows were stretched to an hour and a day on Vercel, where every
+ * regeneration was billed (`prompts/vercel-usage-reduction.md`), and shortened
+ * again for the VPS — 15 minutes for the catalogue, an hour for editorial
+ * (`prompts/seo-sitemap.md`). They are backstops for edits made outside the
+ * admin. This file is still what makes a *save* visible at once, so a surface
+ * missing from a list here is a defect, not a few minutes of lag.
  *
  * One module owns the map so no action invents its own list and forgets the
  * home page. Two rules it keeps:

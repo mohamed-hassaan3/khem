@@ -8,8 +8,8 @@ import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
 import { getLegalDocument } from "@/src/services/legal";
 
-/** ISR, 7 days — legal copy changes far less often than editorial content. */
-export const revalidate = 604800;
+/** ISR, 1 day — legal copy changes far less often than editorial content. */
+export const revalidate = 86400;
 
 const PATH = "/terms-conditions";
 

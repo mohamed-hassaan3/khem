@@ -8,17 +8,18 @@ import { localeMetadata } from "@/src/lib/i18n/metadata";
 import { getHomeStyle } from "@/src/services/settings";
 
 /**
- * ISR, 24 hours — a backstop, not the freshness mechanism.
+ * ISR, 1 hour — a backstop, not the freshness mechanism.
  *
  * `src/lib/admin/revalidate.ts` re-renders the home page on every write that
  * reaches it — a product, a collection, an article, the hero, the craft pillars,
  * the boutique settings, the page style — so the window only has to catch what
  * none of them announce.
  *
- * It was an hour, which at this site's traffic meant most requests landed past
- * the window and paid for a regeneration. See `prompts/vercel-usage-reduction.md`.
+ * On Vercel it was a day, to keep ISR writes inside the plan. On the VPS a
+ * regeneration is one render, and an hour bounds how long an edit made outside
+ * the admin (SQL Editor, a migration) can stay unseen. See `prompts/seo-sitemap.md`.
  */
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

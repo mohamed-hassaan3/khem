@@ -37,10 +37,11 @@ import {
  * Each of those sections disappears when its table is empty, and the section
  * numbers ("01 — The Name") count only what is shown.
  *
- * ISR, 24 hours — a backstop, not the freshness mechanism. The revalidators
- * above re-render this page on every write. See `prompts/vercel-usage-reduction.md`.
+ * ISR, 1 hour — a backstop, not the freshness mechanism. The revalidators
+ * above re-render this page on every write; the hour catches edits made outside
+ * the admin. See `prompts/seo-sitemap.md`.
  */
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 const PATH = "/about";
 
