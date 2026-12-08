@@ -3367,12 +3367,34 @@ form.acct-details-body {
 [data-turned] .turn-flip {
   transform: perspective(1400px) rotateY(180deg);
 }
+/*
+ * The turn showed the bottle over the back, then the back "popped" in at the
+ * end (prompts/quick-access-pages-redesign.md, Fix B). `backface-visibility` is
+ * not inherited, and the photograph inside the front face has its own transform
+ * transition (`.img-zoom` scales it on hover), so Chrome and Safari composite it
+ * on a layer of its own that ignored the face's hidden backface. Three guards:
+ * every descendant hides its backface too; the front face sits a pixel forward
+ * so the two faces never z-fight; and the front is `visibility: hidden` from the
+ * 90° mark of the one-second turn — half the duration — so even an engine that
+ * paints the photograph anyway has nothing to paint. Turning back, the front
+ * returns at the same 90° mark.
+ */
+.turn-face,
+.turn-face * {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
 .turn-face {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+}
+.turn-face:not(.turn-back) {
+  transform: rotateY(0deg) translateZ(1px);
+  transition: visibility 0s linear 0.5s;
+}
+[data-turned] .turn-face:not(.turn-back) {
+  visibility: hidden;
 }
 .turn-back {
   transform: rotateY(180deg);
@@ -3404,6 +3426,10 @@ form.acct-details-body {
 @media (prefers-reduced-motion: reduce) {
   .turn-flip,
   [data-turned] .turn-flip {
+    transform: none;
+    transition: none;
+  }
+  .turn-face:not(.turn-back) {
     transform: none;
     transition: none;
   }

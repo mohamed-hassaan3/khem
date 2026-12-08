@@ -1,11 +1,11 @@
 "use client";
 
-import { Check } from "lucide-react";
 import Image from "next/image";
 
 import AddToBagButton from "@/src/components/ecommerce/AddToBagButton";
 import ProductFlag from "@/src/components/ecommerce/ProductFlag";
 import ProductPrice from "@/src/components/ecommerce/ProductPrice";
+import SetIncludes from "@/src/components/ecommerce/SetIncludes";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { productFlag } from "@/src/lib/facets";
 import { productHref } from "@/src/lib/routes";
@@ -130,22 +130,9 @@ export default function DiscoverySetCard({
                 {dict.discovery.includes}
               </p>
 
-              <ul className="list-none">
-                {product.includes.map((entry) => (
-                  <li
-                    key={entry}
-                    className="mb-1.5 flex items-center gap-2 text-[10px] tracking-wide text-ground-muted sm:text-[11px]"
-                  >
-                    <Check
-                      size={12}
-                      strokeWidth={1.25}
-                      aria-hidden="true"
-                      className="shrink-0 text-ground-accent"
-                    />
-                    {entry}
-                  </li>
-                ))}
-              </ul>
+              {/* Three, then "+ N more" — a twelve-vial set no longer makes its
+                  card (and its row) a tower. Fix C, quick-access redesign. */}
+              <SetIncludes includes={product.includes} />
             </div>
           ) : null}
         </div>

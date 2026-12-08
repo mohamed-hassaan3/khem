@@ -1168,6 +1168,101 @@ export const ar: Dictionary = {
     empty: "يجري تحضير الإصدار القادم. نرجو العودة قريبًا.",
   },
 
+  quickAccess: {
+    sets: {
+      showMore: "+ {count} أخرى",
+      showLess: "عرض أقل",
+      vials: "{count} قوارير",
+      vialsOne: "قارورة واحدة",
+      pieces: "{count} قطع",
+      credit: "يُحتسب رصيدًا عند شراء القارورة الكاملة",
+    },
+    arrival: {
+      eyebrow: "كُشف عنه للتو",
+      fromCollection: "من مجموعة {name}",
+      scroll: "مرّر لتكتشف",
+      headliner: "الإصدار الأبرز",
+      lineupEyebrow: "الإصدار",
+      lineupBody:
+        "كل تركيبة جديدة معروضة كاملة في الأسفل , اختر واحدة لتدخل عالمها.",
+      chapter: "الفصل {number}",
+      readStory: "اقرأ الحكاية كاملة",
+      addToBag: "أضف إلى الحقيبة",
+      band: {
+        eyebrow: "مُركّب بعد حلول الظلام",
+        heading: "صُنع في القاهرة، لساعة ما بعد منتصف الليل",
+        film: "شاهد الفيلم",
+      },
+      releaseSet: {
+        eyebrow: "لم تحسم بعد؟",
+        cta: "استكشف العلبة",
+      },
+      notify: {
+        eyebrow: "الإصدار القادم",
+        heading: "كن أول من يعلم",
+        body: "يعرف المشتركون بالإصدار القادم قبل الكشف عنه هنا.",
+      },
+      bandImageAlt: "خيط واحد من دخان البخور يرتفع في الظلام",
+      heroImageAlt: "دخان بخور يلتف على خلفية سوداء",
+    },
+    bestSellers: {
+      eyebrow: "مفضّلات الدار",
+      signature: "الأكثر حبًّا",
+      rank: "المرتبة {rank}",
+      reviews: "{count} تقييمات",
+      reviewsOne: "تقييم واحد",
+      rating: "التقييم {rating} من 5",
+      listEyebrow: "القائمة الكاملة",
+      listHeading: "كل المفضّلات",
+      insert: {
+        eyebrow: "لم تقرر بعد؟",
+        heading: "ابدأ بعلبة اكتشاف",
+        body: "الدار في قوارير صغيرة , جرّب كل عطر قبل اختيار القارورة.",
+        cta: "علب الاكتشاف",
+      },
+      gift: {
+        eyebrow: "مُصاغة للإهداء",
+        heading: "أهدِ عطرًا مفضّلًا",
+        body: "علبة مطليّة باللّك، وختم من الشمع، وبطاقة مكتوبة باليد.",
+        cta: "علب الهدايا",
+      },
+      arrival: {
+        eyebrow: "كُشف عنه للتو",
+        heading: "أحدث التركيبات",
+        body: "مفضّلات الغد، صدرت هذا الموسم.",
+        cta: "وصل حديثًا",
+      },
+    },
+    discovery: {
+      cta: "اعثر على علبتك",
+      listEyebrow: "العلب",
+      listHeading: "اختر علبتك",
+      closing: {
+        eyebrow: "مُصاغة للإهداء",
+        heading: "لقاء أول، مُهدى",
+        body: "علبة الاكتشاف أرقّ هدية لمن لا تعرف عطره بعد.",
+        cta: "علب الهدايا",
+      },
+      closingImageAlt: "ضوء ذهبي ينساب عبر ممر معبد منقوش",
+    },
+    gift: {
+      cta: "اختر هدية",
+      ritualCta: "كيف تصل",
+      featured: "هدية الدار",
+      listEyebrow: "الهدايا",
+      listHeading: "مُصاغة للإهداء",
+      ritualEyebrow: "كيف تصل",
+      ritualHeading: "طقس التقديم",
+      closing: {
+        eyebrow: "لا تعرف ما يضعه من عطر؟",
+        heading: "أهدِ علبة اكتشاف",
+        body: "يختار قارورته لاحقًا , علبة الاكتشاف هي الخطوة الأولى.",
+        cta: "علب الاكتشاف",
+      },
+      closingImageAlt: "ضوء ذهبي ينساب عبر ممر معبد منقوش",
+    },
+  },
+
   giftSet: {
     meta: {
       title: "علب الإهداء",

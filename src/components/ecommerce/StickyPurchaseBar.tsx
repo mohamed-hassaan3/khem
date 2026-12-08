@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Image from "next/image";
 
 import ProductPrice from "@/src/components/ecommerce/ProductPrice";
+import { trimmedCutoutUrl } from "@/src/lib/cutout";
 import type { Locale } from "@/src/lib/i18n/config";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 import { ltrIsland } from "@/src/lib/i18n/rtl";
@@ -101,6 +102,27 @@ export default function StickyPurchaseBar({
       >
         {bottleCutout ? (
           /*
+           * The contact shadow: where the glass meets the bar. Without it the
+           * bottle floats; with it, it stands. It fades with the bottle.
+           */
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute bottom-0 start-2 h-3 w-[4.25rem] rounded-[50%] bg-[radial-gradient(closest-side,rgb(13_13_13/0.34),transparent)] transition-opacity delay-150 duration-700 ease-luxury-bezier sm:-bottom-2 sm:start-4 sm:w-[5.5rem] ${
+              isVisible ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ) : null}
+        {bottleCutout ? (
+          /*
+           * Half in, half out (prompts/quick-access-pages-redesign.md, Fix A).
+           * The row is 56px (10px top padding + the 46px button), so a 104px
+           * bottle at `bottom-1` (124px at `-bottom-1.5` from `sm`) rises half
+           * its height above the bar's top edge. The URL is trimmed to the
+           * glass first (`trimmedCutoutUrl`): the uploaded PNG is mostly
+           * transparent canvas, and sizing the *file* is what made the bottle a
+           * thumbnail. The width cap only bites for an unusually wide flacon,
+           * which then stands shorter on the same base.
+           *
            * A transparent cut-out at its natural shape, through the optimizer
            * so a phone receives a ~56px-wide AVIF/WebP (alpha kept) instead of
            * the editor's original PNG — 455 KB for a 922x1152 upload
@@ -112,13 +134,13 @@ export default function StickyPurchaseBar({
            * `next.config.ts` already lets the optimizer fetch.
            */
           <Image
-            src={bottleCutout.url}
+            src={trimmedCutoutUrl(bottleCutout.url)}
             alt={bottleCutout.alt}
-            width={256}
-            height={320}
-            sizes="(min-width: 640px) 68px, 56px"
+            width={120}
+            height={296}
+            sizes="(min-width: 640px) 80px, 64px"
             loading="lazy"
-            className={`pointer-events-none absolute bottom-1 start-4 h-[6.75rem] w-auto max-w-[3.5rem] object-contain object-bottom sm:max-w-[4.25rem] drop-shadow-[0_14px_16px_rgba(13,13,13,0.28)] transition-[transform,opacity] delay-150 duration-700 ease-luxury-bezier sm:start-7 sm:h-[7.5rem] ${
+            className={`pointer-events-none absolute bottom-1 start-4 h-[6.5rem] w-auto max-w-16 object-contain object-bottom drop-shadow-[-6px_10px_10px_rgba(13,13,13,0.22)] transition-[transform,opacity] delay-150 duration-700 ease-luxury-bezier sm:-bottom-1.5 sm:start-7 sm:h-[7.75rem] sm:max-w-20 ${
               isVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
             }`}
           />
