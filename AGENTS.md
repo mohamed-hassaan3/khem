@@ -256,24 +256,28 @@ All routes must follow strict dynamic parameters, metadata definitions, and layo
 > day stale. See `prompts/vercel-usage-reduction.md`.
 >
 > The site now runs on a VPS (`src/docs/hostinger-vps.md`), where a regeneration
-> costs nothing but CPU. The windows were kept anyway: on-demand revalidation is
-> still the freshness mechanism, and it is still per-process — which is why
-> `deploy/ecosystem.config.cjs` runs exactly **one** Next process.
+> costs nothing but CPU. On-demand revalidation is still the freshness mechanism,
+> and it is still per-process — which is why `deploy/ecosystem.config.cjs` runs
+> exactly **one** Next process. The windows were **shortened** for the VPS on
+> 2026-12-08 (`prompts/seo-sitemap.md`): catalogue pages 15 min, home/editorial
+> 1 h, legal 1 day, `/sitemap.xml` 1 h. They bound how long an edit made
+> *outside* the admin — the Supabase SQL Editor, a hand-applied migration — can
+> stay unseen, since nothing announces those.
 
 | Route Path | Type | Caching | Purpose & UX Requirements |
 | :--- | :--- | :--- | :--- |
-| `/` | SSR / ISR (24h) | Revalidate | Home: Cinematic Video Hero, Fragrance Wheel, Bestsellers, Editorial Callouts |
+| `/` | SSR / ISR (1h) | Revalidate | Home: Cinematic Video Hero, Fragrance Wheel, Bestsellers, Editorial Callouts |
 | `/collections` | Static | ISR | Overview of Fragrance Collections (Signature, Egyptica, Gemstone, Noir, Royal Heritage) |
-| `/collection/[slug]` | Dynamic | ISR (1h) | Targeted Collection Page with luxury filtering and video backgrounds |
+| `/collection/[slug]` | Dynamic | ISR (15m) | Targeted Collection Page with luxury filtering and video backgrounds |
 | `/perfumes` | Dynamic | Dynamic | Full Catalog with facet filters (Scent Notes, Accord, Concentration, Season) |
-| `/perfume/[slug]` | Dynamic | ISR (1h) | Product Detail Page (PDP): 360 viewer, pyramid accords, reviews, add-to-cart |
+| `/perfume/[slug]` | Dynamic | ISR (15m) | Product Detail Page (PDP): 360 viewer, pyramid accords, reviews, add-to-cart |
 | `/discovery-set` | Static | Static | Bespoke Sample Box builder with dynamic interactive slot selector |
 | `/heritage` | Static | Static | Brand Origin, Egyptian Perfumery History, Museum-style horizontal scroll |
-| `/journal` | Dynamic | ISR (24h) | Editorial Fragrance Articles & Olfactory Essays |
-| `/journal/[slug]` | Dynamic | ISR (24h) | Article detail view with rich text typography and embedded product tags |
+| `/journal` | Dynamic | ISR (1h) | Editorial Fragrance Articles & Olfactory Essays |
+| `/journal/[slug]` | Dynamic | ISR (1h) | Article detail view with rich text typography and embedded product tags |
 | `/craftsmanship` | Static | Static | Sourcing, Rare Botanical Ingredients, Glass Blowing & Gold Leaf gilding |
 | `/stockists` | Static | Static | Store Locator for Boutique locations worldwide (Interactive Map) |
-| `/cart` | Client | ISR (1h) | Shopping Bag overview, GWP (Gift with Purchase) progress bar. Also reachable as a slide-in panel (`<CartDrawer>`) from the header bag and from every product card |
+| `/cart` | Client | ISR (15m) | Shopping Bag overview, GWP (Gift with Purchase) progress bar. Also reachable as a slide-in panel (`<CartDrawer>`) from the header bag and from every product card |
 | `/checkout` | Client | Force Dynamic | Embedded Stripe Elements checkout with auto address auto-complete |
 | `/account` | Protected | Dynamic | Customer Portal: Order History, Fragrance Profile, Saved Addresses |
 | `/admin/*` | Protected | Dynamic | Admin Flagship Suite (`requireAdmin()` — verified email in `ADMIN_EMAILS`, §10.1) |

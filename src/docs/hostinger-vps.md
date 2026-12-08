@@ -99,6 +99,10 @@ After that, renewal is automatic (`systemctl list-timers certbot.timer`), and
 pm2 status                       # khem: online, restarts not climbing
 curl -sI https://khemperfumes.com | head -5
 tail -n 20 /srv/khem/logs/cron.log
+# The sitemap: URL and image counts (0 images or ~30 URLs means a broken read;
+# the app refuses to publish one, so a stale-but-full file means a failed regen —
+# look for "[sitemap]" in `pm2 logs khem`)
+curl -s https://khemperfumes.com/sitemap.xml | grep -c '<loc>'; curl -s https://khemperfumes.com/sitemap.xml | grep -c '<image:loc>'
 df -h / && free -h
 sudo -n true 2>/dev/null || echo "(khem has no sudo — use root for nginx/certbot/ufw)"
 ```
