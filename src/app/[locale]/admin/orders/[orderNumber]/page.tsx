@@ -10,6 +10,7 @@ import {
 import { AdminOrderStatus } from "@/src/components/admin/AdminOrderList";
 import MarkOrderOpened from "@/src/components/admin/MarkOrderOpened";
 import OrderStatusControl from "@/src/components/admin/OrderStatusControl";
+import PaymobRefundButton from "@/src/components/admin/PaymobRefundButton";
 import { egp } from "@/src/lib/admin/money";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import { getAdminOrder } from "@/src/services/admin/orders";
@@ -151,6 +152,16 @@ export default async function AdminOrderPage({
             />
           </div>
 
+          {order.paymentProvider === "PAYMOB" && order.paymentStatus === "PAID" && order.status !== "REFUNDED" ? (
+            <div className="rounded-lg border border-ground-border bg-stone p-5">
+              <PaymobRefundButton
+                orderId={order.id}
+                amountLabel={egp(order.totalInCents)}
+                isTest={order.paymentTest}
+              />
+            </div>
+          ) : null}
+
           <div className="rounded-lg border border-ground-border bg-stone p-5">
             <dl>
               <Detail term="Customer"><bdi>{order.customerName}</bdi></Detail>
@@ -196,10 +207,10 @@ export default async function AdminOrderPage({
               {order.locale === "ar" ? (
                 <Detail term="Writes to them in">Arabic</Detail>
               ) : null}
-              {order.stripePaymentIntentId ? (
-                <Detail term="Stripe intent">
+              {order.paymobTransactionId ? (
+                <Detail term={order.paymentTest ? "Paymob transaction (test)" : "Paymob transaction"}>
                   <span className="break-all text-ground-muted">
-                    {order.stripePaymentIntentId}
+                    {order.paymobTransactionId}
                   </span>
                 </Detail>
               ) : null}
