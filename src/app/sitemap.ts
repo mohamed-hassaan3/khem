@@ -5,15 +5,7 @@ import { SCENT_PROFILE_SLUGS } from "@/src/lib/scent-profiles";
 import { SCENT_FAMILIES_PATH } from "@/src/constants/navigation-pages";
 import { LOCALES, localizePath, type Locale } from "@/src/lib/i18n/config";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
-import { getJournalArticles } from "@/src/services/content";
-import { getLegalDocuments } from "@/src/services/legal";
-import {
-  getCategories,
-  getCollections,
-  getProductSlugs,
-  getRitualProductSlugs,
-  getSetProductSlugs,
-} from "@/src/services/products";
+import { getSitemapData, type SitemapProduct } from "@/src/services/sitemap";
 
 /**
  * `/sitemap.xml` — every indexable URL, in both languages.
@@ -23,42 +15,66 @@ import {
  * `.xml` from its matcher, so the request is never rewritten into the `/en/*`
  * tree.
  *
+ * ## Fresh without a deploy
+ *
+ * Regenerated in the background at most an hour after the last generation
+ * (`revalidate` below), and immediately after any admin write that adds,
+ * renames, publishes or archives something: `revalidateSitemap()` in
+ * `src/lib/admin/revalidate.ts`. The hour exists for changes that bypass the
+ * admin — the Supabase SQL Editor and hand-applied migrations.
+ * prompts/seo-sitemap.md, decision 1.
+ *
+ * ## Never published empty
+ *
+ * `getSitemapData()` throws instead of degrading (see `src/services/sitemap.ts`
+ * for exactly what each failure looks like): a failed `next build` keeps the
+ * previous release live, and a failed regeneration serves the last good
+ * sitemap or a 500 — never a 200 with only the static pages, which would tell
+ * Google the catalogue had vanished.
+ *
  * ## Both languages, cross-linked
  *
  * Each route appears **twice** — once as `/path` (English) and once as
  * `/ar/path` — and each entry carries the full `alternates.languages` map
  * including itself. That self-referential, bidirectional shape is what
  * `hreflang` requires: an Arabic URL that names the English one without the
- * English URL naming it back is ignored, and a language version missing from
- * the sitemap is a language version Google may never pair with its sibling.
- *
- * The map is built from `localizePath()`, the same function the pages
- * themselves use for `alternates`, so the sitemap and the `<link rel="alternate">`
- * tags cannot disagree.
+ * English URL naming it back is ignored. The map is built from
+ * `localizePath()`, the function the pages use for their own `alternates`, so
+ * the two cannot disagree.
  *
  * ## What is deliberately absent
  *
- * `/cart`, `/account/*`, `/sign-in`, `/sign-up`, and `/search`.
- * The first five are personal or transactional surfaces with nothing to index;
- * `/search` already renders `noindex` (see `app/[locale]/search/page.tsx`) and
- * a URL that declares itself unindexable has no business in a sitemap.
+ * `/cart`, `/checkout`, `/account/*`, `/sign-in`, `/sign-up` and `/search`.
+ * Personal or transactional surfaces have nothing to index, and `/search`
+ * renders `noindex` — a URL that declares itself unindexable has no business
+ * here.
  *
- * ## `lastModified` and `priority`
+ * ## `lastModified`, images and `priority`
  *
- * `lastModified` is set **only where the data actually carries a date** — the
- * legal documents and the journal. The catalog has no `updatedAt` column yet
- * (see the note in `src/types/catalog.ts`), and stamping `new Date()` on it
- * would tell crawlers every product changed on every deploy, which is how a
- * site teaches Google to stop trusting its `lastmod` entirely. Omitting it is
- * honest and costs nothing.
+ * `lastModified` is set **only where the data carries a real date**, never
+ * `new Date()` — a sitemap that claims everything changed on every build
+ * teaches Google to ignore its dates:
  *
- * When the catalog moves to Postgres, `Product.updatedAt` and
- * `Collection.updatedAt` already exist in the schema (AGENTS.md §9) — pass them
- * through here and delete this paragraph.
+ * - product pages: `Product.updatedAt`, which the database now maintains on
+ *   any change to the product, its photographs, materials or notes
+ *   (`supabase/sql/0087_product_updated_at.sql`);
+ * - collection and category pages: their own `updatedAt` or their newest
+ *   product's, whichever is later — a new perfume changes the shelf;
+ * - journal articles: `publishedAt`, and the journal index its newest article;
+ * - legal documents: their `updatedAt`.
  *
- * `priority` is relative *within* the site and is ignored outright by Google;
- * it is set because other engines still read it, not because it moves rankings.
+ * Product entries list their photographs (`<image:image>`), primary first, so
+ * Google Images and Shopping can find them.
+ *
+ * `priority` is relative *within* the site and ignored by Google; it is set
+ * because other engines still read it.
  */
+
+/**
+ * The backstop window, in seconds. A literal, as Next requires for segment
+ * config; the reasoning is above.
+ */
+export const revalidate = 3600;
 
 /** Absolute URL for a locale-agnostic app path. */
 function absolute(locale: Locale, path: string): string {
@@ -79,32 +95,49 @@ function alternates(path: string) {
 /** One sitemap entry per locale for a single app path. */
 function localizedEntries(
   path: string,
-  options: { priority: number; lastModified?: string | Date },
+  options: { priority: number; lastModified?: string; images?: string[] },
 ): MetadataRoute.Sitemap {
   return LOCALES.map((locale) => ({
     url: absolute(locale, path),
     priority: options.priority,
     ...(options.lastModified ? { lastModified: options.lastModified } : {}),
+    ...(options.images && options.images.length > 0 ? { images: options.images } : {}),
     alternates: alternates(path),
   }));
+}
+
+/** The later of two ISO timestamps, either of which may be missing. */
+function later(a: string | undefined, b: string | undefined): string | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return Date.parse(a) >= Date.parse(b) ? a : b;
+}
+
+/** Newest `updatedAt` among a set of products. */
+function newest(products: readonly SitemapProduct[]): string | undefined {
+  return products.reduce<string | undefined>((acc, product) => later(acc, product.updatedAt), undefined);
+}
+
+/**
+ * Product priority by page. The fragrances are what the house is searched
+ * for; body care and the sets are real products and real entry points, a shade
+ * below.
+ */
+function productPriority(path: string): number {
+  return path.startsWith("/perfume/") ? 0.9 : 0.7;
 }
 
 /**
  * Static routes and their relative weight.
  *
  * Ordered as they are weighted: the shopfront first, the editorial world
- * second, the legal shelf last.
+ * second.
  */
 const STATIC_ROUTES: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
 
   // Shop
   { path: "/collections", priority: 0.9 },
-  /*
-   * The four category pages are no longer listed here: they are collections
-   * under `/collections/[slug]` now, and come from the dynamic loop below with
-   * the fragrance collections.
-   */
   { path: "/new-arrival", priority: 0.8 },
 
   // World of KHEM
@@ -118,105 +151,100 @@ const STATIC_ROUTES: { path: string; priority: number }[] = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [
-    categories,
-    collections,
-    productSlugs,
-    ritualSlugs,
-    setSlugs,
-    legalDocuments,
-    articles,
-  ] = await Promise.all([
-      // URLs only — every slug is identical in both trees (localizing one
-      // would fork the URL space), so the default locale is the right and
-      // cheapest argument here.
-      getCategories("en"),
-      getCollections("en"),
-      getProductSlugs(),
-      getRitualProductSlugs(),
-      getSetProductSlugs(),
-      getLegalDocuments("en"),
-      getJournalArticles("en"),
-    ]);
+  const { products, collections, categories, articles, legalDocuments } = await getSitemapData();
+
+  const productsByCollection = new Map<string, SitemapProduct[]>();
+  for (const product of products) {
+    const list = productsByCollection.get(product.collectionSlug) ?? [];
+    list.push(product);
+    productsByCollection.set(product.collectionSlug, list);
+  }
+
+  const collectionLastModified = new Map(
+    collections.map((collection) => [
+      collection.slug,
+      later(collection.updatedAt, newest(productsByCollection.get(collection.slug) ?? [])),
+    ]),
+  );
 
   /*
-   * The journal index is only as fresh as its newest article — the one date on
-   * an editorial listing that is genuinely knowable.
+   * A category page lists its collections' products, so it changes when any of
+   * them does.
    */
+  const categoryLastModified = (slug: string, own: string): string | undefined =>
+    collections
+      .filter((collection) => collection.categorySlug === slug)
+      .reduce<string | undefined>(
+        (acc, collection) => later(acc, collectionLastModified.get(collection.slug)),
+        own,
+      );
+
+  // The journal index is only as fresh as its newest article.
   const latestArticleDate = articles
     .map((article) => article.publishedAt)
-    .sort()
-    .at(-1);
+    .reduce<string | undefined>(later, undefined);
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     ...STATIC_ROUTES.flatMap(({ path, priority }) =>
       localizedEntries(path, {
         priority,
-        lastModified:
-          path === "/journal" && latestArticleDate ? latestArticleDate : undefined,
+        lastModified: path === "/journal" ? latestArticleDate : undefined,
       }),
     ),
 
     /*
-     * Every category — the five shelves. `/collections/body-care` and its three
-     * siblings are these pages: they kept the addresses they had while they
-     * were collections (`0046_range_collections.sql`), which is what keeps the
-     * four legacy 308s in `next.config.ts` landing somewhere real.
+     * Every enabled category — the shelves. `/collections/body-care` and its
+     * siblings kept their addresses when they became categories
+     * (`0046_range_collections.sql`), which is what keeps the legacy 308s in
+     * `next.config.ts` landing somewhere real.
      */
     ...categories.flatMap((category) =>
-      localizedEntries(`/collections/${category.slug}`, { priority: 0.8 }),
+      localizedEntries(`/collections/${category.slug}`, {
+        priority: 0.8,
+        lastModified: categoryLastModified(category.slug, category.updatedAt),
+      }),
     ),
 
     // Every collection. A slug is never both a category and a collection —
     // `0047_reserved_slugs.sql` forbids it — so the two loops cannot emit the
     // same URL twice.
     ...collections.flatMap((collection) =>
-      localizedEntries(`/collections/${collection.slug}`, { priority: 0.8 }),
+      localizedEntries(`/collections/${collection.slug}`, {
+        priority: 0.8,
+        lastModified: collectionLastModified.get(collection.slug),
+      }),
     ),
 
-    // The two merchandising pages share that URL space without being rows —
-    // see `MERCH_PAGE_FACETS` in `src/lib/facets.ts`.
+    // The merchandising pages share that URL space without being rows — see
+    // `MERCH_PAGE_FACETS` in `src/lib/facets.ts`. No honest single date.
     ...MERCH_PAGE_FACETS.flatMap((facet) =>
       localizedEntries(`/collections/${facet}`, { priority: 0.8 }),
     ),
 
-    // And the five scent profiles, which share it on the same terms: pages the
-    // code owns, assembled from the ingredient tables rather than seeded as
-    // rows. See `src/lib/scent-profiles.ts`.
+    // The scent profiles, on the same terms (`src/lib/scent-profiles.ts`).
     ...SCENT_PROFILE_SLUGS.flatMap((profile) =>
       localizedEntries(`/collections/${profile}`, { priority: 0.8 }),
     ),
-    // The five side by side — "All Scent Profiles".
+    // The profiles side by side — "All Scent Profiles".
     ...localizedEntries(SCENT_FAMILIES_PATH, { priority: 0.7 }),
 
-    // Product detail pages — the deepest and most valuable URLs on the site.
-    // `getProductSlugs()` is fragrance-only, exactly like `generateStaticParams`,
-    // so nothing here can 404.
-    ...productSlugs.flatMap((slug) =>
-      localizedEntries(`/perfume/${slug}`, { priority: 0.9 }),
+    /*
+     * Every live product's detail page — fragrances, body care and sets. The
+     * path comes from `productHref()`, the function every link on the site
+     * uses, and the query applies the pages' own filters (not archived, not
+     * deleted), so nothing here can 404.
+     */
+    ...products.flatMap((product) =>
+      localizedEntries(product.path, {
+        priority: productPriority(product.path),
+        lastModified: product.updatedAt,
+        images: product.images,
+      }),
     ),
 
-    // Body care and home fragrance, which have detail pages of their own since
-    // `0013_product_image_caption.sql`. Scoped by the same query
-    // `generateStaticParams` uses, so nothing here can 404 either — and a shade
-    // below the fragrances, which are what the house is searched for.
-    ...ritualSlugs.flatMap((slug) =>
-      localizedEntries(`/ritual/${slug}`, { priority: 0.7 }),
-    ),
-
-    // Discovery and gift sets, which gained detail pages with `/set/[slug]`.
-    // Scoped by the same query `generateStaticParams` uses, so nothing here can
-    // 404. Priority matches the ritual goods: a set is a real product and a
-    // genuine entry point — a discovery box is how a lot of people meet the
-    // house — but the fragrances are still what it is searched for.
-    ...setSlugs.flatMap((slug) =>
-      localizedEntries(`/set/${slug}`, { priority: 0.7 }),
-    ),
-
-    // Journal articles. `getJournalArticles()` reads through the publishable
-    // key, so an unpublished draft is not in this list — the RLS policy on
-    // `"Article"` decides what is indexable, exactly as it decides what is
-    // readable.
+    // Journal articles. Read through the publishable key, so an unpublished
+    // draft is not in this list — the RLS policy on `"Article"` decides what is
+    // indexable, exactly as it decides what is readable.
     ...articles.flatMap((article) =>
       localizedEntries(`/journal/${article.slug}`, {
         priority: 0.5,
@@ -231,4 +259,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ),
   ];
+
+  console.info(
+    `[sitemap] generated ${entries.length} URLs (${products.length} products, ${collections.length} collections, ${articles.length} articles)`,
+  );
+
+  return entries;
 }

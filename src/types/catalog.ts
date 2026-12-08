@@ -13,7 +13,9 @@
  *  - Relations are expressed by slug (`collectionSlug`) rather than by a uuid
  *    FK, for the same reason; `slug` is unique, so the constraint is as strong.
  *  - Server-managed columns (`createdAt`, `updatedAt`, `deletedAt`, `isArchived`)
- *    are omitted because nothing in the UI reads them.
+ *    are omitted because nothing in the UI reads them. The sitemap does read
+ *    `updatedAt` (as `<lastmod>`), through its own `src/services/sitemap.ts`;
+ *    the database keeps it true (`0087_product_updated_at.sql`).
  */
 
 import type { ProductPromotion } from "./marketing";
