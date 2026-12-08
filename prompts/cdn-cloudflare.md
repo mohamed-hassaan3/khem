@@ -67,11 +67,12 @@ or its sign-in**:
    the origin certificate, and renewal keeps working: HTTP-01 challenges pass
    through Cloudflare on port 80. No Cloudflare origin certificate, so the VPS
    stays reachable and valid even if the CDN is ever removed.
-4. **Caching: build files and images only, never HTML.** Cloudflare's default
-   already skips HTML. One Cache Rule adds `/_next/image*` (optimised images,
-   which change URL when the source changes; see `minimumCacheTTL` in
-   `next.config.ts`), respecting origin headers. HTML stays served by Next/ISR,
-   so `src/lib/admin/revalidate.ts` keeps working with no purge step.
+4. **Caching: build files only, never HTML or images.** Cloudflare's default
+   caches `/_next/static/*` (immutable) and skips HTML. `/_next/image` is
+   **not** edge-cached: Next negotiates AVIF/WebP on `Accept`, and the Free plan
+   keeps one copy per URL, so it could serve AVIF to a browser without AVIF
+   support. (Revised 2026-12-08, before the switch.) HTML stays served by
+   Next/ISR, so `src/lib/admin/revalidate.ts` keeps working with no purge step.
 5. **Off, explicitly:** Rocket Loader, Email Address Obfuscation, Server-side
    Excludes, Automatic HTTPS Rewrites (all inject or rewrite markup: CSP and
    hydration risk), Bot Fight Mode (challenges the Stripe/Clerk webhooks),

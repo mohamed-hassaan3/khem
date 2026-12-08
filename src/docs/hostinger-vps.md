@@ -179,11 +179,14 @@ suspiciously short, and `nginx -t` accepts it; otherwise it keeps the current on
 - **Security:** Bot Fight Mode **off** (it challenges the Stripe and Clerk webhooks).
   Never turn on "Under Attack" mode without skipping `/api/webhooks/*`.
 - **Automatic HTTPS Rewrites:** off. **Always Online:** off.
-- **Caching:** default level (HTML is never cached). One Cache Rule: URI path
-  starts with `/_next/image` → eligible for cache, respect origin TTL.
-  `/_next/static/*` is cached by default (immutable headers from nginx).
+- **Caching:** Standard level, Browser Cache TTL "Respect Existing Headers",
+  **no Cache Rules**. HTML is never cached; `/_next/static/*` (`.js`, `.css`,
+  `.woff2`) is cached at the edge by default. `/_next/image` is deliberately
+  *not* edge-cached: Next picks AVIF or WebP per browser from `Accept`, and the
+  Free plan caches one copy per URL, so an old browser could be handed an AVIF
+  it cannot show.
 
-Admin edits need no purge: pages are not cached at the edge, and images and
+Admin edits need no purge: pages and images are not cached at the edge, and
 build files change URL when their content changes.
 
 ### Rollback
