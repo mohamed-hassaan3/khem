@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/src/lib/i18n/metadata";
+// ⚠️ TEMPORARY — delete with the pre-launch cover.
+import { prelaunchEnabled } from "@/src/lib/prelaunch";
 
 /**
  * `/robots.txt`.
@@ -44,20 +46,35 @@ const DISALLOWED = [
   "/ar/sign-in",
   "/sign-up",
   "/ar/sign-up",
-  /*
-   * ⚠️ TEMPORARY — the pre-launch cover. Delete with the feature.
-   *
-   * One entry, not two: the route lives outside `app/[locale]/`, so there is no
-   * `/ar/prelaunch` to disallow.
-   *
-   * This blocks the *address*, not the cover. When the flag is on, a crawler
-   * asking for `/` is served the cover's HTML at `/` — a rewrite, not a redirect
-   * — and that response carries the home page's own title, description and
-   * canonical. What this line prevents is `/prelaunch` being crawled as a second
-   * URL for the same document, which is the duplicate-content problem §20 names.
-   */
-  "/prelaunch",
 ];
+
+/*
+ * ⚠️ TEMPORARY — the pre-launch cover. Delete with the feature.
+ *
+ * Disallowed **only while the cover is on**. With the flag off `/prelaunch`
+ * answers 404, and listing a path that does not exist is noise in the file
+ * every crawler reads first (prompts/seo-sitemap.md, decision 7).
+ *
+ * One entry, not two: the route lives outside `app/[locale]/`, so there is no
+ * `/ar/prelaunch` to disallow.
+ *
+ * This blocks the *address*, not the cover. When the flag is on, a crawler
+ * asking for `/` is served the cover's HTML at `/` — a rewrite, not a redirect
+ * — and that response carries the home page's own title, description and
+ * canonical. What this line prevents is `/prelaunch` being crawled as a second
+ * URL for the same document, which is the duplicate-content problem §20 names.
+ */
+function prelaunchDisallow(): string[] {
+  return prelaunchEnabled() ? ["/prelaunch"] : [];
+}
+
+/*
+ * Rendered per request, because the flag is read at runtime: turning the cover
+ * on or off is an env change and a restart, not a rebuild, and a robots.txt
+ * prerendered at build time would keep the old answer. The file is tiny and
+ * crawlers fetch it a few times a day.
+ */
+export const dynamic = "force-dynamic";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -70,7 +87,7 @@ export default function robots(): MetadataRoute.Robots {
        * for `/cart` says nothing about `/ar/cart`, which would leave the Arabic
        * half of the site open while the English half was closed.
        */
-      disallow: DISALLOWED,
+      disallow: [...DISALLOWED, ...prelaunchDisallow()],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     // Yandex-only; harmless elsewhere, and it names the canonical origin.
