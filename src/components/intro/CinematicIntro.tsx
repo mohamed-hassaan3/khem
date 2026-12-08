@@ -2,6 +2,8 @@ import Image from "next/image";
 
 import fullLogo from "@/public/logo/full-logo-transparent.webp";
 
+import { INTRO_LOGO_SIZES } from "./intro-logo";
+
 import IntroCurtain from "./IntroCurtain";
 
 /**
@@ -76,15 +78,20 @@ export default function CinematicIntro() {
           <Image
             src={fullLogo}
             alt=""
-            loading="eager"
-            fetchPriority="low"
             /*
-             * Matches the `--khem-intro-w` clamps in `globals.css`. The
-             * intrinsic 2000x1089 comes from the static import, so the box
-             * exists at its final size before a single byte of the artwork
-             * has arrived.
+             * Lazy, so it is fetched only where it is shown.
+             *
+             * The intro plays on the home page alone; everywhere else the
+             * pre-paint probe sets `data-intro="off"` and `#khem-intro` is
+             * `display: none`, and a lazy image in an undisplayed box is never
+             * requested. On home the artwork *is* the first view (the page's
+             * LCP), so it does not wait for layout either: the home route
+             * preloads the same candidate at high priority through
+             * `<IntroLogoPreload>`, and this `<img>` picks up that response.
+             * (prompts/site-speed.md, A1.)
              */
-            sizes="(min-width: 768px) 520px, 62vw"
+            loading="lazy"
+            sizes={INTRO_LOGO_SIZES}
             className="khem-intro-art"
           />
         </div>
