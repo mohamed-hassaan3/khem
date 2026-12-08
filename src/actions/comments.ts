@@ -24,6 +24,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { revalidateMerchPage } from "@/src/lib/admin/revalidate";
 import { getViewer } from "@/src/lib/auth";
 import {
   COMMENT_IMAGE_BUCKET,
@@ -311,6 +312,9 @@ export async function postProductComment(
     for (const locale of LOCALES) {
       revalidatePath(`/${locale}${path}`);
     }
+    // Best Sellers prints each podium product's rating
+    // (prompts/quick-access-pages-redesign.md), so a new review moves it too.
+    revalidateMerchPage("best-sellers");
 
     return { ok: true, comment };
   } catch (cause) {

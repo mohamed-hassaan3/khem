@@ -149,6 +149,59 @@ then a browser pass on a dev server in the worktree (port 3100).
 6. Any collection page — hover a card and tap its turn button; the back
    appears cleanly.
 
-## Progress / outcome
+## Progress / outcome (2026-12-09)
 
-(filled in as the work lands)
+Built in five local commits on `feat/quick-access-redesign`. Not pushed.
+
+| Commit | What |
+| --- | --- |
+| `0acb9e6` | Fixes A–C + the `quickAccess` dictionary block (EN + AR) |
+| `fae830f` | New Arrival — the unveiling |
+| `b794aa6` | Best Sellers — podium in rank order |
+| `f7f3baf` | Discovery + Gift Sets |
+| (this) | Revalidation gaps, banner prompts doc, this outcome |
+
+**Root causes found while building**
+
+- **Fix A (sticky bar).** The bottle cut-out PNG is mostly transparent canvas
+  (Onyx Night: 922×1152 file, glass 302×738), and the bar also capped the width
+  at 56px. The visible bottle was ~18×45px. `trimmedCutoutUrl()` adds
+  Cloudinary's `e_trim`, so the image is the glass and the CSS height is the
+  bottle's real height.
+- **Fix B (card turn).** `.img-zoom` gives the photograph its own transform
+  transition, so Chrome/Safari composite it on its own layer, and
+  `backface-visibility` is not inherited. Verified in the browser: hovered, then
+  turned, captured at 450ms. The back is clean.
+- **Best Sellers ranking** already existed: `getBestSellerSlugs()` ranks by units
+  sold, then the admin flag. Today that is Kyphi, Silk Serenity, Mendesian, then
+  five more.
+
+**Decisions made on the way**
+
+- New Arrival hero leads with the first `NEW_ARRIVAL` row (Kyphi). Neither Kyphi
+  nor Mendesian has a cut-out, so `BottleStage` shows their photograph in an
+  arched frame. Adding cut-outs in the admin (story section) upgrades them to
+  free-standing bottles automatically.
+- The release set is matched on contents: The Noir Initiation (KYPHI, MENDESIAN).
+- Discovery credit is currently **off** in Benefits, so the credit line and the
+  third promise step are hidden, as the old page did.
+- The review-quote band from the mockup was not built: it needs a moderation
+  rule for which reviews are quotable. Follow-up if wanted.
+- Gift price-band filters were not built (three sets).
+- Retired with no importers left: `NewArrivalHero`, `ArrivalShowcase`,
+  `CategoryHero`, `FeatureTriptych`, `DiscoverySetCard`.
+- Freshness: a discovery-set write now refreshes `/new-arrival`, and a new
+  review refreshes `/collections/best-sellers` (`revalidate.ts`, `comments.ts`).
+- The stored Gift Sets banner (pastel boxes on pale blue) is the one image
+  that clashes with the new dark page. A replacement prompt is in
+  `src/docs/quick-access-banner-prompts.md` §5.
+
+**Checks:** `npx tsc --noEmit` clean, `npm run lint` clean, `npm run build`
+passes. Browser pass on :3100: all four pages at 1440 and 390, `/ar/new-arrival`
+RTL, includes toggle (3 → 12 → 3, no navigation), sticky bar on
+`/perfume/onyx-night` desktop + phone, card turn mid-frame.
+
+**Dev-only noise, not from this work:** the "1 Issue" badge is the CSP `eval`
+notice. Occasional Cloudinary `upstream image response timed out` in the dev
+optimizer when many images load at once. `next dev` regenerates `AGENTS.md`
+(`agentRules`); it was restored and is never committed.
