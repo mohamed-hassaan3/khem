@@ -849,8 +849,18 @@ export default function Nav({
              * the layout of every route, which opts all of them out of static
              * rendering. Facet state on a listing page is the only thing lost,
              * and it is not worth thirty dynamic pages.
+             *
+             * Never prefetched (prompts/site-speed.md, A5). The sign-in route is
+             * an optional catch-all (`[[...sign-in]]`), and Next 16 prerenders
+             * a catch-all's RSC payload with its stylesheet hints *without* the
+             * `?dpl=` deployment suffix that the HTML carries. Prefetching it
+             * made React preload the site's main stylesheet a second time under
+             * the bare URL — 40 KB at the highest priority, on every page, for
+             * every signed-out visitor. The page itself is prerendered, so a
+             * tap on the icon is still quick.
              */
             <Link
+              prefetch={false}
               href={signInPathWithReturn(locale, pathname)}
               className={`nav-link shrink-0 ${ICON_HIT}`}
               aria-label={dict.nav.account}
