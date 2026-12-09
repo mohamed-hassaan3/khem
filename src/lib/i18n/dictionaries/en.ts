@@ -1738,20 +1738,20 @@ export const en = {
     payment: {
       heading: "How would you like to pay?",
       card: {
-        title: "Pay by Card",
-        body: "Visa, Mastercard and Meeza. Encrypted and processed by Stripe.",
+        title: "Card or Mobile Wallet",
+        body: "Visa, Mastercard, Meeza and mobile wallets. You complete payment on Paymob's secure page, then return here.",
       },
       cash: {
         title: "Cash on Delivery",
         body: "Pay the courier in cash when your parcel arrives.",
       },
-      /** Shown in place of the card option when Stripe is not configured. */
+      /** Shown in place of the card option when online payment is off. */
       cardUnavailable: "Card payment is temporarily unavailable.",
       cashNotice:
         "Please have the exact amount ready. Our courier does not carry change.",
       settlement:
         "Charged in Egyptian pounds ({amount}), whichever currency you are browsing in.",
-      securedBy: "Secured by Stripe",
+      securedBy: "Secured by Paymob",
     },
 
     discount: {
@@ -1887,8 +1887,8 @@ export const en = {
       cashTotal: "Place order · {amount}",
       card: "Pay {amount}",
       working: "Securing your order",
-      /** Between placing the order and the card form appearing. */
-      preparing: "Preparing secure payment",
+      /** Between placing the order and leaving for Paymob's page. */
+      preparing: "Opening secure payment",
     },
 
     empty: {
@@ -1940,7 +1940,7 @@ export const en = {
       unconfigured:
         "Orders cannot be taken on this deployment. Please contact the house.",
       server: "Something went wrong on our side. Your card was not charged.",
-      /* Card-specific, from Stripe or from the intent route. */
+      /* Card-specific, from the intent route or Paymob. */
       payment: "Your payment could not be completed. Please try again.",
       paymentSetup:
         "We could not open a secure payment. Please try again in a moment.",
@@ -1950,6 +1950,17 @@ export const en = {
       meta: {
         title: "Order Confirmed",
         description: "Your KHEM order has been received.",
+      },
+      /** A card order back from Paymob before (or without) its payment confirming. */
+      payment: {
+        confirmingHeading: "Confirming your payment",
+        confirmingBody: "Order {order} is reserved for you. We're waiting for the bank's confirmation — this usually takes a few seconds.",
+        failedHeading: "Your payment wasn't completed",
+        failedBody: "No money was taken for order {order}. Your selection is still reserved for a few minutes.",
+        retry: "Try Payment Again",
+        retrying: "Opening secure payment",
+        retryUnavailable: "This reservation has expired. Please return to your bag and check out again.",
+        backToBag: "Return to Your Bag",
       },
       eyebrow: "Thank You",
       heading: "Your order is confirmed",

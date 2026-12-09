@@ -2,7 +2,7 @@
 
 > **Single Source of Truth** for Claude Code, GitHub Copilot, Cursor, and all human / AI software engineers operating on **KHEM** (`https://khemperfumes.com`).
 > **Brand Mission:** KHEM is a digital flagship boutique for a luxury Egyptian fragrance house ("Essence of Heritage").
-> **Engineering Paradigm:** Production-grade Next.js App Router, Strict TypeScript, Tailwind CSS v4, Motion, Prisma, Supabase, Clerk, Stripe, Vercel AI SDK.
+> **Engineering Paradigm:** Production-grade Next.js App Router, Strict TypeScript, Tailwind CSS v4, Motion, Prisma, Supabase, Clerk, Paymob, Vercel AI SDK.
 
 ---
 
@@ -13,7 +13,7 @@ As an AI coding agent operating on KHEM, you are acting as a **Principal Softwar
 1. **Read & Absorb First**: ALWAYS inspect `AGENTS.md` and related context before modifying code. Understand existing Server/Client component boundaries, schemas, and design constraints.
 2. **Inspect Before Modifying**: Never write code blindly. Read adjacent files, types, utility libraries, and active routes to maintain consistency.
 3. **Think Before Coding & Plan**: Provide a concise architectural plan identifying affected files, schema mutations, route impacts, and UI/UX changes before executing large modifications.
-4. **Never Invent APIs or Database Fields**: Only work with verified Prisma models, Clerk methods, Stripe APIs, or explicit requirements. Do NOT invent fictional API contracts.
+4. **Never Invent APIs or Database Fields**: Only work with verified Prisma models, Clerk methods, Paymob APIs (official Postman collections / integration guide — see `PAYMOB-SETUP.md`), or explicit requirements. Do NOT invent fictional API contracts.
 5. **Preserve Architectural Boundaries**: Strictly isolate Server Components (`'use server'`), Client Components (`'use client'`), Route Handlers (`app/api/...`), and Server Actions (`actions/...`). Never cross boundaries improperly.
 6. **Luxury UI/UX Supremacy**: Every interface element MUST strictly align with KHEM’s luxury design philosophy (Obsidian, Black Marble, Gold, Champagne, Cinzel typography, motion with zero bounce). Never output generic Bootstrap, Material UI, or plain SaaS aesthetic code.
 7. **Production Verification Protocol**: Before concluding a task, ensure code compiles without TypeScript errors, passes ESLint rules, conforms to Zod schemas, and handles empty/error/loading states gracefully.
@@ -166,7 +166,7 @@ Keep these layers separate:
 | **Auth** | Clerk | Server-side gates (`getViewer()`, `requireAdmin()`); admin = verified email in `ADMIN_EMAILS` (§10.1) |
 | **Database & ORM** | PostgreSQL + Prisma ORM | Multi-file schema setup, strict relations, explicit transactions |
 | **Database Hosting** | Supabase | Postgres instance, Realtime subscriptions for stock/order state |
-| **Payments** | Stripe | Webhook triggers, Checkout Sessions, Payment Intents, Refunds |
+| **Payments** | Paymob (Egypt) | Intention API + hosted Unified Checkout (card, mobile wallet); HMAC-SHA512-verified callback is the only thing that marks an order PAID; reconciliation cron; refunds from the admin. Test keys = admin-only sandbox. Setup: `PAYMOB-SETUP.md`; design: `prompts/paymob-payments.md` (Stripe removed 2026-12-08) |
 | **Media Storage** | Cloudinary | Auto-format (WebP/AVIF), responsive dynamic transformations |
 | **Transactional Email**| Resend + React Email | Custom branded dark gold HTML email templates |
 | **AI Experience** | OpenAI + Vercel AI SDK | Scent Recommendation Engine, Fragrance Matcher |
@@ -192,7 +192,7 @@ khem/
 │   ├── (shop)/             # E-commerce core (perfumes, collections, discovery-set)
 │   ├── (user)/             # Customer portal (account, orders, addresses)
 │   ├── admin/              # Admin Flagship Management Dashboard
-│   ├── api/                # Route Handlers (stripe-webhooks, cloudinary, ai)
+│   ├── api/                # Route Handlers (paymob webhook, cron, ai)
 │   ├── layout.tsx          # Root Layout (Fonts, Metadata, Analytics, Providers)
 │   ├── page.tsx            # Digital Flagship Home Page
 │   ├── global.css          # Tailwind CSS v4 entry & theme rules
@@ -208,13 +208,13 @@ khem/
 │   └── animation/          # Motion Wrappers (FadeIn, RevealText, Parallax)
 ├── features/               # Feature-based domain modules
 │   ├── fragrance-matcher/  # AI Quiz component & logic
-│   ├── checkout/           # Stripe payment workflow modules
+│   ├── checkout/           # Checkout workflow (payment via Paymob, src/lib/paymob)
 │   └── journal/            # Editorial article modules
 ├── hooks/                  # Custom React hooks (useCart, useCartDrawer, useScrollThreshold)
 ├── lib/                    # Shared core infrastructure
 │   ├── prisma.ts           # Global Prisma Client singleton
 │   ├── supabase.ts         # Supabase client & server instances
-│   ├── stripe.ts           # Stripe API initializers
+│   ├── paymob/             # Paymob config, API, HMAC, settle, reconcile
 │   ├── cloudinary.ts       # Cloudinary client & helper transforms
 │   ├── ai.ts               # Vercel AI SDK & OpenAI setup
 │   ├── resend.ts           # Email engine instance
@@ -278,7 +278,7 @@ All routes must follow strict dynamic parameters, metadata definitions, and layo
 | `/craftsmanship` | Static | Static | Sourcing, Rare Botanical Ingredients, Glass Blowing & Gold Leaf gilding |
 | `/stockists` | Static | Static | Store Locator for Boutique locations worldwide (Interactive Map) |
 | `/cart` | Client | ISR (15m) | Shopping Bag overview, GWP (Gift with Purchase) progress bar. Also reachable as a slide-in panel (`<CartDrawer>`) from the header bag and from every product card |
-| `/checkout` | Client | Force Dynamic | Embedded Stripe Elements checkout with auto address auto-complete |
+| `/checkout` | Client | Force Dynamic | Checkout; card/wallet payment on Paymob's hosted page, then back to `/checkout/confirmed` |
 | `/account` | Protected | Dynamic | Customer Portal: Order History, Fragrance Profile, Saved Addresses |
 | `/admin/*` | Protected | Dynamic | Admin Flagship Suite (`requireAdmin()` — verified email in `ADMIN_EMAILS`, §10.1) |
 

@@ -50,6 +50,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 import { revalidateProductsBySlug } from "@/src/actions/admin/shared";
+import { reconcileUnpaidCardOrders } from "@/src/lib/paymob/reconcile";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 
 export const runtime = "nodejs";
@@ -158,6 +159,20 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!supabase) {
     return NextResponse.json({ error: "unconfigured" }, { status: 503 });
   }
+
+  /*
+   * A last look before cancelling (prompts/paymob-payments.md, decision 9): any
+   * card order about to be swept that Paymob reports as paid is settled first,
+   * so it is no longer UNPAID and the sweep below skips it. A lost callback must
+   * never become a cancelled order that somebody paid for. Best effort: if
+   * Paymob cannot be reached the sweep goes ahead as it always has, and the
+   * settle path refuses to resurrect a cancelled order without a person.
+   */
+  await reconcileUnpaidCardOrders(
+    supabase,
+    { olderThanMinutes: GRACE_MINUTES, newerThanMinutes: 7 * 24 * 60, limit: 100 },
+    "sweeper",
+  );
 
   const { data, error } = await supabase.rpc("expire_unpaid_orders", {
     older_than_minutes: GRACE_MINUTES,

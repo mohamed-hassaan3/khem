@@ -183,6 +183,19 @@ export async function updateOrderStatus(input: unknown): Promise<AdminActionResu
     return { ok: true, slug: order.orderNumber, message: "Nothing to change." };
   }
 
+  /*
+   * A Paymob-paid order is refunded through Paymob, never by relabelling it:
+   * "Refunded" here would tell the customer their money is back while it is
+   * not. The desk uses "Refund via Paymob" (`src/actions/admin/refunds.ts`),
+   * which refunds, confirms with Paymob, and only then records this status.
+   */
+  if (parsed.data.status === "REFUNDED" && order.paymentProvider === "PAYMOB" && order.paymentStatus === "PAID") {
+    return {
+      ok: false,
+      message: "This order was paid through Paymob. Use “Refund via Paymob” so the money is actually returned.",
+    };
+  }
+
   if (!canTransition(order.status, parsed.data.status)) {
     return {
       ok: false,
@@ -312,12 +325,13 @@ export async function markOrderOpened(input: unknown): Promise<AdminActionResult
  * This used to write `"Order"."paymentStatus"` directly, and that was the bug:
  * a cash Discovery Set went PAID with a null `paidAt` and no Discovery Credit,
  * because `issue_discovery_credits()` is reached only from a function and this
- * path called none. The card path was never affected — the Stripe webhook goes
- * through `settle_order_payment()`, which does the work.
+ * path called none. The card path was never affected — the payment callback
+ * goes through a settle function (`settle_order_payment_paymob()` today),
+ * which does the work.
  *
  * There is now a function behind both, so "this order has been paid" means the
  * same thing whoever says it: `set_order_payment_status()` for the desk,
- * `settle_order_payment()` for Stripe, one issuance rule underneath.
+ * `settle_order_payment_paymob()` for Paymob, one issuance rule underneath.
  *
  * `PAID` is one-way here. It may become `REFUNDED` and nothing else — un-ticking
  * it would silently withdraw a credit the customer has already been shown.
@@ -334,7 +348,7 @@ export async function updatePaymentStatus(input: unknown): Promise<AdminActionRe
   if (!supabase) return UNCONFIGURED;
 
   // Read server-side, like `updateOrderStatus`: this screen may have been open
-  // while the webhook settled the order, and the rule below is only meaningful
+  // while Paymob's callback settled the order, and the rule below is only meaningful
   // against the row as it is now.
   const order = await getAdminOrderById(parsed.data.orderId);
   if (!order) {
@@ -343,6 +357,14 @@ export async function updatePaymentStatus(input: unknown): Promise<AdminActionRe
 
   if (order.paymentStatus === parsed.data.paymentStatus) {
     return { ok: true, slug: order.orderNumber, message: "Nothing to change." };
+  }
+
+  // The same rule for the payment column (see `updateOrderStatus`).
+  if (parsed.data.paymentStatus === "REFUNDED" && order.paymentProvider === "PAYMOB") {
+    return {
+      ok: false,
+      message: "This order was paid through Paymob. Use “Refund via Paymob” so the money is actually returned.",
+    };
   }
 
   if (!canChangePayment(order.paymentStatus, parsed.data.paymentStatus)) {

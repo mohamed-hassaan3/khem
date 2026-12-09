@@ -81,15 +81,25 @@ async function invitationOrigin(): Promise<string> {
     : SITE_URL;
 }
 
-/** Clerk's error payloads carry a machine code worth branching on. */
-function clerkErrorCode(cause: unknown): string | null {
-  if (typeof cause !== "object" || cause === null) return null;
+/**
+ * Clerk's error payloads carry a machine code worth branching on, and a
+ * sentence worth showing when the code is one we do not branch on.
+ */
+function clerkError(cause: unknown): { code: string | null; message: string | null } {
+  if (typeof cause !== "object" || cause === null) return { code: null, message: null };
 
   const errors = (cause as { errors?: unknown }).errors;
-  if (!Array.isArray(errors)) return null;
+  if (!Array.isArray(errors)) return { code: null, message: null };
 
-  const code = (errors[0] as { code?: unknown } | undefined)?.code;
-  return typeof code === "string" ? code : null;
+  const first = errors[0] as { code?: unknown; long_message?: unknown; longMessage?: unknown; message?: unknown } | undefined;
+  const code = typeof first?.code === "string" ? first.code : null;
+  const raw = first?.longMessage ?? first?.long_message ?? first?.message;
+  return { code, message: typeof raw === "string" ? raw : null };
+}
+
+/** Clerk's sentences can quote the address; the log never may. */
+function redactEmails(text: string): string {
+  return text.replace(/[^\s@,:]+@[^\s@,]+/g, "<email>");
 }
 
 export async function inviteCustomer(input: unknown): Promise<AdminActionResult> {
@@ -145,18 +155,35 @@ export async function inviteCustomer(input: unknown): Promise<AdminActionResult>
        */
     });
   } catch (cause) {
-    const code = clerkErrorCode(cause);
-    console.error(`[invitations] create failed (${code ?? "unknown"}) by ${actor.email}`);
+    const { code, message } = clerkError(cause);
+    console.error(
+      `[invitations] create failed (${code ?? "unknown"}${message ? `: ${redactEmails(message)}` : ""}) by ${actor.email}`,
+    );
 
-    if (code === "duplicate_record" || code === "identifier_already_signed_up") {
+    // Verified against the Clerk API: a registered address answers
+    // `form_identifier_exists`; a pending invitation answers `duplicate_record`.
+    if (code === "form_identifier_exists") {
       return {
         ok: false,
-        message: "That address already has an account or a pending invitation.",
-        fieldErrors: { email: "Already invited or registered." },
+        message: "That address already has a KHEM account.",
+        fieldErrors: { email: "Already registered." },
       };
     }
 
-    return { ok: false, message: "Clerk refused the invitation. Please try again." };
+    if (code === "duplicate_record") {
+      return {
+        ok: false,
+        message: "That address already has a pending invitation. It is in the list below.",
+        fieldErrors: { email: "Already invited." },
+      };
+    }
+
+    return {
+      ok: false,
+      message: message
+        ? `Clerk refused the invitation: ${message}`
+        : "Clerk refused the invitation. Please try again.",
+    };
   }
 
   /*
@@ -229,7 +256,7 @@ export async function withdrawInvitation(input: unknown): Promise<AdminActionRes
   try {
     await clerk.invitations.revokeInvitation(parsed.data.id);
   } catch (cause) {
-    const code = clerkErrorCode(cause);
+    const { code } = clerkError(cause);
     console.error(`[invitations] withdraw failed (${code ?? "unknown"}) by ${actor.email}`);
     return {
       ok: false,
@@ -254,6 +281,32 @@ export async function resendInvitation(input: unknown): Promise<AdminActionResul
   if (!parsed.success) return { ok: false, message: "That invitation could not be sent again." };
 
   const clerk = await clerkClient();
+
+  /*
+   * Withdrawing comes before creating (Clerk refuses a second pending
+   * invitation), so a create that is then refused would leave the person with
+   * nothing. The commonest refusal — the address has since registered — is
+   * checked first, while the old invitation is still intact. A failed lookup
+   * does not block the resend; Clerk's own check still runs below.
+   */
+  try {
+    const { totalCount } = await clerk.users.getUserList({
+      emailAddress: [parsed.data.email.trim().toLowerCase()],
+      limit: 1,
+    });
+    if (totalCount > 0) {
+      return {
+        ok: false,
+        message:
+          "That address already has a KHEM account, so there is nothing to send again. You can withdraw the invitation.",
+      };
+    }
+  } catch (cause) {
+    console.error(
+      `[invitations] account lookup before resend failed: ${cause instanceof Error ? redactEmails(cause.message) : "unknown"}`,
+    );
+  }
+
   try {
     await clerk.invitations.revokeInvitation(parsed.data.id);
   } catch {

@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { SearchX } from "lucide-react";
 import NavGround from "@/src/components/NavGround";
 import type { Metadata } from "next";
 
+import PaymentReturn from "@/src/components/checkout/PaymentReturn";
 import OrderCelebration from "@/src/components/checkout/OrderCelebration";
 import EmptyState from "@/src/components/ecommerce/EmptyState";
 import { getUserId } from "@/src/lib/auth";
@@ -13,8 +15,9 @@ import { getOrderForConfirmation } from "@/src/services/orders";
 /**
  * The confirmation.
  *
- * Reached by both payment methods and by Stripe's `return_url` after an
- * off-site authentication step, always as `?order=KHEM-2026-1043`.
+ * Reached by both payment methods — a card order on its way back from Paymob's
+ * hosted checkout (the intention's `redirection_url`) — always as
+ * `?order=KHEM-2026-1043`.
  *
  * ## The order is read on the server, from a deliberately thin projection
  *
@@ -27,11 +30,12 @@ import { getOrderForConfirmation } from "@/src/services/orders";
  *
  * ## Why the status is not asserted
  *
- * A card order arrives here the instant Stripe confirms the payment, which is
- * often *before* the webhook has run — so the row may still say UNPAID for a
- * second or two. The page therefore never claims a status it has not verified;
- * it says the order was received, which is true either way, and the emails
- * (sent from the webhook) carry the confirmation that money moved.
+ * A card order arrives here back from Paymob, often *before* Paymob's callback
+ * has run — so the row may still say UNPAID for a second or two. The page never
+ * claims a payment it has not verified: `<PaymentReturn>` shows "confirming"
+ * and re-reads the row until it says PAID (then the usual celebration), or
+ * offers a retry when the payment did not complete. The emails, sent from the
+ * callback, carry the confirmation that money moved.
  */
 export const dynamic = "force-dynamic";
 
@@ -110,11 +114,15 @@ export default async function CheckoutConfirmedPage({
   return (
     <div className="ground-ivory min-h-screen">
       <NavGround ground="ivory" />
-      <OrderCelebration
-        order={order}
-        isSignedIn={userId !== null}
-        placedOnLabel={placedOnLabel}
-      />
+      <Suspense fallback={null}>
+        <PaymentReturn order={order}>
+          <OrderCelebration
+            order={order}
+            isSignedIn={userId !== null}
+            placedOnLabel={placedOnLabel}
+          />
+        </PaymentReturn>
+      </Suspense>
     </div>
   );
 }

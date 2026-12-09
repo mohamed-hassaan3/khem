@@ -2,7 +2,7 @@
 #
 # Call one KHEM cron route over loopback with the bearer token.
 #
-#   khem-cron.sh send-campaigns | sweep-unpaid-orders | order-feedback | expire-credits | purge-search-events | promotion-boundaries
+#   khem-cron.sh send-campaigns | sweep-unpaid-orders | reconcile-payments | order-feedback | expire-credits | purge-search-events | promotion-boundaries
 #
 # Loopback, not https://khemperfumes.com: the secret never leaves the box, and
 # the jobs keep running even if DNS or TLS is broken.
@@ -15,8 +15,8 @@ set -euo pipefail
 
 JOB="${1:-}"
 case "${JOB}" in
-  send-campaigns|sweep-unpaid-orders|order-feedback|expire-credits|purge-search-events|promotion-boundaries) ;;
-  *) echo "usage: $0 <send-campaigns|sweep-unpaid-orders|order-feedback|expire-credits|purge-search-events|promotion-boundaries>" >&2; exit 2 ;;
+  send-campaigns|sweep-unpaid-orders|reconcile-payments|order-feedback|expire-credits|purge-search-events|promotion-boundaries) ;;
+  *) echo "usage: $0 <send-campaigns|sweep-unpaid-orders|reconcile-payments|order-feedback|expire-credits|purge-search-events|promotion-boundaries>" >&2; exit 2 ;;
 esac
 
 set -a
@@ -39,6 +39,10 @@ if [[ "${JOB}" == "send-campaigns" && "${CODE}" == "200" ]] && grep -q '"dispatc
 fi
 # Likewise the five-minute promotion check when no sale started or ended.
 if [[ "${JOB}" == "promotion-boundaries" && "${CODE}" == "200" ]] && grep -q '"revalidated":false' "${BODY}"; then
+  exit 0
+fi
+# Reconciliation runs every 10 minutes and almost always finds nothing.
+if [[ "${JOB}" == "reconcile-payments" && "${CODE}" == "200" ]] && grep -q '"checked":0' "${BODY}"; then
   exit 0
 fi
 

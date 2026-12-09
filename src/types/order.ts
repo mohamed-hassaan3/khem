@@ -104,8 +104,12 @@ export interface AdminOrderDetail extends AdminOrderSummary {
   locale: "en" | "ar";
   /** Printed on the parcel. Empty of everything for a walk-in. */
   shipping: OrderShippingAddress;
-  /** Stripe's id for the intent that paid this, when one did. */
-  stripePaymentIntentId: string | null;
+  /** `PAYMOB` when the order was paid online; null for cash. */
+  paymentProvider: string | null;
+  /** Paymob's transaction that paid this, when one did — the refund target. */
+  paymobTransactionId: string | null;
+  /** Placed against Paymob test keys (admin sandbox). Never real money. */
+  paymentTest: boolean;
   /** When the money actually landed. Null for an unpaid order. */
   paidAt: string | null;
   /** Set once the parcel is with the courier. */

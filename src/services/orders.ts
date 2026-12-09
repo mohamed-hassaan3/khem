@@ -55,6 +55,7 @@ const confirmationRowSchema = z.object({
   orderNumber: z.string(),
   status: orderStatusSchema,
   paymentMethod: z.enum(["CARD", "CASH"]),
+  paymentStatus: z.enum(["UNPAID", "PAID", "FAILED", "REFUNDED"]),
   placedAt: z.string(),
   subtotalInCents: z.number(),
   shipInCents: z.number(),
@@ -91,7 +92,7 @@ export async function getOrderForConfirmation(
   const { data, error } = await supabase
     .from("Order")
     .select(
-      "orderNumber, status, paymentMethod, placedAt, subtotalInCents, " +
+      "orderNumber, status, paymentMethod, paymentStatus, placedAt, subtotalInCents, " +
         "shipInCents, totalInCents, customerEmail, " +
         "items:OrderItem(productName, quantity)",
     )

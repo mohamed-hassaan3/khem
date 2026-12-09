@@ -1,63 +1,48 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { getAdminActor } from "@/src/lib/admin/auth";
+import { clientKey, isRateLimited } from "@/src/lib/email/rate-limit";
+import { SITE_URL } from "@/src/lib/i18n/metadata";
+import { PaymobApiError, createIntention, unifiedCheckoutUrl } from "@/src/lib/paymob/api";
+import { canPayOnline, getPaymobConfig, paymentRail } from "@/src/lib/paymob/server";
+import { getSupabaseAdmin } from "@/src/lib/supabase";
+
 /**
- * Ask Stripe for a client secret so the browser can pay for an order.
+ * Start an online payment for an order: `POST { orderId }` → `{ checkoutUrl }`,
+ * the Paymob-hosted page where the customer pays by card or wallet. Nothing else
+ * in either direction (prompts/paymob-payments.md, decision 8).
  *
- * `POST { orderId }` → `{ clientSecret }`. Nothing else, in either direction.
+ * ## The amount is not in the request
  *
- * ## Why the amount is not in the request
- *
- * Because it must not be possible to name it. The order was written by
- * `src/actions/checkout.ts` before this route is ever called, with every figure
- * derived from catalog rows under a lock; this reads `"totalInCents"` back off
- * that row and charges exactly that. A body carrying an amount would be a body
- * that can buy a bottle for a pound, and no downstream check can undo it.
+ * It must not be possible to name it. The order was written by
+ * `src/actions/checkout.ts` from catalogue rows under a lock; this reads
+ * `"totalInCents"` off that row and asks Paymob for exactly that. The callback
+ * checks it again before settling.
  *
  * ## Why an order id is safe to accept
  *
- * It is a uuid, so it is not enumerable the way an order number is, and the
- * four guards below mean holding one buys nothing anyway: the route will only
- * act on an order that is still PROCESSING, still UNPAID, still CARD, and less
- * than thirty minutes old. The worst an attacker with a stolen id can do is
- * create a payment intent that lets them pay somebody else's bill.
+ * A uuid — not enumerable — and the guards below mean holding one buys nothing:
+ * only an order still PROCESSING, UNPAID, CARD and inside its thirty-minute
+ * window is payable. The worst a stolen id buys is paying somebody else's bill.
  *
- * ## Reuse, not accumulate
+ * ## A fresh intention per attempt
  *
- * A visitor who refreshes the payment step, or whose first card is declined,
- * must not leave a trail of orphaned intents against one order. If the row
- * already carries an intent id, it is retrieved and its existing secret
- * returned. `"stripePaymentIntentId"` has a unique index for the same reason.
+ * Paymob's `client_secret` is single-use, so a customer returning after a
+ * decline gets a new intention. `special_reference` is `<order id>.<attempt>`
+ * (Paymob's uniqueness rules for it are not documented); the callback reads the
+ * order id back from it. Its expiry never outlives the order's window, so a
+ * payment cannot start after the sweeper may have restocked the order.
  */
-
-import { NextResponse } from "next/server";
-
-import { clientKey, isRateLimited } from "@/src/lib/email/rate-limit";
-import { getStripe, isCardPaymentAvailable } from "@/src/lib/stripe/server";
-import { getSupabaseAdmin } from "@/src/lib/supabase";
-import { z } from "zod";
 
 /** Beyond this, the sweeper may already have cancelled and restocked the order. */
 const PAYMENT_WINDOW_MINUTES = 30;
 
-/**
- * Twenty attempts per ten minutes per client.
- *
- * Higher than the checkout action's eight, because this route is reached
- * repeatedly for one legitimate order: the payment step asks on mount, again
- * after a declined card, and again on every refresh of the confirmation page.
- * The reuse branch below means most of those cost nothing.
- *
- * What it stops is a script holding a valid order id and hammering Stripe —
- * each miss is a metered API call, and the route is otherwise the only public
- * endpoint that reaches a payment provider without a signature or a session.
- * Added by the pre-launch audit (finding F5); before it this route had no
- * limiter at all.
- *
- * The limiter is per-instance process memory — see `src/lib/email/rate-limit.ts`
- * for what that does and does not buy.
- */
+/** Twenty attempts per ten minutes per client — as before (audit finding F5). */
 const LIMIT = { limit: 20, windowMs: 10 * 60 * 1_000 };
 
 const bodySchema = z.object({
-  orderId: z.string().trim().min(8).max(64),
+  orderId: z.string().trim().uuid(),
 });
 
 const orderRowSchema = z.object({
@@ -66,51 +51,44 @@ const orderRowSchema = z.object({
   status: z.string(),
   paymentStatus: z.string(),
   paymentMethod: z.string(),
-  totalInCents: z.number(),
+  totalInCents: z.number().int().positive(),
   placedAt: z.string(),
-  stripePaymentIntentId: z.string().nullable().default(null),
+  paymentTest: z.boolean(),
+  customerName: z.string(),
+  customerEmail: z.string().nullable(),
+  customerPhone: z.string().nullable(),
+  shipLine1: z.string().nullable(),
+  shipCity: z.string().nullable(),
+  shipState: z.string().nullable(),
 });
 
-/** One shape for every refusal, so the response never says which guard fired. */
 function refuse(status: number, code: string): NextResponse {
   return NextResponse.json({ error: code }, { status });
 }
 
-export async function POST(request: Request): Promise<NextResponse> {
-  /*
-   * Before the body is even read. An intent is a request to charge somebody,
-   * and the house not currently taking card payments is a complete answer to
-   * it — there is nothing in the request that could change the outcome, so
-   * nothing in the request is parsed.
-   *
-   * `isCardPaymentAvailable()` and not `getStripe()`: a deployment that still
-   * holds working keys but has `STRIPE_PAYMENT_ENABLED` off must refuse here as
-   * well, or the flag would only hide a panel while leaving the route open to
-   * anyone who called it directly.
-   */
-  if (!isCardPaymentAvailable()) {
-    console.error("[checkout] intent refused; the card rail is off.");
-    return refuse(503, "unconfigured");
-  }
+/** Paymob wants every billing field; "NA" is its documented placeholder. */
+function field(value: string | null | undefined, max = 100): string {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed.slice(0, max) : "NA";
+}
 
-  // Before the body is read and before Stripe is touched, on the same reasoning
-  // as `src/actions/checkout.ts`: nothing that costs a metered call runs ahead
-  // of the throttle. 429 rather than the uniform refusal shape, because unlike
-  // the guards below this one is not hiding anything — the caller is meant to
-  // learn they are going too fast, and to come back.
+export async function POST(request: Request): Promise<NextResponse> {
+  // Before the body is even read: the house not taking online payments is a
+  // complete answer, and nothing in the request could change it.
+  const rail = paymentRail();
+  if (rail === "off") return refuse(503, "unconfigured");
+
   if (isRateLimited("checkout-intent", await clientKey(), LIMIT)) {
     return refuse(429, "rateLimited");
   }
 
-  const stripe = getStripe();
+  // Test keys: admins only, decided on the server (decision 4).
+  const isAdmin = rail === "test" ? Boolean(await getAdminActor()) : false;
+  if (!canPayOnline(isAdmin)) return refuse(403, "notAvailable");
 
-  if (!stripe) {
-    console.error("[checkout] STRIPE_SECRET_KEY is not set; no intent created.");
-    return refuse(503, "unconfigured");
-  }
-
+  const config = getPaymobConfig();
   const supabase = getSupabaseAdmin();
-  if (!supabase) return refuse(503, "unconfigured");
+  if (!config || !supabase) return refuse(503, "unconfigured");
 
   let payload: unknown;
   try {
@@ -118,15 +96,14 @@ export async function POST(request: Request): Promise<NextResponse> {
   } catch {
     return refuse(400, "badRequest");
   }
-
   const parsed = bodySchema.safeParse(payload);
   if (!parsed.success) return refuse(400, "badRequest");
 
   const { data, error } = await supabase
     .from("Order")
     .select(
-      "id, orderNumber, status, paymentStatus, paymentMethod, totalInCents, " +
-        "placedAt, stripePaymentIntentId",
+      "id, orderNumber, status, paymentStatus, paymentMethod, totalInCents, placedAt, paymentTest, " +
+        "customerName, customerEmail, customerPhone, shipLine1, shipCity, shipState",
     )
     .eq("id", parsed.data.orderId)
     .maybeSingle();
@@ -138,76 +115,67 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const order = orderRowSchema.safeParse(data);
   if (!order.success) return refuse(404, "notFound");
-
   const row = order.data;
 
-  // Four guards, one answer. An order that is already paid, already cancelled,
-  // a cash order, or one old enough to have been swept must not be payable.
+  const ageMs = Date.now() - Date.parse(row.placedAt);
+  const remainingSeconds = Math.floor((PAYMENT_WINDOW_MINUTES * 60_000 - ageMs) / 1000);
+
   const isPayable =
     row.status === "PROCESSING" &&
     row.paymentStatus === "UNPAID" &&
     row.paymentMethod === "CARD" &&
-    Date.now() - Date.parse(row.placedAt) < PAYMENT_WINDOW_MINUTES * 60_000;
+    remainingSeconds > 60 &&
+    // A test order is never paid with live keys, nor a real order with test keys.
+    row.paymentTest === (config.mode === "test");
 
   if (!isPayable) return refuse(409, "notPayable");
 
+  const [firstName, ...rest] = row.customerName.trim().split(/\s+/);
+
   try {
-    // Already asked once — reuse it rather than opening a second intent against
-    // the same order.
-    if (row.stripePaymentIntentId) {
-      const existing = await stripe.paymentIntents.retrieve(
-        row.stripePaymentIntentId,
-      );
-
-      if (existing.client_secret && existing.status !== "canceled") {
-        return NextResponse.json({ clientSecret: existing.client_secret });
-      }
-    }
-
-    const intent = await stripe.paymentIntents.create({
-      // Piastres. `"Product"."priceInCents"` is already the minor unit of EGP
-      // and Stripe's minor unit for EGP is the same, so the figure passes
-      // straight through with no conversion — see `src/lib/currency.ts`.
-      amount: row.totalInCents,
-      currency: "egp",
-      automatic_payment_methods: { enabled: true },
-      // How the webhook finds the order. Cheaper and more reliable than a
-      // reverse lookup on the intent id, which is not yet stored at this point.
-      metadata: {
-        orderId: row.id,
-        orderNumber: row.orderNumber,
+    const intention = await createIntention(config, {
+      amountCents: row.totalInCents,
+      integrationIds: config.integrationIds,
+      specialReference: `${row.id}.${Date.now().toString(36)}`,
+      itemName: `KHEM order ${row.orderNumber}`,
+      billing: {
+        firstName: field(firstName, 50),
+        lastName: field(rest.join(" "), 50),
+        email: field(row.customerEmail, 200),
+        phone: field(row.customerPhone, 40),
+        street: field(row.shipLine1, 200),
+        city: field(row.shipCity, 80),
+        state: field(row.shipState, 80),
+        country: "EGY",
       },
-      description: `KHEM order ${row.orderNumber}`,
+      notificationUrl: `${SITE_URL}/api/webhooks/paymob`,
+      redirectionUrl: `${SITE_URL}/checkout/confirmed?order=${encodeURIComponent(row.orderNumber)}`,
+      expirationSeconds: remainingSeconds,
+      extras: { orderNumber: row.orderNumber },
     });
 
-    // Stored now rather than in the webhook, so a refresh finds it and the
-    // reuse branch above works on the very next request.
+    // Stored for reconciliation and the admin; not fatal if it fails — the
+    // callback finds the order by its reference.
     const { error: stampError } = await supabase
       .from("Order")
       .update({
-        stripePaymentIntentId: intent.id,
+        paymentProvider: "PAYMOB",
+        paymobIntentionId: intention.id,
+        paymobOrderId: intention.intention_order_id ?? null,
         updatedAt: new Date().toISOString(),
       })
-      .eq("id", row.id);
+      .eq("id", row.id)
+      .eq("paymentStatus", "UNPAID");
 
     if (stampError) {
-      // Not fatal: the intent exists and carries the order id in its metadata,
-      // so the webhook can still settle it. Only the reuse optimisation is lost.
-      console.error(
-        `[checkout] ${row.orderNumber} intent not stamped: ${stampError.message}`,
-      );
+      console.error(`[checkout] ${row.orderNumber} intention not stamped: ${stampError.message}`);
     }
 
-    if (!intent.client_secret) {
-      console.error(`[checkout] ${row.orderNumber} intent has no client secret.`);
-      return refuse(503, "server");
-    }
-
-    return NextResponse.json({ clientSecret: intent.client_secret });
+    return NextResponse.json({ checkoutUrl: unifiedCheckoutUrl(config, intention.client_secret) });
   } catch (cause) {
     console.error(
-      `[checkout] intent creation failed for ${row.orderNumber}:`,
-      cause instanceof Error ? cause.message : "unknown error",
+      `[checkout] intention failed for ${row.orderNumber}:`,
+      cause instanceof PaymobApiError ? cause.message : "unknown error",
     );
     return refuse(503, "server");
   }

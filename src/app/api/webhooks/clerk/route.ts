@@ -11,7 +11,7 @@
  * This endpoint is public and unauthenticated in the ordinary sense: Clerk
  * cannot hold a session. What it can do is sign every request, and
  * `verifyWebhook` refuses anything whose signature does not match the raw
- * bytes. Two consequences, exactly as in the Stripe route beside it:
+ * bytes. Two consequences:
  *
  *  - **The body must not be pre-parsed.** `verifyWebhook` reads the request
  *    itself; re-serialising a parsed body changes its signature and there is no

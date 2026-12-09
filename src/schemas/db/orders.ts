@@ -65,7 +65,7 @@ export const ORDER_DETAIL_COLUMNS =
   'status, paymentStatus, paymentMethod, channel, locale, ' +
   'subtotalInCents, shipInCents, totalInCents, stockReleasedAt, placedAt, ' +
   'firstOpenedAt, ' +
-  'trackingCode, stripePaymentIntentId, paidAt, ' +
+  'trackingCode, paymentProvider, paymobTransactionId, paymentTest, paidAt, ' +
   'creditId, creditAppliedInCents, discountId, discountCode, discountInCents, ' +
   'shipLine1, shipLine2, shipCity, shipState, shipPostalCode, shipCountry, ' +
   'items:OrderItem(id, productSlug, productName, quantity, priceInCents, listPriceInCents)';
@@ -125,7 +125,9 @@ const orderDetailRowSchema = orderSummaryRowSchema
     // desk's screen.
     locale: z.enum(["en", "ar"]).catch("en"),
     trackingCode: z.string().nullable().default(null),
-    stripePaymentIntentId: z.string().nullable().default(null),
+    paymentProvider: z.string().nullable().default(null),
+    paymobTransactionId: z.string().nullable().default(null),
+    paymentTest: z.boolean().default(false),
     paidAt: z.string().nullable().default(null),
     creditId: z.string().nullable().default(null),
     // `.default(0)` rather than required: a deployment running ahead of

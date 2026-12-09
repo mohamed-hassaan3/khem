@@ -140,20 +140,15 @@ function supabaseOrigin(): string[] {
  *   · 14 routes — home, collections, all three product detail routes, journal,
  *     heritage, search, cart, checkout, sign-in, account, contact, stockists —
  *     each loaded, settled to network idle, and scrolled. **Zero violations.**
- *   · `https://js.stripe.com/v3/` loaded and allowed to build its own
- *     infrastructure: the controller-with-preconnect frame, the outer-logger
- *     frame and the m-outer fraud-detection frame. **Zero violations.**
- *   · A `fetch()` to `https://api.stripe.com`. Allowed.
  *   · Every external origin appearing in the delivered HTML of those 14 routes,
  *     enumerated and reconciled against the directives below.
  *
- * ⚠ **One path could not be exercised here and should be smoke-tested on the
- * first preview deploy that has live Stripe keys:** mounting a real Payment
- * Element and completing a 3-D Secure challenge. This machine has no
- * publishable key, so Elements refuses to initialise and the card-input iframe
- * and the `hooks.stripe.com` challenge frame never render. Both origins are in
- * `frame-src` below and match what Stripe.js was observed to use, so this is a
- * confirmation step rather than an expected failure.
+ * **No payment provider appears below, on purpose.** Online payments go
+ * through Paymob's *hosted* checkout (prompts/paymob-payments.md): the browser
+ * navigates to `https://accept.paymob.com/unifiedcheckout/…`, a top-level
+ * navigation CSP does not govern, and comes back. No Paymob script, frame or
+ * API call ever runs on khemperfumes.com — and no card data either. The Stripe
+ * origins this policy used to carry were removed with Stripe (2026-12-08).
  *
  * If checkout ever misbehaves in a way that smells like a blocked resource,
  * reverting is one word: rename the header key back to
@@ -180,7 +175,6 @@ function contentSecurityPolicy(): string {
       "'self'",
       "'unsafe-inline'",
       ...clerk,
-      "https://js.stripe.com",
       // Clerk's bot protection, when the instance has it enabled.
       "https://challenges.cloudflare.com",
     ],
@@ -198,11 +192,9 @@ function contentSecurityPolicy(): string {
     // The pre-launch cover's film, and any Cloudinary-hosted video.
     "media-src": ["'self'", "https://res.cloudinary.com", ...supabase],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...clerk, ...supabase, "https://api.stripe.com"],
-    // Stripe Elements and Clerk's challenge both render in iframes.
+    "connect-src": ["'self'", ...clerk, ...supabase],
+    // Clerk's challenge renders in an iframe.
     "frame-src": [
-      "https://js.stripe.com",
-      "https://hooks.stripe.com",
       "https://challenges.cloudflare.com",
       ...clerk,
     ],

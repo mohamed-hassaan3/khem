@@ -186,8 +186,8 @@ export function getSupabasePublic(): SupabaseClient | null {
  *        Rate limit, then Zod, then identity from `getUserId()` — never from
  *        the request body. Calls `place_order()`, which is revoked from the
  *        public roles.
- *   `app/api/webhooks/stripe/route.ts`
- *        Stripe signature verified against the raw body first.
+ *   `app/api/webhooks/paymob/route.ts`
+ *        Paymob HMAC-SHA512 verified (constant time) before anything is read.
  *   `services/discounts.ts`, `services/offers.ts`, `services/rewards.ts`
  *        Reached only through rate-limited actions that pass a session-derived
  *        `clerkUserId`; the SQL re-checks ownership under a row lock.

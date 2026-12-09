@@ -41,10 +41,10 @@ import { CheckoutSection } from "./CheckoutField";
 export interface PaymentStepProps {
   method: PaymentMethod;
   onMethodChange: (method: PaymentMethod) => void;
-  /** False when Stripe is unconfigured — the card panel is replaced by a note. */
+  /** False when online payment is off — the card panel is replaced by a note. */
   cardAvailable: boolean;
   totalInCents: number;
-  /** The Elements form, mounted by the parent once an intent exists. */
+  /** Status shown once the order is placed, while the browser leaves for Paymob. */
   children?: ReactNode;
 }
 
