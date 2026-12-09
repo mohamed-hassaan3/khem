@@ -1205,6 +1205,7 @@ export const ar: Dictionary = {
       heroImageAlt: "دخان بخور يلتف على خلفية سوداء",
     },
     bestSellers: {
+      empty: "تُحصى مفضّلات الدار الآن. نرجو العودة قريبًا.",
       eyebrow: "مفضّلات الدار",
       signature: "الأكثر حبًّا",
       rank: "المرتبة {rank}",

@@ -42,9 +42,10 @@ export default function SetIncludes({ includes, tone = "light", className = "" }
   return (
     <div className={className}>
       <ul id={listId} className="m-0 flex list-none flex-col gap-1.5 p-0">
-        {shown.map((entry) => (
+        {shown.map((entry, index) => (
           <li
-            key={entry}
+            // Free text from the admin; two identical lines are possible.
+            key={`${index}-${entry}`}
             className="flex items-center gap-2.5 text-[11px] leading-snug tracking-wide text-ground-muted sm:text-xs"
           >
             <span aria-hidden="true" className={`size-1 shrink-0 rotate-45 ${dot}`} />

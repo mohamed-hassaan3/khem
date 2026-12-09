@@ -125,7 +125,7 @@ export default async function BestSellersView({
       {/* ── The podium ── */}
       {placed.length > 0 ? (
         <section className={`relative z-1 -mt-24 pb-16 md:-mt-44 md:pb-28 ${GUTTER}`}>
-          <ol className="mx-auto m-0 grid max-w-350 list-none grid-cols-1 items-end gap-4 p-0 md:grid-cols-[1fr_1.2fr_1fr] md:gap-5">
+          <ol className="mx-auto my-0 grid max-w-350 list-none grid-cols-1 items-end gap-4 p-0 md:grid-cols-[1fr_1.2fr_1fr] md:gap-5">
             {placed.map((entry, index) => {
               const first = entry.rank === 1;
               const href = productHref(entry.product);
@@ -213,7 +213,7 @@ export default async function BestSellersView({
           </ol>
         </section>
       ) : (
-        <p className={`py-24 text-center text-[13px] text-ground-muted ${GUTTER}`}>{dict.discovery.empty}</p>
+        <p className={`py-24 text-center text-[13px] text-ground-muted ${GUTTER}`}>{copy.empty}</p>
       )}
 
       {/* ── The rest of the list, from rank four ── */}

@@ -205,3 +205,18 @@ RTL, includes toggle (3 → 12 → 3, no navigation), sticky bar on
 notice. Occasional Cloudinary `upstream image response timed out` in the dev
 optimizer when many images load at once. `next dev` regenerates `AGENTS.md`
 (`agentRules`); it was restored and is never committed.
+
+## Final audit (2026-12-09, before push)
+
+Diff review of `main..HEAD` found and fixed:
+
+- Best Sellers' empty state printed Discovery's copy → its own `quickAccess.bestSellers.empty` (EN + AR).
+- `PromiseThread` put the decorative thread `<span>` inside an `<ol>` (invalid list content) → moved beside the list.
+- `m-0` + `mx-auto` on the same element (podium, promise) → explicit `my-0`, no order-dependent margins.
+- `SetIncludes` keyed rows on their free text → index-qualified keys (an admin can list the same line twice).
+- A one-arrival lineup carried two max-widths → one, chosen by release size.
+- Gift hero on phones: bright stored banner washed out the title → stronger mobile scrim.
+
+Automated sweep, 4 pages × EN/AR × 1440/390 (16 runs): no horizontal overflow, exactly one `<h1>`, no broken images, no non-`<li>` list children, every image has `alt`, no console errors beyond the dev-only CSP `eval` notice.
+
+Production build (`npm run build`) passes; `next start` smoke test: the four pages, the two set collections, `/perfume/onyx-night` and `/collections/noir` in both locales all 200 from the prerender. `tsc` and `npm run lint` clean.

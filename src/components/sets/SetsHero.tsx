@@ -61,7 +61,7 @@ export default function SetsHero({
         className={
           centred
             ? "absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_50%_60%,rgb(13_13_13/0.62),rgb(13_13_13/0.9))]"
-            : "absolute inset-0 bg-linear-to-t from-black/90 via-black/55 to-black/20 md:bg-linear-to-r md:from-black/92 md:via-black/70 md:to-black/30 rtl:md:bg-linear-to-l"
+            : "absolute inset-0 bg-linear-to-t from-black/92 via-black/75 to-black/50 md:bg-linear-to-r md:from-black/92 md:via-black/70 md:to-black/30 rtl:md:bg-linear-to-l"
         }
       />
 

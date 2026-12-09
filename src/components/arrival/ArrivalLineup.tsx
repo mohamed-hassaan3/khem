@@ -13,7 +13,7 @@ import { ltrIsland } from "@/src/lib/i18n/rtl";
  * they are a grid that widens with the release (two tiles today).
  */
 const GRID: Record<number, string> = {
-  1: "md:grid-cols-1 md:max-w-md",
+  1: "md:grid-cols-1",
   2: "md:grid-cols-2",
   3: "md:grid-cols-3",
 };
@@ -31,6 +31,8 @@ export default async function ArrivalLineup({
   const copy = dict.quickAccess.arrival;
   const island = ltrIsland(locale);
   const grid = GRID[entries.length] ?? "md:grid-cols-2 lg:grid-cols-4";
+  // A release of one is a single tile, not a page-wide slab.
+  const width = entries.length === 1 ? "md:max-w-md" : "md:max-w-350";
 
   return (
     <section className="ground-obsidian bg-ground-bg py-16 text-ground md:py-28">
@@ -45,7 +47,7 @@ export default async function ArrivalLineup({
       </div>
 
       <ol
-        className={`m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 [scrollbar-width:none] md:mx-auto md:grid md:max-w-350 md:snap-none md:gap-4 md:overflow-visible ${GUTTER} ${grid}`}
+        className={`m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 [scrollbar-width:none] md:mx-auto md:grid md:snap-none md:gap-4 md:overflow-visible ${GUTTER} ${grid} ${width}`}
       >
         {entries.map((entry, index) => (
           <Reveal

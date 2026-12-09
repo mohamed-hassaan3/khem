@@ -1441,6 +1441,7 @@ export const en = {
       heroImageAlt: "Incense smoke curling against a black ground",
     },
     bestSellers: {
+      empty: "The house favourites are being counted. Please return shortly.",
       eyebrow: "The House Favourites",
       signature: "Most loved",
       rank: "Rank {rank}",
