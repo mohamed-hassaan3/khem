@@ -2,14 +2,29 @@ import type { Metadata } from "next";
 
 import NavGround from "@/src/components/NavGround";
 import Reveal from "@/src/components/animation/Reveal";
-import ArrivalShowcase from "@/src/components/ecommerce/ArrivalShowcase";
-import NewArrivalHero from "@/src/components/ecommerce/NewArrivalHero";
+import ArrivalBand from "@/src/components/arrival/ArrivalBand";
+import ArrivalChapter from "@/src/components/arrival/ArrivalChapter";
+import ArrivalHero from "@/src/components/arrival/ArrivalHero";
+import ArrivalLineup from "@/src/components/arrival/ArrivalLineup";
+import ArrivalStickyBar from "@/src/components/arrival/ArrivalStickyBar";
+import type { ArrivalEntry } from "@/src/components/arrival/types";
+import DiscoverySplit from "@/src/components/collections/DiscoverySplit";
+import NotesTicker from "@/src/components/collections/NotesTicker";
+import { GUTTER } from "@/src/components/collections/tone";
+import NewsletterForm from "@/src/components/home/NewsletterForm";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { LOCALES, isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
-import { getNewArrivals } from "@/src/services/products";
+import { getBenefitSettings } from "@/src/services/benefits";
+import { getProductStory } from "@/src/services/product-story";
+import {
+  getCatalogProductCards,
+  getCollectionBySlug,
+  getNewArrivals,
+} from "@/src/services/products";
+import type { ProductCardData } from "@/src/types/catalog";
 
 /**
  * ISR, 1 hour — a backstop, not the freshness mechanism.
@@ -26,13 +41,17 @@ export const revalidate = 3600;
 const PATH = "/new-arrival";
 
 /**
- * The hero photograph belongs to the page, not to a product: neither flacon
- * should stand in for both, so this is texture rather than a bottle — dark
- * marble, the surface the showcase panels sit on. One of the vetted Unsplash
- * ids; every image URL is a vetted host in `next.config.ts`.
+ * The page's two photographs. Neither is a product — products bring their own
+ * flacons — so both are atmosphere: incense smoke on black, the Noir mood the
+ * release opened with. Code constants because the page has no banner field;
+ * the AI prompts to replace them with house photography are in
+ * `src/docs/quick-access-banner-prompts.md`. Unsplash is an allowed host in
+ * `next.config.ts`.
  */
 const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1747696766706-5485b39bf358?w=1800&h=1200&fit=crop&auto=format";
+  "https://images.unsplash.com/photo-1723997774348-545a51f8f50b?w=2000&q=80&auto=format&fit=crop";
+const BAND_IMAGE =
+  "https://images.unsplash.com/photo-1516360298927-576d6d4d5004?w=2000&q=80&auto=format&fit=crop";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -58,13 +77,40 @@ export async function generateMetadata({
 }
 
 /**
- * New arrivals — the showroom.
+ * The discovery set that carries this release, if there is one: the set whose
+ * contents name the most arrivals, the smaller box winning a tie (a set made
+ * *for* the release beats the whole library that happens to include it).
+ * Contents are free text ("KYPHI - 10ML"), so the match is a case-insensitive
+ * containment of the product name.
+ */
+function releaseSetFor(arrivalNames: readonly string[], cards: readonly ProductCardData[]) {
+  const names = arrivalNames.map((name) => name.toLowerCase());
+  let best: { set: ProductCardData; hits: number } | null = null;
+
+  for (const set of cards) {
+    if (set.collectionKind !== "DISCOVERY" || set.inventory === 0) continue;
+    const hits = names.filter((name) =>
+      set.includes.some((entry) => entry.toLowerCase().includes(name)),
+    ).length;
+    if (hits === 0) continue;
+    if (
+      !best ||
+      hits > best.hits ||
+      (hits === best.hits && set.includes.length < best.set.includes.length)
+    ) {
+      best = { set, hits };
+    }
+  }
+  return best?.set ?? null;
+}
+
+/**
+ * New arrivals — the unveiling (`prompts/quick-access-pages-redesign.md`).
  *
- * A page of two products rather than a grid of many, so each one gets a full
- * editorial panel. Membership is the `NEW_ARRIVAL` tag on the catalog row: a
- * merchandiser retires an arrival by removing the tag, and this route needs no
- * edit. An empty result renders the empty state rather than 404ing — "nothing
- * new this season" is a true answer, not a missing page.
+ * Membership is unchanged: the `NEW_ARRIVAL` tag on the catalog row (today the
+ * two Noir extraits). The first arrival headlines the hero; every arrival has a
+ * tile in the lineup and a full chapter. An empty release renders the empty
+ * state rather than 404ing — "nothing new this season" is a true answer.
  */
 export default async function NewArrivalPage({
   params,
@@ -75,46 +121,123 @@ export default async function NewArrivalPage({
   const { locale } = await params;
   const activeLocale = isLocale(locale) ? locale : "en";
 
-  // Fetched after the locale, which decides which language comes back.
-  const arrivals = await getNewArrivals(activeLocale);
-  const dict = await getDictionary(activeLocale);
+  const [arrivals, dict, catalog, benefits] = await Promise.all([
+    getNewArrivals(activeLocale),
+    getDictionary(activeLocale),
+    getCatalogProductCards(activeLocale),
+    getBenefitSettings(),
+  ]);
+  const copy = dict.quickAccess.arrival;
+
+  const collectionSlugs = [...new Set(arrivals.map((product) => product.collectionSlug))];
+  const [collections, stories] = await Promise.all([
+    Promise.all(collectionSlugs.map((slug) => getCollectionBySlug(activeLocale, slug))),
+    Promise.all(arrivals.map((product) => getProductStory(product.slug, activeLocale, product.name))),
+  ]);
+  const collectionName = new Map(
+    collections.flatMap((collection) => (collection ? [[collection.slug, collection.name] as const] : [])),
+  );
+
+  const entries: ArrivalEntry[] = arrivals.map((product, index) => ({
+    product,
+    collectionName: collectionName.get(product.collectionSlug) ?? null,
+    cutout: stories[index].bottleCutout,
+    filmUrl: stories[index].filmUrl,
+  }));
 
   const count =
     arrivals.length === 1
       ? dict.newArrival.countOne
       : interpolate(dict.newArrival.count, { count: arrivals.length });
 
-  return (
-    <div className="ground-ivory min-h-screen">
-      <NavGround ground="ivory" />
-      <NewArrivalHero
-        eyebrow={dict.newArrival.eyebrow}
-        titleLead={dict.newArrival.titleLead}
-        titleAccent={dict.newArrival.titleAccent}
-        description={dict.newArrival.description}
-        count={count}
-        imageUrl={HERO_IMAGE}
-        imageAlt={dict.newArrival.heroImageAlt}
-      />
+  const headliner = entries[0] ?? null;
+  const notes = [...new Set(arrivals.flatMap((product) => [...product.topNotes, ...product.heartNotes, ...product.baseNotes]))];
+  const releaseSet = releaseSetFor(arrivals.map((product) => product.name), catalog);
 
-      {arrivals.length === 0 ? (
-        <p className="px-4 md:px-6 py-16 md:py-32 text-center text-[13px] leading-loose text-ground-muted">
-          {dict.newArrival.empty}
-        </p>
-      ) : (
-        arrivals.map((product, index) => (
-          <ArrivalShowcase
-            key={product.id}
-            product={product}
+  return (
+    <div className="ground-obsidian min-h-screen bg-ground-bg">
+      <NavGround ground="obsidian" />
+
+      {headliner ? (
+        <>
+          <ArrivalHero
+            entry={headliner}
             locale={activeLocale}
-            index={index}
-            total={arrivals.length}
+            countLabel={count}
+            background={{ url: HERO_IMAGE, alt: copy.heroImageAlt }}
           />
-        ))
+
+          <NotesTicker notes={notes} tone="dark" />
+
+          <ArrivalLineup entries={entries} locale={activeLocale} heading={count} />
+
+          {entries.map((entry, index) => (
+            <div key={entry.product.id}>
+              <ArrivalChapter entry={entry} index={index} locale={activeLocale} />
+              {/* The breath after the headliner's chapter. */}
+              {index === 0 ? (
+                <ArrivalBand
+                  locale={activeLocale}
+                  image={{ url: BAND_IMAGE, alt: copy.bandImageAlt }}
+                  filmHref={entry.filmUrl ? `/perfume/${entry.product.slug}#pdp-film` : null}
+                />
+              ) : null}
+            </div>
+          ))}
+
+          {releaseSet ? (
+            <DiscoverySplit
+              set={releaseSet}
+              locale={activeLocale}
+              tone="light"
+              copy={{
+                eyebrow: copy.releaseSet.eyebrow,
+                body: benefits.discoveryCreditEnabled
+                  ? dict.discovery.promise.steps.unlock.body
+                  : releaseSet.description,
+                cta: copy.releaseSet.cta,
+              }}
+            />
+          ) : null}
+
+          <section className={`ground-obsidian border-t border-gold/20 bg-ground-bg py-16 text-center text-ground md:py-28 ${GUTTER}`}>
+            <Reveal className="mx-auto max-w-xl">
+              <p className="eyebrow mb-4 text-ground-accent">{copy.notify.eyebrow}</p>
+              <h2 className="font-heading text-3xl font-normal md:text-5xl">{copy.notify.heading}</h2>
+              <p className="mx-auto mb-8 mt-4 max-w-md text-[13px] leading-loose text-ground-muted md:mb-10 md:text-sm">
+                {copy.notify.body}
+              </p>
+              {/* The form is the home page's, drawn for a light ground; on
+                  black its ink button disappears, so it takes the gold here. */}
+              <div className="text-start [&_button[type=submit]]:bg-gold [&_button[type=submit]]:text-background [&_button[type=submit]:hover]:bg-gold-soft">
+                <NewsletterForm />
+              </div>
+            </Reveal>
+          </section>
+
+          <ArrivalStickyBar
+            productId={headliner.product.id}
+            name={headliner.product.name}
+            priceInCents={headliner.product.priceInCents}
+            promotion={headliner.product.promotion}
+            volumeMl={headliner.product.volumeMl}
+            inventory={headliner.product.inventory}
+            locale={activeLocale}
+            bottleCutout={headliner.cutout}
+          />
+        </>
+      ) : (
+        <section className={`ground-obsidian flex min-h-[70svh] flex-col items-center justify-center bg-ground-bg pt-24 text-center text-ground ${GUTTER}`}>
+          <p className="eyebrow mb-5 text-ground-accent">{dict.newArrival.eyebrow}</p>
+          <h1 className="font-heading text-4xl font-normal md:text-6xl">
+            {dict.newArrival.titleLead} <span className="text-ground-accent">{dict.newArrival.titleAccent}</span>
+          </h1>
+          <p className="mt-6 max-w-md text-[13px] leading-loose text-ground-muted">{dict.newArrival.empty}</p>
+        </section>
       )}
 
       {/* ── CLOSING BAND ────────────────────────────── */}
-      <section className="ground-sand border-t border-ground-border px-4 py-14 sm:px-6 md:px-10 lg:px-12 xl:px-16 md:py-30">
+      <section className={`ground-sand border-t border-ground-border bg-ground-bg py-14 text-ground md:py-28 ${GUTTER}`}>
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow mb-5">{dict.newArrival.closing.eyebrow}</p>
 
@@ -124,13 +247,12 @@ export default async function NewArrivalPage({
 
           <div className="gold-line mx-auto my-8 w-16" />
 
-          <p className="mb-6 md:mb-10 text-[13px] leading-loose text-ground-muted">
+          <p className="mb-6 text-[13px] leading-loose text-ground-muted md:mb-10">
             {dict.newArrival.closing.body}
           </p>
 
           {/* The whole catalogue, unfiltered — the band offers what this page
-              is *not* showing, so filtering it to these same two products
-              would be a link back to where the visitor already is. */}
+              is *not* showing. */}
           <LocaleLink href="/collections" className="btn btn-outline">
             {dict.newArrival.closing.cta}
           </LocaleLink>

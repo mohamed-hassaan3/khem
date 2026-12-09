@@ -1397,6 +1397,108 @@ export const en = {
     empty: "The next release is being prepared. Please return shortly.",
   },
 
+  /*
+   * The Quick Access pages — New Arrival, Best Sellers, Discovery Sets and
+   * Gift Sets as rebuilt in `prompts/quick-access-pages-redesign.md`. The
+   * pages' older copy (`newArrival`, `discovery`, `giftSet`,
+   * `collections.merchPages`) is still read; this block holds only what the
+   * new compositions added.
+   */
+  quickAccess: {
+    sets: {
+      showMore: "+ {count} more",
+      showLess: "Show less",
+      vialUnit: "Vials",
+      pieceUnit: "Pieces",
+      credit: "Credited toward a full-size flacon",
+    },
+    arrival: {
+      eyebrow: "Just Unveiled",
+      fromCollection: "From the {name} collection",
+      scroll: "Scroll to unveil",
+      headliner: "Headliner",
+      lineupEyebrow: "The Release",
+      lineupBody:
+        "Each new composition is presented in full below , choose one to step inside.",
+      chapter: "Chapter {number}",
+      readStory: "Read the full story",
+      addToBag: "Add to Bag",
+      band: {
+        eyebrow: "Composed after dark",
+        heading: "Made in Cairo, for the hour after midnight",
+        film: "Watch the film",
+      },
+      releaseSet: {
+        eyebrow: "Not sure yet?",
+        cta: "Explore the set",
+      },
+      notify: {
+        eyebrow: "The next release",
+        heading: "Be the first to know",
+        body: "Subscribers hear about the next release before it is unveiled here.",
+      },
+      bandImageAlt: "A single wisp of incense smoke rising through darkness",
+      heroImageAlt: "Incense smoke curling against a black ground",
+    },
+    bestSellers: {
+      empty: "The house favourites are being counted. Please return shortly.",
+      eyebrow: "The House Favourites",
+      signature: "Most loved",
+      rank: "Rank {rank}",
+      reviews: "{count} reviews",
+      reviewsOne: "1 review",
+      rating: "Rated {rating} out of 5",
+      listEyebrow: "The complete list",
+      listHeading: "Every favourite",
+      insert: {
+        eyebrow: "Undecided?",
+        heading: "Begin with a discovery set",
+        body: "The house in vials , wear each one before choosing a flacon.",
+        cta: "Discovery Sets",
+      },
+      gift: {
+        eyebrow: "Composed for giving",
+        heading: "Give a favourite",
+        body: "A lacquered box, a wax seal and a card written by hand.",
+        cta: "Gift Sets",
+      },
+      arrival: {
+        eyebrow: "Just unveiled",
+        heading: "The newest compositions",
+        body: "Tomorrow's favourites, released this season.",
+        cta: "New Arrival",
+      },
+    },
+    discovery: {
+      cta: "Find your set",
+      listEyebrow: "The sets",
+      listHeading: "Choose your set",
+      closing: {
+        eyebrow: "Composed for giving",
+        heading: "A first meeting, offered",
+        body: "A discovery set is the kindest gift for someone whose fragrance you do not yet know.",
+        cta: "Gift Sets",
+      },
+      closingImageAlt: "Golden light falling through a carved temple passage",
+    },
+    gift: {
+      cta: "Choose a gift",
+      ritualCta: "How it arrives",
+      featured: "The house gift",
+      listEyebrow: "The gifts",
+      listHeading: "Composed for giving",
+      ritualEyebrow: "How it arrives",
+      ritualHeading: "The ritual of presentation",
+      closing: {
+        eyebrow: "Not sure what they wear?",
+        heading: "Give a discovery set",
+        body: "They choose their flacon later , the discovery set is the first step.",
+        cta: "Discovery Sets",
+      },
+      closingImageAlt: "Golden light falling through a carved temple passage",
+    },
+  },
+
   giftSet: {
     meta: {
       title: "Gift Sets",

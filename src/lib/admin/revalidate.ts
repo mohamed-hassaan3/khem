@@ -218,6 +218,15 @@ export function revalidateProduct(input: {
     productHref({ slug: input.slug, collectionKind: input.collectionKind }),
   );
 
+  /*
+   * New Arrival also prints the discovery set that carries the release
+   * (prompts/quick-access-pages-redesign.md), so a discovery set's price, stock
+   * or contents moves that page as well as its own.
+   */
+  if (input.collectionKind === "DISCOVERY" && !input.tags.includes("NEW_ARRIVAL")) {
+    revalidateAllLocales("/new-arrival");
+  }
+
   if (input.tags.includes("NEW_ARRIVAL")) {
     revalidateAllLocales("/new-arrival");
     // The menus feature the new arrival, and the menus live in the layout.

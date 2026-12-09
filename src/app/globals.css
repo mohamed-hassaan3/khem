@@ -3367,12 +3367,34 @@ form.acct-details-body {
 [data-turned] .turn-flip {
   transform: perspective(1400px) rotateY(180deg);
 }
+/*
+ * The turn showed the bottle over the back, then the back "popped" in at the
+ * end (prompts/quick-access-pages-redesign.md, Fix B). `backface-visibility` is
+ * not inherited, and the photograph inside the front face has its own transform
+ * transition (`.img-zoom` scales it on hover), so Chrome and Safari composite it
+ * on a layer of its own that ignored the face's hidden backface. Three guards:
+ * every descendant hides its backface too; the front face sits a pixel forward
+ * so the two faces never z-fight; and the front is `visibility: hidden` from the
+ * 90° mark of the one-second turn — half the duration — so even an engine that
+ * paints the photograph anyway has nothing to paint. Turning back, the front
+ * returns at the same 90° mark.
+ */
+.turn-face,
+.turn-face * {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
 .turn-face {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+}
+.turn-face:not(.turn-back) {
+  transform: rotateY(0deg) translateZ(1px);
+  transition: visibility 0s linear 0.5s;
+}
+[data-turned] .turn-face:not(.turn-back) {
+  visibility: hidden;
 }
 .turn-back {
   transform: rotateY(180deg);
@@ -3404,6 +3426,10 @@ form.acct-details-body {
 @media (prefers-reduced-motion: reduce) {
   .turn-flip,
   [data-turned] .turn-flip {
+    transform: none;
+    transition: none;
+  }
+  .turn-face:not(.turn-back) {
     transform: none;
     transition: none;
   }
@@ -3541,4 +3567,96 @@ form.acct-details-body {
 }
 @media (prefers-reduced-motion: reduce) {
   .gem-poster-facet { transition: none; }
+}
+
+/*
+ * ── Quick Access pages (prompts/quick-access-pages-redesign.md) ──────────
+ *
+ * `.qa-halo` is the gold light a bottle stands in; `.qa-floor` the shadow it
+ * stands on; `.qa-outline` the hollow display word behind a hero. `.qa-rise`
+ * and `.qa-draw` are the New Arrival hero's entrance — transform only on the
+ * headline (an opacity fade would hold back the largest paint), opacity and
+ * transform on the bottle. Ease is the house curve; nothing springs.
+ */
+.qa-halo {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-gold-soft) 34%, transparent),
+    color-mix(in srgb, var(--color-gold-soft) 8%, transparent) 55%,
+    transparent
+  );
+}
+.qa-floor {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+.qa-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-gold-soft) 30%, transparent);
+}
+@keyframes qa-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes qa-settle {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes qa-draw {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.qa-rise {
+  animation: qa-rise 1.2s var(--ease-luxury-bezier) both;
+  animation-delay: var(--qa-delay, 0s);
+}
+.qa-settle {
+  animation: qa-settle 1s var(--ease-luxury-bezier) both;
+}
+.qa-draw {
+  transform-origin: top;
+  animation: qa-draw 1.1s var(--ease-luxury-bezier) both;
+}
+/* A tile lifts and its stage warms — the lineup's one hover gesture. */
+.qa-tile {
+  transition:
+    transform 0.7s var(--ease-luxury-bezier),
+    border-color 0.7s var(--ease-luxury-bezier);
+}
+.qa-tile .qa-tile-bottle {
+  transition: transform 0.9s var(--ease-luxury-bezier);
+}
+@media (hover: hover) and (pointer: fine) {
+  .qa-tile:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--color-gold) 60%, transparent);
+  }
+  .qa-tile:hover .qa-tile-bottle {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qa-rise,
+  .qa-settle,
+  .qa-draw {
+    animation: none;
+  }
+  .qa-tile,
+  .qa-tile .qa-tile-bottle {
+    transition: none;
+  }
 }

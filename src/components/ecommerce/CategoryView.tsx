@@ -1,20 +1,14 @@
-import {
-  BadgePercent,
-  Clock,
-  Feather,
-  Gift,
-  Package,
-  PackageCheck,
-} from "lucide-react";
-
 import BodyEdition from "@/src/components/collections/BodyEdition";
 import ServicesStrip from "@/src/components/collections/ServicesStrip";
 import Reveal from "@/src/components/animation/Reveal";
 import { revealStagger } from "@/src/components/animation/stagger";
-import CategoryHero from "@/src/components/ecommerce/CategoryHero";
 import DiscoveryComparison from "@/src/components/ecommerce/DiscoveryComparison";
-import DiscoverySetCard from "@/src/components/ecommerce/DiscoverySetCard";
-import FeatureTriptych from "@/src/components/ecommerce/FeatureTriptych";
+import { GUTTER } from "@/src/components/collections/tone";
+import GiftFeature from "@/src/components/sets/GiftFeature";
+import PromiseThread from "@/src/components/sets/PromiseThread";
+import SetCard from "@/src/components/sets/SetCard";
+import SetsClosing from "@/src/components/sets/SetsClosing";
+import SetsHero from "@/src/components/sets/SetsHero";
 import type { Locale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { getBenefitSettings } from "@/src/services/benefits";
@@ -86,51 +80,59 @@ export default async function CategoryView({
     case "BODY":
       return <BodyEdition locale={locale} collection={collection} products={products} />;
 
-    /* The way in — sample vials, and the comparison table that ranks them. */
+    /*
+     * The way in — rebuilt in `prompts/quick-access-pages-redesign.md`: an
+     * obsidian opening over the stored banner, the sets as large cards whose
+     * contents collapse to three, the promise on a gold thread, the comparison
+     * table, and gift sets offered at the close.
+     */
     case "DISCOVERY": {
       const copy = dict.discovery;
+      const qa = dict.quickAccess;
       const steps = copy.promise.steps;
 
       return (
-        <div className="ground-ivory min-h-screen">
-          <CategoryHero
+        <div className="ground-ivory min-h-screen bg-ground-bg">
+          <SetsHero
+            align="center"
+            homeLabel={dict.collections.home}
             eyebrow={copy.eyebrow}
             titleLead={copy.titleLead}
             titleAccent={copy.titleAccent}
             description={copy.description}
-            // The banner promise. `note` is optional, so withholding it removes
-            // the line and its spacing together — nothing is left behind to
-            // close up.
-            note={discoveryCreditEnabled ? copy.note : undefined}
-            imageUrl={collection.bannerUrl}
-            imageAlt={collection.bannerAlt}
+            note={discoveryCreditEnabled ? copy.note : null}
+            image={{ url: collection.bannerUrl, alt: collection.bannerAlt }}
+            primary={{ href: "#sets", label: qa.discovery.cta }}
           />
 
-          <SetGrid sets={products} locale={locale} emptyLabel={copy.empty} />
-
-          {/*
-            Three steps become two when the credit is off. "Unlock Your Credit"
-            is not a step that can be reworded — it describes a benefit the house
-            has withdrawn — so it is dropped, and the triptych lays out the two
-            that remain rather than reserving a column for it.
-          */}
-          <FeatureTriptych
-            variant="steps"
-            eyebrow={copy.promise.eyebrow}
-            heading={copy.promise.heading}
-            items={[
-              { icon: Package, ...steps.choose },
-              { icon: Clock, ...steps.discover },
-              ...(discoveryCreditEnabled
-                ? [{ icon: BadgePercent, ...steps.unlock }]
-                : []),
-            ]}
-          />
-
-          <DiscoveryComparison
+          <SetShelf
+            id="sets"
+            eyebrow={qa.discovery.listEyebrow}
+            heading={qa.discovery.listHeading}
             sets={products}
             locale={locale}
-            showCreditRow={discoveryCreditEnabled}
+            unit="vials"
+            showCredit={discoveryCreditEnabled}
+            emptyLabel={copy.empty}
+          />
+
+          {/*
+            Three steps become two when the credit is off: "Unlock Your Credit"
+            describes a benefit the house has withdrawn, so it is dropped rather
+            than reworded, and the thread lays out the two that remain.
+          */}
+          <PromiseThread
+            eyebrow={copy.promise.eyebrow}
+            heading={copy.promise.heading}
+            steps={[steps.choose, steps.discover, ...(discoveryCreditEnabled ? [steps.unlock] : [])]}
+          />
+
+          <DiscoveryComparison sets={products} locale={locale} showCreditRow={discoveryCreditEnabled} />
+
+          <SetsClosing
+            copy={qa.discovery.closing}
+            href="/collections/gift-set"
+            imageAlt={qa.discovery.closingImageAlt}
           />
           {/* The house services close every collection page (Phase 3). */}
           <ServicesStrip tone="light" />
@@ -139,37 +141,68 @@ export default async function CategoryView({
     }
 
     /*
-     * The house composed for giving. Structurally discovery's twin, and
-     * deliberately so: both sell a boxed composition straight from the card, so
-     * both use `<DiscoverySetCard>`, which prints the contents list and the
-     * merchandising badge a single product card has nowhere to put. What
-     * separates them is the goods — full-size flacons and ritual objects here,
-     * sample vials there.
+     * The house composed for giving: the first set (the admin's order) shown
+     * wide, the rest as cards, the ritual of presentation as numbered steps, and
+     * discovery sets offered as the gift for someone whose scent is unknown.
      */
     case "GIFT": {
       const copy = dict.giftSet;
+      const qa = dict.quickAccess;
       const ritual = copy.ritual;
+      const [featured, ...others] = products;
 
       return (
-        <div className="ground-ivory min-h-screen">
-          <CategoryHero
+        <div className="ground-obsidian min-h-screen bg-ground-bg">
+          <SetsHero
+            align="start"
+            homeLabel={dict.collections.home}
             eyebrow={copy.eyebrow}
             titleLead={copy.titleLead}
             titleAccent={copy.titleAccent}
             description={copy.description}
             note={copy.note}
-            imageUrl={collection.bannerUrl}
-            imageAlt={collection.bannerAlt}
+            image={{ url: collection.bannerUrl, alt: collection.bannerAlt }}
+            primary={{ href: "#sets", label: qa.gift.cta }}
+            secondary={{ href: "#ritual", label: qa.gift.ritualCta }}
           />
 
-          <SetGrid sets={products} locale={locale} emptyLabel={copy.empty} />
+          <section id="sets" className={`ground-obsidian scroll-mt-20 bg-ground-bg pb-16 pt-16 text-ground md:pb-28 md:pt-24 ${GUTTER}`}>
+            <div className="mx-auto max-w-350">
+              <Reveal className="mb-8 md:mb-12">
+                <p className="eyebrow mb-3 text-ground-accent">{qa.gift.listEyebrow}</p>
+                <h2 className="font-heading text-3xl font-normal md:text-5xl">{qa.gift.listHeading}</h2>
+              </Reveal>
+              {featured ? (
+                <>
+                  <GiftFeature set={featured} locale={locale} />
+                  {others.length > 0 ? (
+                    <div className={`mt-4 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 ${others.length === 2 ? "" : "lg:grid-cols-3"}`}>
+                      {others.map((set, index) => (
+                        <Reveal key={set.id} delay={revealStagger(index)} className="h-full">
+                          <SetCard set={set} locale={locale} unit="pieces" tone="dark" showCredit={false} />
+                        </Reveal>
+                      ))}
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <p className="py-14 text-center text-[13px] leading-loose text-ground-muted md:py-24">{copy.empty}</p>
+              )}
+            </div>
+          </section>
 
-          <FeatureTriptych
-            items={[
-              { icon: Gift, ...ritual.presentation },
-              { icon: Feather, ...ritual.message },
-              { icon: PackageCheck, ...ritual.delivery },
-            ]}
+          <PromiseThread
+            id="ritual"
+            ground="ground-ivory"
+            eyebrow={qa.gift.ritualEyebrow}
+            heading={qa.gift.ritualHeading}
+            steps={[ritual.presentation, ritual.message, ritual.delivery]}
+          />
+
+          <SetsClosing
+            copy={qa.gift.closing}
+            href="/collections/discovery"
+            imageAlt={qa.gift.closingImageAlt}
           />
           {/* The house services close every collection page (Phase 3). */}
           <ServicesStrip tone="light" />
@@ -190,34 +223,43 @@ export default async function CategoryView({
 }
 
 /**
- * The boxed-set grid shared by discovery and gift sets.
- *
- * Both routes printed the same three-up grid of `<DiscoverySetCard>`s with the
- * same empty state; keeping one copy of it is what stopped the two drifting
- * apart when they were separate files, and it still is now that they are two
- * arms of one switch.
+ * The discovery shelf: the sets as large cards, three across from `lg`. Cards
+ * align to the top, so opening one card's contents never stretches its
+ * neighbours (Fix C).
  */
-function SetGrid({
+function SetShelf({
+  id,
+  eyebrow,
+  heading,
   sets,
   locale,
+  unit,
+  showCredit,
   emptyLabel,
 }: {
+  id: string;
+  eyebrow: string;
+  heading: string;
   sets: ProductCardData[];
   locale: Locale;
+  unit: "vials" | "pieces";
+  showCredit: boolean;
   emptyLabel: string;
 }) {
   return (
-    <section className="px-4 py-14 sm:px-6 md:px-10 lg:px-12 xl:px-16 md:py-30">
+    <section id={id} className={`scroll-mt-20 py-16 md:py-28 ${GUTTER}`}>
       <div className="mx-auto max-w-350">
+        <Reveal className="mb-8 md:mb-12">
+          <p className="eyebrow mb-3">{eyebrow}</p>
+          <h2 className="font-heading text-3xl font-normal md:text-5xl">{heading}</h2>
+        </Reveal>
         {sets.length === 0 ? (
-          <p className="py-14 md:py-24 text-center text-[13px] leading-loose text-ground-muted">
-            {emptyLabel}
-          </p>
+          <p className="py-14 text-center text-[13px] leading-loose text-ground-muted md:py-24">{emptyLabel}</p>
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             {sets.map((set, index) => (
-              <Reveal key={set.id} delay={revealStagger(index)} className="h-full">
-                <DiscoverySetCard product={set} locale={locale} />
+              <Reveal key={set.id} delay={revealStagger(index)}>
+                <SetCard set={set} locale={locale} unit={unit} showCredit={showCredit} />
               </Reveal>
             ))}
           </div>
