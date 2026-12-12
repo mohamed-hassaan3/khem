@@ -28,7 +28,8 @@ import { localeMetadata } from "@/src/lib/i18n/metadata";
 import { jsonLdHtml } from "@/src/lib/json-ld";
 import { productGraph } from "@/src/lib/structured-data";
 import { SCENT_PROFILE_SLUGS } from "@/src/lib/scent-profiles";
-import { getProductRatingSummary } from "@/src/services/comments";
+import { getProductRatingSummary, getProductReviewsForMarkup } from "@/src/services/comments";
+import { getDeliveryTerms } from "@/src/services/delivery";
 import { getIngredientsForProduct } from "@/src/services/content";
 import {
   getCollectionBySlug,
@@ -118,7 +119,7 @@ export default async function PerfumePage({
   const product = await getProductBySlug(activeLocale, slug);
   if (!product) notFound();
 
-  const [dict, collection, related, ingredients, productProfileSlugs, rating, story, companions, oils] =
+  const [dict, collection, related, ingredients, productProfileSlugs, rating, story, companions, oils, delivery, reviews] =
     await Promise.all([
       getDictionary(activeLocale),
       getCollectionBySlug(activeLocale, product.collectionSlug),
@@ -131,6 +132,10 @@ export default async function PerfumePage({
       getProductStory(product.slug, activeLocale, product.name),
       getRitualCompanions(product.name, activeLocale),
       getOilsStory(activeLocale),
+      // For the Offer's shipping — memoised; the layout reads the same terms.
+      getDeliveryTerms("ONLINE"),
+      // Memoised: `<ProductComments>` renders the same rows.
+      getProductReviewsForMarkup(product.slug),
     ]);
 
   /*
@@ -257,7 +262,15 @@ export default async function PerfumePage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdHtml(
-          productGraph({ locale: activeLocale, product, crumbs, rating }),
+          productGraph({
+            locale: activeLocale,
+            product,
+            crumbs,
+            collectionKind: "FRAGRANCE",
+            delivery,
+            rating,
+            reviews,
+          }),
         )}
       />
 

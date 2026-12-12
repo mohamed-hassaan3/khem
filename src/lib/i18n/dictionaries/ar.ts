@@ -192,7 +192,11 @@ export const ar: Dictionary = {
 
   home: {
     meta: {
-      title: "عطور كِيم | عطور مصرية فاخرة",
+      // The brand as a title is "عطور كيم" — the `[locale]` title template,
+      // the Organization `alternateName` — with the Latin "KHEM" beside it, so
+      // the Arabic home page names the brand in the script on the bottles too
+      // (prompts/google-merchant-feed.md, D13). Running prose keeps "كِيم".
+      title: "عطور كيم KHEM | عطور مصرية فاخرة",
       description:
         "اكتشف عطور كِيم دار عطور مصرية فاخرة مستوحاة من مصر القديمة. استكشف مجموعات أو دو بارفان الفاخرة المصنوعة بأناقة خالدة.",
     },
@@ -828,6 +832,7 @@ export const ar: Dictionary = {
     keyIngredient: "المكوّن الأساسي · {name}",
     deliveryReturns: "التوصيل والإرجاع",
     deliveryReturnsLink: "اقرأ سياسة الإرجاع",
+    deliveryTime: "يصل طلبك خلال {days} أيام",
     soldOut: "نفذت الكمية",
     inStock: "متوفر. يُشحن خلال 48 ساعة",
     lowStock: "لم يتبقَّ سوى {count}",
@@ -880,8 +885,9 @@ export const ar: Dictionary = {
         title: "لا شراء دون تجربة",
         desc: "جرّب العيّنة قبل فتح الزجاجه",
       },
+      // ⚠ See the English tree: `RETURN_WINDOW_DAYS`, the policy page and Merchant Center.
       returns: {
-        title: "إرجاع خلال 7 أيام",
+        title: "إرجاع خلال 14 يومًا",
         desc: "للمنتجات المغلقة وغير المستخدمة",
       },
     },
@@ -2210,7 +2216,7 @@ export const ar: Dictionary = {
       titleWithQuery: "البحث: {query}",
       description:
         "ابحث في مكتبة كِيم بالاسم أو النفحة أو الإحساس , عطور بصمه كِيم والنور والأحجار الكريمة، إلى جانب العناية بالجسم والأطقم.",
-      ogTitle: "البحث | عطور كِيم",
+      ogTitle: "البحث | عطور كيم",
       ogDescription: "اعثر على عطرك باسمه أو بنفحاته أو بالمزاج الذي تبحث عنه.",
     },
 

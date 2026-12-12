@@ -637,6 +637,11 @@ const productFields = {
    * The product form links there instead.
    */
   isBestseller: z.boolean().default(false),
+  /*
+   * Keeps the product out of the Google Merchant Center feed and nothing else
+   * — the page, grids and checkout are unchanged (`0092_merchant_feed.sql`).
+   */
+  excludeFromShopping: z.boolean().default(false),
   collectionSlug: slugField,
   scentProfiles: z.array(z.enum(SCENT_PROFILE_SLUGS)).max(SCENT_PROFILE_SLUGS.length).transform((slugs) => [...new Set(slugs)]).default([]),
   sortOrder: z.coerce.number().int().min(0).max(9_999).default(0),

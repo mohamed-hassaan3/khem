@@ -16,7 +16,8 @@ import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
 import { jsonLdHtml } from "@/src/lib/json-ld";
 import { productGraph } from "@/src/lib/structured-data";
-import { getProductRatingSummary } from "@/src/services/comments";
+import { getProductRatingSummary, getProductReviewsForMarkup } from "@/src/services/comments";
+import { getDeliveryTerms } from "@/src/services/delivery";
 import { getIngredientsForProduct } from "@/src/services/content";
 import {
   RITUAL_RELATED_KINDS,
@@ -148,12 +149,16 @@ export default async function RitualPage({
    * category when the collection is that category's only one — the page that
    * is canonical for it (`getCollectionShelf()`, prompts/seo-ai-search.md D1).
    */
-  const [shelf, rating] = await Promise.all([
+  const [shelf, rating, delivery, reviews] = await Promise.all([
     collection
       ? getCollectionShelf(activeLocale, collection.slug, collection.name, collection.categorySlug)
       : null,
     // Memoised: `<ProductComments>` reads the same summary in this request.
     getProductRatingSummary(product.slug),
+    // For the Offer's shipping — memoised; the layout reads the same terms.
+    getDeliveryTerms("ONLINE"),
+    // Memoised: `<ProductComments>` renders the same rows.
+    getProductReviewsForMarkup(product.slug),
   ]);
 
   const crumbs = [
@@ -175,7 +180,15 @@ export default async function RitualPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdHtml(
-          productGraph({ locale: activeLocale, product, crumbs, route: "ritual", rating }),
+          productGraph({
+            locale: activeLocale,
+            product,
+            crumbs,
+            collectionKind: "BODY",
+            delivery,
+            rating,
+            reviews,
+          }),
         )}
       />
       {/* §13: the product needs room and light. The story block below keeps

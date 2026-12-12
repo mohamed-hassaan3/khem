@@ -2,6 +2,7 @@
 
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { interpolate } from "@/src/lib/i18n/interpolate";
+import { DELIVERY_MAX_DAYS } from "@/src/lib/merchant/policy";
 import { useCurrency } from "@/src/providers/currency-provider";
 import { useDeliveryTerms } from "@/src/providers/delivery-provider";
 import { useDictionary } from "@/src/providers/i18n-provider";
@@ -28,7 +29,7 @@ export default function DeliveryReturnsNote() {
         {interpolate(delivery.desc, {
           amount: formatPrice(terms.freeThresholdInCents),
         })}
-        .
+        . {interpolate(dict.product.deliveryTime, { days: String(DELIVERY_MAX_DAYS) })}.
       </p>
       <p>
         <span className="text-ground">{returns.title}.</span> {returns.desc}.

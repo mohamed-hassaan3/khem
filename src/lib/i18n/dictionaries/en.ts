@@ -973,6 +973,11 @@ export const en = {
     keyIngredient: "Key ingredient · {name}",
     deliveryReturns: "Delivery & returns",
     deliveryReturnsLink: "Read the returns policy",
+    /**
+     * `{days}` is `DELIVERY_MAX_DAYS` (`src/lib/merchant/policy.ts`) — the
+     * window the product structured data states, so the page says it too.
+     */
+    deliveryTime: "Delivered within {days} days",
     soldOut: "Sold Out",
     inStock: "In stock. Ships within 48 hours",
     lowStock: "Only {count} remaining",
@@ -1066,8 +1071,14 @@ export const en = {
         title: "No Blind Buy",
         desc: "Try the tester before the seal is broken",
       },
+      /*
+       * ⚠ The window is `RETURN_WINDOW_DAYS` in `src/lib/merchant/policy.ts`,
+       * the published Returns & Exchanges page and Merchant Center — and the
+       * product structured data states it. It read "7-Day" while the policy
+       * said fourteen; change all of them together.
+       */
       returns: {
-        title: "7-Day Returns",
+        title: "14-Day Returns",
         desc: "Unworn, sealed items",
       },
     },
