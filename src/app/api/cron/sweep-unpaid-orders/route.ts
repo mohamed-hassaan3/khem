@@ -60,7 +60,7 @@ export const dynamic = "force-dynamic";
  * How long a visitor gets to finish paying.
  *
  * Must stay at or above `PAYMENT_WINDOW_MINUTES` in
- * `src/app/api/checkout/intent/route.ts`, or the sweeper cancels orders the
+ * `src/lib/paymob/start.ts`, or the sweeper cancels orders the
  * payment step still considers payable and somebody pays for a cancelled order.
  */
 const GRACE_MINUTES = 30;

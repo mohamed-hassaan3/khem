@@ -18,7 +18,7 @@
  *
  *   CASH → the action left it PROCESSING for the desk and sent both emails.
  *          Clear the bag, go to the confirmation.
- *   CARD → the order is PROCESSING. Ask `/api/checkout/intent` for Paymob's
+ *   CARD → the order is PROCESSING. Ask `startOnlinePayment` for Paymob's
  *          hosted checkout and go there (`src/lib/checkout/paymob-redirect.ts`).
  *          The customer returns to `/checkout/confirmed`, which empties the bag
  *          only once the payment is confirmed.
@@ -377,7 +377,7 @@ export default function CheckoutView({
    * What the selected credit would take off, by the same `min(credit, subtotal)`
    * rule `place_order()` applies. An **estimate**: the server recomputes it
    * against the order it writes, and what the customer is charged is what the
-   * order row says. The card path proves that — `/api/checkout/intent` reads
+   * order row says. The card path proves that — `startOnlinePayment` reads
    * `totalInCents` off the row and refuses to be told an amount.
    *
    * Applied against merchandise only, so delivery is still charged.

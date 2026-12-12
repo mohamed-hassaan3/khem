@@ -37,7 +37,7 @@
  *          PROCESSING when it actually starts preparing the parcel.
  *   CARD → PROCESSING and UNPAID, stock already reserved. **No customer email
  *          yet** — an unpaid order is not a confirmed one. The client then asks
- *          `/api/checkout/intent` for Paymob's hosted checkout, and the
+ *          `startOnlinePayment` (`src/lib/paymob/start.ts`) for Paymob's hosted checkout, and the
  *          callback (`/api/webhooks/paymob`) marks it paid and sends the mail
  *          once Paymob says the money moved. Paying
  *          does not advance the status either: see
@@ -345,7 +345,7 @@ export async function placeCustomerOrder(
    * says `CARD` while the rail is off would otherwise be written straight through
    * — creating an order that reserves bottles, can never be paid for, and holds
    * that stock until the sweeper reaches it thirty minutes later. No downstream
-   * check catches it: `/api/checkout/intent` correctly refuses, but by then the
+   * check catches it: `startOnlinePayment` (`src/lib/paymob/start.ts`) correctly refuses, but by then the
    * order exists and the stock has already moved.
    *
    * Asked of `canPayOnline()` rather than of key presence, so that switching
@@ -569,7 +569,7 @@ export async function placeCustomerOrder(
 
   /*
    * A sandbox order (Paymob test keys, admin only) is marked as such before any
-   * payment starts: `/api/checkout/intent` refuses to pay a test order with
+   * payment starts: `startOnlinePayment` (`src/lib/paymob/start.ts`) refuses to pay a test order with
    * live keys or a real order with test keys, and finance leaves test orders
    * out. Written with the server key, never from the request.
    */
