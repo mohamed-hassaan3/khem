@@ -347,7 +347,7 @@ Cart (localStorage, {productId, quantity} only)
         9 place_order()          one transaction: order + stock, under row locks
   ├─ CASH → PROCESSING/UNPAID, both emails sent now
   └─ CARD → PROCESSING/UNPAID, stock reserved, NO customer email yet
-        └─► POST /api/checkout/intent  { orderId } → { checkoutUrl }
+        └─► Server Action startOnlinePayment({ orderId }) → { checkoutUrl }
               amount read from the order row, never from the request
         └─► Paymob hosted checkout (card / wallet, 3-D Secure)
         └─► Paymob → /api/webhooks/paymob (HMAC-SHA512) → settle_order_payment_paymob() → PAID → emails
@@ -370,7 +370,7 @@ the Hobby plan allows only one cron run per day.
 | Stage | Where |
 |---|---|
 | Creation | `place_order()` — `supabase/sql/0016_checkout.sql` |
-| Payment intent | `src/app/api/checkout/intent/route.ts` |
+| Payment start | `src/actions/payments.ts` → `src/lib/paymob/start.ts` |
 | Settlement | `src/app/api/webhooks/paymob/route.ts` → `settle_order_payment_paymob()` (also `/api/cron/reconcile-payments`) |
 | Refunds | Admin order page → "Refund via Paymob" (`src/actions/admin/refunds.ts`) |
 | Status changes | `set_order_status()` — restocks on CANCELLED/REFUNDED |

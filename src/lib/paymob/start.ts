@@ -1,19 +1,30 @@
-import { NextResponse } from "next/server";
+import "server-only";
+
 import { z } from "zod";
 
 import { getAdminActor } from "@/src/lib/admin/auth";
 import { clientKey, isRateLimited } from "@/src/lib/email/rate-limit";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
-import { PaymobApiError, createIntention, unifiedCheckoutUrl } from "@/src/lib/paymob/api";
-import { canPayOnline, getPaymobConfig, paymentRail } from "@/src/lib/paymob/server";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 
+import { PaymobApiError, createIntention, unifiedCheckoutUrl } from "./api";
+import { canPayOnline, getPaymobConfig, paymentRail } from "./server";
+
 /**
- * Start an online payment for an order: `POST { orderId }` → `{ checkoutUrl }`,
- * the Paymob-hosted page where the customer pays by card or wallet. Nothing else
- * in either direction (prompts/paymob-payments.md, decision 8).
+ * Start an online payment for an order: `{ orderId }` → Paymob's hosted checkout
+ * URL, where the customer pays by card or wallet. Nothing else in either
+ * direction (prompts/paymob-payments.md, decision 8). Called from the Server
+ * Action `startOnlinePayment` (`src/actions/payments.ts`).
  *
- * ## The amount is not in the request
+ * ## Why a Server Action, not an API route (fixed 2026-12-12)
+ *
+ * It began as `POST /api/checkout/intent`. `src/proxy.ts` excludes `/api` from
+ * its matcher, so Clerk's middleware never ran there and the admin check
+ * (`getAdminActor()` → Clerk) threw: in test mode every request answered 500,
+ * admins included. A Server Action is a POST to the checkout page itself, which
+ * the proxy and Clerk do cover — and it removes a public route.
+ *
+ * ## The amount is not in the input
  *
  * It must not be possible to name it. The order was written by
  * `src/actions/checkout.ts` from catalogue rows under a lock; this reads
@@ -29,10 +40,10 @@ import { getSupabaseAdmin } from "@/src/lib/supabase";
  * ## A fresh intention per attempt
  *
  * Paymob's `client_secret` is single-use, so a customer returning after a
- * decline gets a new intention. `special_reference` is `<order id>.<attempt>`
- * (Paymob's uniqueness rules for it are not documented); the callback reads the
- * order id back from it. Its expiry never outlives the order's window, so a
- * payment cannot start after the sweeper may have restocked the order.
+ * decline gets a new intention. `special_reference` is `<order id>.<attempt>`;
+ * the callback reads the order id back from it. Its expiry never outlives the
+ * order's window, so a payment cannot start after the sweeper may have
+ * restocked the order.
  */
 
 /** Beyond this, the sweeper may already have cancelled and restocked the order. */
@@ -62,8 +73,10 @@ const orderRowSchema = z.object({
   shipState: z.string().nullable(),
 });
 
-function refuse(status: number, code: string): NextResponse {
-  return NextResponse.json({ error: code }, { status });
+export type StartPaymentResult = { ok: true; checkoutUrl: string } | { ok: false; code: string };
+
+function refuse(code: string): StartPaymentResult {
+  return { ok: false, code };
 }
 
 /** Paymob wants every billing field; "NA" is its documented placeholder. */
@@ -72,32 +85,26 @@ function field(value: string | null | undefined, max = 100): string {
   return trimmed ? trimmed.slice(0, max) : "NA";
 }
 
-export async function POST(request: Request): Promise<NextResponse> {
+export async function startPaymobCheckout(input: unknown): Promise<StartPaymentResult> {
   // Before the body is even read: the house not taking online payments is a
   // complete answer, and nothing in the request could change it.
   const rail = paymentRail();
-  if (rail === "off") return refuse(503, "unconfigured");
+  if (rail === "off") return refuse("unconfigured");
 
   if (isRateLimited("checkout-intent", await clientKey(), LIMIT)) {
-    return refuse(429, "rateLimited");
+    return refuse("rateLimited");
   }
 
   // Test keys: admins only, decided on the server (decision 4).
   const isAdmin = rail === "test" ? Boolean(await getAdminActor()) : false;
-  if (!canPayOnline(isAdmin)) return refuse(403, "notAvailable");
+  if (!canPayOnline(isAdmin)) return refuse("notAvailable");
 
   const config = getPaymobConfig();
   const supabase = getSupabaseAdmin();
-  if (!config || !supabase) return refuse(503, "unconfigured");
+  if (!config || !supabase) return refuse("unconfigured");
 
-  let payload: unknown;
-  try {
-    payload = await request.json();
-  } catch {
-    return refuse(400, "badRequest");
-  }
-  const parsed = bodySchema.safeParse(payload);
-  if (!parsed.success) return refuse(400, "badRequest");
+  const parsed = bodySchema.safeParse(input);
+  if (!parsed.success) return refuse("badRequest");
 
   const { data, error } = await supabase
     .from("Order")
@@ -110,11 +117,11 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   if (error) {
     console.error(`[checkout] intent lookup failed: ${error.message}`);
-    return refuse(503, "server");
+    return refuse("server");
   }
 
   const order = orderRowSchema.safeParse(data);
-  if (!order.success) return refuse(404, "notFound");
+  if (!order.success) return refuse("notFound");
   const row = order.data;
 
   const ageMs = Date.now() - Date.parse(row.placedAt);
@@ -128,7 +135,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     // A test order is never paid with live keys, nor a real order with test keys.
     row.paymentTest === (config.mode === "test");
 
-  if (!isPayable) return refuse(409, "notPayable");
+  if (!isPayable) return refuse("notPayable");
 
   const [firstName, ...rest] = row.customerName.trim().split(/\s+/);
 
@@ -171,12 +178,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       console.error(`[checkout] ${row.orderNumber} intention not stamped: ${stampError.message}`);
     }
 
-    return NextResponse.json({ checkoutUrl: unifiedCheckoutUrl(config, intention.client_secret) });
+    return { ok: true, checkoutUrl: unifiedCheckoutUrl(config, intention.client_secret) };
   } catch (cause) {
     console.error(
       `[checkout] intention failed for ${row.orderNumber}:`,
       cause instanceof PaymobApiError ? cause.message : "unknown error",
     );
-    return refuse(503, "server");
+    return refuse("server");
   }
 }

@@ -376,3 +376,18 @@ callback, refund API). That is the owner's Part 1 §4 in `PAYMOB-SETUP.md`.
 2. Merge, put the test keys in `/srv/khem/shared/.env.production` with
    `PAYMOB_PAYMENT_ENABLED=true`, deploy, and re-install `khem.crontab`.
 3. Run the sandbox test table, then refund every test order.
+
+### Fix after go-live testing (2026-12-12)
+
+The first live check with test keys found `POST /api/checkout/intent` answering
+**500** to everyone, admins included. `src/proxy.ts` excludes `/api` from its
+matcher, so Clerk's middleware never ran there and `getAdminActor()` threw. The
+local tests had run with the rail off, so the route returned 503 before ever
+reaching the admin check.
+
+**Fix:** the payment start is now the Server Action `startOnlinePayment`
+(`src/actions/payments.ts` → `src/lib/paymob/start.ts`), a POST to the
+checkout page, which the proxy and Clerk cover. The logic and every guard are
+unchanged. The API route is gone, which leaves one public endpoint fewer.
+**Lesson:** any server code that asks Clerk who the visitor is must not live
+under `/api` in this project.

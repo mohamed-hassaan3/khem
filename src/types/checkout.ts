@@ -109,7 +109,7 @@ export type CheckoutResult =
       ok: true;
       orderNumber: string;
       paymentMethod: PaymentMethod;
-      /** Opaque id, for `/api/checkout/intent`. Card orders only. */
+      /** Opaque id, for `startOnlinePayment`. Card orders only. */
       orderId?: string;
     }
   | {

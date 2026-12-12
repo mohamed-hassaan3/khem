@@ -4,7 +4,7 @@
  * The customer pays on Paymob's hosted Unified Checkout and comes back to
  * `/checkout/confirmed`. Two small jobs live here:
  *
- * 1. **Leave safely.** Ask `/api/checkout/intent` for the checkout URL and go
+ * 1. **Leave safely.** Ask the server (`startOnlinePayment`) for the checkout URL and go
  *    there — but only if it really is Paymob's checkout. A response that names
  *    any other origin is refused, so even a compromised response cannot send a
  *    customer to a look-alike payment page.
@@ -14,6 +14,8 @@
  *    tab — can retry the payment or clear the bag once the payment is confirmed.
  *    Nothing here grants anything: the server decides every step.
  */
+
+import { startOnlinePayment } from "@/src/actions/payments";
 
 const STORAGE_KEY = "khem:pending-payment";
 
@@ -75,20 +77,10 @@ export type StartPaymentResult = { ok: true } | { ok: false; code: string };
  */
 export async function startPaymobPayment(orderId: string): Promise<StartPaymentResult> {
   try {
-    const response = await fetch("/api/checkout/intent", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ orderId }),
-    });
-    const payload: unknown = await response.json().catch(() => null);
+    const result = await startOnlinePayment({ orderId });
+    if (!result.ok) return { ok: false, code: result.code };
 
-    const record = typeof payload === "object" && payload !== null ? (payload as Record<string, unknown>) : {};
-    const checkoutUrl = typeof record.checkoutUrl === "string" ? record.checkoutUrl : null;
-
-    if (!response.ok || !checkoutUrl) {
-      return { ok: false, code: typeof record.error === "string" ? record.error : "paymentSetup" };
-    }
-
+    const { checkoutUrl } = result;
     if (!checkoutUrl.startsWith(PAYMOB_CHECKOUT_PREFIX)) {
       console.error("[checkout] refused a payment URL outside Paymob's checkout.");
       return { ok: false, code: "paymentSetup" };
