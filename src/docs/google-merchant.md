@@ -65,7 +65,7 @@ Google trusts Merchant Center over page markup.
 ## Setup and checks (owner)
 
 1. Apply `supabase/sql/0092_merchant_feed.sql` in the SQL Editor **before** deploying. Until
-   then the feed answers 503.
+   then the feed answers 503. It also sets every body and hair mist's concentration to Parfum.
 2. Merchant Center → Products → Add products from a file → Scheduled fetch:
    - **URL:** the feed URL above;
    - **Schedule:** daily;
@@ -74,7 +74,8 @@ Google trusts Merchant Center over page markup.
    Then click **Fetch now**.
 3. Merchant Center settings must match the site:
    - **Shipping:**
-     - EGP 50 below EGP 1,000;
+     - the stored fee below the free minimum — EGP 80 below EGP 1,000 as of 2026-12-12
+       (admin → delivery settings; the markup follows that row, Merchant Center does not);
      - free at or above EGP 1,000;
      - delivery 1–3 days.
    - **Returns:**

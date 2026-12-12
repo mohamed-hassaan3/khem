@@ -125,13 +125,13 @@ test("feed item: an all-caps name is title-cased in the feed only", () => {
   assert.equal(item?.link, "https://khemperfumes.com/ritual/onyx-night-body-mist");
 });
 
-test("feed item: a mist is named by its range, never by a stray stored concentration", () => {
+test("feed item: a mist is named by its range; its Parfum concentration is a detail", () => {
   const item = toMerchantProduct(
-    source({ name: "ONYX NIGHT", concentration: "ATTAR_OIL", productType: "BODY_MIST", collectionKind: "BODY" }),
+    source({ name: "ONYX NIGHT", concentration: "PARFUM", productType: "BODY_MIST", collectionKind: "BODY" }),
     TERMS,
   );
   assert.equal(item?.title, "KHEM Onyx Night Body Mist 100 ml");
-  assert.ok(!item?.productDetails.some((d) => d.name === "Concentration"));
+  assert.ok(item?.productDetails.some((d) => d.name === "Concentration" && d.value === "Parfum"));
   assert.ok(item?.productDetails.some((d) => d.name === "Product type" && d.value === "Body Mist"));
 });
 

@@ -329,3 +329,17 @@ editing that trigger.
 2. Apply 0092, then deploy.
 3. Set up Merchant Center (`src/docs/google-merchant.md`).
 4. Update the Returns & Exchanges page text to state the EGP 80 change-of-mind return shipping (it says "prepaid label" today).
+
+### Follow-up (2026-12-12, owner: "keep 14 days, delivery 3 days, mists Parfum, audit, test, push")
+
+- **Returns stay 14 days.** The live legal pages were already consistent. The pending local seed edit that changed the Terms to "seven days" was discarded. No other return-window claim says 7. The remaining "seven business days" (complaint replies) and "five to ten working days" (bank refunds) are not about returns or delivery, so they stay.
+- **Delivery is 3 days everywhere the code states it:**
+  - product page note and markup (`DELIVERY_MAX_DAYS`);
+  - the shipped-order email (EN + AR), which promised two working days in Cairo and three to five elsewhere;
+  - a code comment in `src/lib/shipping.ts`.
+
+  The live Terms page states no figure ("estimates in business days"). If one is wanted, add it in the admin (legal documents are stored rows).
+- **Delivery fee:** the owner set the stored fee to **EGP 80** (live: `feeInCents 8000`, free from EGP 1,000). The markup reads the row, so no code change was needed. Merchant Center must say EGP 80 below EGP 1,000.
+- **Mists are Parfum:** `0092` now also sets `concentration = PARFUM` on every BODY_MIST / HAIR_MIST row. They were ATTAR_OIL / PARFUM, and the site never prints the value. The feed states it as a product detail ("Concentration: Parfum"). Titles keep the range name ("KHEM Onyx Night Body Mist 100 ml"), which matches the page. Tested on a throwaway Postgres 17: it applies twice cleanly, mists become PARFUM, others are untouched, and anon cannot read `costInCents`.
+- **Display currency:** kept as built. Visitors in Egypt and Google's crawlers see EGP; other visitors see a converted figure. That is the safest arrangement for Merchant Center.
+

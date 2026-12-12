@@ -1,4 +1,4 @@
--- KHEM — "Product"."excludeFromShopping"
+-- KHEM — "Product"."excludeFromShopping"; mists are Parfum
 -- (prompts/google-merchant-feed.md, D3, approved 2026-12-12).
 --
 -- The Google Merchant Center feed (`/feeds/google-merchant.xml`) lists every
@@ -15,6 +15,13 @@
 -- 2. The publishable key's column grant is rebuilt, as 0062 and 0086 do: the
 --    storefront reads "Product" through a per-column grant that excludes
 --    "costInCents", and a new column is invisible to it until re-granted.
+--
+-- 3. Every body and hair mist is a Parfum (owner, 2026-12-12). The rows carried
+--    a mix — body mists ATTAR_OIL, hair mists PARFUM — that the site never
+--    prints (mist pages, grids and search name the range), but the Merchant
+--    feed states a product's concentration, so it has to be right. Not part of
+--    "search_document" (0004), so no re-embed is needed. Afterwards run
+--    `npm run db:dump` if the seed should follow.
 --
 -- Side effect, accepted: 0087's trigger counts this column as content, so
 -- toggling it stamps "updatedAt" (the sitemap's <lastmod>). Harmless.
@@ -49,6 +56,12 @@ begin
 end $$;
 grant all on public."Product" to service_role;
 
+-- 3. Mists are Parfum ----------------------------------------------------------
+update public."Product"
+   set concentration = 'PARFUM'
+ where "productType" in ('BODY_MIST', 'HAIR_MIST')
+   and concentration is distinct from 'PARFUM';
+
 -- Verification (run after applying):
 --   select count(*) filter (where "excludeFromShopping") as excluded,
 --          count(*)                                     as total
@@ -58,5 +71,8 @@ grant all on public."Product" to service_role;
 --   -- → true
 --   select has_column_privilege('anon', 'public."Product"', 'costInCents', 'select');
 --   -- → false
+--   select "productType", concentration, count(*) from public."Product"
+--    where "productType" in ('BODY_MIST', 'HAIR_MIST') group by 1, 2;
+--   -- → BODY_MIST | PARFUM | 4  and  HAIR_MIST | PARFUM | 4
 
 notify pgrst, 'reload schema';

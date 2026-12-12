@@ -143,8 +143,8 @@ function clip(text: string, max: number): string {
 
 /**
  * A body or hair mist is named by its range, exactly as its page names it
- * ("ONYX NIGHT Body Mist"). Some mist rows also carry a stored concentration
- * that the site never prints; the feed does not print it either.
+ * ("ONYX NIGHT Body Mist"); its concentration (Parfum, `0092`) is stated as a
+ * product detail rather than in the title, which matches the page.
  */
 function rangeLabel(product: MerchantSourceProduct): string | null {
   return product.productType ? (PRODUCT_TYPE_TITLE_LABELS[product.productType] ?? null) : null;
@@ -181,10 +181,7 @@ function details(product: MerchantSourceProduct): MerchantProductDetail[] {
   };
 
   add("Product type", rangeLabel(product));
-  add(
-    "Concentration",
-    product.concentration && !rangeLabel(product) ? CONCENTRATION_LABELS[product.concentration] : null,
-  );
+  add("Concentration", product.concentration ? CONCENTRATION_LABELS[product.concentration] : null);
   add("Volume", product.volumeMl !== null ? `${product.volumeMl} ml` : null);
   add("Top notes", product.topNotes.join(", "));
   add("Heart notes", product.heartNotes.join(", "));

@@ -3,7 +3,7 @@
  *
  * The house ships within Egypt. That has always been true of the fulfilment
  * side — the delivery fee in `src/lib/cart.ts` is quoted in Egyptian pounds for
- * Egyptian addresses, and the emails promise Cairo in two working days — but
+ * Egyptian addresses, and the emails promise delivery within three days — but
  * until now the country field was free text, so an order to Lyon was accepted
  * and then discovered by a person reading a picking slip.
  *

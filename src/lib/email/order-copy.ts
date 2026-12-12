@@ -145,7 +145,9 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
       intro:
         "Your order has been wrapped, sealed and handed to our courier. It is now making its way to you.",
       detail:
-        "Deliveries within Cairo usually arrive within two working days, and elsewhere in Egypt within three to five.",
+        // ⚠ `DELIVERY_MAX_DAYS` in `src/lib/merchant/policy.ts` — the window the
+        // product page and Google are told. Change them together.
+        "Your order usually arrives within three days.",
       cta: "Track Your Order",
       signoff: "With warm regards,",
     },
@@ -207,7 +209,7 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
       intro:
         "تم تغليف طلبك وختمه وتسليمه إلى مندوب الشحن، وهو الآن في طريقه إليك.",
       detail:
-        "تصل الشحنات داخل القاهرة عادةً خلال يومَي عمل، وفي باقي أنحاء مصر خلال ثلاثة إلى خمسة أيام.",
+        "يصل طلبك عادةً خلال ثلاثة أيام.",
       cta: "تتبع طلبك",
       signoff: "مع أطيب التحيات،",
     },
