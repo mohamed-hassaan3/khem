@@ -136,11 +136,6 @@
     },
     {
       "profileSlug": "floral",
-      "productSlug": "sunlit-citrine-body-mist",
-      "sortOrder": 4
-    },
-    {
-      "profileSlug": "floral",
       "productSlug": "ivory-temple-body-mist",
       "sortOrder": 5
     },
@@ -151,38 +146,18 @@
     },
     {
       "profileSlug": "floral",
-      "productSlug": "ivory-temple-room-spray",
+      "productSlug": "ivory-temple-hair-mist",
       "sortOrder": 7
     },
     {
       "profileSlug": "floral",
-      "productSlug": "onyx-night-room-spray",
-      "sortOrder": 8
-    },
-    {
-      "profileSlug": "floral",
-      "productSlug": "silk-serenity-room-spray",
+      "productSlug": "silk-serenity-hair-mist",
       "sortOrder": 9
     },
     {
       "profileSlug": "floral",
-      "productSlug": "sunlit-citrine-room-spray",
+      "productSlug": "silk-serenity",
       "sortOrder": 10
-    },
-    {
-      "profileSlug": "fresh",
-      "productSlug": "onyx-night-body-mist",
-      "sortOrder": 0
-    },
-    {
-      "profileSlug": "fresh",
-      "productSlug": "sunlit-citrine-body-mist",
-      "sortOrder": 1
-    },
-    {
-      "profileSlug": "fresh",
-      "productSlug": "ivory-temple-body-mist",
-      "sortOrder": 2
     },
     {
       "profileSlug": "fresh",
@@ -191,22 +166,12 @@
     },
     {
       "profileSlug": "fresh",
-      "productSlug": "ivory-temple-room-spray",
-      "sortOrder": 4
-    },
-    {
-      "profileSlug": "fresh",
-      "productSlug": "onyx-night-room-spray",
-      "sortOrder": 5
-    },
-    {
-      "profileSlug": "fresh",
-      "productSlug": "silk-serenity-room-spray",
+      "productSlug": "silk-serenity-hair-mist",
       "sortOrder": 6
     },
     {
       "profileSlug": "fresh",
-      "productSlug": "sunlit-citrine-room-spray",
+      "productSlug": "silk-serenity",
       "sortOrder": 7
     },
     {
@@ -236,7 +201,7 @@
     },
     {
       "profileSlug": "gourmand",
-      "productSlug": "ivory-temple-room-spray",
+      "productSlug": "ivory-temple-hair-mist",
       "sortOrder": 5
     },
     {
@@ -296,18 +261,28 @@
     },
     {
       "profileSlug": "oriental",
-      "productSlug": "ivory-temple-room-spray",
+      "productSlug": "ivory-temple-hair-mist",
       "sortOrder": 11
     },
     {
       "profileSlug": "oriental",
-      "productSlug": "onyx-night-room-spray",
+      "productSlug": "onyx-night-hair-mist",
       "sortOrder": 12
     },
     {
       "profileSlug": "oriental",
-      "productSlug": "sunlit-citrine-room-spray",
+      "productSlug": "sunlit-citrine-hair-mist",
       "sortOrder": 13
+    },
+    {
+      "profileSlug": "oriental",
+      "productSlug": "silk-serenity",
+      "sortOrder": 14
+    },
+    {
+      "profileSlug": "oriental",
+      "productSlug": "silk-serenity-hair-mist",
+      "sortOrder": 15
     },
     {
       "profileSlug": "woody",
@@ -361,22 +336,17 @@
     },
     {
       "profileSlug": "woody",
-      "productSlug": "ivory-temple-room-spray",
+      "productSlug": "ivory-temple-hair-mist",
       "sortOrder": 10
     },
     {
       "profileSlug": "woody",
-      "productSlug": "onyx-night-room-spray",
+      "productSlug": "onyx-night-hair-mist",
       "sortOrder": 11
     },
     {
       "profileSlug": "woody",
-      "productSlug": "silk-serenity-room-spray",
-      "sortOrder": 12
-    },
-    {
-      "profileSlug": "woody",
-      "productSlug": "sunlit-citrine-room-spray",
+      "productSlug": "sunlit-citrine-hair-mist",
       "sortOrder": 13
     }
   ],
@@ -406,10 +376,6 @@
         {
           "name": "Sapphire",
           "slug": "sapphire"
-        },
-        {
-          "name": "ONYX NIGHT",
-          "slug": "onyx-night-body-mist"
         }
       ],
       "facts": [
@@ -443,28 +409,20 @@
       "description_ar": "يُعد اللبان، وهو أقدس العطور القديمة قاطبةً، مُحرقاً في المعابد ومُستخدماً في الطقوس منذ أكثر من خمسة آلاف سنة. أما أجود درجاته، وهو لبان \"الحوجري\" من عمان، فيُحصد يدوياً عن طريق جرح شجرة *بوسويليا ساكرا* (Boswellia sacra) التي تنمو حصرياً في جبال ظفار.",
       "usedIn": [
         {
-          "name": "Amber",
-          "slug": "onyx-night-body-mist"
-        },
-        {
           "name": "Onyx Night",
           "slug": "onyx-night"
         },
         {
-          "name": "Amber",
-          "slug": "ivory-temple-room-spray"
+          "name": "ONYX NIGHT",
+          "slug": "onyx-night-body-mist"
+        },
+        {
+          "name": "ONYX NIGHT",
+          "slug": "onyx-night-hair-mist"
         },
         {
           "name": "Sapphire",
           "slug": "sapphire"
-        },
-        {
-          "name": "IVORY TEMPLE",
-          "slug": "ivory-temple-body-mist"
-        },
-        {
-          "name": "SUNLIT CITRINE",
-          "slug": "sunlit-citrine-body-mist"
         },
         {
           "name": "Crimson Sun",
@@ -479,8 +437,12 @@
           "slug": "ivory-temple"
         },
         {
-          "name": "ONYX NIGHT",
-          "slug": "onyx-night-room-spray"
+          "name": "IVORY TEMPLE",
+          "slug": "ivory-temple-body-mist"
+        },
+        {
+          "name": "IVORY TEMPLE",
+          "slug": "ivory-temple-hair-mist"
         },
         {
           "name": "Sunlit Citrine",
@@ -488,7 +450,11 @@
         },
         {
           "name": "SUNLIT CITRINE",
-          "slug": "sunlit-citrine-room-spray"
+          "slug": "sunlit-citrine-body-mist"
+        },
+        {
+          "name": "SUNLIT CITRINE",
+          "slug": "sunlit-citrine-hair-mist"
         }
       ],
       "facts": [
@@ -552,12 +518,16 @@
       "description_ar": "يُستخلص النيرولي من زهور شجرة البرتقال المر، ويمتاز بجودة فاتنة تجمع في آن واحد بين العبير العسلي، والطابع الأخضر، ولمسة تقارب المعدنية. ونحن نستخلصه حصرياً من بساتين البرتقال في دلتا النيل بمصر، حيث تنتج توليفة التربة والمناخ نيرولياً فائق التعقيد.",
       "usedIn": [
         {
-          "name": "Turquoise",
+          "name": "Silk Serenity",
+          "slug": "silk-serenity"
+        },
+        {
+          "name": "SILK SERENITY",
           "slug": "silk-serenity-body-mist"
         },
         {
-          "name": "Turquoise",
-          "slug": "sunlit-citrine-room-spray"
+          "name": "SILK SERENITY",
+          "slug": "silk-serenity-hair-mist"
         }
       ],
       "facts": [
@@ -591,28 +561,36 @@
       "description_ar": "يُعد العنبر الأغلى والأندر بين جميع مثبتات العطور، حيث يتشكل داخل الجهاز الهضمي لحيتان العنبر ويُعثر عليه طافياً في مياه المحيطات بعد عقود من التحول الطبيعي. وهو يضفي عمقاً وإشراقاً لا يُضاهيان على العطر، ليثبت جميع النوتات الأخرى ويجعلها تدوم لفترة أطول بكثير على البشرة.",
       "usedIn": [
         {
-          "name": "Amber",
+          "name": "Onyx Night",
+          "slug": "onyx-night"
+        },
+        {
+          "name": "ONYX NIGHT",
           "slug": "onyx-night-body-mist"
         },
         {
-          "name": "Amber",
-          "slug": "ivory-temple-room-spray"
+          "name": "ONYX NIGHT",
+          "slug": "onyx-night-hair-mist"
         },
         {
-          "name": "Opal",
-          "slug": "sunlit-citrine-body-mist"
+          "name": "Silk Serenity",
+          "slug": "silk-serenity"
         },
         {
-          "name": "Opal",
-          "slug": "onyx-night-room-spray"
-        },
-        {
-          "name": "Turquoise",
+          "name": "SILK SERENITY",
           "slug": "silk-serenity-body-mist"
         },
         {
-          "name": "Turquoise",
-          "slug": "sunlit-citrine-room-spray"
+          "name": "SILK SERENITY",
+          "slug": "silk-serenity-hair-mist"
+        },
+        {
+          "name": "Amber",
+          "slug": "amber"
+        },
+        {
+          "name": "Emerald",
+          "slug": "emerald"
         }
       ],
       "facts": [
@@ -674,16 +652,7 @@
       "priceTier": 3,
       "description": "Distilled from the roots of vetiver grass, Haitian vetiver is widely considered the finest in the world deeper, smokier, and more complex than its Javanese or Indian counterparts. It is an extraordinary material that anchors fragrances, providing extraordinary longevity and a sense of ancient earth.",
       "description_ar": "يُستخلص نجاح الهند (الفيتيفر) من جذور عشب الفيتيفر، ويُعتبر نجاح هايتي الأجود في العالم. فهو أعمق وأكثر دخانية وتعقيداً مقارنة بنظيره الجاوي أو الهندي. إنه مادة استثنائية تثبت العطور، وتمنحها ثباتاً فائقاً وإحساساً بالأرض العريقة.",
-      "usedIn": [
-        {
-          "name": "Lapis",
-          "slug": "ivory-temple-body-mist"
-        },
-        {
-          "name": "Lapis",
-          "slug": "silk-serenity-room-spray"
-        }
-      ],
+      "usedIn": [],
       "facts": [
         "Roots can grow up to 3 meters deep into the earth",
         "Haitian vetiver has a distinctive smoky quality unique to its terroir",
@@ -715,10 +684,6 @@
       "description_ar": "تُعد الوردة الدمشقية (*Rosa damascena*)، التي تُلقب بملكة الزهور، مُستزرعة في مدينة غراس الفرنسية لإنتاج العطور منذ أكثر من ثلاثمائة عام. ويأتي مُستخلص الورد (أبسولوت) الخاص بنا من إمبراطورية عائلية واحدة تقع في وادي الزهور (Vallée des Fleurs). إنها وردة غنية وعسلية المذاق، لا تشبه أبداً البدائل الاصطناعية الموجودة في معظم العطور.",
       "usedIn": [
         {
-          "name": "IVORY TEMPLE",
-          "slug": "ivory-temple-room-spray"
-        },
-        {
           "name": "Desert Lily",
           "slug": "desert-lily"
         },
@@ -727,16 +692,20 @@
           "slug": "turquoise"
         },
         {
-          "name": "IVORY TEMPLE",
-          "slug": "ivory-temple-body-mist"
-        },
-        {
           "name": "Kyphi",
           "slug": "kyphi"
         },
         {
           "name": "Ivory Temple",
           "slug": "ivory-temple"
+        },
+        {
+          "name": "IVORY TEMPLE",
+          "slug": "ivory-temple-body-mist"
+        },
+        {
+          "name": "IVORY TEMPLE",
+          "slug": "ivory-temple-hair-mist"
         }
       ],
       "facts": [
@@ -768,24 +737,7 @@
       "priceTier": 5,
       "description": "The national flower of Jordan, the black iris (Iris nigricans) is among the rarest botanical ingredients in all of perfumery. Its extraction is extraordinarily complex and yield minimal. The result is a singular, dark, almost unearthly note, simultaneously powdery, woody, and strangely metallic.",
       "description_ar": "الزهرة الوطنية للأردن، سوسن الأردن تُعد من أندر المكونات النباتية في عالم العطور قاطبة. استخلاصها معقد للغاية وحصيلتها ضئيلة. والنتيجة هي نفحة فريدة، داكنة، وغير عادية، تجمع في آن واحد بين البودرة، والأخشاب، ولمسات معدنية غريبة.",
-      "usedIn": [
-        {
-          "name": "Opal",
-          "slug": "sunlit-citrine-body-mist"
-        },
-        {
-          "name": "Opal",
-          "slug": "onyx-night-room-spray"
-        },
-        {
-          "name": "Lapis",
-          "slug": "ivory-temple-body-mist"
-        },
-        {
-          "name": "Lapis",
-          "slug": "silk-serenity-room-spray"
-        }
-      ],
+      "usedIn": [],
       "facts": [
         "The national flower of Jordan",
         "Wild specimens are legally protected",
@@ -1097,7 +1049,7 @@
       "subtitle": "Months of Refinement. Over a Hundred Trials.",
       "subtitle_ar": "أَشْهُرٌ مِنَ الصَّقْلِ. أَكْثَرُ مِنْ مِئَةِ تَجْرِبَةٍ",
       "body": "Each KHEM fragrance undergoes more than a hundred formulation trials before it is deemed worthy of production. Our head perfumer works in silence, revising, adjusting, layering and searching for the precise balance that honors both the ancient inspiration and the modern wearer.",
-      "body_ar": "تخضع كل عطور \"كِيم\" لأكثر من مئة تجربة صياغة قبل أن تُعتبر جديرة بالإنتاج. يعمل خبير العطور الرئيسي لدينا في هدوء، مُعدِّلاً ومُدققاً ومُطابقاً للطبقات، بَاحِثاً عن التوازن الدقيق الذي يُكرِم كلاً من الإلهام القديم ومُرتدي العِطر المعاصر",
+      "body_ar": "تخضع كل عطور \"كِيم\" لأكثر من مئة تجربة صياغة قبل أن تُعتبر جديرة بالإنتاج. يعمل خبير العطور الرئيسي لدينا في هدوء، مُعدِّلاً ومُدققاً ومُطابقاً للطبقات، بَاحِثاً عن التوازن الدقيق الذي يُكرِم كلاً من الإلهام القديم ومُرتدي العِطر المعاصر",
       "image": {
         "url": "https://res.cloudinary.com/co1xzkhf/image/upload/craftsmanship-formulation.png",
         "alt": "The perfumer's organ, ranked with trial vials mid-formulation",
