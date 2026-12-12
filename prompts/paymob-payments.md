@@ -391,3 +391,19 @@ checkout page, which the proxy and Clerk cover. The logic and every guard are
 unchanged. The API route is gone, which leaves one public endpoint fewer.
 **Lesson:** any server code that asks Clerk who the visitor is must not live
 under `/api` in this project.
+
+### Second fix (2026-12-12): 502 on the return from Paymob
+
+Sandbox step 3 showed Cloudflare 502 "Host Error". Paymob returns the customer
+with ~35 fields appended to `redirection_url` (2 KB+). On a proxied page,
+`src/proxy.ts` echoes the full URL in `x-middleware-rewrite` (2,049 characters
+measured), and a signed-in visitor also gets Clerk's session cookies, which
+pushed the response headers past nginx's default 4 KB proxy buffer.
+
+**Fix:** `redirection_url` is now `/api/paymob/return?order=…[&lang=ar]`. It
+sits under `/api`, so the proxy and Clerk skip it, and it answers 303 to
+`/checkout/confirmed?order=…[&success=false]` with a short URL (verified
+locally: headers ~1.5 KB; Arabic returns to `/ar/…`; malformed orders go home;
+it can't be used as an open redirect). Belt and braces: `khem-proxy.inc` now
+sets `proxy_buffer_size 16k`. The owner copies it to `/etc/nginx/snippets/` and
+reloads nginx.

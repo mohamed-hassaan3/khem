@@ -71,6 +71,7 @@ const orderRowSchema = z.object({
   shipLine1: z.string().nullable(),
   shipCity: z.string().nullable(),
   shipState: z.string().nullable(),
+  locale: z.string().nullable().optional(),
 });
 
 export type StartPaymentResult = { ok: true; checkoutUrl: string } | { ok: false; code: string };
@@ -110,7 +111,7 @@ export async function startPaymobCheckout(input: unknown): Promise<StartPaymentR
     .from("Order")
     .select(
       "id, orderNumber, status, paymentStatus, paymentMethod, totalInCents, placedAt, paymentTest, " +
-        "customerName, customerEmail, customerPhone, shipLine1, shipCity, shipState",
+        "customerName, customerEmail, customerPhone, shipLine1, shipCity, shipState, locale",
     )
     .eq("id", parsed.data.orderId)
     .maybeSingle();
@@ -156,7 +157,12 @@ export async function startPaymobCheckout(input: unknown): Promise<StartPaymentR
         country: "EGY",
       },
       notificationUrl: `${SITE_URL}/api/webhooks/paymob`,
-      redirectionUrl: `${SITE_URL}/checkout/confirmed?order=${encodeURIComponent(row.orderNumber)}`,
+      // Through the short-redirect hop, never straight to the page: Paymob
+      // appends ~35 fields, and that URL on a proxied page overflowed nginx's
+      // header buffer (502). See src/app/api/paymob/return/route.ts.
+      redirectionUrl:
+        `${SITE_URL}/api/paymob/return?order=${encodeURIComponent(row.orderNumber)}` +
+        (row.locale === "ar" ? "&lang=ar" : ""),
       expirationSeconds: remainingSeconds,
       extras: { orderNumber: row.orderNumber },
     });
