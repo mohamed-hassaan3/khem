@@ -34,7 +34,7 @@ import { getNavFeatures, getNavigationTree } from "@/src/services/navigation";
 // disagree about which domain KHEM lives on.
 import { SITE_URL } from "@/src/lib/i18n/metadata";
 import { getSignupBenefit } from "@/src/services/benefits";
-import { getSocialProfiles } from "@/src/services/contact";
+import { getConciergeEmail, getSocialProfiles } from "@/src/services/contact";
 import { jsonLdHtml } from "@/src/lib/json-ld";
 import { organizationGraph } from "@/src/lib/structured-data";
 import {
@@ -279,6 +279,7 @@ export default async function RootLayout({
     deliveryTerms,
     socialProfiles,
     navFeatures,
+    conciergeEmail,
   ] = await Promise.all([
     getMarketingSettings(locale),
     getLiveAnnouncements(locale),
@@ -316,6 +317,12 @@ export default async function RootLayout({
     getSocialProfiles(),
     // The menus' two picture tiles: the new arrival and the latest article.
     getNavFeatures(locale),
+    /*
+     * The concierge address `/contact` links to, for the `Organization`'s
+     * `contactPoint` (prompts/seo-ai-search.md, D3). Falls back to the house
+     * address rather than failing, exactly as the contact page does.
+     */
+    getConciergeEmail(),
   ]);
 
   const showAnnouncements =
@@ -430,7 +437,9 @@ export default async function RootLayout({
          */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={jsonLdHtml(organizationGraph(socialProfiles))}
+          dangerouslySetInnerHTML={jsonLdHtml(
+            organizationGraph(socialProfiles, { email: conciergeEmail }),
+          )}
         />
 
         {/*

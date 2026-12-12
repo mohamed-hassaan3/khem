@@ -35,7 +35,7 @@ import { isScentItem } from "@/src/lib/product-types";
 import { accordKey, type NotesPyramid } from "@/src/lib/product-card";
 import { resolveList } from "@/src/lib/i18n/resolve";
 import type { ScentProfileSlug } from "@/src/lib/scent-profiles";
-import type { LinkableProduct } from "@/src/lib/routes";
+import { collectionShelfSlug, type LinkableProduct } from "@/src/lib/routes";
 import {
   CATEGORY_COLUMNS,
   COLLECTION_COLUMNS,
@@ -321,6 +321,50 @@ export async function getCollections(locale: Locale): Promise<Collection[]> {
 
   return parseList(data, (row) => toCollection(row, locale));
 }
+
+/** The page that stands for a collection: its own, or its category's. */
+export interface CollectionShelf {
+  slug: string;
+  name: string;
+}
+
+/**
+ * Which `/collections/*` page represents a collection
+ * (`prompts/seo-ai-search.md`, D1).
+ *
+ * The rule is `collectionShelfSlug()` in `src/lib/routes.ts`; today it folds
+ * `discovery-sets` into `discovery` and `gift-sets` into `gift-set`
+ * (`0046_range_collections.sql`). The collection page still renders; it just
+ * names the category as its canonical. This adds the category's name, for the
+ * breadcrumb and the back link.
+ *
+ * Degrades to the collection itself on any failed read — a self-canonical is
+ * the safe answer when the category cannot be seen.
+ */
+export const getCollectionShelf = cache(async function getCollectionShelf(
+  locale: Locale,
+  collectionSlug: string,
+  collectionName: string,
+  categorySlug: string,
+): Promise<CollectionShelf> {
+  const own = { slug: collectionSlug, name: collectionName };
+
+  const [category, siblings] = await Promise.all([
+    getCategoryBySlug(locale, categorySlug),
+    getCollectionsByCategory(locale, categorySlug),
+  ]);
+
+  const shelf = collectionShelfSlug(
+    { slug: collectionSlug, categorySlug },
+    // A failed sibling read returns `[]`, which keeps the collection its own page.
+    siblings.some((sibling) => sibling.slug === collectionSlug) ? siblings : [],
+    new Set(category ? [category.slug] : []),
+  );
+
+  return category && shelf === category.slug
+    ? { slug: category.slug, name: category.name }
+    : own;
+});
 
 /**
  * Fragrance collections only — what the search panel offers to browse.

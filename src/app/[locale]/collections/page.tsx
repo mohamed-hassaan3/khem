@@ -13,7 +13,10 @@ import { getOilsStory } from "@/src/services/product-story";
 import { isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
-import { getCatalogProductCards, getCollections, getMerchPage } from "@/src/services/products";
+import { jsonLdHtml } from "@/src/lib/json-ld";
+import { collectionGraph } from "@/src/lib/structured-data";
+import { collectionShelfSlug } from "@/src/lib/routes";
+import { getCatalogProductCards, getCategories, getCollections, getMerchPage } from "@/src/services/products";
 
 /**
  * ISR, 1 hour.
@@ -76,10 +79,11 @@ export default async function Collections({
 
   // Fetched after the locale, which now decides what comes back.
   const dict = await getDictionary(activeLocale);
-  const [products, page, collections, mists, oils, families] = await Promise.all([
+  const [products, page, collections, categories, mists, oils, families] = await Promise.all([
     getCatalogProductCards(activeLocale),
     getMerchPage(activeLocale, "all-collections"),
     getCollections(activeLocale),
+    getCategories(activeLocale),
     getEditionMists(activeLocale),
     getOilsStory(activeLocale),
     getFamilyPortraits(activeLocale, dict),
@@ -92,9 +96,21 @@ export default async function Collections({
    * per collection with something on it), the accord tabs, the oils and the
    * family finder.
    */
+  /*
+   * Each chapter links to the page that represents its collection — the
+   * category, when the collection is that category's only one
+   * (`collectionShelfSlug()`, prompts/seo-ai-search.md D1) — so the overview
+   * never links to a URL whose canonical is elsewhere.
+   */
+  const enabledCategories = new Set(categories.map((category) => category.slug));
   const chapters = collections
     .filter((collection) => products.some((product) => product.collectionSlug === collection.slug))
-    .map((collection) => ({ collection }))
+    .map((collection) => ({
+      collection: {
+        ...collection,
+        slug: collectionShelfSlug(collection, collections, enabledCategories),
+      },
+    }))
     .map((chapter, index) => ({ ...chapter, number: interpolate(copy.chapters.number, { n: roman(index + 1) }) }));
   const perfumes = products.filter((product) => product.productType === "PERFUME");
   const groups = ritualGroups(perfumes, mists, dict);
@@ -105,38 +121,55 @@ export default async function Collections({
    * else. The tab bar that did need the list belongs to `[slug]`.
    */
   return (
-    <CollectionView
-      locale={activeLocale}
-      collection={null}
-      products={products}
-      overviewPage={page}
-      eyebrow={copy.overview}
-      before={
-        <ChapterRail
-          label={copy.chapters.label}
-          chapters={chapters.map(({ collection, number }) => ({ slug: collection.slug, name: collection.name, number }))}
-        />
-      }
-      after={
-        <>
-          {/* The chapters as doors — the grid above already shows every product. */}
-          <section className="ground-ivory bg-ground-bg px-4 py-12 sm:px-6 md:px-10 md:py-20 lg:px-12 xl:px-16">
-            <div className="mx-auto max-w-350">
-              <p className="eyebrow">{copy.chapters.label}</p>
-              <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-3 p-0 md:mt-10 md:gap-5">
-                {chapters.map(({ collection, number }) => (
-                  <li key={collection.slug}>
-                    <ChapterPlate collection={collection} number={number} enterLabel={copy.chapters.enter} shape="door" />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-          {groups.length > 0 ? <ProductRitual id="edition-ritual" groups={groups} /> : null}
-          {oils ? <OilsJourney id="edition-oils" story={oils} sealText={dict.productStory.seal} /> : null}
-          <FamilyFinder families={families} tone="light" eyebrow={copy.families.eyebrow} title={copy.families.title} />
-        </>
-      }
-    />
+    <>
+      {/*
+       * `CollectionPage` (prompts/seo-ai-search.md, D5): the h1 and lede
+       * `<CollectionView>` prints for the overview, in its own fallback order.
+       */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdHtml(
+          collectionGraph({
+            locale: activeLocale,
+            name: page?.name ?? dict.collections.all.name,
+            description: page?.description ?? dict.collections.all.description,
+            path: PATH,
+          }),
+        )}
+      />
+      <CollectionView
+        locale={activeLocale}
+        collection={null}
+        products={products}
+        overviewPage={page}
+        eyebrow={copy.overview}
+        before={
+          <ChapterRail
+            label={copy.chapters.label}
+            chapters={chapters.map(({ collection, number }) => ({ slug: collection.slug, name: collection.name, number }))}
+          />
+        }
+        after={
+          <>
+            {/* The chapters as doors — the grid above already shows every product. */}
+            <section className="ground-ivory bg-ground-bg px-4 py-12 sm:px-6 md:px-10 md:py-20 lg:px-12 xl:px-16">
+              <div className="mx-auto max-w-350">
+                <p className="eyebrow">{copy.chapters.label}</p>
+                <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-3 p-0 md:mt-10 md:gap-5">
+                  {chapters.map(({ collection, number }) => (
+                    <li key={collection.slug}>
+                      <ChapterPlate collection={collection} number={number} enterLabel={copy.chapters.enter} shape="door" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+            {groups.length > 0 ? <ProductRitual id="edition-ritual" groups={groups} /> : null}
+            {oils ? <OilsJourney id="edition-oils" story={oils} sealText={dict.productStory.seal} /> : null}
+            <FamilyFinder families={families} tone="light" eyebrow={copy.families.eyebrow} title={copy.families.title} />
+          </>
+        }
+      />
+    </>
   );
 }

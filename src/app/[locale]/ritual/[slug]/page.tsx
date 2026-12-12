@@ -16,10 +16,12 @@ import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
 import { jsonLdHtml } from "@/src/lib/json-ld";
 import { productGraph } from "@/src/lib/structured-data";
+import { getProductRatingSummary } from "@/src/services/comments";
 import { getIngredientsForProduct } from "@/src/services/content";
 import {
   RITUAL_RELATED_KINDS,
   getCollectionBySlug,
+  getCollectionShelf,
   getRelatedProductCards,
   getRitualProductBySlug,
   getRitualProductSlugs,
@@ -64,12 +66,22 @@ export async function generateMetadata({
     });
   }
 
+  /*
+   * The range in the title (prompts/seo-ai-search.md, D4). A body mist and a
+   * hair mist share their product name by design — "ONYX NIGHT" is both — so
+   * the name alone gave two pages one title. The collection's own localized
+   * name ("Body Mist", "بخّاخ الجسم") tells them apart. A failed read falls
+   * back to the name alone.
+   */
+  const collection = await getCollectionBySlug(activeLocale, product.collectionSlug);
+  const title = collection ? `${product.name} ${collection.name}` : product.name;
+
   return localeMetadata({
     locale: activeLocale,
     path: `/ritual/${product.slug}`,
-    title: product.name,
+    title,
     description: product.description,
-    ogTitle: `${product.name} | KHEM`,
+    ogTitle: `${title} | KHEM`,
     ogDescription: product.description,
   });
 }
@@ -131,11 +143,24 @@ export default async function RitualPage({
    * Collections → collection → product. Shared inputs are what keep the
    * markup and the visible trail from drifting apart.
    */
+  /*
+   * The shelf the trail and the back link lead to: the collection, or its
+   * category when the collection is that category's only one — the page that
+   * is canonical for it (`getCollectionShelf()`, prompts/seo-ai-search.md D1).
+   */
+  const [shelf, rating] = await Promise.all([
+    collection
+      ? getCollectionShelf(activeLocale, collection.slug, collection.name, collection.categorySlug)
+      : null,
+    // Memoised: `<ProductComments>` reads the same summary in this request.
+    getProductRatingSummary(product.slug),
+  ]);
+
   const crumbs = [
     { name: dict.product.home, path: "/" },
     { name: dict.product.collections, path: "/collections" },
-    ...(collection
-      ? [{ name: collection.name, path: `/collections/${collection.slug}` }]
+    ...(shelf
+      ? [{ name: shelf.name, path: `/collections/${shelf.slug}` }]
       : []),
     { name: product.name, path: `/ritual/${product.slug}` },
   ];
@@ -150,20 +175,20 @@ export default async function RitualPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdHtml(
-          productGraph({ locale: activeLocale, product, crumbs, route: "ritual" }),
+          productGraph({ locale: activeLocale, product, crumbs, route: "ritual", rating }),
         )}
       />
       {/* §13: the product needs room and light. The story block below keeps
           its own dark ground. */}
       <NavGround
         ground="ivory"
-        backHref={collection ? `/collections/${collection.slug}` : "/collections"}
-        backLabel={collection?.name ?? dict.nav.collections}
+        backHref={shelf ? `/collections/${shelf.slug}` : "/collections"}
+        backLabel={shelf?.name ?? dict.nav.collections}
       />
       <ChromeMarker kind="purchase" />
       <ProductBreadcrumb
         locale={activeLocale}
-        collection={collection}
+        collection={shelf}
         productName={product.name}
       />
 
