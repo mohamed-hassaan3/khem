@@ -161,7 +161,7 @@ export async function startPaymobCheckout(input: unknown): Promise<StartPaymentR
       // appends ~35 fields, and that URL on a proxied page overflowed nginx's
       // header buffer (502). See src/app/api/paymob/return/route.ts.
       redirectionUrl:
-        `${SITE_URL}/api/paymob/return?order=${encodeURIComponent(row.orderNumber)}` +
+        `${SITE_URL}/api/paymob/return?ref=${encodeURIComponent(row.orderNumber)}` +
         (row.locale === "ar" ? "&lang=ar" : ""),
       expirationSeconds: remainingSeconds,
       extras: { orderNumber: row.orderNumber },
