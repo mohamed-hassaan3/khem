@@ -78,6 +78,31 @@ export function hasDetailPage(product: LinkableProduct): boolean {
 }
 
 /**
+ * The `/collections/*` slug whose page represents a collection
+ * (prompts/seo-ai-search.md, D1).
+ *
+ * A collection that is the **only** one in its enabled category shows exactly
+ * what the category page shows, so the category is the canonical page and
+ * every link, sitemap entry and canonical names it. Otherwise the collection is
+ * its own page. Decided from the data: add a second collection under the
+ * category and each becomes its own page again, with no code change.
+ *
+ * Pure, so the sitemap, the overview's chapter links and
+ * `getCollectionShelf()` cannot disagree.
+ */
+export function collectionShelfSlug(
+  collection: { slug: string; categorySlug: string | null },
+  allCollections: readonly { categorySlug: string | null }[],
+  enabledCategorySlugs: ReadonlySet<string>,
+): string {
+  const category = collection.categorySlug;
+  if (category === null || !enabledCategorySlugs.has(category)) return collection.slug;
+
+  const siblings = allCollections.filter((other) => other.categorySlug === category).length;
+  return siblings === 1 ? category : collection.slug;
+}
+
+/**
  * The customer portal's routes, as locale-agnostic app paths.
  *
  * Written once so the sidebar, the `aria-current` comparison, and the proxy's

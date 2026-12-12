@@ -22,12 +22,15 @@ import {
 import { LOCALES, isLocale, type Locale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
+import { jsonLdHtml } from "@/src/lib/json-ld";
+import { collectionGraph } from "@/src/lib/structured-data";
 import {
   getBestSellerSlugs,
   getCatalogProductCards,
   getCategories,
   getCategoryBySlug,
   getCollectionBySlug,
+  getCollectionShelf,
   getCollections,
   getMerchPage,
   getProductCardsByCategory,
@@ -35,7 +38,7 @@ import {
   getProductCardsByScentProfile,
   getScentProfile,
 } from "@/src/services/products";
-import type { Category } from "@/src/types/catalog";
+import type { Category, CollectionKind } from "@/src/types/catalog";
 import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
 
 /**
@@ -118,6 +121,63 @@ type RouteParams = { locale: string; slug: string };
  * first family's banner.
  */
 const SCENT_FAMILIES_SLUG = "scent-families";
+
+/**
+ * The `CollectionPage` JSON-LD for one of the shapes below
+ * (prompts/seo-ai-search.md, D5).
+ *
+ * `name` and `description` are what the page prints as its h1 and lede, and
+ * `path` is its canonical. No `BreadcrumbList`: these pages render no visible
+ * trail, and breadcrumb markup must describe one the reader can see.
+ */
+function CollectionJsonLd({
+  locale,
+  name,
+  description,
+  path,
+}: {
+  locale: Locale;
+  name: string;
+  description: string;
+  path: string;
+}) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={jsonLdHtml(
+        collectionGraph({ locale, name, description, path }),
+      )}
+    />
+  );
+}
+
+/**
+ * The h1 and lede `<CategoryView>` prints for a row of a given kind: the
+ * dictionary's hero copy for the sets, the row's own for body care.
+ */
+function categoryViewHeading(
+  dict: Dictionary,
+  row: { kind: Exclude<CollectionKind, "FRAGRANCE">; name: string; description: string },
+): { name: string; description: string } {
+  switch (row.kind) {
+    case "DISCOVERY":
+      return {
+        name: `${dict.discovery.titleLead} ${dict.discovery.titleAccent}`,
+        description: dict.discovery.description,
+      };
+    case "GIFT":
+      return {
+        name: `${dict.giftSet.titleLead} ${dict.giftSet.titleAccent}`,
+        description: dict.giftSet.description,
+      };
+    case "BODY":
+      return { name: row.name, description: row.description };
+    default: {
+      const unreachable: never = row.kind;
+      return unreachable;
+    }
+  }
+}
 
 /**
  * The dictionary section that carries a category's editorial copy, by kind.
@@ -275,7 +335,18 @@ export async function generateMetadata({
    * onto the row by `0046_range_collections.sql`, so it is editable rather than
    * deployed.
    */
-  const path = `/collections/${collection.slug}`;
+  /*
+   * A collection that is its category's only one is represented by the
+   * category page (prompts/seo-ai-search.md, D1): canonical, hreflang and
+   * `og:url` name the category, so the two URLs count as one page.
+   */
+  const shelf = await getCollectionShelf(
+    activeLocale,
+    collection.slug,
+    collection.name,
+    collection.categorySlug,
+  );
+  const path = `/collections/${shelf.slug}`;
 
   return localeMetadata({
     locale: activeLocale,
@@ -330,17 +401,36 @@ export default async function CollectionPage({
      * one level and the page reaches through, so no indexed URL lost its
      * contents in the restructure.
      */
-    const products = await getProductCardsByCategory(activeLocale, category.slug);
+    const [products, dict] = await Promise.all([
+      getProductCardsByCategory(activeLocale, category.slug),
+      getDictionary(activeLocale),
+    ]);
+    const path = `/collections/${category.slug}`;
 
     return category.kind === "FRAGRANCE" ? (
-      // The perfume library: one act per fragrance collection.
-      <LibraryEdition locale={activeLocale} category={category} products={products} />
+      <>
+        <CollectionJsonLd
+          locale={activeLocale}
+          name={category.name}
+          description={category.description}
+          path={path}
+        />
+        {/* The perfume library: one act per fragrance collection. */}
+        <LibraryEdition locale={activeLocale} category={category} products={products} />
+      </>
     ) : (
-      <CategoryView
-        locale={activeLocale}
-        collection={category}
-        products={products}
-      />
+      <>
+        <CollectionJsonLd
+          locale={activeLocale}
+          path={path}
+          {...categoryViewHeading(dict, { ...category, kind: category.kind })}
+        />
+        <CategoryView
+          locale={activeLocale}
+          collection={category}
+          products={products}
+        />
+      </>
     );
   }
 
@@ -350,28 +440,46 @@ export default async function CollectionPage({
     return renderMerchPage(activeLocale, slug);
   }
 
-  const products = await getProductCardsByCollection(
-    activeLocale,
-    collection.slug,
-  );
+  const [products, shelf, dict] = await Promise.all([
+    getProductCardsByCollection(activeLocale, collection.slug),
+    // The canonical page for this collection — see `generateMetadata()`.
+    getCollectionShelf(activeLocale, collection.slug, collection.name, collection.categorySlug),
+    getDictionary(activeLocale),
+  ]);
+  const path = `/collections/${shelf.slug}`;
 
   if (collection.kind !== "FRAGRANCE") {
     return (
-      <CategoryView
-        locale={activeLocale}
-        collection={collection}
-        products={products}
-      />
+      <>
+        <CollectionJsonLd
+          locale={activeLocale}
+          path={path}
+          {...categoryViewHeading(dict, { ...collection, kind: collection.kind })}
+        />
+        <CategoryView
+          locale={activeLocale}
+          collection={collection}
+          products={products}
+        />
+      </>
     );
   }
 
   /* A fragrance collection is an edition (`prompts/collection-pages-journeys.md`). */
   return (
-    <FragranceEdition
-      locale={activeLocale}
-      collection={collection}
-      products={products}
-    />
+    <>
+      <CollectionJsonLd
+        locale={activeLocale}
+        name={collection.name}
+        description={collection.description}
+        path={path}
+      />
+      <FragranceEdition
+        locale={activeLocale}
+        collection={collection}
+        products={products}
+      />
+    </>
   );
 }
 
@@ -431,13 +539,21 @@ async function renderMerchPage(locale: Locale, slug: string) {
     .map(({ product }) => product);
 
   return (
-    <BestSellersView
-      locale={locale}
-      header={header}
-      products={products}
-      giftImage={giftCategory ? { url: giftCategory.bannerUrl, alt: giftCategory.bannerAlt } : null}
-      arrivalImage={{ url: BEST_SELLERS_ARRIVAL_IMAGE, alt: dict.quickAccess.arrival.heroImageAlt }}
-    />
+    <>
+      <CollectionJsonLd
+        locale={locale}
+        name={header.name}
+        description={header.description}
+        path={`/collections/${facet}`}
+      />
+      <BestSellersView
+        locale={locale}
+        header={header}
+        products={products}
+        giftImage={giftCategory ? { url: giftCategory.bannerUrl, alt: giftCategory.bannerAlt } : null}
+        arrivalImage={{ url: BEST_SELLERS_ARRIVAL_IMAGE, alt: dict.quickAccess.arrival.heroImageAlt }}
+      />
+    </>
   );
 }
 
@@ -477,7 +593,15 @@ async function renderScentProfile(locale: Locale, slug: string) {
 
   // Grouped by how it is worn: wear it, layer it, carry it.
   return (
-    <FamilyEdition locale={locale} family={profileSlug} header={header} products={products} />
+    <>
+      <CollectionJsonLd
+        locale={locale}
+        name={header.name}
+        description={header.description}
+        path={`/collections/${profileSlug}`}
+      />
+      <FamilyEdition locale={locale} family={profileSlug} header={header} products={products} />
+    </>
   );
 }
 
@@ -497,5 +621,15 @@ async function renderScentFamilies(locale: Locale) {
     bannerUrl: oriental?.bannerUrl ?? SCENT_PROFILE_BANNERS.oriental,
     bannerAlt: oriental?.bannerAlt ?? dict.collections.scentProfiles.oriental.bannerAlt,
   };
-  return <FamilyEdition locale={locale} family={null} header={header} products={products} />;
+  return (
+    <>
+      <CollectionJsonLd
+        locale={locale}
+        name={header.name}
+        description={header.description}
+        path={`/collections/${SCENT_FAMILIES_SLUG}`}
+      />
+      <FamilyEdition locale={locale} family={null} header={header} products={products} />
+    </>
+  );
 }

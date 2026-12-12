@@ -5,6 +5,7 @@ import { SCENT_PROFILE_SLUGS } from "@/src/lib/scent-profiles";
 import { SCENT_FAMILIES_PATH } from "@/src/constants/navigation-pages";
 import { LOCALES, localizePath, type Locale } from "@/src/lib/i18n/config";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
+import { collectionShelfSlug } from "@/src/lib/routes";
 import { getSitemapData, type SitemapProduct } from "@/src/services/sitemap";
 
 /**
@@ -179,6 +180,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         own,
       );
 
+  /*
+   * A collection that is the only one in its enabled category is represented
+   * by the category page — its own page names the category as canonical
+   * (`collectionShelfSlug()`, prompts/seo-ai-search.md D1) — so only the
+   * category is listed. Today: `discovery-sets` and `gift-sets`. Its products
+   * still date the category through `categoryLastModified` above.
+   */
+  const enabledCategories = new Set(categories.map((category) => category.slug));
+  const hasOwnPage = (collection: (typeof collections)[number]): boolean =>
+    collectionShelfSlug(collection, collections, enabledCategories) === collection.slug;
+
   // The journal index is only as fresh as its newest article.
   const latestArticleDate = articles
     .map((article) => article.publishedAt)
@@ -205,10 +217,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ),
 
-    // Every collection. A slug is never both a category and a collection —
-    // `0047_reserved_slugs.sql` forbids it — so the two loops cannot emit the
-    // same URL twice.
-    ...collections.flatMap((collection) =>
+    // Every collection with a page of its own (see `hasOwnPage`). A slug is
+    // never both a category and a collection — `0047_reserved_slugs.sql`
+    // forbids it — so the two loops cannot emit the same URL twice.
+    ...collections.filter(hasOwnPage).flatMap((collection) =>
       localizedEntries(`/collections/${collection.slug}`, {
         priority: 0.8,
         lastModified: collectionLastModified.get(collection.slug),

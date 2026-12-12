@@ -73,9 +73,14 @@ function revalidateAllLocales(path: string): void {
 /**
  * The sitemap enumerates fragrance slugs and published articles, so creating,
  * publishing or archiving anything changes it. It is not under `[locale]`.
+ *
+ * `/llms.txt` lists the same pages with their names and descriptions
+ * (prompts/seo-ai-search.md, D6), so every write that dates the sitemap dates
+ * it too.
  */
 function revalidateSitemap(): void {
   revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
 }
 
 /**

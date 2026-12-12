@@ -51,12 +51,34 @@ export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 /** The house, as one sentence. Mirrors the brand line the site itself uses. */
-const ORGANIZATION_DESCRIPTION =
+export const ORGANIZATION_DESCRIPTION =
   "KHEM is a luxury Egyptian fragrance house — Essence of Heritage — composing " +
   "perfumes that draw on five millennia of Egyptian perfumery.";
 
 export interface SocialLink {
   url: string;
+}
+
+/**
+ * The house's contact facts, exactly as the site prints them
+ * (`prompts/seo-ai-search.md`, D3).
+ *
+ * Every absent field is **omitted** from the markup. Deliberately absent, as
+ * confirmed by the owner on 2026-12-12:
+ *
+ * - `telephone` — the house publishes no number; a placeholder would be the
+ *   invented fact rule 1 forbids.
+ * - `address` — the New Cairo flagship is "Opening Soon" (`/stockists`), so
+ *   there is no place to visit yet. When it opens, describe it as its own
+ *   `Store` entity (street address from the stockist row, and the boutique's
+ *   hours — 10:00–24:00 per the owner — as `openingHoursSpecification`, once
+ *   `/stockists` shows them), not as an address on the brand.
+ *
+ * Online shopping is always open; schema.org has nothing to say about that.
+ */
+export interface OrganizationContact {
+  /** The concierge address `/contact` links to — `"BoutiqueSetting"."conciergeEmail"`. */
+  email?: string;
 }
 
 /**
@@ -72,8 +94,12 @@ export interface SocialLink {
  * invented — the house's real accounts are rows, and if a row is removed the
  * claim disappears with it.
  */
-export function organizationGraph(socials: readonly SocialLink[]) {
+export function organizationGraph(
+  socials: readonly SocialLink[],
+  contact: OrganizationContact = {},
+) {
   const sameAs = socials.map((s) => s.url).filter((url) => url.length > 0);
+  const email = contact.email?.trim() ?? "";
 
   return {
     "@context": "https://schema.org",
@@ -91,6 +117,15 @@ export function organizationGraph(socials: readonly SocialLink[]) {
         },
         // Only when the house actually publishes the profile.
         ...(sameAs.length > 0 ? { sameAs } : {}),
+        ...(email.length > 0
+          ? {
+              contactPoint: {
+                "@type": "ContactPoint",
+                contactType: "customer service",
+                email,
+              },
+            }
+          : {}),
       },
       {
         "@type": "WebSite",
@@ -186,20 +221,32 @@ export interface ProductForMarkup {
  *
  * ## On ratings
  *
- * No `aggregateRating` or `review` is emitted, even though the site has a
- * comments feature. Those comments are not a moderated review corpus with
- * verified ratings, and fabricating star markup from them is precisely the
- * "fake reviews / fake ratings" the brief forbids. If a genuine review system
- * with verified purchases lands later, this is where it attaches.
+ * `aggregateRating` is emitted **only** when the page itself shows the rating
+ * summary — the average and count `<RatingSummary>` prints from the published
+ * star ratings on the product's thread — and from the very same numbers
+ * (`prompts/seo-ai-search.md`, D2, approved 2026-12-08). With no ratings the
+ * page shows no stars and the markup states none.
+ *
+ * This replaces the earlier rule of emitting no rating at all. The owner chose
+ * to present the thread's ratings as product ratings, which Google accepts for
+ * first-party ratings that are visible on the page. Individual `review`
+ * entities are still not emitted: the thread is paginated, so the markup could
+ * name reviews the reader cannot see.
  */
 export function productGraph({
   locale,
   product,
   crumbs,
   route = "perfume",
+  rating,
 }: {
   locale: Locale;
   product: ProductForMarkup;
+  /**
+   * The rating summary the page renders, from `getProductRatingSummary()`.
+   * Omitted or `count: 0` → no `aggregateRating`.
+   */
+  rating?: { average: number; count: number };
   /** The visible trail, ending at this product. */
   crumbs: readonly Crumb[];
   /**
@@ -253,6 +300,18 @@ export function productGraph({
           itemCondition: "https://schema.org/NewCondition",
           seller: { "@id": ORGANIZATION_ID },
         },
+        ...(rating && rating.count > 0
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                // One decimal, as `formatRating()` prints it beside the stars.
+                ratingValue: Number(rating.average.toFixed(1)),
+                ratingCount: rating.count,
+                bestRating: 5,
+                worstRating: 1,
+              },
+            }
+          : {}),
       },
       breadcrumbList(locale, crumbs),
     ],
@@ -260,7 +319,12 @@ export function productGraph({
 }
 
 /**
- * `CollectionPage` + `BreadcrumbList` for a collection or category listing.
+ * `CollectionPage` for a collection or category listing, plus a
+ * `BreadcrumbList` only when the page renders a visible trail.
+ *
+ * `name` and `description` are what the page prints as its h1 and lede, and
+ * `path` is the page's **canonical** — a collection represented by its
+ * category (`getCollectionShelf()`) describes the category's address.
  *
  * `CollectionPage` rather than `ItemList`: the page *is* a described collection
  * with a name and an editorial description, and the products on it are already
@@ -273,13 +337,14 @@ export function collectionGraph({
   name,
   description,
   path,
-  crumbs,
+  crumbs = [],
 }: {
   locale: Locale;
   name: string;
   description: string;
   path: string;
-  crumbs: readonly Crumb[];
+  /** The visible trail. The collection pages render none today, so none is passed. */
+  crumbs?: readonly Crumb[];
 }) {
   const url = `${SITE_URL}${localizePath(locale, path)}`;
 
@@ -295,7 +360,7 @@ export function collectionGraph({
         isPartOf: { "@id": WEBSITE_ID },
         publisher: { "@id": ORGANIZATION_ID },
       },
-      breadcrumbList(locale, crumbs),
+      ...(crumbs.length > 0 ? [breadcrumbList(locale, crumbs)] : []),
     ],
   };
 }

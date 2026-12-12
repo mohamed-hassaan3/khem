@@ -301,13 +301,13 @@ export default async function Footer({
             <p className="whitespace-pre-line text-xs leading-[1.8] text-ground-muted">
               {dict.footer.boutiqueAddress}
             </p>
-            <p className="text-xs leading-[1.8]">
-              <a
-                // href="tel:+20000000000"
-                className="text-ground-accent/80 no-underline transition-colors hover:text-ground-accent"
-              >
-              </a>
-            </p>
+            {/*
+              No telephone line: the house publishes no number yet, and the
+              placeholder `tel:` link that sat here rendered an empty `<a>`.
+              Add a real `tel:` link here, and `telephone` to
+              `organizationGraph()`, together, once a verified number exists
+              (prompts/seo-ai-search.md, D3).
+            */}
           </div>
         </FooterGroup>
       </div>

@@ -32,6 +32,7 @@ import { getProductRatingSummary } from "@/src/services/comments";
 import { getIngredientsForProduct } from "@/src/services/content";
 import {
   getCollectionBySlug,
+  getCollectionShelf,
   getProductBySlug,
   getProductSlugs,
   getProductScentProfileSlugs,
@@ -225,11 +226,20 @@ export default async function PerfumePage({
    * reader can actually see. Sharing the inputs is what stops the two drifting:
    * a collection that fails to resolve drops out of both at once.
    */
+  /*
+   * The shelf the trail and the back link lead to: the collection, or its
+   * category when the collection is that category's only one — the page that
+   * is canonical for it (`getCollectionShelf()`, prompts/seo-ai-search.md D1).
+   */
+  const shelf = collection
+    ? await getCollectionShelf(activeLocale, collection.slug, collection.name, collection.categorySlug)
+    : null;
+
   const crumbs = [
     { name: dict.product.home, path: "/" },
     { name: dict.product.collections, path: "/collections" },
-    ...(collection
-      ? [{ name: collection.name, path: `/collections/${collection.slug}` }]
+    ...(shelf
+      ? [{ name: shelf.name, path: `/collections/${shelf.slug}` }]
       : []),
     { name: product.name, path: `/perfume/${product.slug}` },
   ];
@@ -242,12 +252,12 @@ export default async function PerfumePage({
        * The price is the stored EGP figure — never a display-currency
        * conversion, which would advertise a price the checkout will not honour.
        * See `src/lib/structured-data.ts` for the full reasoning, including why
-       * no rating markup is emitted from the comments feature.
+       * the rating appears only when the page shows one.
        */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdHtml(
-          productGraph({ locale: activeLocale, product, crumbs }),
+          productGraph({ locale: activeLocale, product, crumbs, rating }),
         )}
       />
 
@@ -255,8 +265,8 @@ export default async function PerfumePage({
           its own dark ground. */}
       <NavGround
         ground="ivory"
-        backHref={collection ? `/collections/${collection.slug}` : "/collections"}
-        backLabel={collection?.name ?? dict.nav.collections}
+        backHref={shelf ? `/collections/${shelf.slug}` : "/collections"}
+        backLabel={shelf?.name ?? dict.nav.collections}
       />
       <ChromeMarker kind="purchase" />
       {/*
@@ -268,7 +278,7 @@ export default async function PerfumePage({
       */}
       <ProductBreadcrumb
         locale={activeLocale}
-        collection={collection}
+        collection={shelf}
         productName={product.name}
       />
 
