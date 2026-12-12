@@ -1,11 +1,14 @@
-import type { MetadataRoute } from "next";
-
 import { SITE_URL } from "@/src/lib/i18n/metadata";
 // ⚠️ TEMPORARY — delete with the pre-launch cover.
 import { prelaunchEnabled } from "@/src/lib/prelaunch";
 
 /**
  * `/robots.txt`.
+ *
+ * A route handler rather than the `robots.ts` metadata file it used to be,
+ * for one line: `Content-Signal` (below). Next's typed robots object has only
+ * `rules`, `sitemap` and `host`, so it cannot carry it. Everything else is
+ * written exactly as that file wrote it.
  *
  * At the root of `app/` for the same reason `sitemap.ts` is, and reachable for
  * the same reason: `src/proxy.ts` excludes `.txt` from its matcher, so the
@@ -76,21 +79,39 @@ function prelaunchDisallow(): string[] {
  */
 export const dynamic = "force-dynamic";
 
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      /*
-       * Both locale trees are listed explicitly. `robots.txt` matches on the
-       * literal URL path, and the Arabic tree is a real prefixed path — a rule
-       * for `/cart` says nothing about `/ar/cart`, which would leave the Arabic
-       * half of the site open while the English half was closed.
-       */
-      disallow: [...DISALLOWED, ...prelaunchDisallow()],
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
+/*
+ * How the house asks crawlers to use its content
+ * (https://contentsignals.org), chosen by the owner on 2026-12-12
+ * (prompts/boutique-opening-soon-and-mist-ingredients.md):
+ *
+ *   search=yes    appear in search results;
+ *   ai-input=yes  may be quoted and linked in AI answers (ChatGPT, Perplexity…);
+ *   ai-train=no   may not be used to train models.
+ *
+ * A stated preference, not a block; enforcement, if wanted, is Cloudflare's
+ * AI Crawl Control. It sits inside the `*` group, where the spec places it.
+ */
+const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=no";
+
+export function GET(): Response {
+  const lines = [
+    "User-Agent: *",
+    `Content-Signal: ${CONTENT_SIGNAL}`,
+    "Allow: /",
+    /*
+     * Both locale trees are listed explicitly. `robots.txt` matches on the
+     * literal URL path, and the Arabic tree is a real prefixed path — a rule
+     * for `/cart` says nothing about `/ar/cart`, which would leave the Arabic
+     * half of the site open while the English half was closed.
+     */
+    ...[...DISALLOWED, ...prelaunchDisallow()].map((path) => `Disallow: ${path}`),
+    "",
     // Yandex-only; harmless elsewhere, and it names the canonical origin.
-    host: SITE_URL,
-  };
+    `Host: ${SITE_URL}`,
+    `Sitemap: ${SITE_URL}/sitemap.xml`,
+  ];
+
+  return new Response(`${lines.join("\n")}\n`, {
+    headers: { "Content-Type": "text/plain" },
+  });
 }

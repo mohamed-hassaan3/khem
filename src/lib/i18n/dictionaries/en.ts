@@ -194,7 +194,8 @@ export const en = {
     collections: "Collections",
     worldOfKhem: "The World of KHEM",
     myAccount: "My Account",
-    boutique: "Boutique",
+    // The New Cairo flagship is not open yet (owner, 2026-12-12).
+    boutique: "Boutique · Opening Soon",
     boutiqueAddress: "New Cairo\nCairo, Egypt",
     rights: "© {year} KHEM Fragrance House. All rights reserved.",
     craftedIn: "Crafted with reverence in Cairo",
@@ -332,7 +333,7 @@ export const en = {
     gallery: {
       rail: "Sections",
       allCollections: "All Collections",
-      findBoutique: "Find a Boutique",
+      findBoutique: "Our Stockists",
       voices: "Voices",
     },
   },
@@ -356,7 +357,7 @@ export const en = {
     all: {
       name: "The Complete Library",
       description:
-        "Every piece the house makes, in one place , fragrance, body care, home, and the sets composed for giving.",
+        "Every piece the house makes, in one place , fragrance, body care, and the sets composed for giving.",
     },
     home: "Home",
     countLabel: "{count} Fragrances",
@@ -438,14 +439,14 @@ export const en = {
       bodyMist: {
         name: "Body Mist",
         description:
-          "The Gemstone accords, made to be worn closer and lighter. A fine mist for skin and hair that can be worn alone through the day or layered beneath the eau de parfum it shares its heart with.",
+          "The Signature accords, made to be worn closer and lighter. A fine mist for the skin that can be worn alone through the day or layered beneath the eau de parfum it shares its heart with.",
         meta: {
           title: "Body Mist",
           description:
-            "KHEM body mists in the Amber, Opal, Lapis and Turquoise accords. Light enough to wear alone, made to layer beneath the fragrance they share a heart with.",
+            "KHEM body mists in the four Signature accords: Onyx Night, Sunlit Citrine, Ivory Temple and Silk Serenity. Light enough to wear alone, made to layer beneath the fragrance they share a heart with.",
           ogTitle: "Body Mist | KHEM",
           ogDescription:
-            "The Gemstone accords, worn closer and lighter on skin and hair.",
+            "The Signature accords, worn closer and lighter on the skin.",
         },
       },
       hairMist: {
@@ -646,7 +647,7 @@ export const en = {
       eyebrow: "From Cairo to the World",
       heading: "Experience KHEM in Person",
       boutiqueTitle: "The Boutique",
-      boutiqueLink: "Get directions",
+      boutiqueLink: "Opening soon · Stockists",
       consultationTitle: "Private Consultation",
       consultationBody:
         "Our perfumers guide you through the complete KHEM library to find your signature scent.",
@@ -667,7 +668,7 @@ export const en = {
     meta: {
       title: "Contact",
       description:
-        "Contact KHEM for fragrance enquiries, order support, bespoke commissions, or to arrange a private consultation at our Cairo boutique.",
+        "Contact KHEM for fragrance enquiries, order support, bespoke commissions, or to arrange a private consultation.",
       ogTitle: "Contact KHEM",
       ogDescription:
         "Reach the KHEM team in Cairo , enquiries, order support, press, wholesale, and private fragrance consultations.",
@@ -676,7 +677,7 @@ export const en = {
       eyebrow: "We Are Here",
       headingLine1: "Contact",
       headingLine2: "KHEM",
-      lede: "Our team is available to answer questions about our fragrances, assist with orders, arrange private consultations at our Cairo boutique, or discuss bespoke commissions.",
+      lede: "Our team is available to answer questions about our fragrances, assist with orders, arrange private consultations, or discuss bespoke commissions.",
     },
     form: {
       eyebrow: "Send a Message",
@@ -686,7 +687,7 @@ export const en = {
     consultation: {
       eyebrow: "Private Consultation",
       heading: "Experience KHEM in Person",
-      body: "Arrange a private fragrance consultation at our Cairo boutique. Our perfumers will guide you through the complete KHEM library and help you discover your signature scent.",
+      body: "Arrange a private fragrance consultation. Our perfumers will guide you through the complete KHEM library and help you discover your signature scent.",
       cta: "Request Appointment",
     },
     social: {
@@ -821,10 +822,10 @@ export const en = {
     meta: {
       title: "Stockists",
       description:
-        "Find KHEM in person. Our flagship boutique and retail partners, with addresses, opening hours, and directions.",
+        "Find KHEM in person: the New Cairo flagship, opening soon, and the retail partners that carry the house.",
       ogTitle: "Stockists | Find KHEM",
       ogDescription:
-        "Where to experience KHEM in person , the flagship boutique in Cairo and every retail partner that carries the house.",
+        "Where to experience KHEM in person: the New Cairo flagship, opening soon, and every retail partner that carries the house.",
     },
     hero: {
       eyebrow: "Find KHEM",
@@ -2559,7 +2560,7 @@ export const en = {
      */
     pointsOffer: "Create your account and begin with {points} KHEM Points.",
     plainOffer:
-      "Private word of new compositions, before they reach the boutique.",
+      "Private word of new compositions, before anyone else.",
     emailLabel: "Email address",
     emailPlaceholder: "Your email address",
     submit: "Join KHEM",

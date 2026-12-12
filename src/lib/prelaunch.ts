@@ -32,7 +32,7 @@
  *
  * Delete `src/app/prelaunch/`, `src/components/prelaunch/`, this file,
  * `src/docs/prelaunch.md`, `public/prelaunch/` if a film was added, the two
- * blocks in `src/proxy.ts`, the `/prelaunch` entry in `src/app/robots.ts`, the
+ * blocks in `src/proxy.ts`, the `/prelaunch` entry in `src/app/robots.txt/route.ts`, the
  * two variables in `.env.example`, and the section in `AGENTS.md`. That is the
  * complete footprint.
  */
