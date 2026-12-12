@@ -52,7 +52,7 @@ on delivery. With live keys, everyone sees it.
    integration if you want wallets.
 5. In each of those integrations, if there are callback fields, set:
    - Transaction processed callback: `https://khemperfumes.com/api/webhooks/paymob`
-   - Transaction response callback: `https://khemperfumes.com/checkout/confirmed`
+   - Transaction response callback: `https://khemperfumes.com/api/paymob/return`
 
    (The site also sends these with every payment; setting them here is a backup.)
 

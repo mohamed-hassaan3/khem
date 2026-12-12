@@ -27,5 +27,12 @@ proxy_set_header x-khem-country "";
 
 # Streaming (React Server Components, Suspense) must not be buffered.
 proxy_buffering off;
+# Room for large response *headers* (independent of proxy_buffering): Next's
+# x-middleware-rewrite echoes the full URL and Clerk adds session cookies, and a
+# long URL plus a signed-in visitor once outgrew the 4 KB default — nginx then
+# answers 502 "upstream sent too big header" (Paymob return, 2026-12-12).
+proxy_buffer_size 16k;
+proxy_buffers 8 16k;
+proxy_busy_buffers_size 32k;
 proxy_read_timeout 120s;
 proxy_send_timeout 120s;
