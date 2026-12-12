@@ -56,8 +56,8 @@
       "id": "boutique",
       "label": "Boutique",
       "label_ar": "البوتيك",
-      "value": "New Cairo City, Cairo Governorate, Egypt.",
-      "value_ar": "القاهرة الجديدة، محافظة القاهرة، مصر.",
+      "value": "New Cairo, Cairo. Opening soon.",
+      "value_ar": "القاهرة الجديدة، القاهرة. يُفتتح قريبًا.",
       "href": null
     },
     {
@@ -69,19 +69,11 @@
       "href": "mailto:info@khemperfumes.com"
     },
     {
-      "id": "telephone",
-      "label": "Telephone",
-      "label_ar": "الهاتف",
-      "value": "+20 11 234 5678",
-      "value_ar": null,
-      "href": "tel:+201123456789"
-    },
-    {
       "id": "hours",
       "label": "Hours",
       "label_ar": "ساعات العمل",
-      "value": "10:00 AM – 10:00 PM (GMT+2)",
-      "value_ar": "10:00 صباحًا – 10:00 مساءً (توقيت غرينتش +2)",
+      "value": "10:00 AM – 12:00 AM (midnight), Cairo time · Online orders 24/7",
+      "value_ar": "10:00 صباحًا – 12:00 منتصف الليل بتوقيت القاهرة · الطلب أونلاين على مدار الساعة",
       "href": null
     }
   ],
