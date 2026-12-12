@@ -123,7 +123,7 @@ export async function generateMetadata({
     title: {
       default:
         locale === "ar"
-          ? "عطور كيم | عطور مصرية فاخرة | جوهر التراث"
+          ? "عطور كيم KHEM | عطور مصرية فاخرة | جوهر التراث"
           : "KHEM Perfumes | Luxury Egyptian Perfumes | Essence of Heritage",
       template: locale === "ar" ? "%s | عطور كيم" : "%s | KHEM Perfumes",
     },

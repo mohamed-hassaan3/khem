@@ -13,6 +13,7 @@
 import { cache } from "react";
 
 import { commentImageUrl } from "@/src/lib/comment-images";
+import type { ReviewForMarkup } from "@/src/lib/structured-data";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import {
   COMMENT_MAX_RATING,
@@ -97,6 +98,9 @@ export function toComment(row: unknown): ProductComment | null {
 /**
  * Published comments for one product, newest first.
  *
+ * Memoised per request: the product page reads the thread for its `Review`
+ * markup and `<ProductComments>` renders the same rows.
+ *
  * Returns `[]` on every failure — unconfigured, offline, malformed row. A
  * database outage degrades this section to "no comments yet" instead of taking
  * down a product page that is perfectly renderable without it.
@@ -104,7 +108,7 @@ export function toComment(row: unknown): ProductComment | null {
  * Logs the provider's message and nothing else: comment bodies, author names
  * and object paths never reach a log line.
  */
-export async function getCommentsForProduct(
+export const getCommentsForProduct = cache(async function getCommentsForProduct(
   slug: string,
 ): Promise<ProductComment[]> {
   const supabase = getSupabaseAdmin();
@@ -138,7 +142,7 @@ export async function getCommentsForProduct(
     );
     return [];
   }
-}
+});
 
 /**
  * Star ratings for one product, aggregated.
@@ -206,3 +210,22 @@ export const getProductRatingSummary = cache(async function getProductRatingSumm
     return emptyRatingSummary();
   }
 });
+
+/**
+ * The published comments that may stand as a schema.org `Review` on the
+ * product page: a rating, words, and a real author name (a signed-in
+ * customer — a guest's row has no name). Newest first, from the same memoised
+ * read `<ProductComments>` renders, so the markup can only name a review the
+ * reader sees (prompts/google-merchant-feed.md, D10). `productGraph()` caps
+ * how many it states.
+ */
+export async function getProductReviewsForMarkup(slug: string): Promise<ReviewForMarkup[]> {
+  const comments = await getCommentsForProduct(slug);
+
+  return comments.flatMap((comment) => {
+    const authorName = comment.authorName?.trim() ?? "";
+    const body = comment.body?.trim() ?? "";
+    if (comment.rating === null || authorName.length === 0 || body.length === 0) return [];
+    return [{ authorName, body, rating: comment.rating, createdAt: comment.createdAt }];
+  });
+}

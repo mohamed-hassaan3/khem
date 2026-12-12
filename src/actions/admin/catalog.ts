@@ -634,6 +634,26 @@ export async function createProduct(input: unknown): Promise<AdminActionResult> 
     }
   }
 
+  /*
+   * `create_product_with_initial_stock()` lists its columns explicitly and
+   * ignores keys it does not know, so the Merchant Center exclusion is written
+   * here, after the row exists. A failure is reported rather than swallowed: a
+   * product the desk meant to hide would otherwise appear in the next feed.
+   */
+  let exclusionSaved = true;
+  if (parsed.data.excludeFromShopping) {
+    const { error: exclusionError } = await supabase
+      .from("Product")
+      .update({ excludeFromShopping: true })
+      .eq("slug", slug);
+    if (exclusionError) {
+      exclusionSaved = false;
+      console.error(
+        `[admin] createProduct could not hide ${slug} from Google Shopping (${actor.email}): ${exclusionError.message}`,
+      );
+    }
+  }
+
   const profilesSaved = await syncProductScentProfiles(
     supabase,
     slug,
@@ -655,9 +675,11 @@ export async function createProduct(input: unknown): Promise<AdminActionResult> 
   return {
     ok: true,
     slug,
-    message: profilesSaved
-      ? `"${parsed.data.name}" created.`
-      : `"${parsed.data.name}" was created, but its scent-profile links could not be saved. The product is already saved; do not create it again. Reopen it and retry the profile assignment.`,
+    message: !exclusionSaved
+      ? `"${parsed.data.name}" was created, but it could not be hidden from Google Shopping. The product is already saved; do not create it again. Reopen it and switch "Hide from Google Shopping" on again.`
+      : profilesSaved
+        ? `"${parsed.data.name}" created.`
+        : `"${parsed.data.name}" was created, but its scent-profile links could not be saved. The product is already saved; do not create it again. Reopen it and retry the profile assignment.`,
   };
 }
 

@@ -303,3 +303,25 @@ export function convertFromBaseMinorUnits(
 
   return rounded;
 }
+
+/**
+ * Google's crawlers — Search, Shopping, the Rich Results / URL Inspection
+ * tools, Ads landing-page checks and the generic fetcher.
+ *
+ * They are shown the base currency (prompts/google-merchant-feed.md, D7). Google
+ * crawls from the United States, and without this a crawl would land on the
+ * USD conversion a US visitor sees — a figure the Merchant Center feed (EGP)
+ * and the page's structured data (EGP) do not state, which Merchant Center
+ * disapproves as a price mismatch. EGP is exactly what a shopper in Egypt —
+ * the only country the house sells to — sees, and what the server HTML already
+ * says; nothing else on the page differs.
+ *
+ * It only ever *withholds* a conversion, so a spoofed user agent gains nothing
+ * but a price in pounds.
+ */
+const GOOGLE_CRAWLER =
+  /\b(Googlebot|Storebot-Google|Google-InspectionTool|AdsBot-Google|GoogleOther|Mediapartners-Google)\b/i;
+
+export function isGoogleCrawler(userAgent: string | null | undefined): boolean {
+  return typeof userAgent === "string" && GOOGLE_CRAWLER.test(userAgent);
+}

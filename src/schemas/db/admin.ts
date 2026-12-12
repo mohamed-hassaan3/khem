@@ -235,7 +235,7 @@ export const ADMIN_PRODUCT_COLUMNS =
    * key. Adding it there would publish the boutique's margin.
    */
   "costInCents, " +
-  "sku, inventory, inventoryOnline, inventoryOffline, isBestseller, " +
+  "sku, inventory, inventoryOnline, inventoryOffline, isBestseller, excludeFromShopping, " +
   "collectionSlug, sortOrder, isArchived, updatedAt";
 
 /** The edit screen additionally needs the gallery it is about to rewrite. */
@@ -281,6 +281,7 @@ const adminProductRowSchema = z.object({
   inventoryOnline: z.number(),
   inventoryOffline: z.number(),
   isBestseller: z.boolean(),
+  excludeFromShopping: z.boolean(),
   collectionSlug: z.string(),
   sortOrder: z.number(),
   isArchived: z.boolean(),

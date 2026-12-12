@@ -6,6 +6,7 @@ import {
   CURRENCY_COOKIE,
   CURRENCY_COOKIE_MAX_AGE,
   isCurrency,
+  isGoogleCrawler,
   resolveCurrencyForCountry,
 } from "./lib/currency";
 import { signInPathWithReturn } from "./lib/auth-redirect";
@@ -141,6 +142,9 @@ function withCurrencyCookie(
   // stick. An invalid value (stale build, hand-edited cookie) is overwritten.
   const stored = request.cookies.get(CURRENCY_COOKIE)?.value;
   if (isCurrency(stored)) return response;
+
+  // Google's crawlers keep the base currency — see `isGoogleCrawler()`.
+  if (isGoogleCrawler(request.headers.get("user-agent"))) return response;
 
   const country = visitorCountry(request.headers);
   // No header means no geolocation available. Writing USD here would be a

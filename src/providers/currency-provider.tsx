@@ -11,6 +11,7 @@ import {
   CURRENCY_COOKIE_MAX_AGE,
   currencyForRegion,
   isCurrency,
+  isGoogleCrawler,
   normalizeRegion,
   resolveCurrencyForCountry,
   type Currency,
@@ -109,6 +110,9 @@ function detectCurrencyFromBrowser(): Currency {
   };
 
   try {
+    // Google's crawlers are shown the base currency — see `isGoogleCrawler()`.
+    if (isGoogleCrawler(navigator.userAgent)) return BASE_CURRENCY;
+
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const fromZone = zoneCountry[zone];
     if (fromZone !== undefined) return resolveCurrencyForCountry(fromZone);

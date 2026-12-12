@@ -20,6 +20,8 @@ import "server-only";
  * public reads use, and no secret is needed to price a bag.
  */
 
+import { cache } from "react";
+
 import { DEFAULT_DELIVERY_TERMS, type DeliveryTerms } from "@/src/lib/cart";
 import { getSupabasePublic } from "@/src/lib/supabase";
 import {
@@ -31,11 +33,14 @@ import {
 /**
  * The terms in force on one channel.
  *
+ * Memoised per request: the layout and a product page's structured data both
+ * read the ONLINE terms while rendering one page.
+ *
  * `ONLINE` for anything a visitor is looking at; `OFFLINE` for the order desk.
  * The channel is a column value, not a filter the caller composes, so there is
  * no way to ask for terms that do not exist.
  */
-export async function getDeliveryTerms(
+export const getDeliveryTerms = cache(async function getDeliveryTerms(
   channel: DeliveryChannel,
 ): Promise<DeliveryTerms> {
   const supabase = getSupabasePublic();
@@ -59,4 +64,4 @@ export async function getDeliveryTerms(
     feeInCents: row.feeInCents,
     freeThresholdInCents: row.freeThresholdInCents,
   };
-}
+});
