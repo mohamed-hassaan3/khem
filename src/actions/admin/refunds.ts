@@ -113,6 +113,16 @@ export async function refundPaymobOrder(input: unknown): Promise<AdminActionResu
     next_status: "REFUNDED",
   });
   if (error) {
+    // Usually a race, not a failure: Paymob sends a signed callback for the
+    // refund the moment it happens, and `/api/webhooks/paymob` may already
+    // have marked the order REFUNDED (restocked, customer emailed) — after
+    // which this second transition is refused. Re-read before alarming anyone.
+    const { data: now } = await supabase.from("Order").select("status").eq("id", order.id).maybeSingle();
+    if ((now as { status?: string } | null)?.status === "REFUNDED") {
+      console.info(`[admin] ${actor.email} refunded ${order.orderNumber} via Paymob (recorded by its callback).`);
+      await revalidateProductsBySlug(order.lines.map((line) => line.productSlug));
+      return { ok: true, slug: order.orderNumber, message: "Refunded through Paymob. The customer has been told." };
+    }
     console.error(`[admin] ${order.orderNumber} refunded at Paymob but not recorded: ${error.message}`);
     return {
       ok: false,

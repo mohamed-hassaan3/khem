@@ -17,6 +17,16 @@
  * rest is dropped, which also keeps Paymob's transaction fields out of browser
  * history and access logs.
  *
+ * ## Finding the order (fixed again 2026-12-12)
+ *
+ * Paymob appends its **own** `order` field (its numeric order id) to the return
+ * URL, which overwrote our `?order=KHEM-…`, so the first version of this hop saw
+ * a number it did not recognise and sent the customer home. The order is now
+ * found from `merchant_order_id` — our `special_reference`, `<order uuid>.<attempt>`,
+ * which Paymob always echoes, whichever redirect URL (the intention's or the
+ * dashboard's) it used — and read from the database: its number and language.
+ * Our own parameter is `ref`, a name Paymob does not use, kept as a fallback.
+ *
  * Nothing here is trusted for order state: the redirect is unsigned UX.
  * `success=false` only lets the page stop waiting sooner; whether an order is
  * paid is decided by the HMAC-verified callback (`/api/webhooks/paymob`).
@@ -26,29 +36,65 @@ import { NextResponse } from "next/server";
 
 import { localizePath } from "@/src/lib/i18n/config";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
+import { orderIdFromReference } from "@/src/lib/paymob/outcome";
+import { getSupabaseAdmin } from "@/src/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 /** `KHEM-2026-1043` — the format `place_order()` writes. */
 const ORDER_NUMBER = /^KHEM-\d{4}-\d{1,10}$/;
 
-export function GET(request: Request): NextResponse {
-  const params = new URL(request.url).searchParams;
+interface ReturnTarget {
+  orderNumber: string;
+  locale: "en" | "ar";
+}
 
-  const order = params.get("order") ?? "";
-  const locale = params.get("lang") === "ar" ? "ar" : "en";
+/** The order behind Paymob's `merchant_order_id`, or null. A uuid is not guessable. */
+async function orderFromReference(reference: string | null): Promise<ReturnTarget | null> {
+  const orderId = orderIdFromReference(reference);
+  const supabase = getSupabaseAdmin();
+  if (!orderId || !supabase) return null;
+
+  const { data, error } = await supabase
+    .from("Order")
+    .select("orderNumber, locale")
+    .eq("id", orderId)
+    .maybeSingle();
+  if (error) {
+    console.error(`[paymob] return lookup failed: ${error.message}`);
+    return null;
+  }
+  const row = data as { orderNumber: string; locale: string | null } | null;
+  if (!row || !ORDER_NUMBER.test(row.orderNumber)) return null;
+  return { orderNumber: row.orderNumber, locale: row.locale === "ar" ? "ar" : "en" };
+}
+
+export async function GET(request: Request): Promise<NextResponse> {
+  const params = new URL(request.url).searchParams;
+  const langParam = params.get("lang") === "ar" ? "ar" : "en";
+
+  // 1. Paymob's echo of our reference; 2. our own `ref`; 3. a pre-fix `order`
+  //    that survived (Paymob's own `order` is numeric and fails the pattern).
+  let target = await orderFromReference(params.get("merchant_order_id"));
+  if (!target) {
+    const fallback = [params.get("ref"), ...params.getAll("order")].find(
+      (value): value is string => typeof value === "string" && ORDER_NUMBER.test(value),
+    );
+    if (fallback) target = { orderNumber: fallback, locale: langParam };
+  }
 
   // An unknown or malformed order goes to the shop, never to a URL built from
   // input we did not recognise.
-  if (!ORDER_NUMBER.test(order)) {
-    return NextResponse.redirect(`${SITE_URL}${localizePath(locale, "/")}`, 303);
+  if (!target) {
+    console.warn("[paymob] return without a recognisable order; sent home.");
+    return NextResponse.redirect(`${SITE_URL}${localizePath(langParam, "/")}`, 303);
   }
 
-  const target = new URL(`${SITE_URL}${localizePath(locale, "/checkout/confirmed")}`);
-  target.searchParams.set("order", order);
-  if (params.get("success") === "false") target.searchParams.set("success", "false");
+  const url = new URL(`${SITE_URL}${localizePath(target.locale, "/checkout/confirmed")}`);
+  url.searchParams.set("order", target.orderNumber);
+  if (params.get("success") === "false") url.searchParams.set("success", "false");
 
-  const response = NextResponse.redirect(target.toString(), 303);
+  const response = NextResponse.redirect(url.toString(), 303);
   // The incoming URL carried Paymob's transaction fields; never cache or forward it.
   response.headers.set("Cache-Control", "no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
