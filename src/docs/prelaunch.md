@@ -189,7 +189,7 @@ src/proxy.ts                  two blocks, both marked ⚠️ TEMPORARY
 src/app/[locale]/layout.tsx   reads the flag, passes it to Nav and Footer
 src/components/Nav.tsx        a `prelaunch` prop and six guards
 src/components/Footer.tsx     a `prelaunch` prop and one guard
-src/app/robots.ts             one entry, marked ⚠️ TEMPORARY
+src/app/robots.txt/route.ts             one entry, marked ⚠️ TEMPORARY
 .env.example                  two variables
 ```
 
@@ -283,7 +283,7 @@ then remove:
 
 - the two ⚠️ TEMPORARY blocks and the `./lib/prelaunch` import in `src/proxy.ts`
   (also drop `localizePath` from that import if nothing else there uses it);
-- the `/prelaunch` entry in `src/app/robots.ts`;
+- the `/prelaunch` entry in `src/app/robots.txt/route.ts`;
 - `KHEM_PRELAUNCH` and `KHEM_PRELAUNCH_VIDEO_URL` from `.env.example` and from
   Vercel;
 - the pre-launch section in `AGENTS.md`.

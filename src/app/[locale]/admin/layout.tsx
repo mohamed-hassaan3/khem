@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "KHEM — Boutique Desk",
-  // Belt to `robots.ts`'s braces: this tree must not be crawled or indexed.
+  // Belt to `robots.txt/route.ts`'s braces: this tree must not be crawled or indexed.
   robots: { index: false, follow: false },
 };
 
