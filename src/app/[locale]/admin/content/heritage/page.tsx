@@ -68,8 +68,9 @@ export default async function AdminHeritageContentPage({
           </h2>
           <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
             The dated moments on /heritage. The year is display text rather than
-            a date, which is why it has an Arabic field of its own — &ldquo;3000
-            BC&rdquo; becomes &ldquo;٣٠٠٠ ق.م&rdquo;.
+            a date, which is why it has an Arabic field of its own — &ldquo;1550
+            BC&rdquo; becomes &ldquo;1550 ق.م&rdquo; (Latin digits, like every
+            other number on the site).
           </p>
         </div>
 

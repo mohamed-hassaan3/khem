@@ -63,7 +63,7 @@ export default async function Contact({
   const [channels, socialProfiles, subjects, conciergeEmail] = await Promise.all([
     getContactChannels(activeLocale),
     getSocialProfiles(),
-    getEnquirySubjects(),
+    getEnquirySubjects(activeLocale),
     getConciergeEmail(),
   ]);
   const dict = await getDictionary(activeLocale);

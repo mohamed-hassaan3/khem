@@ -1,5 +1,5 @@
 /**
- * English dictionary , the reference locale.
+ * English dictionary — the reference locale.
  *
  * This file defines the `Dictionary` shape. Every other locale is typed
  * against it, so adding a key here is a compile error everywhere else until
@@ -93,7 +93,7 @@ export const en = {
      * The "Our Collections" column, in the order it is printed: the whole shelf
      * first, then the three fragrance chapters, the five olfactive cuts, and the
      * two non-perfume ranges. New Arrival and the sets sit in Quick Access
-     * instead , a way of buying is not a chapter of the library.
+     * instead — a way of buying is not a chapter of the library.
      */
     collectionItems: {
       allProducts: {
@@ -154,7 +154,7 @@ export const en = {
       },
     },
     /*
-     * The label of the one collection *group* , a disclosure in the menu, not a
+     * The label of the one collection *group* — a disclosure in the menu, not a
      * destination, so it has no `desc` and no path and cannot be a
      * `collectionItems` entry.
      */
@@ -173,7 +173,7 @@ export const en = {
       about: { label: "About KHEM" },
     },
     /*
-     * Quick Access, in the order it is printed , the ways in. The newest work
+     * Quick Access, in the order it is printed — the ways in. The newest work
      * first, then the two set categories, which are ways of buying rather than
      * chapters of the library, and Best Sellers, which crosses every collection
      * at once. See `src/constants/navigation-pages.ts` for why Key Ingredients
@@ -199,7 +199,7 @@ export const en = {
     boutiqueAddress: "New Cairo\nCairo, Egypt",
     rights: "© {year} KHEM Fragrance House. All rights reserved.",
     craftedIn: "Crafted with reverence in Cairo",
-    logoAlt: "KHEM Perfumes , Essence of Heritage",
+    logoAlt: "KHEM Perfumes — Essence of Heritage",
     /*
      * The Collections column is no longer listed here: it is rendered from the
      * same `collections` / `quickAccess` tables the Nav uses, so the two
@@ -235,7 +235,7 @@ export const en = {
       /*
        * The campaign hero's chrome, used only when the house has configured
        * one. `slide` names each progress segment for a screen reader ,
-       * "Show slide 2 of 5" , because the segments are real buttons, not
+       * "Show slide 2 of 5" — because the segments are real buttons, not
        * decoration, and a hero whose only heading is switched off would
        * otherwise ship a page with an unlabelled control on it.
        */
@@ -243,7 +243,7 @@ export const en = {
       slide: "Show slide {index} of {total}",
       /*
        * The one control that is not a slide. Its name changes with its state
-       * rather than staying "Play/pause" , a screen reader announces what
+       * rather than staying "Play/pause" — a screen reader announces what
        * pressing it will do, not what it is.
        */
       pause: "Pause slideshow",
@@ -282,16 +282,16 @@ export const en = {
       headingLine1: "Born from the",
       headingLine2: "Cradle of Civilization",
       body1:
-        "KHEM takes its name from the ancient Egyptian word for black earth , the fertile soil of the Nile delta that gave birth to one of history's greatest civilizations. In this spirit, we transform the sacred ingredients, architectural forms, and mythological symbols of Ancient Egypt into modern luxury fragrances.",
+        "KHEM takes its name from the ancient Egyptian word for black earth — the fertile soil of the Nile delta that gave birth to one of history's greatest civilizations. In this spirit, we transform the sacred ingredients, architectural forms, and mythological symbols of Ancient Egypt into modern luxury fragrances.",
       body2:
-        "Every fragrance is a meditation on memory , a bridge between the timeless and the contemporary, the sacred and the sensual.",
+        "Every fragrance is a meditation on memory — a bridge between the timeless and the contemporary, the sacred and the sensual.",
       cta: "Discover Our Story",
       imageAlt: "Ancient Egyptian relief carvings in warm low light",
     },
     craft: {
       eyebrow: "The Craft",
       heading: "Mastery in Every Drop",
-      lede: "From the hand-blown crystal flacons to the rare ingredients sourced from four continents, every detail is an act of devotion.",
+      lede: "From natural oils sourced in Grasse to a bottle finished by hand in Cairo, every detail is considered.",
       cta: "Learn More",
     },
     featured: {
@@ -349,24 +349,24 @@ export const en = {
     meta: {
       title: "Collections",
       description:
-        "The complete KHEM catalogue , browse by collection: Signature, Noir, and Gemstone alongside body care, discovery sets, and gift sets.",
+        "The complete KHEM catalogue — browse by collection: Signature, Noir, and Gemstone alongside body care, discovery sets, and gift sets.",
       ogTitle: "Collections | The Complete KHEM Library",
       ogDescription:
-        "Browse everything KHEM makes in one place , three fragrance collections, body care, and sets.",
+        "Browse everything KHEM makes in one place — three fragrance collections, body care, and sets.",
     },
     all: {
       name: "The Complete Library",
       description:
-        "Every piece the house makes, in one place , fragrance, body care, and the sets composed for giving.",
+        "Every piece the house makes, in one place — fragrance, body care, and the sets composed for giving.",
     },
     home: "Home",
     countLabel: "{count} Fragrances",
     /** The overview lists more than fragrances, so it counts neutrally. */
     countLabelAll: "{count} Pieces",
-    /** Accessible name for the one filter row , the facet chips. */
+    /** Accessible name for the one filter row — the facet chips. */
     filterLabel: "Filter the catalogue",
     /*
-     * Keyed by `ProductFacet` (`src/lib/facets.ts`) , kebab-case because the
+     * Keyed by `ProductFacet` (`src/lib/facets.ts`) — kebab-case because the
      * key is also the `?facet=` value, and one spelling for both is one fewer
      * mapping to keep in step. Declared in chip order, which `FACET_ORDER`
      * owns; this object only supplies the words.
@@ -376,7 +376,7 @@ export const en = {
      *
      * The seven collection labels that used to sit here are gone: the chips in
      * between these two are `"Category"` rows now, and their names come from
-     * the rows themselves in both languages , so a category created in the
+     * the rows themselves in both languages — so a category created in the
      * dashboard is a chip immediately, and one renamed is renamed everywhere.
      * See `facetVocabulary()` in `src/lib/facets.ts`.
      */
@@ -386,8 +386,8 @@ export const en = {
     },
     /*
      * The state line above the grid on `/collections`. Both the filter and the
-     * sort can be arrived at rather than chosen , a shared `?facet=` URL, a sort
-     * left set from earlier in the visit , so the page says what it is showing
+     * sort can be arrived at rather than chosen — a shared `?facet=` URL, a sort
+     * left set from earlier in the visit — so the page says what it is showing
      * instead of leaving a two-thirds shorter catalogue unexplained.
      */
     activeState: {
@@ -396,7 +396,7 @@ export const en = {
       clear: "Clear",
     },
     /*
-     * The merchandising cut that has a page of its own , see
+     * The merchandising cut that has a page of its own — see
      * `MERCH_PAGE_FACETS` in `src/lib/facets.ts`. Keyed by facet, like
      * `facets` above, and carrying what a `Collection` row would have supplied
      * for a seeded collection: a name, a description, and the alt text of a
@@ -406,12 +406,12 @@ export const en = {
       "best-sellers": {
         name: "Best Sellers",
         description:
-          "The pieces the house cannot keep on the shelf , chosen by our customers rather than by us, and drawn from every collection we make.",
+          "The pieces the house cannot keep on the shelf — chosen by our customers rather than by us, and drawn from every collection we make.",
         bannerAlt: "Black marble lit from one side, veined with pale gold",
         meta: {
           title: "Best Sellers",
           description:
-            "The most sought-after KHEM pieces, across every collection , fragrance, body care, and the sets composed for giving.",
+            "The most sought-after KHEM pieces, across every collection — fragrance, body care, and the sets composed for giving.",
           ogTitle: "Best Sellers | KHEM",
           ogDescription:
             "What our customers reach for most, drawn from every KHEM collection.",
@@ -419,7 +419,7 @@ export const en = {
       },
     },
     /*
-     * The five scent-profile pages , see `src/lib/scent-profiles.ts`. Keyed by
+     * The five scent-profile pages — see `src/lib/scent-profiles.ts`. Keyed by
      * slug, and carrying what a `Collection` row would have supplied: a name, a
      * description, and the alt text of a hero it has no column to store.
      *
@@ -428,7 +428,7 @@ export const en = {
      * rewrite a profile's story without a deploy.
      */
     /*
-     * The product-type pages , `/collections/body-mist`, `/collections/hair-mist`.
+     * The product-type pages — `/collections/body-mist`, `/collections/hair-mist`.
      *
      * A type is what the object *is*, where the range above is where it is
      * sold; `src/lib/product-types.ts` explains why that distinction is a typed
@@ -472,7 +472,7 @@ export const en = {
         meta: {
           title: "Oriental Fragrances",
           description:
-            "KHEM compositions built on resin, amber and incense , the warm, long-staying register the house was founded on.",
+            "KHEM compositions built on resin, amber and incense — the warm, long-staying register the house was founded on.",
           ogTitle: "Oriental | KHEM",
           ogDescription:
             "Resin, amber and incense. The warmest register in the KHEM library.",
@@ -486,7 +486,7 @@ export const en = {
         meta: {
           title: "Floral Fragrances",
           description:
-            "KHEM compositions built on jasmine, rose and orange blossom , petals treated as material, and given shadow enough to stay serious.",
+            "KHEM compositions built on jasmine, rose and orange blossom — petals treated as material, and given shadow enough to stay serious.",
           ogTitle: "Floral | KHEM",
           ogDescription:
             "Jasmine picked before dawn, rose distilled the day it is cut.",
@@ -500,7 +500,7 @@ export const en = {
         meta: {
           title: "Fresh Fragrances",
           description:
-            "KHEM compositions built on citrus, sea air and green stems , light on the skin, and built over something that holds.",
+            "KHEM compositions built on citrus, sea air and green stems — light on the skin, and built over something that holds.",
           ogTitle: "Fresh | KHEM",
           ogDescription:
             "Citrus peel, sea air and cut green stems. Light, but never thin.",
@@ -514,7 +514,7 @@ export const en = {
         meta: {
           title: "Woody Fragrances",
           description:
-            "KHEM compositions built on oud, sandalwood and cedar , the materials that decide how a perfume behaves in its last hour.",
+            "KHEM compositions built on oud, sandalwood and cedar — the materials that decide how a perfume behaves in its last hour.",
           ogTitle: "Woody | KHEM",
           ogDescription:
             "Oud, sandalwood and cedar. The bones of a KHEM composition.",
@@ -528,7 +528,7 @@ export const en = {
         meta: {
           title: "Gourmand Fragrances",
           description:
-            "KHEM compositions built on honey, vanilla and dried fruit , appetite rather than dessert, worn close to the skin.",
+            "KHEM compositions built on honey, vanilla and dried fruit — appetite rather than dessert, worn close to the skin.",
           ogTitle: "Gourmand | KHEM",
           ogDescription:
             "Honey, vanilla and dried fruit, kept dry and kept adult.",
@@ -573,7 +573,7 @@ export const en = {
         "KHEM was founded in Cairo in 2025 to create extraordinary fragrances from extraordinary ingredients, inspired by the civilization that gave the world perfume.",
       ogTitle: "About KHEM | A House of Ancient Futures",
       ogDescription:
-        "The founder, the mission, and the vision behind KHEM , a luxury Egyptian fragrance house bridging five millennia of perfumery and the modern world.",
+        "The founder, the mission, and the vision behind KHEM — a luxury Egyptian fragrance house bridging five millennia of perfumery and the modern world.",
     },
     hero: {
       eyebrow: "About KHEM",
@@ -614,7 +614,7 @@ export const en = {
       heading: "Mohamed Hassaan",
       role: "Founder & Perfumer · Dubai — Cairo",
       body1:
-        "Mohamed Hassaan is an award-winning perfumer and the founder of KHEM, beginning his professional journey from Dubai where he collaborated with global clients and developed extensive experience creating for the world's finest houses.",
+        "Mohamed Hassaan is a perfumer and the founder of KHEM. He began his career in Dubai, working with clients from around the world and building deep experience creating fragrances for refined houses.",
       body2:
         "He dedicated his passion to exploring the most profound fragrance tradition in human history, reviving the legacy of ancient Egyptian perfumery to infuse it with contemporary luxury.",
       quote:
@@ -641,7 +641,7 @@ export const en = {
     promise: {
       eyebrow: "The KHEM Promise",
       heading: "Modern Egyptian Luxury",
-      lede: "Fragrances worthy of history — composed in Cairo, worn around the world.",
+      lede: "Fragrances worthy of history — composed in Cairo, in a modern spirit.",
     },
     visit: {
       eyebrow: "From Cairo to the World",
@@ -653,7 +653,7 @@ export const en = {
         "Our perfumers guide you through the complete KHEM library to find your signature scent.",
       consultationLink: "Request appointment",
       stockistsTitle: "Stockists",
-      stockistsBody: "Discover KHEM at selected boutiques around the world.",
+      stockistsBody: "Our first boutique opens soon in New Cairo, followed by Dubai.",
       stockistsLink: "Find a stockist",
     },
     cta: {
@@ -671,7 +671,7 @@ export const en = {
         "Contact KHEM for fragrance enquiries, order support, bespoke commissions, or to arrange a private consultation.",
       ogTitle: "Contact KHEM",
       ogDescription:
-        "Reach the KHEM team in Cairo , enquiries, order support, press, wholesale, and private fragrance consultations.",
+        "Reach the KHEM team in Cairo — enquiries, order support, press, wholesale, and private fragrance consultations.",
     },
     hero: {
       eyebrow: "We Are Here",
@@ -700,16 +700,16 @@ export const en = {
     meta: {
       title: "Craftsmanship",
       description:
-        "Six stages, four continents, one uncompromising standard sourcing, formulation, mouth-blown flacons, hand filling, packaging, and a final assessment by a human nose.",
+        "Six stages and one uncompromising standard: natural oils from Grasse, composition in Cairo, filling and sealing by hand, packaging, and a final check by the perfumer's own nose.",
       ogTitle: "Craftsmanship | Mastery in Every Drop",
       ogDescription:
-        "How a KHEM fragrance is made: six months, more than a hundred formulation trials, and a bottle assembled entirely by hand.",
+        "How a KHEM fragrance is made: three months, more than a hundred formulation trials, and a bottle finished by hand.",
     },
     hero: {
       eyebrow: "The Art of KHEM",
       headingLine1: "Mastery in",
       headingLine2: "Every Drop",
-      lede: "Six stages. Four continents. One uncompromising standard. The creation of a KHEM fragrance is a devotional act a process that takes months and demands perfection at every step.",
+      lede: "Six stages. One uncompromising standard. Creating a KHEM fragrance takes three months and demands precision at every step.",
       scrollHint: "Explore the Process",
     },
     steps: {
@@ -718,7 +718,7 @@ export const en = {
     cta: {
       eyebrow: "The Result",
       heading: "Fragrances Worthy of History",
-      lede: "Six months of work. Hundreds of decisions. One bottle. Discover the fragrances that justify every step of this process.",
+      lede: "Three months of work. Hundreds of decisions. One bottle. Discover the fragrances worth every step.",
       primary: "Shop Collections",
       secondary: "Our Ingredients",
     },
@@ -731,7 +731,7 @@ export const en = {
         "KHEM takes its name from Kemet, the ancient Egyptian name for the Black Land. Five thousand years of Egyptian perfumery, from the first KYPHI to the Noir chapter.",
       ogTitle: "Our Heritage | The Land of Black Earth",
       ogDescription:
-        "A timeline of scent spanning five millennia , from temple KYPHI and the Ebers Papyrus to the founding of KHEM in Cairo.",
+        "A timeline of scent spanning five millennia — from temple KYPHI and the Ebers Papyrus to the founding of KHEM in Cairo.",
     },
     hero: {
       eyebrow: "Our Heritage",
@@ -746,7 +746,7 @@ export const en = {
       body1:
         "Ancient Egypt did not merely use fragrance as adornment. Scent was woven into the fabric of spiritual practice, healing, ritual, and identity. The temples burned KYPHI at sunset. The dead were anointed with precious oils. Fragrance was the language of divinity.",
       body2:
-        "At KHEM, we approach this legacy with reverence. We study ancient formulas, work with Egyptologists, source our ingredients from the same regions that supplied the ancient perfumers, and apply modern perfumery techniques to create something that honors the past without being trapped by it.",
+        "At KHEM, we approach this legacy with respect. We study the ancient formulas and the materials they relied on, and compose with natural oils from Grasse, to create something that honours the past without being trapped by it.",
     },
     quoteBand:
       "Every hieroglyph was a prayer. Every ritual was a poem. Every scent was a bridge between the human and the divine.",
@@ -770,7 +770,7 @@ export const en = {
     meta: {
       title: "Ingredients",
       description:
-        "Oud, frankincense, saffron, neroli, ambergris, and black iris , the rare natural materials behind every KHEM fragrance, and where each one comes from.",
+        "Oud, frankincense, saffron, neroli, ambergris, and black iris — the rare natural materials behind every KHEM fragrance, and where each one comes from.",
       ogTitle: "Ingredients | Nature's Finest",
       ogDescription:
         "The raw materials of KHEM: their origin, olfactive family, rarity, and the perfumes they build.",
@@ -779,7 +779,7 @@ export const en = {
       eyebrow: "The Raw Materials",
       headingLine1: "Nature's",
       headingLine2: "Finest",
-      lede: "Every KHEM fragrance begins with an uncompromising commitment to ingredient quality. We use only the finest natural raw materials from the most prestigious sources on earth.",
+      lede: "Every KHEM fragrance begins with an uncompromising commitment to ingredient quality. We build on natural, certified oils from a perfumery-oil house in Grasse, France.",
     },
     cta: {
       eyebrow: "Experience Them",
@@ -793,7 +793,7 @@ export const en = {
     meta: {
       title: "Journal",
       description:
-        "The KHEM Journal , olfactory essays on Egyptian perfumery, rare ingredients, and the craft behind every flacon.",
+        "The KHEM Journal — olfactory essays on Egyptian perfumery, rare ingredients, and the craft behind every flacon.",
       ogTitle: "The KHEM Journal | Stories of Scent",
       ogDescription:
         "Editorial essays on ancient Egyptian perfumery, the sourcing of rare materials, and life inside the KHEM atelier.",
@@ -806,7 +806,7 @@ export const en = {
     empty: "No essays in this category yet. Please return shortly.",
 
     /* The detail page at `/journal/[slug]`. Article text itself is stored in
-     * Postgres and is English-only , only the chrome around it is translated. */
+     * Postgres and is English-only — only the chrome around it is translated. */
     article: {
       journal: "Journal",
       breadcrumbLabel: "Breadcrumb",
@@ -906,7 +906,7 @@ export const en = {
     cookiePolicy: {
       title: "Cookie Policy",
       description:
-        "Every cookie KHEM uses and what it does , essential and preferences , and how visits are counted without cookies. No advertising cookies, no ad networks.",
+        "Every cookie KHEM uses and what it does — essential and preferences — and how visits are counted without cookies. No advertising cookies, no ad networks.",
       ogTitle: "Cookie Policy | KHEM",
       ogDescription:
         "A short page, because we use few cookies. Here is every one of them and what it does.",
@@ -914,7 +914,7 @@ export const en = {
     privacyPolicy: {
       title: "Privacy Policy",
       description:
-        "What KHEM collects, why we collect it, and the control you keep over it , including who we share data with and how long we keep it.",
+        "What KHEM collects, why we collect it, and the control you keep over it — including who we share data with and how long we keep it.",
       ogTitle: "Privacy Policy | KHEM",
       ogDescription:
         "How KHEM Fragrance House handles your personal information, and the rights you hold over it.",
@@ -925,12 +925,12 @@ export const en = {
         "How to cancel, return, or exchange a KHEM order, and what to do if a parcel arrives damaged or incorrect.",
       ogTitle: "Returns & Exchanges | KHEM",
       ogDescription:
-        "Cancellations, returns, exchanges, refunds, and damaged orders , the full KHEM customer care procedure.",
+        "Cancellations, returns, exchanges, refunds, and damaged orders — the full KHEM customer care procedure.",
     },
     termsConditions: {
       title: "Terms & Conditions",
       description:
-        "The agreement between you and KHEM Fragrance House when you place an order , pricing, delivery, product information, fragrance safety, and governing law.",
+        "The agreement between you and KHEM Fragrance House when you place an order — pricing, delivery, product information, fragrance safety, and governing law.",
       ogTitle: "Terms & Conditions | KHEM",
       ogDescription:
         "What we owe you and what we ask in return when you order from KHEM Fragrance House, Cairo.",
@@ -950,8 +950,8 @@ export const en = {
     collectionLabel: "{name} Collection",
     /*
      * The offer line under the price on a product page. Two figures rather than
-     * one because they answer different questions , "how much less do I pay"
-     * and "how deep is the cut" , and a shopper comparing houses reads the
+     * one because they answer different questions — "how much less do I pay"
+     * and "how deep is the cut" — and a shopper comparing houses reads the
      * second while a shopper comparing bottles reads the first.
      */
     promotion: {
@@ -983,7 +983,7 @@ export const en = {
     inStock: "In stock. Delivered within {days} days",
     lowStock: "Only {count} remaining",
     storyHeading: "The Story",
-    /* `/set/[slug]` only , the contents of a discovery or gift set. */
+    /* `/set/[slug]` only — the contents of a discovery or gift set. */
     includesHeading: "What Is Inside",
     pyramidHeading: "Fragrance Pyramid",
     topNotes: "Top Notes",
@@ -1021,7 +1021,7 @@ export const en = {
      * here rather than a blank token on a card.
      *
      * `PRODUCT_TYPE_LABELS` in `src/lib/product-types.ts` is the dashboard's
-     * copy of this and stays English-only. The two are allowed to differ , one
+     * copy of this and stays English-only. The two are allowed to differ — one
      * is a control's option list, the other is what a reader is told.
      */
     productTypes: {
@@ -1034,7 +1034,7 @@ export const en = {
       HAIR_MIST: "Hair Mist",
     } satisfies Record<ProductType, string>,
     /*
-     * The fallback for a product whose type was never stated , the column is
+     * The fallback for a product whose type was never stated — the column is
      * nullable, and everything catalogued before it existed carries none. A
      * range is coarser than a type, but it is never nothing.
      */
@@ -1111,7 +1111,7 @@ export const en = {
 
       /*
        * Stars. `ratingOutOf` is the accessible name of every star row ,
-       * readonly or interactive , so a screen reader hears a number rather
+       * readonly or interactive — so a screen reader hears a number rather
        * than five unlabelled controls.
        */
       ratingLabel: "Your Rating",
@@ -1144,7 +1144,7 @@ export const en = {
     meta: {
       title: "Body Care",
       description:
-        "Dry oils and rituals for the skin, carrying the KHEM fragrance signature beyond the flacon.",
+        "Body and hair mists that carry KHEM's fragrances beyond the bottle.",
       ogTitle: "Body Care | KHEM",
       ogDescription:
         "KHEM Body Mists offer a refreshing veil of fragrance for effortless moments throughout the day.",
@@ -1161,7 +1161,7 @@ export const en = {
       },
       natural: {
         title: "Natural Formulas",
-        body: "No silicones, no sulfates, no synthetic fillers. Only ingredients worthy of the skin.",
+        body: "Natural perfume oils from Grasse, in a light formula made for every day.",
       },
       practice: {
         title: "Ritual Practice",
@@ -1173,7 +1173,7 @@ export const en = {
 
 
   /**
-   * `/ritual/[slug]` , the body-care detail page (body and hair mists).
+   * `/ritual/[slug]` — the body-care detail page (body and hair mists).
    *
    * Only the fallback metadata: the page itself is `<ProductDetail>`, the same
    * as a perfume's, and speaks with `product` copy.
@@ -1182,7 +1182,7 @@ export const en = {
     meta: {
       title: "The Ritual",
       description:
-        "Body care from KHEM , each object presented with the materials it is made from and the story behind it.",
+        "Body care from KHEM — each object presented with the materials it is made from and the story behind it.",
       ogTitle: "The Ritual | KHEM",
       ogDescription:
         "Three photographs and a short story for every body mist and hair mist the house makes.",
@@ -1190,7 +1190,7 @@ export const en = {
   },
 
   /**
-   * `/set/[slug]` , the discovery and gift-set detail page.
+   * `/set/[slug]` — the discovery and gift-set detail page.
    *
    * Its own block rather than entries under `ritual`, for the same reason the
    * route is its own: the two pages carry different goods and their copy should
@@ -1358,7 +1358,7 @@ export const en = {
     meta: {
       title: "The Sets",
       description:
-        "Discovery and gift sets from KHEM , every composition presented in full, with the pieces it contains.",
+        "Discovery and gift sets from KHEM — every composition presented in full, with the pieces it contains.",
       ogTitle: "The Sets | KHEM",
       ogDescription:
         "A boxed introduction to the house, and the gifts built from it.",
@@ -1374,18 +1374,18 @@ export const en = {
     meta: {
       title: "New Arrivals",
       description:
-        "The newest KHEM compositions , presented in full, with their stories, their pyramids, and the run they were released in.",
+        "The newest KHEM compositions — presented in full, with their stories, their pyramids, and the run they were released in.",
       ogTitle: "New Arrivals | KHEM",
       ogDescription:
-        "Two new extraits from the Cairo atelier. Seen first, here.",
+        "The newest fragrances from the KHEM atelier in Cairo. Seen first, here.",
     },
     eyebrow: "Just Arrived",
     titleLead: "The New",
     titleAccent: "Compositions",
     description:
-      "Twice a year the atelier releases what it has been working on. These are the newest additions to the house , each one presented in full, as it deserves to be.",
+      "The newest additions to the house — each one presented in full, as it deserves to be.",
     heroImageAlt: "Dark marble veined with pale mineral light",
-    /** Small counter under the hero , "Two new compositions". */
+    /** Small counter under the hero — "Two new compositions". */
     count: "{count} new compositions",
     countOne: "One new composition",
     indexLabel: "Release",
@@ -1398,7 +1398,7 @@ export const en = {
     closing: {
       eyebrow: "The Full Library",
       heading: "Everything else the house makes",
-      body: "Three fragrance collections, body care, and the sets composed for giving , all in one place.",
+      body: "Three fragrance collections, body care, and the sets composed for giving — all in one place.",
       cta: "Browse the Collection",
     },
     empty: "The next release is being prepared. Please return shortly.",
@@ -1426,7 +1426,7 @@ export const en = {
       headliner: "Headliner",
       lineupEyebrow: "The Release",
       lineupBody:
-        "Each new composition is presented in full below , choose one to step inside.",
+        "Each new composition is presented in full below — choose one to step inside.",
       chapter: "Chapter {number}",
       readStory: "Read the full story",
       addToBag: "Add to Bag",
@@ -1460,7 +1460,7 @@ export const en = {
       insert: {
         eyebrow: "Undecided?",
         heading: "Begin with a discovery set",
-        body: "The house in vials , wear each one before choosing a flacon.",
+        body: "The house in vials — wear each one before choosing a flacon.",
         cta: "Discovery Sets",
       },
       gift: {
@@ -1499,7 +1499,7 @@ export const en = {
       closing: {
         eyebrow: "Not sure what they wear?",
         heading: "Give a discovery set",
-        body: "They choose their flacon later , the discovery set is the first step.",
+        body: "They choose their flacon later — the discovery set is the first step.",
         cta: "Discovery Sets",
       },
       closingImageAlt: "Golden light falling through a carved temple passage",
@@ -1510,7 +1510,7 @@ export const en = {
     meta: {
       title: "Gift Sets",
       description:
-        "Full-size flacons, ritual objects, and hand-finished presentation , composed for the moment a fragrance is given.",
+        "Full-size fragrances in a hand-lacquered box, sealed in wax, with a card written by hand — ready to give.",
       ogTitle: "Gift Sets | KHEM",
       ogDescription:
         "The house presented as an offering. Lacquered boxes, wax seals, and cards written by hand.",
@@ -1519,16 +1519,16 @@ export const en = {
     titleLead: "Gift",
     titleAccent: "Sets",
     description:
-      "A gift of fragrance is a gift of memory. Each set pairs full-size flacons and ritual objects with presentation finished by hand at the atelier , the box, the seal, and the card are part of the composition.",
+      "A gift of fragrance is a gift of memory. Each set brings together full-size fragrances in presentation finished by hand at the atelier — the box, the seal, and the card are part of the gift.",
     note: "Complimentary wrapping and a hand-written card with every set.",
     ritual: {
       presentation: {
-        title: "Lacquered Presentation",
-        body: "Every set arrives in a hand-lacquered box, wrapped in heavy paper and closed with a black wax seal.",
+        title: "Prepared by Hand",
+        body: "Every set is wrapped and sealed by hand at our atelier, so it arrives ready to be given.",
       },
       message: {
-        title: "Written by Hand",
-        body: "Your message is written onto a gold-embossed card at the atelier , never printed, never machine-lettered.",
+        title: "A Personal Note",
+        body: "Your words travel with the gift, written by hand — as personal as the fragrance itself.",
       },
       delivery: {
         title: "Discreet Delivery",
@@ -1542,7 +1542,7 @@ export const en = {
     meta: {
       title: "Discovery Sets",
       description:
-        "Curated sample sets , explore the full KHEM olfactory world before committing to a full-size flacon.",
+        "Curated sample sets — explore the full KHEM olfactory world before committing to a full-size flacon.",
       ogTitle: "Discovery Sets | KHEM",
       ogDescription:
         "Every journey into KHEM should begin with discovery. Each purchase may be applied to a full-size order.",
@@ -1603,7 +1603,7 @@ export const en = {
        * terms, in a place nothing revalidates and nobody looks.
        */
       description:
-        "Review the fragrances in your KHEM bag before checkout , complimentary delivery on qualifying orders.",
+        "Review the fragrances in your KHEM bag before checkout — complimentary delivery on qualifying orders.",
     },
     eyebrow: "Your Selection",
     heading: "Your Bag",
@@ -1631,7 +1631,7 @@ export const en = {
     complimentary: "Complimentary",
     freeShippingNudge: "Add {amount} more for complimentary delivery.",
     total: "Total",
-    taxNote: "Taxes calculated at checkout",
+    taxNote: "Prices include tax",
     checkout: "Proceed to Checkout",
     continueShopping: "Continue Shopping",
     /** Visible label on the button; `remove` is its accessible name. */
@@ -1641,8 +1641,8 @@ export const en = {
     updated: "Bag updated. {count} items, {total}.",
     /**
      * The slide-in panel. It shares every other string on this block with
-     * `/cart` , the two surfaces list the same bag and must not drift into
-     * two vocabularies for it , and adds only what a panel needs that a page
+     * `/cart` — the two surfaces list the same bag and must not drift into
+     * two vocabularies for it — and adds only what a panel needs that a page
      * does not.
      */
     drawer: {
@@ -1667,8 +1667,8 @@ export const en = {
    * Checkout.
    *
    * `errors` is keyed by what `src/schemas/checkout.ts` puts in a Zod message.
-   * That file writes **keys**, not sentences , unlike the admin schemas, whose
-   * one reader is an English-only dashboard , so a validation message with no
+   * That file writes **keys**, not sentences — unlike the admin schemas, whose
+   * one reader is an English-only dashboard — so a validation message with no
    * entry here is a lookup miss the client shows as `errors.server`. Adding a
    * rule there means adding a line here and in `ar.ts`.
    */
@@ -1676,7 +1676,7 @@ export const en = {
     meta: {
       title: "Checkout",
       description:
-        "Complete your KHEM order , card or cash on delivery, wrapped and sealed in Cairo.",
+        "Complete your KHEM order — card or cash on delivery, wrapped and sealed in Cairo.",
     },
     eyebrow: "Final Step",
     heading: "Checkout",
@@ -1774,7 +1774,7 @@ export const en = {
       saved: "You saved",
       /*
        * Shown when the bag, the email, or the credit selection has moved since
-       * the code was checked , the estimate no longer describes the order that
+       * the code was checked — the estimate no longer describes the order that
        * would be placed, so it is dropped rather than quietly kept.
        */
       stale: "Your order changed. Apply your code again to use it.",
@@ -1785,7 +1785,7 @@ export const en = {
        * Keyed by the `DiscountRefusalCode` union, which
        * `supabase/sql/0029_discount_preview.sql` returns beside its English
        * sentence. A refusal this build cannot name falls back to that sentence
-       * rather than to a generic apology , see `DiscountStep`.
+       * rather than to a generic apology — see `DiscountStep`.
        */
       reason: {
         NO_CODE: "Enter a code first.",
@@ -1804,7 +1804,7 @@ export const en = {
 
       /*
        * The fuller sentence, shown when `resolve_discount()` sent the
-       * specifics , see `src/lib/discount-message.ts`. Only a code whose terms
+       * specifics — see `src/lib/discount-message.ts`. Only a code whose terms
        * are public ever reaches these; an invitation-only code keeps the plain
        * sentence above, which is what stops a private campaign being read off a
        * refusal.
@@ -1855,8 +1855,8 @@ export const en = {
      *
      * The four `blockedBy*` sentences each name the *other* benefit rather than
      * saying "points cannot be used", because a customer who is told which
-     * instrument is in the way can act on it , remove the code, deselect the
-     * credit , and one who is told a bare refusal cannot.
+     * instrument is in the way can act on it — remove the code, deselect the
+     * credit — and one who is told a bare refusal cannot.
      */
     points: {
       heading: "KHEM Rewards",
@@ -1938,7 +1938,7 @@ export const en = {
       creditRejected: "Your Discovery Credit could not be applied.",
       pointsRejected: "Your KHEM Points could not be applied.",
       discountRejected: "That discount code could not be applied.",
-      /* Typed but never applied , see `handleSubmit` in `CheckoutView`. */
+      /* Typed but never applied — see `handleSubmit` in `CheckoutView`. */
       discountNotApplied:
         "Apply your discount code before placing the order, or clear the field.",
       cartChanged:
@@ -1973,9 +1973,9 @@ export const en = {
       heading: "Your order is confirmed",
       /** Cash orders. */
       headingCash: "Your order is confirmed",
-      body: "It has reached the house in Cairo and is being prepared by hand.",
+      body: "It has reached the house in Cairo and is being prepared by hand. It will reach you within 3 days.",
       bodyCash:
-        "It has reached the house in Cairo and is being prepared by hand. Please have {amount} ready for the courier.",
+        "It has reached the house in Cairo and is being prepared by hand. It will reach you within 3 days — please have {amount} ready for the courier.",
       orderNumber: "Order",
       placedOn: "Placed",
       total: "Total",
@@ -2011,17 +2011,17 @@ export const en = {
       meta: {
         title: "Create Account",
         description:
-          "Create a KHEM account for early access to new releases, private events, and complimentary delivery.",
+          "Create a KHEM account for early access to new releases and invitations to private events.",
       },
       eyebrow: "Join the Circle",
       heading: "Create an Account",
-      body: "Early access to new releases, invitations to private events, and complimentary delivery on every order.",
+      body: "Early access to new releases and invitations to private events.",
     },
     marketing: {
       label: "Email me with news and offers",
       note: "New releases, private events, and seasonal editions. You may unsubscribe at any time.",
     },
-    /** Guest routes offered beneath the form , neither needs a session. */
+    /** Guest routes offered beneath the form — neither needs a session. */
     guestLead: "Just browsing? No account needed.",
     guestCart: "Your Bag",
     guestCollections: "Explore the Collections",
@@ -2151,7 +2151,7 @@ export const en = {
     viewAllOrders: "View All",
     benefits: {
       heading: "Exclusive Member Benefits",
-      body: "As a KHEM member, you receive early access to new releases, invitations to private events, and complimentary delivery on all orders.",
+      body: "As a KHEM member, you receive early access to new releases and invitations to private events.",
     },
 
     /*
@@ -2201,7 +2201,7 @@ export const en = {
       /*
        * The station rail. Keyed by the `OrderStatus` union like `status`
        * above, so a seventh status is a compile error rather than a blank
-       * stop , but worded as *stops on a journey* rather than as states: a
+       * stop — but worded as *stops on a journey* rather than as states: a
        * customer reads "On Its Way", not "Shipped".
        */
       tracker: {
@@ -2247,14 +2247,14 @@ export const en = {
         body: "Addresses you use at checkout will be kept here for next time.",
         cta: "Explore Collections",
       },
-      /* The panel's own empty line , shorter than the page's, because the
+      /* The panel's own empty line — shorter than the page's, because the
          "Add" control is directly beneath it. */
       none: "You have not saved an address yet.",
       form: {
         addHeading: "New address",
         editHeading: "Edit address",
         label: "Label",
-        labelHint: "What you call this place , Home, Office.",
+        labelHint: "What you call this place — Home, Office.",
         recipient: "Recipient",
         /* Street, landmark, city and country are worded by
            `checkout.delivery`: the form renders the checkout's own fields. */
@@ -2265,7 +2265,7 @@ export const en = {
         cancel: "Cancel",
         failed: "That could not be saved. Please try again.",
         removeFailed: "That could not be removed. Please try again.",
-        /* Keyed by `AddressErrorCode` , a fifth code is a compile error. */
+        /* Keyed by `AddressErrorCode` — a fifth code is a compile error. */
         errors: {
           required: "This is needed.",
           tooShort: "That is too short.",
@@ -2472,7 +2472,7 @@ export const en = {
       markAll: "Mark all as read",
       unread: "{count} new",
       unreadOne: "1 new",
-      /* Keyed by `CustomerNotificationKind` , a fourth kind is a compile error. */
+      /* Keyed by `CustomerNotificationKind` — a fourth kind is a compile error. */
       kind: {
         ORDER_STATUS: "Your order",
         CREDIT_EARNED: "KHEM Credit",
@@ -2547,7 +2547,7 @@ export const en = {
    * The subscribe-and-earn popup.
    *
    * Three different offer sentences because the welcome campaign may be a
-   * percentage, a fixed amount, or absent entirely , and a popup that promised
+   * percentage, a fixed amount, or absent entirely — and a popup that promised
    * "10% off" while the house was running "EGP 200 off" would be advertising a
    * campaign the checkout does not honour. The percentage is never written into
    * this file; it is interpolated from the live discount row.
@@ -2561,7 +2561,7 @@ export const en = {
      * The signup benefit as KHEM Points.
      *
      * Rendered instead of the percentage when the house has chosen Rewards as
-     * what signing up is worth. Under the third setting , Off , no offer line is
+     * what signing up is worth. Under the third setting — Off — no offer line is
      * rendered at all, which is why there is no fourth string here.
      */
     pointsOffer: "Create your account and begin with {points} KHEM Points.",
@@ -2632,7 +2632,7 @@ export const en = {
       title: "Search",
       titleWithQuery: "Search: {query}",
       description:
-        "Search the KHEM library by name, note, or feeling , the Signature, Noir, and Gemstone fragrances alongside body care and sets.",
+        "Search the KHEM library by name, note, or feeling — the Signature, Noir, and Gemstone fragrances alongside body care and sets.",
       ogTitle: "Search | KHEM Perfumes",
       ogDescription: "Find a fragrance by its name, its notes, or the mood you are after.",
     },
@@ -2739,20 +2739,20 @@ export const en = {
    * The one control that carries both the language the site is read in and the
    * country its prices are drawn for.
    *
-   * They were two controls in two places , a language rail in the header and a
-   * currency select in the footer , which asked the visitor to know that the
+   * They were two controls in two places — a language rail in the header and a
+   * currency select in the footer — which asked the visitor to know that the
    * currency lives at the bottom of the page, and that it is really a question
    * about where they are. One trigger, two lists, one decision.
    *
    * The country *names* are not written here: `Intl.DisplayNames` produces them
    * in the reading locale, the same way `src/lib/shipping.ts` names countries
-   * at checkout , so this block holds only what a formatter cannot supply.
+   * at checkout — so this block holds only what a formatter cannot supply.
    */
   regionSwitcher: {
     label: "Language and country",
     language: "Language",
     country: "Country",
-    /** Neither a country nor a claim about one , see `INTERNATIONAL`. */
+    /** Neither a country nor a claim about one — see `INTERNATIONAL`. */
     international: "International",
     /*
      * The countries this house calls by their short name.
@@ -2761,7 +2761,7 @@ export const en = {
      * Emirates" in a header, and a trigger sized by the longest member of the
      * list is a trigger that wobbles. Everything absent from this map keeps the
      * name CLDR gives it (`Intl.DisplayNames`), which already shortens what it
-     * can , "UK" for GB , and leaves "Germany" and "Saudi Arabia" alone,
+     * can — "UK" for GB — and leaves "Germany" and "Saudi Arabia" alone,
      * because those *are* the short names.
      */
     shortNames: {
@@ -2780,7 +2780,7 @@ export const en = {
 
   /*
    * Display currency. The names are the visitor's own words for their currency,
-   * not the ISO code , "Egyptian Pound", not "EGP" , because the switcher is
+   * not the ISO code — "Egyptian Pound", not "EGP" — because the switcher is
    * chrome, and chrome is translated. The prices themselves keep the ISO symbol
    * Intl gives them (`src/lib/format.ts`).
    */
@@ -2794,7 +2794,7 @@ export const en = {
       SAR: "Saudi Riyal",
     },
     /*
-     * Shown wherever a non-USD price is committed to , the buy block and the
+     * Shown wherever a non-USD price is committed to — the buy block and the
      * bag. Prices outside USD are converted at an indicative rate, and saying
      * so is not optional: the card is charged in dollars.
      */
@@ -2804,7 +2804,7 @@ export const en = {
 
   /*
    * Cookie consent. The category names and descriptions deliberately echo the
-   * table in the published Cookie Policy (the `"LegalDocument"` row) , the banner and
+   * table in the published Cookie Policy (the `"LegalDocument"` row) — the banner and
    * the policy must never describe different sets of cookies.
    *
    * There is no Analytics category: visits are counted by Umami, which sets no
