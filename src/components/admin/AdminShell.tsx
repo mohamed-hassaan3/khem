@@ -19,7 +19,7 @@
  * unsaved form still holds navigation.
  */
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   ExternalLink,
@@ -41,6 +41,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import AdminLink from "@/src/components/admin/AdminLink";
 import AdminToaster from "@/src/components/admin/AdminToaster";
 import UnsavedChangesDialog from "@/src/components/admin/UnsavedChangesDialog";
@@ -108,7 +109,7 @@ function Desk({
   bell: ReactNode;
   children: ReactNode;
 }) {
-  const { path } = stripLocale(usePathname());
+  const { path } = stripLocale(usePublicPathname());
   const entry = activeEntry(path);
   const group = groupOf(entry);
   const tab = entry ? activeTab(entry, path) : null;

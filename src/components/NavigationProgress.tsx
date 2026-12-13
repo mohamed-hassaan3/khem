@@ -24,17 +24,18 @@
  * opens at once never flashes it. Under reduced motion the ring stands still.
  */
 import Image from "next/image";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import falcon from "@/public/logo/logo-transparent.webp";
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { NAVIGATION_START_EVENT } from "@/src/lib/navigation-events";
 import { useDictionary } from "@/src/providers/i18n-provider";
 
 const SAFETY_MS = 15_000;
 
 export default function NavigationProgress() {
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const query = useSearchParams().toString();
   const here = query ? `${pathname}?${query}` : pathname;
   /*

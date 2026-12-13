@@ -2,7 +2,6 @@
 
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import {
@@ -22,6 +21,7 @@ import {
   representativeCountry,
   type Region,
 } from "@/src/lib/currency";
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { useCurrency } from "@/src/providers/currency-provider";
 import { useI18n } from "@/src/providers/i18n-provider";
 
@@ -126,7 +126,7 @@ export default function LocaleRegionSwitcher({
 }) {
   const { locale: activeLocale, dictionary } = useI18n();
   const { currency, region, setRegion, isHydrated } = useCurrency();
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const panelId = useId();
 
   /*
@@ -151,9 +151,10 @@ export default function LocaleRegionSwitcher({
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // The pathname always carries the locale prefix (`/ar/...`) even though the
-  // English URL the visitor sees is unprefixed, so strip it back to the
+  // The visitor's URL (`usePublicPathname()` already maps a prerendered
+  // page's internal `/en/...` back to it), stripped of any `/ar` prefix to the
   // locale-agnostic path before re-prefixing for the target locale.
+  // prompts/locale-switcher-en-path.md.
   const { path } = stripLocale(pathname);
 
   const tag = LOCALE_HTML_TAG[activeLocale];

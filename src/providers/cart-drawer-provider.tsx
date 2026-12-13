@@ -1,7 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 
 /**
  * Whether the cart panel is on screen.
@@ -34,7 +35,7 @@ export function CartDrawerProvider({
   const [requested, setRequested] = useState(false);
   /** The path the panel was opened on. */
   const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
 
   /*
    * A navigation dismisses the panel: "View Bag" and every product link inside

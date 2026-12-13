@@ -1,9 +1,9 @@
 "use client";
 
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { useKhemSession } from "@/src/providers/session-provider";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   NavFeatures,
@@ -411,7 +411,7 @@ export default function Nav({
   const [drawerPath, setDrawerPath] = useState<string | null>(null);
   const [searchRequested, setSearchRequested] = useState(false);
   const [searchPath, setSearchPath] = useState<string | null>(null);
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   /*
    * Warm the mega menus' two photographs once a pointer (or focus) reaches
    * the menu links: off-screen copies with the tiles' own `sizes` fetch the

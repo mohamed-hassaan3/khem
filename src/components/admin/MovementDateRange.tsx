@@ -12,7 +12,9 @@
  * choosing a date must not silently clear the channel someone already picked.
  */
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 
 export default function MovementDateRange({
   basePath,
@@ -24,7 +26,7 @@ export default function MovementDateRange({
   to: string;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const params = useSearchParams();
 
   function setParam(key: "from" | "to", value: string) {

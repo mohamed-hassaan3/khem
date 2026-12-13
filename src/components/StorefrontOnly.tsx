@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { stripLocale } from "@/src/lib/i18n/config";
 
 /**
@@ -20,7 +20,7 @@ import { stripLocale } from "@/src/lib/i18n/config";
  * decides whether they are placed.
  */
 export default function StorefrontOnly({ children }: { children: ReactNode }) {
-  const { path } = stripLocale(usePathname());
+  const { path } = stripLocale(usePublicPathname());
   if (path === "/admin" || path.startsWith("/admin/")) return null;
   return children;
 }

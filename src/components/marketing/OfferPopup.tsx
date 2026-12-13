@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
@@ -13,6 +12,7 @@ import {
   type FormEvent,
 } from "react";
 
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { subscribeForOffer } from "@/src/actions/marketing";
 import { useIsHydrated } from "@/src/hooks/use-is-hydrated";
 import {
@@ -117,7 +117,7 @@ export default function OfferPopup({
    * `prompts/storefront-redesign-stage-2.md` D13). Locale-stripped, so `/ar`
    * is covered. Everything else about when it opens is unchanged.
    */
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const onPurchasePath = /^\/(perfume|set|ritual|cart|checkout)(\/|$)/.test(
     stripLocale(pathname).path,
   );

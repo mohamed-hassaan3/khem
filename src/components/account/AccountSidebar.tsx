@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { ACCOUNT_TABS, activeTab } from "@/src/components/account/account-nav";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { stripLocale } from "@/src/lib/i18n/config";
@@ -19,7 +19,7 @@ import { useDictionary } from "@/src/providers/i18n-provider";
  */
 export default function AccountSidebar() {
   const dict = useDictionary().account.hub.tabs;
-  const { path } = stripLocale(usePathname());
+  const { path } = stripLocale(usePublicPathname());
   const current = activeTab(path);
 
   return (

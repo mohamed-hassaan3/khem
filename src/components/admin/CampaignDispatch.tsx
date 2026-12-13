@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
 import {
@@ -25,6 +25,7 @@ import {
   scheduleProximity,
   toDateTimeLocalValue,
 } from "@/src/lib/campaign-schedule";
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { localizePath, stripLocale } from "@/src/lib/i18n/config";
 import { SHOP_ZONE_LABEL } from "@/src/lib/shop-time";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
@@ -97,7 +98,7 @@ export default function CampaignDispatch({
   audienceList?: React.ReactNode;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const { toast } = useAdminToast();
 
   const [armed, setArmed] = useState(false);
