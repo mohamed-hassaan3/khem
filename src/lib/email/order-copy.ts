@@ -78,6 +78,8 @@ export interface OrderLabelCopy {
   giftFor: string;
   /** One line under the cards: wrapped free, no prices inside. */
   giftPromise: string;
+  /** A bottle wrapped as a gift with no card (0102). */
+  giftWrapOnly: string;
   /** Feedback letter: the heading above the linked item list. */
   shareYourThoughts: string;
   /** Feedback letter: the link beside each item. */
@@ -103,9 +105,10 @@ export const ORDER_LABELS: Record<Locale, OrderLabelCopy> = {
     tracking: "Tracking",
     trackingCode: "Your tracking reference is {code}.",
     yourNote: "Your Note",
-    giftCards: "Your Gift Cards",
+    giftCards: "Your Gifts",
     giftFor: "For {name}",
-    giftPromise: "Each card is written by hand and every gift is wrapped, free. No prices travel inside the parcel.",
+    giftWrapOnly: "Gift-wrapped, no card",
+    giftPromise: "Every gift is wrapped by hand, free, and each card is written by hand. No prices travel inside the parcel.",
     shareYourThoughts: "What You Chose",
     leaveAComment: "Share your thoughts",
   },
@@ -127,9 +130,10 @@ export const ORDER_LABELS: Record<Locale, OrderLabelCopy> = {
     tracking: "التتبع",
     trackingCode: "رقم تتبع شحنتك هو {code}.",
     yourNote: "ملاحظتك",
-    giftCards: "بطاقات هداياك",
+    giftCards: "هداياك",
     giftFor: "إلى {name}",
-    giftPromise: "نكتب كل بطاقة بخط اليد ونغلّف كل هدية مجانًا، ولا نضع أي أسعار داخل الطرد.",
+    giftWrapOnly: "مغلّفة كهدية، دون بطاقة",
+    giftPromise: "نغلّف كل هدية يدويًا مجانًا ونكتب كل بطاقة بخط اليد، ولا نضع أي أسعار داخل الطرد.",
     shareYourThoughts: "ما اخترته",
     leaveAComment: "شاركنا رأيك",
   },

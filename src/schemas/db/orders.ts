@@ -76,14 +76,14 @@ export const ORDER_DETAIL_COLUMNS =
 export const orderGiftRowSchema = z.object({
   productSlug: z.string(),
   recipient: z.string().nullable().default(null),
-  message: z.string(),
+  message: z.string().nullable().default(null),
   sortOrder: z.number().default(0),
 });
 
 /** Cards in the order they were added, without the sort key. */
 export function toOrderGiftCards(
   rows: readonly z.infer<typeof orderGiftRowSchema>[],
-): { productSlug: string; recipient: string | null; message: string }[] {
+): { productSlug: string; recipient: string | null; message: string | null }[] {
   return [...rows]
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map(({ productSlug, recipient, message }) => ({ productSlug, recipient, message }));

@@ -94,8 +94,8 @@ export interface OrderGiftCard {
   productSlug: string;
   /** Who it is for; null when the customer left it blank. */
   recipient: string | null;
-  /** What the atelier writes, line breaks kept. */
-  message: string;
+  /** What the atelier writes, line breaks kept. Null: wrapped, no card (0102). */
+  message: string | null;
 }
 
 /** An order on its own screen — everything the list omits. */

@@ -245,15 +245,18 @@ function giftBlock(order: OrderMailRecord, locale: Locale): string {
             interpolate(labels.giftFor, { name: card.recipient }),
           )}<span style="color:${MUTED};"> · ${escapeHtml(product)}</span></p>`
         : `<p style="margin:0 0 6px 0;font-family:${SANS};font-size:11px;letter-spacing:0.08em;color:${MUTED};">${escapeHtml(product)}</p>`;
+      // A wrapped gift with no card (0102) says so, in the muted voice.
       const message = card.message
-        .split("\n")
-        .map((line) => escapeHtml(line))
-        .join("<br />");
+        ? `<p style="margin:0;font-family:${SERIF};font-size:16px;font-style:italic;line-height:1.6;color:${IVORY};">${card.message
+            .split("\n")
+            .map((line) => escapeHtml(line))
+            .join("<br />")}</p>`
+        : `<p style="margin:0;font-family:${SANS};font-size:13px;line-height:1.6;color:${CHAMPAGNE};">${escapeHtml(labels.giftWrapOnly)}</p>`;
       return `
         <tr>
           <td dir="auto" style="padding:14px 18px;border-top:1px solid ${BORDER};text-align:${align};">
             ${to}
-            <p style="margin:0;font-family:${SERIF};font-size:16px;font-style:italic;line-height:1.6;color:${IVORY};">${message}</p>
+            ${message}
           </td>
         </tr>`;
     })
@@ -505,7 +508,7 @@ function customerOrderText(
           `${labels.giftCards}:`,
           ...order.gifts.map(
             (card) =>
-              `  ${card.recipient ? interpolate(labels.giftFor, { name: card.recipient }) + " — " : ""}${card.message.replace(/\n/g, " / ")}`,
+              `  ${card.recipient ? interpolate(labels.giftFor, { name: card.recipient }) + " — " : ""}${card.message ? card.message.replace(/\n/g, " / ") : labels.giftWrapOnly}`,
           ),
           labels.giftPromise,
         ].join("\n")
@@ -577,15 +580,16 @@ export function newOrderNotificationEmail(order: OrderMailRecord): EmailPayload 
     order.note ? internalRow("Customer note", escapeHtml(order.note)) : "",
     order.gifts.length > 0
       ? internalRow(
-          `GIFT — ${order.gifts.length} card${order.gifts.length === 1 ? "" : "s"} (wrap · no prices inside)`,
+          `GIFT — ${order.gifts.length} to wrap (no prices inside)`,
           order.gifts
             .map((card, index) => {
               const product =
                 order.items.find((item) => item.productSlug === card.productSlug)?.productName ??
                 card.productSlug;
-              const head = `<strong>Card ${index + 1}</strong> · ${escapeHtml(product)}${
+              const head = `<strong>Gift ${index + 1}</strong> · ${escapeHtml(product)}${
                 card.recipient ? ` · to ${escapeHtml(card.recipient)}` : ""
               }`;
+              if (!card.message) return `${head}<br />Wrap only — no card`;
               const body = card.message.split("\n").map((line) => escapeHtml(line)).join("<br />");
               return `${head}<br /><em>${body}</em>`;
             })
@@ -622,10 +626,10 @@ export function newOrderNotificationEmail(order: OrderMailRecord): EmailPayload 
     ...(order.gifts.length > 0
       ? [
           "",
-          `GIFT — ${order.gifts.length} card(s), wrap each, no prices inside:`,
+          `GIFT — ${order.gifts.length} to wrap, no prices inside:`,
           ...order.gifts.map(
             (card, index) =>
-              `Card ${index + 1}${card.recipient ? ` to ${card.recipient}` : ""}: ${card.message.replace(/\n/g, " / ")}`,
+              `Gift ${index + 1}${card.recipient ? ` to ${card.recipient}` : ""}: ${card.message ? card.message.replace(/\n/g, " / ") : "wrap only — no card"}`,
           ),
         ]
       : []),

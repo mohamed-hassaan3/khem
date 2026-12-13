@@ -36,6 +36,8 @@ test("recipient: one line, spaces collapsed", () => {
 
 test("text limits count characters, Arabic included", () => {
   assert.equal(isValidGiftText("كل عام وأنتِ بخير", "سارة"), true);
+  // Empty message = wrapped, no card (0102) — and then no name either.
+  assert.equal(isValidGiftText("", ""), true);
   assert.equal(isValidGiftText("", "x"), false);
   assert.equal(isValidGiftText("a".repeat(GIFT_MESSAGE_MAX), ""), true);
   assert.equal(isValidGiftText("a".repeat(GIFT_MESSAGE_MAX + 1), ""), false);
@@ -44,7 +46,8 @@ test("text limits count characters, Arabic included", () => {
 
 test("stored cards are validated like the bag", () => {
   assert.equal(isStoredGiftCard(card("a", "p1")), true);
-  assert.equal(isStoredGiftCard({ ...card("a", "p1"), message: "" }), false);
+  assert.equal(isStoredGiftCard({ ...card("a", "p1"), message: "" }), true);
+  assert.equal(isStoredGiftCard({ ...card("a", "p1"), message: "", recipient: "x" }), false);
   assert.equal(isStoredGiftCard({ id: "a", productId: "p1" }), false);
   assert.equal(isStoredGiftCard("<script>"), false);
 });
@@ -98,9 +101,16 @@ test("checkout: more cards than bottles, or a card for another product, is refus
   });
   assert.equal(stranger.success, false);
 
-  const empty = checkoutSchema.safeParse({
+});
+
+test("checkout: a blank message is a wrapped gift with no card, and drops the name", () => {
+  const wrapOnly = checkoutSchema.safeParse({
     ...order,
-    gifts: [{ productId: "p1", message: "   " }],
+    gifts: [{ productId: "p1", recipient: "سارة", message: "   " }],
   });
-  assert.equal(empty.success, false);
+  assert.equal(wrapOnly.success, true);
+  if (wrapOnly.success) {
+    assert.equal(wrapOnly.data.gifts[0]?.message, "");
+    assert.equal(wrapOnly.data.gifts[0]?.recipient, "");
+  }
 });

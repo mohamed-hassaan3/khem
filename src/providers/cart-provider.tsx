@@ -6,8 +6,7 @@ import { useIsHydrated } from "@/src/hooks/use-is-hydrated";
 import { MAX_QUANTITY_PER_LINE, quantityCeiling } from "@/src/lib/cart";
 import {
   MAX_GIFT_CARDS,
-  cleanGiftMessage,
-  cleanGiftRecipient,
+  cleanGift,
   fitGiftsToLines,
   isStoredGiftCard,
   isValidGiftText,
@@ -194,9 +193,8 @@ function clear(): void {
 }
 
 function cleanCard(card: { recipient: string; message: string }) {
-  const message = cleanGiftMessage(card.message);
-  const recipient = cleanGiftRecipient(card.recipient);
-  return isValidGiftText(message, recipient) ? { message, recipient } : null;
+  const text = cleanGift(card);
+  return isValidGiftText(text.message, text.recipient) ? text : null;
 }
 
 function addGift(

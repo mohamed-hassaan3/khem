@@ -60,18 +60,24 @@ export default function CheckoutGifts({
           <li key={card.id} className="rounded-md border border-ground-border bg-white/80 px-3 py-2.5">
             <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-[10px] uppercase tracking-[0.18em] text-ground-accent">
               <span dir="auto">
-                {card.recipient ? interpolate(copy.cardFor, { name: card.recipient }) : copy.cardNoName}
+                {card.message === ""
+                  ? copy.wrapOnly
+                  : card.recipient
+                    ? interpolate(copy.cardFor, { name: card.recipient })
+                    : copy.cardNoName}
               </span>
               <span {...island} className="normal-case tracking-normal text-ground-subtle">
                 {productNames.get(card.productId) ?? ""}
               </span>
             </p>
-            <p
-              dir="auto"
-              className="mt-1.5 whitespace-pre-line break-words gift-script text-[13px] leading-snug text-ground"
-            >
-              {card.message}
-            </p>
+            {card.message ? (
+              <p
+                dir="auto"
+                className="mt-1.5 whitespace-pre-line break-words gift-script text-[13px] leading-snug text-ground"
+              >
+                {card.message}
+              </p>
+            ) : null}
           </li>
         ))}
       </ul>

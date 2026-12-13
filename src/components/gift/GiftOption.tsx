@@ -97,6 +97,7 @@ export default function GiftOption({ productId, inventory }: GiftOptionProps) {
             <GiftCardForm
               key={formKey}
               submitLabel={copy.add}
+              wrappedLabel={copy.addWrapped}
               onSubmit={handleSubmit}
               onCancel={() => setOpen(false)}
               refusal={copy.unavailable}
