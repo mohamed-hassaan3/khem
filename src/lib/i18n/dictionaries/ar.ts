@@ -834,7 +834,7 @@ export const ar: Dictionary = {
     deliveryReturnsLink: "اقرأ سياسة الإرجاع",
     deliveryTime: "يصل طلبك خلال {days} أيام",
     soldOut: "نفذت الكمية",
-    inStock: "متوفر. يُشحن خلال 48 ساعة",
+    inStock: "متوفر. يصل خلال {days} أيام",
     lowStock: "لم يتبقَّ سوى {count}",
     storyHeading: "الحكاية",
     includesHeading: "ما بداخل الصندوق",
@@ -977,9 +977,6 @@ export const ar: Dictionary = {
       ogTitle: "الطقس | KHEM",
       ogDescription:
         "ثلاث صور وحكاية قصيرة لكل رذاذ للجسم وللشعر تصنعه الدار.",
-    },
-    eyebrow: {
-      BODY: "الطقس",
     },
   },
 

@@ -19,6 +19,7 @@ import {
 import { LOW_STOCK_THRESHOLD } from "@/src/lib/inventory";
 import type { Locale } from "@/src/lib/i18n/config";
 import { interpolate } from "@/src/lib/i18n/interpolate";
+import { DELIVERY_MAX_DAYS } from "@/src/lib/merchant/policy";
 import { ltrIsland } from "@/src/lib/i18n/rtl";
 import { useCart } from "@/src/providers/cart-provider";
 import { useCurrency } from "@/src/providers/currency-provider";
@@ -158,7 +159,7 @@ export default function ProductPurchase({
     ? dict.product.soldOut
     : product.inventory < LOW_STOCK_THRESHOLD
       ? interpolate(dict.product.lowStock, { count: product.inventory })
-      : dict.product.inStock;
+      : interpolate(dict.product.inStock, { days: String(DELIVERY_MAX_DAYS) });
 
   const stockTone = isSoldOut
     ? "bg-ground-muted/50"

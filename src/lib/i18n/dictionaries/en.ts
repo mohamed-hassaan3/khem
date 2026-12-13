@@ -979,7 +979,8 @@ export const en = {
      */
     deliveryTime: "Delivered within {days} days",
     soldOut: "Sold Out",
-    inStock: "In stock. Ships within 48 hours",
+    /* `{days}` is `DELIVERY_MAX_DAYS` — the same promise as `deliveryTime` and the Merchant feed. */
+    inStock: "In stock. Delivered within {days} days",
     lowStock: "Only {count} remaining",
     storyHeading: "The Story",
     /* `/set/[slug]` only , the contents of a discovery or gift set. */
@@ -1174,10 +1175,8 @@ export const en = {
   /**
    * `/ritual/[slug]` , the body-care detail page (body and hair mists).
    *
-   * One section for two collection kinds, because they are one page shape. Only
-   * the eyebrow differs, and it is keyed by `CollectionKind` so a renamed member
-   * of that union is a compile error here rather than a blank line above a
-   * product name.
+   * Only the fallback metadata: the page itself is `<ProductDetail>`, the same
+   * as a perfume's, and speaks with `product` copy.
    */
   ritual: {
     meta: {
@@ -1188,10 +1187,6 @@ export const en = {
       ogDescription:
         "Three photographs and a short story for every body mist and hair mist the house makes.",
     },
-    /* Only `BODY` reaches this page; the other kinds have no entry. */
-    eyebrow: {
-      BODY: "The Ritual",
-    } satisfies Record<Extract<CollectionKind, "BODY">, string>,
   },
 
   /**

@@ -242,7 +242,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 288000,
-      "costInCents": null,
+      "costInCents": 80000,
       "sku": "KHEM-NOI-KYP-100",
       "isBestseller": false,
       "collectionSlug": "noir",
@@ -369,7 +369,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 147000,
-      "costInCents": 60000,
+      "costInCents": 50000,
       "sku": "KHEM-SIG-SUN-100",
       "isBestseller": false,
       "collectionSlug": "signature",
@@ -465,7 +465,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 288000,
-      "costInCents": null,
+      "costInCents": 80000,
       "sku": "KHEM-NOI-MEN-100",
       "isBestseller": false,
       "collectionSlug": "noir",
@@ -559,7 +559,7 @@
       ],
       "volumeMl": 50,
       "priceInCents": 84000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-GEM-SAP-050",
       "isBestseller": false,
       "collectionSlug": "gemstone",
@@ -653,7 +653,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 147000,
-      "costInCents": null,
+      "costInCents": 50000,
       "sku": "KHEM-SIG-ONX-100",
       "isBestseller": true,
       "collectionSlug": "signature",
@@ -747,7 +747,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 147000,
-      "costInCents": null,
+      "costInCents": 50000,
       "sku": "KHEM-SIG-IVO-100",
       "isBestseller": true,
       "collectionSlug": "signature",
@@ -841,7 +841,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 147000,
-      "costInCents": null,
+      "costInCents": 50000,
       "sku": "KHEM-SIG-SLK-100",
       "isBestseller": false,
       "collectionSlug": "signature",
@@ -935,7 +935,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 147000,
-      "costInCents": null,
+      "costInCents": 50000,
       "sku": "KHEM-SIG-DES-100",
       "isBestseller": false,
       "collectionSlug": "signature",
@@ -1029,7 +1029,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 147000,
-      "costInCents": null,
+      "costInCents": 50000,
       "sku": "KHEM-SIG-CRM-100",
       "isBestseller": false,
       "collectionSlug": "signature",
@@ -1123,7 +1123,7 @@
       ],
       "volumeMl": 50,
       "priceInCents": 84000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-GEM-LAP-050",
       "isBestseller": false,
       "collectionSlug": "gemstone",
@@ -1217,7 +1217,7 @@
       ],
       "volumeMl": 50,
       "priceInCents": 84000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-GEM-AMB-050",
       "isBestseller": true,
       "collectionSlug": "gemstone",
@@ -1311,7 +1311,7 @@
       ],
       "volumeMl": 50,
       "priceInCents": 84000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-GEM-EME-050",
       "isBestseller": false,
       "collectionSlug": "gemstone",
@@ -1405,7 +1405,7 @@
       ],
       "volumeMl": 50,
       "priceInCents": 84000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-GEM-OPA-050",
       "isBestseller": false,
       "collectionSlug": "gemstone",
@@ -1499,7 +1499,7 @@
       ],
       "volumeMl": 50,
       "priceInCents": 84000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-GEM-TUR-050",
       "isBestseller": false,
       "collectionSlug": "gemstone",
@@ -1593,7 +1593,7 @@
       ],
       "volumeMl": 100,
       "priceInCents": 39000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-BOD-ONX-100",
       "isBestseller": false,
       "collectionSlug": "body-mist",
@@ -1646,15 +1646,39 @@
       "badge": null,
       "badge_ar": null,
       "tags": [],
-      "topNotes": [],
-      "topNotes_ar": [],
-      "heartNotes": [],
-      "heartNotes_ar": [],
-      "baseNotes": [],
-      "baseNotes_ar": [],
+      "topNotes": [
+        "Golden Amber",
+        "Pink Pepper",
+        "Mandarin Leaf"
+      ],
+      "topNotes_ar": [
+        "العنبر الذهبي",
+        "الفلفل الوردي",
+        "ورق اليوسفي"
+      ],
+      "heartNotes": [
+        "Immortelle",
+        "Saffron",
+        "Orris Butter"
+      ],
+      "heartNotes_ar": [
+        "الخالدة",
+        "الزعفران",
+        "زبدة جذر السوسن"
+      ],
+      "baseNotes": [
+        "Labdanum",
+        "Tonka Bean",
+        "Haitian Vetiver"
+      ],
+      "baseNotes_ar": [
+        "اللاذن",
+        "حبة التونكا",
+        "الفيتيفر الهايتي"
+      ],
       "volumeMl": 100,
       "priceInCents": 39000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-BOD-SUN-100",
       "isBestseller": false,
       "collectionSlug": "body-mist",
@@ -1707,15 +1731,39 @@
       "badge": null,
       "badge_ar": null,
       "tags": [],
-      "topNotes": [],
-      "topNotes_ar": [],
-      "heartNotes": [],
-      "heartNotes_ar": [],
-      "baseNotes": [],
-      "baseNotes_ar": [],
+      "topNotes": [
+        "Solar Musk",
+        "Bergamot",
+        "Aldehydes"
+      ],
+      "topNotes_ar": [
+        "المسك الشمسي",
+        "البرغموت",
+        "ألدهيدات"
+      ],
+      "heartNotes": [
+        "Saffron",
+        "Neroli",
+        "Jasmine Sambac"
+      ],
+      "heartNotes_ar": [
+        "الزعفران",
+        "النيرولي",
+        "الياسمين السامباك"
+      ],
+      "baseNotes": [
+        "White Amber",
+        "Sandalwood",
+        "Vanilla Absolue"
+      ],
+      "baseNotes_ar": [
+        "العنبر الأبيض",
+        "خشب الصندل",
+        "خلاصة الفانيليا"
+      ],
       "volumeMl": 100,
       "priceInCents": 39000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-BOD-IVO-100",
       "isBestseller": false,
       "collectionSlug": "body-mist",
@@ -1773,22 +1821,34 @@
         "Bergamot",
         "Green Accord"
       ],
-      "topNotes_ar": [],
+      "topNotes_ar": [
+        "اللوتس الأبيض",
+        "البرغموت",
+        "أكورد أخضر"
+      ],
       "heartNotes": [
         "Aquatic Musk",
         "Water Lily",
         "Jasmine"
       ],
-      "heartNotes_ar": [],
+      "heartNotes_ar": [
+        "مسك مائي",
+        "زنبق الماء",
+        "الياسمين"
+      ],
       "baseNotes": [
         "Cedar",
         "White Musk",
         "Ambrette"
       ],
-      "baseNotes_ar": [],
+      "baseNotes_ar": [
+        "الأرز",
+        "المسك الأبيض",
+        "بذور المسك النباتي"
+      ],
       "volumeMl": 100,
       "priceInCents": 39000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-BOD-SIL-100",
       "isBestseller": false,
       "collectionSlug": "body-mist",
@@ -1841,15 +1901,39 @@
       "badge": null,
       "badge_ar": null,
       "tags": [],
-      "topNotes": [],
-      "topNotes_ar": [],
-      "heartNotes": [],
-      "heartNotes_ar": [],
-      "baseNotes": [],
-      "baseNotes_ar": [],
+      "topNotes": [
+        "Solar Musk",
+        "Bergamot",
+        "Aldehydes"
+      ],
+      "topNotes_ar": [
+        "المسك الشمسي",
+        "البرغموت",
+        "ألدهيدات"
+      ],
+      "heartNotes": [
+        "Saffron",
+        "Neroli",
+        "Jasmine Sambac"
+      ],
+      "heartNotes_ar": [
+        "الزعفران",
+        "النيرولي",
+        "الياسمين السامباك"
+      ],
+      "baseNotes": [
+        "White Amber",
+        "Sandalwood",
+        "Vanilla Absolue"
+      ],
+      "baseNotes_ar": [
+        "العنبر الأبيض",
+        "خشب الصندل",
+        "خلاصة الفانيليا"
+      ],
       "volumeMl": 100,
       "priceInCents": 49000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-HAI-IVO-100",
       "isBestseller": false,
       "collectionSlug": "hair-mist",
@@ -1902,15 +1986,39 @@
       "badge": null,
       "badge_ar": null,
       "tags": [],
-      "topNotes": [],
-      "topNotes_ar": [],
-      "heartNotes": [],
-      "heartNotes_ar": [],
-      "baseNotes": [],
-      "baseNotes_ar": [],
+      "topNotes": [
+        "Frankincense",
+        "Smoked Incense",
+        "Black Pepper"
+      ],
+      "topNotes_ar": [
+        "اللبان",
+        "البخور المدخّن",
+        "الفلفل الأسود"
+      ],
+      "heartNotes": [
+        "Black Oud",
+        "Labdanum",
+        "Dark Rose"
+      ],
+      "heartNotes_ar": [
+        "العود الأسود",
+        "اللاذن",
+        "الورد الداكن"
+      ],
+      "baseNotes": [
+        "Amber",
+        "Myrrh",
+        "Sandalwood"
+      ],
+      "baseNotes_ar": [
+        "العنبر",
+        "المُرّ",
+        "خشب الصندل"
+      ],
       "volumeMl": 100,
       "priceInCents": 49000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-HAI-ONY-100",
       "isBestseller": false,
       "collectionSlug": "hair-mist",
@@ -1968,22 +2076,34 @@
         "Bergamot",
         "Green Accord"
       ],
-      "topNotes_ar": [],
+      "topNotes_ar": [
+        "اللوتس الأبيض",
+        "البرغموت",
+        "أكورد أخضر"
+      ],
       "heartNotes": [
         "Aquatic Musk",
         "Water Lily",
         "Jasmine"
       ],
-      "heartNotes_ar": [],
+      "heartNotes_ar": [
+        "مسك مائي",
+        "زنبق الماء",
+        "الياسمين"
+      ],
       "baseNotes": [
         "Cedar",
         "White Musk",
         "Ambrette"
       ],
-      "baseNotes_ar": [],
+      "baseNotes_ar": [
+        "الأرز",
+        "المسك الأبيض",
+        "بذور المسك النباتي"
+      ],
       "volumeMl": 100,
       "priceInCents": 49000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-HAI-SIL-100",
       "isBestseller": false,
       "collectionSlug": "hair-mist",
@@ -2036,15 +2156,39 @@
       "badge": null,
       "badge_ar": null,
       "tags": [],
-      "topNotes": [],
-      "topNotes_ar": [],
-      "heartNotes": [],
-      "heartNotes_ar": [],
-      "baseNotes": [],
-      "baseNotes_ar": [],
+      "topNotes": [
+        "Golden Amber",
+        "Pink Pepper",
+        "Mandarin Leaf"
+      ],
+      "topNotes_ar": [
+        "العنبر الذهبي",
+        "الفلفل الوردي",
+        "ورق اليوسفي"
+      ],
+      "heartNotes": [
+        "Immortelle",
+        "Saffron",
+        "Orris Butter"
+      ],
+      "heartNotes_ar": [
+        "الخالدة",
+        "الزعفران",
+        "زبدة جذر السوسن"
+      ],
+      "baseNotes": [
+        "Labdanum",
+        "Tonka Bean",
+        "Haitian Vetiver"
+      ],
+      "baseNotes_ar": [
+        "اللاذن",
+        "حبة التونكا",
+        "الفيتيفر الهايتي"
+      ],
       "volumeMl": 100,
       "priceInCents": 49000,
-      "costInCents": null,
+      "costInCents": 30000,
       "sku": "KHEM-HAI-SUN-100",
       "isBestseller": false,
       "collectionSlug": "hair-mist",
