@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useRef, type ComponentProps } from "react";
 
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { localizePath, stripLocale } from "@/src/lib/i18n/config";
 import { NAVIGATION_START_EVENT } from "@/src/lib/navigation-events";
 import { useLocale } from "@/src/providers/i18n-provider";
@@ -59,7 +60,7 @@ export default function LocaleLink({
   ...props
 }: LocaleLinkProps) {
   const locale = useLocale();
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const router = useRouter();
   const scopeMode = useLinkPrefetchMode();
   const warmed = useRef(false);

@@ -113,6 +113,32 @@ export function stripLocale(pathname: string): {
 }
 
 /**
+ * The URL the visitor actually has, from a pathname Next reports.
+ *
+ * `src/proxy.ts` rewrites unprefixed English URLs into the `/[locale]` tree
+ * (`/heritage` → `/en/heritage`). A *prerendered* page's HTML is generated for
+ * that source path, so during prerender and hydration `usePathname()` returns
+ * `/en/heritage` — and a link built from it (`/ar/en/heritage`,
+ * `redirect_url=/en/heritage`) is a 404. This maps the internal default-locale
+ * tree back to its public URL: `/en` → `/`, `/en/heritage` → `/heritage`.
+ * Everything else (`/ar/...`, `/heritage`, `/engraving`) is returned as is.
+ * prompts/locale-switcher-en-path.md.
+ *
+ * Not folded into {@link stripLocale}: the proxy calls that on real request
+ * URLs, where a public `/en/...` is a 404 and must stay one. Client code reads
+ * the path through `usePublicPathname()` (`src/hooks/use-public-pathname.ts`).
+ */
+export function publicPathname(pathname: string): string {
+  const safePath = normalizePath(pathname);
+  const prefix = `/${DEFAULT_LOCALE}`;
+
+  if (safePath === prefix) return "/";
+  if (safePath.startsWith(`${prefix}/`)) return safePath.slice(prefix.length);
+
+  return safePath;
+}
+
+/**
  * `alternates` block for a page's metadata.
  *
  * Every URL advertises both language variants of *itself* plus an `x-default`

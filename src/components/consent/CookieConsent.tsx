@@ -2,10 +2,10 @@
 
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import ConsentToggle from "./ConsentToggle";
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { LinkPrefetchScope } from "@/src/components/i18n/link-prefetch";
 import {
@@ -89,7 +89,7 @@ export default function CookieConsent() {
   const dict = useDictionary();
   // `/perfume/x`, `/ritual/x`, `/set/x`, with or without the `/ar` prefix.
   const onProductPage = /^(?:\/ar)?\/(?:perfume|ritual|set)\/[^/]+\/?$/.test(
-    usePathname() ?? "",
+    usePublicPathname(),
   );
   const locale = useLocale();
   const copy = dict.cookieConsent;

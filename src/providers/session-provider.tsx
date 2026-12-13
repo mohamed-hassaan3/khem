@@ -26,7 +26,6 @@
  */
 
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -37,6 +36,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import type { Locale } from "@/src/lib/i18n/config";
 
 export interface KhemSessionUser {
@@ -106,7 +106,7 @@ export function SessionProvider({
   locale: Locale;
   children: ReactNode;
 }) {
-  const pathname = usePathname() ?? "/";
+  const pathname = usePublicPathname();
   const onClerkRoute = CLERK_ROUTE.test(pathname);
 
   /*

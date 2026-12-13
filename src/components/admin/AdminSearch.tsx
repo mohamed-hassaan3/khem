@@ -19,8 +19,10 @@
  */
 
 import { Search, X } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+
+import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 
 /** Long enough to finish a word, short enough not to feel laggy. */
 const DEBOUNCE_MS = 250;
@@ -44,7 +46,7 @@ export default function AdminSearch({
   label?: string;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const searchParams = useSearchParams();
 
   const urlTerm = searchParams.get("q") ?? "";
