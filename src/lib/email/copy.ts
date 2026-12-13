@@ -77,7 +77,7 @@ export const ACKNOWLEDGEMENT_COPY: Record<Locale, AcknowledgementCopy> = {
     signoff: "With warm regards,",
   },
   ar: {
-    subject: "لقد استلمنا رسالتك — كيم",
+    subject: "لقد استلمنا رسالتك — كِيم",
     preheader: "وصلت رسالتك إلى الدار، وسيصلك الرد قريبًا.",
     eyebrow: "تم استلام الرسالة",
     headline: "شكرًا لك، {name}.",
@@ -114,7 +114,7 @@ export const WELCOME_COPY: Record<Locale, WelcomeCopy> = {
     unsubscribeLink: "Unsubscribe",
   },
   ar: {
-    subject: "أهلًا بك في الدائرة الخاصة — كيم",
+    subject: "أهلًا بك في الدائرة الخاصة — كِيم",
     preheader: "أنت الآن ضمن القائمة. إليك ما تمنحك إياه.",
     eyebrow: "الدائرة الخاصة",
     headline: "أهلًا بك.",
@@ -144,10 +144,10 @@ export const SIGNATURE_COPY: Record<Locale, SignatureCopy> = {
     junkNotice: `If this email reached your Junk or Spam folder, please mark it as “Not junk” and add ${HOUSE_EMAIL} to your contacts, so your order updates always reach your inbox.`,
   },
   ar: {
-    house: "عطور كيم",
-    tagline: "عبق التراث",
+    house: "عطور كِيم",
+    tagline: "جوهر التراث",
     officialHouse: "الموقع الرسمي",
-    logoAlt: "كيم — عبق التراث",
+    logoAlt: "كِيم — جوهر التراث",
     rights: "القاهرة، مصر",
     junkNotice: `إذا وصلتك هذه الرسالة في مجلد الرسائل غير المرغوب فيها، يُرجى تحديدها كـ «ليست رسالة غير مرغوب فيها» وإضافة ${HOUSE_EMAIL} إلى جهات الاتصال حتى تصلك تحديثات طلبك دائمًا.`,
   },

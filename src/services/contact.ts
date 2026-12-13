@@ -9,6 +9,7 @@
 import "server-only";
 
 import type { Locale } from "@/src/lib/i18n/config";
+import { resolveText } from "@/src/lib/i18n/resolve";
 import { getSupabasePublic } from "@/src/lib/supabase";
 import { parseList } from "@/src/schemas/db/catalog";
 import {
@@ -68,25 +69,48 @@ export async function getSocialProfiles(): Promise<SocialProfile[]> {
  * no subjects is a form nobody can submit, and the constant is the list the
  * Server Action validates against anyway.
  */
-export async function getEnquirySubjects(): Promise<string[]> {
+export async function getEnquirySubjects(locale: Locale): Promise<EnquirySubjectOption[]> {
+  const fallback = ENQUIRY_SUBJECTS.map((value) => ({ value, label: value }));
   const supabase = getSupabasePublic();
-  if (!supabase) return [...ENQUIRY_SUBJECTS];
+  if (!supabase) return fallback;
 
   const { data, error } = await supabase
     .from("EnquirySubject")
-    .select("label")
+    .select("label, label_ar")
     .order("sortOrder");
 
   if (error) {
     logFailure("getEnquirySubjects", error.message);
-    return [...ENQUIRY_SUBJECTS];
+    return fallback;
   }
 
-  const labels = (data ?? [])
-    .map((row) => (typeof row.label === "string" ? row.label : null))
-    .filter((label): label is string => label !== null);
+  /*
+   * `value` stays the English label: it is what the form submits, and the
+   * Server Action checks it against `ENQUIRY_SUBJECTS`. Only the text a visitor
+   * reads follows the locale.
+   */
+  const options = (data ?? []).flatMap((row) =>
+    typeof row.label === "string"
+      ? [
+          {
+            value: row.label,
+            label: resolveText(
+              row.label,
+              typeof row.label_ar === "string" ? row.label_ar : null,
+              locale,
+            ),
+          },
+        ]
+      : [],
+  );
 
-  return labels.length > 0 ? labels : [...ENQUIRY_SUBJECTS];
+  return options.length > 0 ? options : fallback;
+}
+
+/** One `<option>` on the contact form: the submitted value and its visible text. */
+export interface EnquirySubjectOption {
+  value: string;
+  label: string;
 }
 
 /** Address the private-consultation request is sent to. */

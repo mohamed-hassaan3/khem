@@ -34,7 +34,8 @@ const ERROR_CLASS = "field-error";
 
 export interface ContactFormProps {
   /** Subject options, queried server-side. */
-  subjects: string[];
+  /** `value` is submitted (and validated); `label` is what the visitor reads. */
+  subjects: { value: string; label: string }[];
 }
 
 export default function ContactForm({ subjects }: ContactFormProps) {
@@ -43,7 +44,7 @@ export default function ContactForm({ subjects }: ContactFormProps) {
   const locale = useLocale();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState(subjects[0] ?? "");
+  const [subject, setSubject] = useState(subjects[0]?.value ?? "");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [isSent, setIsSent] = useState(false);
@@ -262,8 +263,8 @@ export default function ContactForm({ subjects }: ContactFormProps) {
           className={`${FIELD_CLASS} cursor-pointer appearance-none`}
         >
           {subjects.map((option) => (
-            <option key={option} value={option} className="card">
-              {option}
+            <option key={option.value} value={option.value} className="card">
+              {option.label}
             </option>
           ))}
         </select>

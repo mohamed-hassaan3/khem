@@ -133,7 +133,7 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
       intro:
         "Your order has reached the house in Cairo and is now being prepared by hand. Each bottle is checked, sealed and wrapped before it leaves us.",
       detail:
-        "We will write to you again the moment your parcel is with the courier, and once more when it arrives.",
+        "Your order will reach you within 3 days. We will write again the moment it is with the courier, and once more when it arrives.",
       cta: "View Your Order",
       signoff: "With warm regards,",
     },
@@ -147,7 +147,7 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
       detail:
         // ⚠ `DELIVERY_MAX_DAYS` in `src/lib/merchant/policy.ts` — the window the
         // product page and Google are told. Change them together.
-        "Your order usually arrives within three days.",
+        "Your order reaches you within 3 days of being placed.",
       cta: "Track Your Order",
       signoff: "With warm regards,",
     },
@@ -190,31 +190,31 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
   },
   ar: {
     confirmation: {
-      subject: "تم تأكيد طلبك {orderNumber} من كيم",
-      preheader: "وصل طلبك إلى الدار وجاري تجهيزه.",
+      subject: "تم تأكيد طلبك {orderNumber} من كِيم",
+      preheader: "وصل طلبك إلى الدار ونجهّزه الآن.",
       eyebrow: "تم تأكيد الطلب",
       headline: "شكرًا لك، {name}.",
       intro:
-        "وصل طلبك إلى الدار في القاهرة ويجري تجهيزه يدويًا الآن. تُفحص كل زجاجة وتُختم وتُغلَّف قبل أن تغادرنا.",
+        "وصل طلبك إلى الدار في القاهرة، ونجهّزه الآن يدويًا. نفحص كل زجاجة ونختمها ونغلّفها قبل أن تغادرنا.",
       detail:
-        "سنكتب إليك مجددًا فور تسليم شحنتك لمندوب الشحن، ومرة أخرى عند وصولها.",
+        "يصلك طلبك خلال 3 أيام. وسنراسلك مجددًا فور تسليمه لمندوب الشحن، ومرة أخرى عند وصوله.",
       cta: "عرض طلبك",
       signoff: "مع أطيب التحيات،",
     },
     shipped: {
-      subject: "طلبك {orderNumber} من كيم في طريقه إليك",
+      subject: "طلبك {orderNumber} من كِيم في طريقه إليك",
       preheader: "غادرت شحنتك الدار وهي الآن مع مندوب الشحن.",
       eyebrow: "في الطريق إليك",
       headline: "غادرت شحنتك الدار، {name}.",
       intro:
         "تم تغليف طلبك وختمه وتسليمه إلى مندوب الشحن، وهو الآن في طريقه إليك.",
       detail:
-        "يصل طلبك عادةً خلال ثلاثة أيام.",
+        "يصلك طلبك خلال 3 أيام من تأكيده.",
       cta: "تتبع طلبك",
       signoff: "مع أطيب التحيات،",
     },
     delivered: {
-      subject: "وصل طلبك {orderNumber} من كيم",
+      subject: "وصل طلبك {orderNumber} من كِيم",
       preheader: "تم تسليم شحنتك. نرجو أن تنال إعجابك.",
       eyebrow: "تم التسليم",
       headline: "لقد وصل، {name}.",
@@ -226,18 +226,18 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
       signoff: "مع أطيب التحيات،",
     },
     cancelled: {
-      subject: "تم إلغاء طلبك {orderNumber} من كيم",
+      subject: "تم إلغاء طلبك {orderNumber} من كِيم",
       preheader: "تم إلغاء طلبك. لا توجد أي مستحقات عليك.",
       eyebrow: "تم إلغاء الطلب",
       headline: "تم إلغاء طلبك، {name}.",
       intro:
-        "تم إلغاء هذا الطلب ولن يتم شحنه. لا توجد أي مستحقات عليك، وسيُفك أي حجز تم على بطاقتك.",
+        "أُلغي هذا الطلب ولن يُشحن. لا توجد أي مستحقات عليك، وسيُلغى أي مبلغ محجوز على بطاقتك.",
       detail: "إن لم يكن هذا ما توقعته، اكتب إلينا وسننظر في الأمر بأنفسنا.",
       cta: "العودة إلى الدار",
       signoff: "مع اعتذارنا،",
     },
     refunded: {
-      subject: "تم رد قيمة طلبك {orderNumber} من كيم",
+      subject: "تم رد قيمة طلبك {orderNumber} من كِيم",
       preheader: "المبلغ المسترد في طريقه إليك.",
       eyebrow: "تم رد المبلغ",
       headline: "المبلغ المسترد في طريقه إليك، {name}.",
@@ -246,7 +246,7 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
       detail:
         "يظهر المبلغ المسترد على البطاقة عادةً خلال خمسة إلى عشرة أيام عمل، حسب البنك.",
       cta: "العودة إلى الدار",
-      signoff: "مع شكرنا لسعة صدرك،",
+      signoff: "مع شكرنا لتفهّمك،",
     },
   },
 };
@@ -283,12 +283,12 @@ export const FEEDBACK_COPY: Record<Locale, OrderMessageCopy> = {
     signoff: "With warm regards,",
   },
   ar: {
-    subject: "كيف تجد طلبك {orderNumber} من كيم؟",
+    subject: "كيف تجد طلبك {orderNumber} من كِيم؟",
     preheader: "يوم واحد مع عطرك — يسعدنا أن نعرف كيف وجدته.",
     eyebrow: "بعد يوم",
     headline: "كيف وجدته، {name}؟",
     intro:
-      "العطر يصدق في يومه الثاني لا الأول — بعد أن يلتقي ببشرتك وغرفك وساعات يومك. وقد مضى على عطرك يوم، فيسعدنا أن نعرف ما وجدت.",
+      "العطر يكشف حقيقته في اليوم الثاني لا الأول — بعد أن يلتقي ببشرتك وبيتك وساعات يومك. وقد مضى على عطرك يوم، فيسعدنا أن نعرف رأيك.",
     detail:
       "اختر أي قطعة أدناه لتترك ملاحظتك وتقييمك على صفحتها. ما تكتبه يظهر علنًا بجوارها، باسمك أو كضيف، ويساعد من يأتي بعدك على الاختيار.",
     cta: "تتبع طلبك",
