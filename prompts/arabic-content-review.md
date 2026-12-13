@@ -324,3 +324,12 @@ empty `_ar` beside non-empty English.
   touched tables taken first (scratchpad `backup-before-0096.json`). Catalogue
   re-embedded (19 products, 6 articles). Testimonials unpublished.
 - Checks: `tsc` clean, eslint clean on changed files, 123/123 unit tests pass.
+
+## Follow-up (owner, 2026-12-13)
+
+- Sign-up and account benefits: the free-delivery line is removed (EN + AR),
+  so no threshold is hard-coded anywhere in copy.
+- 0099 applied: Gilded Offering = **Onyx Night + Ivory Temple 50 ml** (two
+  Signature fragrances); announcement "TŪT 6268" → 2026; rose fact corrected
+  in English; Gilded photo alt «زجاجتان». Wax seal on every bottle confirmed
+  (copy already says so). Re-embedded; full Arabic scan clean; seeds dumped.

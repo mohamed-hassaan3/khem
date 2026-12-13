@@ -2403,8 +2403,8 @@
       "slug": "gilded-offering-set",
       "subtitle": "Two full flacons, presented",
       "subtitle_ar": "عطران بالحجم الكامل في علبة هدية",
-      "description": "Sapphire and Lapis, the two blue stones of the Gemstone collection, in full 50 ml size — laid in a lacquered box with a gold-embossed card written by hand at the atelier.",
-      "description_ar": "SAPPHIRE وLAPIS، الحجران الأزرقان في مجموعة الأحجار الكريمة، بالحجم الكامل 50 مل — في علبة مطليّة باللّك مع بطاقة مذهّبة مكتوبة بخط اليد في الأتيليه.",
+      "description": "The two Signature fragrances that opened the house, Onyx Night and Ivory Temple, in full 50 ml size — laid in a lacquered box with a gold-embossed card written by hand at the atelier.",
+      "description_ar": "ONYX NIGHT وIVORY TEMPLE، العطران اللذان افتتحت بهما الدار من مجموعة سيجنتشر، بالحجم الكامل 50 مل — في علبة مطليّة باللّك مع بطاقة مذهّبة مكتوبة بخط اليد في الأتيليه.",
       "story": null,
       "story_ar": null,
       "concentration": null,
@@ -2412,14 +2412,14 @@
       "productType": "GIFT",
       "format_ar": "زجاجتان × 50 مل",
       "includes": [
-        "Sapphire 50ml",
-        "Lapis 50ml",
+        "Onyx Night 50ml",
+        "Ivory Temple 50ml",
         "Lacquered gift box",
         "Gold-embossed card, written by hand"
       ],
       "includes_ar": [
-        "SAPPHIRE · 50 مل",
-        "LAPIS · 50 مل",
+        "ONYX NIGHT · 50 مل",
+        "IVORY TEMPLE · 50 مل",
         "علبة هدايا مطليّة باللّك",
         "بطاقة مذهّبة مكتوبة بخط اليد"
       ],
@@ -2442,7 +2442,7 @@
         {
           "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790495743/The_Gilded_Offering.jpg",
           "alt": "Two full-size flacons filled with amber liquid, side by side",
-          "alt_ar": "قنينتان بالحجم الكامل مملوءتان بسائل عنبري، جنبًا إلى جنب",
+          "alt_ar": "زجاجتان بالحجم الكامل بلون عنبري، جنبًا إلى جنب",
           "caption": null,
           "caption_ar": null,
           "isPrimary": true,

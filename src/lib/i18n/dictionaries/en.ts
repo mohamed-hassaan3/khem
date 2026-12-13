@@ -2011,11 +2011,11 @@ export const en = {
       meta: {
         title: "Create Account",
         description:
-          "Create a KHEM account for early access to new releases, invitations to private events, and free delivery on orders over EGP 1,000.",
+          "Create a KHEM account for early access to new releases and invitations to private events.",
       },
       eyebrow: "Join the Circle",
       heading: "Create an Account",
-      body: "Early access to new releases, invitations to private events, and free delivery on orders over EGP 1,000.",
+      body: "Early access to new releases and invitations to private events.",
     },
     marketing: {
       label: "Email me with news and offers",
@@ -2151,7 +2151,7 @@ export const en = {
     viewAllOrders: "View All",
     benefits: {
       heading: "Exclusive Member Benefits",
-      body: "As a KHEM member, you receive early access to new releases, invitations to private events, and free delivery on orders over EGP 1,000.",
+      body: "As a KHEM member, you receive early access to new releases and invitations to private events.",
     },
 
     /*
