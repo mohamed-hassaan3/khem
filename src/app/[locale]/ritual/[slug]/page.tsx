@@ -88,7 +88,7 @@ export async function generateMetadata({
 }
 
 /**
- * Body care and home fragrance, one product at a time.
+ * Body care — the body and hair mists — one product at a time.
  *
  * Deliberately the same page as `/perfume/[slug]`, section for section — the
  * gallery, the buy block, the story, the key ingredients, the thread, the

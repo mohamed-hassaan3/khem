@@ -178,6 +178,18 @@ as 0072b intended. `npm run db:migrate` is safe to use again.
   were invisible to visitors. Policy now mirrors `isScentItem()`. Verified
   through the publishable key: 16 rows readable.
 
+- `0093_hair_mist_ids.sql` — **applied 2026-12-13** through `npm run db:migrate`
+  (which also recorded `0092`, applied by hand on 2026-12-12; idempotent re-run).
+  The last Room Spray / Gemstone leftovers on the mists: hair-mist product ids
+  and the Hair Mist collection id follow their slugs; the mists' Gemstone-named
+  primary image ids become `<slug>-image-0`; all 24 mist photos point at the
+  owner's new WebP uploads (the old files were deleted in Cloudinary); body-mist
+  SKUs end `-100`; six ledger lines relabelled Hair Mist; `"ProductType"` loses
+  `ROOM_SPRAY` and `"CollectionKind"` loses `HOME` (types rebuilt; the
+  `ScentProfileProduct` read policy, two triggers and
+  `related_products(text, int, "CollectionKind"[])` are dropped and recreated
+  verbatim). Rehearsed in a rolled-back transaction first, twice-run safe.
+
 ## After a migration: reload the schema cache
 
 `npm run db:migrate` changes Postgres. It does **not** tell Supabase's API layer

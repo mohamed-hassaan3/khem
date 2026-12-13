@@ -220,7 +220,7 @@ export function joinTokens(
  * The format token printed beside a product's price.
  *
  * A fragrance states its concentration, in *translated* dictionary copy. Body
- * care, home fragrance, and discovery sets have no concentration, so they carry
+ * care and discovery sets have no concentration, so they carry
  * a stored `format` string ("Hair Mist", "6 × 3 ML Vials") instead — English
  * in both trees, like every other catalog record.
  *

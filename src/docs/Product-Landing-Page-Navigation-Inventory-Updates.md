@@ -1,3 +1,7 @@
+> **Superseded (2026-12-13).** Planning brief kept for history. Room Spray and
+> Home Fragrance no longer exist: the range is Hair Mist under Body Care
+> (`supabase/sql/0084_hair_mist_range.sql`, `0093_hair_mist_ids.sql`).
+
 # Product, Landing Page, Navigation & Inventory Updates
 
 ## IMPORTANT — BEFORE STARTING

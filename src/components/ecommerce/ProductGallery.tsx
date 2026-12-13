@@ -30,7 +30,7 @@ import type { ProductImage } from "@/src/types/catalog";
  * An image may carry a line of its own (`ProductImage.caption`), and the strip
  * under the track prints whichever belongs to the slide on screen. Every
  * fragrance photograph has `caption: null`, so this is inert on
- * `/perfume/[slug]` and only appears for the body-care and home-fragrance
+ * `/perfume/[slug]` and only appears for the body-care
  * galleries that were written with one — see
  * `supabase/sql/0013_product_image_caption.sql`.
  */
