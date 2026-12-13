@@ -10,6 +10,7 @@ import ClerkAccountRows from "@/src/components/account/ClerkAccountRows";
 import RegionValue from "@/src/components/account/RegionValue";
 import SignOutButton from "@/src/components/account/SignOutButton";
 import MarketingPreference from "@/src/components/account/MarketingPreference";
+import ProfilePhoneRow from "@/src/components/account/ProfilePhoneRow";
 import { getViewer } from "@/src/lib/auth";
 import { signInPathWithReturn } from "@/src/lib/auth-redirect";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
@@ -17,7 +18,7 @@ import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
 import { ACCOUNT_PATHS } from "@/src/lib/routes";
-import { getAddressesForUser } from "@/src/services/account";
+import { getAddressesForUser, getProfilePhone } from "@/src/services/account";
 import { marketingOptInForUser } from "@/src/services/notifications";
 
 /**
@@ -89,11 +90,12 @@ export default async function ProfilePage({
   if (viewer === null)
     redirect(signInPathWithReturn(activeLocale, localizePath(activeLocale, PATH)));
 
-  const [dict, addresses, marketingOptIn, security] = await Promise.all([
+  const [dict, addresses, marketingOptIn, security, phone] = await Promise.all([
     getDictionary(activeLocale),
     getAddressesForUser(viewer.id),
     marketingOptInForUser(viewer.id),
     securitySummary(viewer.id),
+    getProfilePhone(viewer.id),
   ]);
 
   const hub = dict.account.hub;
@@ -134,7 +136,18 @@ export default async function ProfilePage({
         <section id="details" className="acct-rise scroll-mt-32" style={rise(1)}>
           <GroupLabel>{hub.profile.account}</GroupLabel>
           <div className="overflow-hidden rounded-lg border border-ground-border bg-stone">
-            <ClerkAccountRows securityDetail={securityDetail} />
+            {/*
+             * Name, email and phone read as one group: the first two under
+             * "Name & email" (Clerk's), the phone straight beneath it (ours —
+             * `src/actions/profile.ts`), then "Password & sign-in".
+             */}
+            <ClerkAccountRows
+              securityDetail={securityDetail}
+              detailsDetail={
+                [viewer.fullName, viewer.primaryEmail].filter(Boolean).join(" · ") || null
+              }
+              afterDetails={<ProfilePhoneRow initial={phone} />}
+            />
           </div>
         </section>
 

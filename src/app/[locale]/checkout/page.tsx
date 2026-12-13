@@ -11,7 +11,7 @@ import { visitorCountry } from "@/src/lib/geo";
 import { SHIPPING_COUNTRY } from "@/src/lib/shipping";
 import { getAdminActor } from "@/src/lib/admin/auth";
 import { canPayOnline, paymentRail } from "@/src/lib/paymob/server";
-import { getAddressesForUser } from "@/src/services/account";
+import { getAddressesForUser, getProfilePhone } from "@/src/services/account";
 import { getBenefitSettings } from "@/src/services/benefits";
 import { spendableCreditsForUser } from "@/src/services/credits";
 import { rewardBalanceForUser } from "@/src/services/rewards";
@@ -93,6 +93,10 @@ export default async function CheckoutPage({
   const addressesPending = viewer
     ? getAddressesForUser(viewer.id)
     : Promise.resolve([]);
+
+  // The phone on the profile, overlapped the same way. Pre-fills the contact
+  // step; the customer can still change it for this order.
+  const phonePending = viewer ? getProfilePhone(viewer.id) : Promise.resolve(null);
 
   /*
    * The credits this customer could spend, read **after** the session, because
@@ -219,13 +223,17 @@ export default async function CheckoutPage({
     <CheckoutView
       locale={activeLocale}
       catalog={catalog}
-      // Only the two fields the form pre-fills. The rest of `Viewer` — the id,
+      // Only the three fields the form pre-fills. The rest of `Viewer` — the id,
       // the avatar — has no business crossing into a client bundle here, and
       // the id in particular must never be something the client can echo back
       // as identity: `src/actions/checkout.ts` reads it from the session.
       viewer={
         viewer
-          ? { fullName: viewer.fullName, primaryEmail: viewer.primaryEmail }
+          ? {
+              fullName: viewer.fullName,
+              primaryEmail: viewer.primaryEmail,
+              phone: await phonePending,
+            }
           : null
       }
       // Decided on the server: the Paymob keys are not visible to the browser,

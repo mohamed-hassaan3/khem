@@ -1712,6 +1712,12 @@ export const ar: Dictionary = {
   },
 
   auth: {
+    load: {
+      busy: "جارٍ تجهيز النموذج",
+      slowTitle: "الباب يحتاج لحظة",
+      slowBody: "اتصالك بطيء، فلم يكتمل تحميل النموذج. غالبًا ما يفتح في المحاولة الثانية.",
+      retry: "حاول مرة أخرى",
+    },
     signIn: {
       meta: {
         title: "تسجيل الدخول",
@@ -1827,8 +1833,23 @@ export const ar: Dictionary = {
       },
       profile: {
         account: "الحساب",
-        details: "الاسم والبريد والهاتف",
+        details: "الاسم والبريد الإلكتروني",
         security: "كلمة المرور وتسجيل الدخول",
+        phone: "الهاتف",
+        phoneEmpty: "أضف رقمًا لتنسيق التوصيل",
+        phoneAdd: "إضافة",
+        phoneEdit: "تعديل",
+        phoneLabel: "رقم الهاتف",
+        phonePlaceholder: "+20 100 000 0000",
+        phoneHint: "نستخدمه لتنسيق التوصيل فقط، ويُكتب لك تلقائيًا عند إتمام الطلب.",
+        phoneSave: "حفظ",
+        phoneCancel: "إلغاء",
+        phoneSaving: "جارٍ الحفظ…",
+        phoneSaved: "تم حفظ رقم الهاتف",
+        phoneRemoved: "تم حذف رقم الهاتف",
+        phoneRemove: "حذف الرقم",
+        phoneInvalid: "أدخل رقم هاتف من ٧ أرقام على الأقل.",
+        phoneFailed: "تعذّر حفظ الرقم. حاول مرة أخرى.",
         connected: "{providers} متصل",
         sessionOne: "جلسة نشطة واحدة",
         sessions: "الجلسات النشطة: {count}",

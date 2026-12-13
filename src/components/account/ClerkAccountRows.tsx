@@ -2,7 +2,7 @@
 
 import { UserProfile } from "@clerk/nextjs";
 import { ChevronRight, LockKeyhole, UserRound, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { khemUserProfileAppearance } from "@/src/lib/clerk-appearance";
@@ -32,9 +32,20 @@ type Page = "profile" | "security";
 export interface ClerkAccountRowsProps {
   /** e.g. "Google connected · 2 active sessions"; null when Clerk could not say. */
   securityDetail: string | null;
+  /** e.g. "Layla Hassan · layla@example.com" — what "Name & email" holds now. */
+  detailsDetail?: string | null;
+  /**
+   * Rendered directly under "Name & email", so the three contact facts read
+   * as one group: `<ProfilePhoneRow>`, which the site owns rather than Clerk.
+   */
+  afterDetails?: ReactNode;
 }
 
-export default function ClerkAccountRows({ securityDetail }: ClerkAccountRowsProps) {
+export default function ClerkAccountRows({
+  securityDetail,
+  detailsDetail = null,
+  afterDetails = null,
+}: ClerkAccountRowsProps) {
   const dict = useDictionary().account.hub.profile;
   const [open, setOpen] = useState<Page | null>(null);
   const returnRef = useRef<HTMLButtonElement | null>(null);
@@ -77,15 +88,15 @@ export default function ClerkAccountRows({ securityDetail }: ClerkAccountRowsPro
   }, [open, close]);
 
   const rows: { page: Page; icon: typeof UserRound; title: string; detail: string | null }[] = [
-    { page: "profile", icon: UserRound, title: dict.details, detail: null },
+    { page: "profile", icon: UserRound, title: dict.details, detail: detailsDetail },
     { page: "security", icon: LockKeyhole, title: dict.security, detail: securityDetail },
   ];
 
   return (
     <>
       {rows.map(({ page, icon: Icon, title, detail }) => (
+        <Fragment key={page}>
         <button
-          key={page}
           type="button"
           aria-haspopup="dialog"
           onClick={(event) => launch(page, event.currentTarget)}
@@ -105,6 +116,8 @@ export default function ClerkAccountRows({ securityDetail }: ClerkAccountRowsPro
             className="shrink-0 text-ground-muted transition-transform duration-500 ease-luxury-bezier group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
           />
         </button>
+        {page === "profile" ? afterDetails : null}
+        </Fragment>
       ))}
 
       {open !== null

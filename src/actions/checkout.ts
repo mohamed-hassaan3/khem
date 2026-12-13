@@ -71,7 +71,8 @@ import {
   checkoutSchema,
   type CheckoutData,
 } from "@/src/schemas/checkout";
-import { getAddressesForUser } from "@/src/services/account";
+import { getAddressesForUser, rememberCheckoutPhone } from "@/src/services/account";
+import { isValidPhone, normalisePhone } from "@/src/schemas/profile";
 import { getDeliveryTerms } from "@/src/services/delivery";
 import { getOrderForMailByNumber, resolveCartToLines } from "@/src/services/orders";
 import type { CheckoutFormInput, CheckoutResult } from "@/src/types/checkout";
@@ -532,6 +533,28 @@ export async function placeCustomerOrder(
       } catch (cause) {
         console.error(
           `[checkout] ${orderNumber} address save failed:`,
+          cause instanceof Error ? cause.message : "unknown error",
+        );
+      }
+    });
+  }
+
+  /*
+   * The phone, kept on the profile so the next checkout is pre-filled — but
+   * only when the profile has none (`rememberCheckoutPhone` updates where
+   * `phone is null`), and only for a number the profile itself would accept.
+   * A number already saved is never replaced from here. After the response,
+   * like the address; it can never fail the sale.
+   */
+  const checkoutPhone = normalisePhone(parsed.data.customerPhone);
+  if (clerkUserId && isValidPhone(checkoutPhone)) {
+    const owner = clerkUserId;
+    after(async () => {
+      try {
+        await rememberCheckoutPhone(owner, checkoutPhone);
+      } catch (cause) {
+        console.error(
+          `[checkout] ${orderNumber} phone save failed:`,
           cause instanceof Error ? cause.message : "unknown error",
         );
       }

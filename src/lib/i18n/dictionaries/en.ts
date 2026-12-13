@@ -2046,6 +2046,12 @@ export const en = {
   },
 
   auth: {
+    load: {
+      busy: "Preparing the form",
+      slowTitle: "The door is taking a moment",
+      slowBody: "Your connection is slow, so the form did not finish loading. It usually opens on a second try.",
+      retry: "Try again",
+    },
     signIn: {
       meta: {
         title: "Sign In",
@@ -2168,8 +2174,23 @@ export const en = {
       },
       profile: {
         account: "Account",
-        details: "Name, email & phone",
+        details: "Name & email",
         security: "Password & sign-in",
+        phone: "Phone",
+        phoneEmpty: "Add a number for your deliveries",
+        phoneAdd: "Add",
+        phoneEdit: "Edit",
+        phoneLabel: "Phone number",
+        phonePlaceholder: "+20 100 000 0000",
+        phoneHint: "Used only to arrange your deliveries, and filled in for you at checkout.",
+        phoneSave: "Save",
+        phoneCancel: "Cancel",
+        phoneSaving: "Saving…",
+        phoneSaved: "Phone number saved",
+        phoneRemoved: "Phone number removed",
+        phoneRemove: "Remove number",
+        phoneInvalid: "Enter a phone number with at least 7 digits.",
+        phoneFailed: "We could not save your number. Please try again.",
         connected: "{providers} connected",
         sessionOne: "1 active session",
         sessions: "{count} active sessions",

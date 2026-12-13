@@ -290,6 +290,64 @@ export async function ensureUserRowId(viewer: Viewer): Promise<string | null> {
 }
 
 
+/**
+ * The phone number on the customer's profile, or `null` — keyed by the
+ * session's Clerk id, like every read here.
+ *
+ * It lives on `"User".phone` and is owned by the site, not by Clerk: phone is
+ * not a Clerk field on this instance, and since 0103 a Clerk sync no longer
+ * overwrites it. Edited in Account → Profile (`src/actions/profile.ts`) and
+ * pre-filled at checkout.
+ */
+export async function getProfilePhone(clerkUserId: string): Promise<string | null> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("User")
+    .select("phone")
+    .eq("clerkId", clerkUserId)
+    .is("deletedAt", null)
+    .maybeSingle();
+
+  if (error) {
+    console.error(`[account] getProfilePhone failed: ${error.message}`);
+    return null;
+  }
+
+  const phone: unknown = data?.phone;
+  return typeof phone === "string" && phone.trim().length > 0 ? phone : null;
+}
+
+/**
+ * Keep the phone a signed-in customer typed at checkout — **only when their
+ * profile has none**. A number already on the profile is never replaced from
+ * here; the customer changes it in Profile, where they can see it.
+ *
+ * One conditional update (`phone is null`), so two orders racing cannot
+ * overwrite each other, and a customer with no `"User"` row yet (webhook not
+ * delivered) is simply skipped. Never logs the number.
+ */
+export async function rememberCheckoutPhone(
+  clerkUserId: string,
+  phone: string,
+): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return;
+
+  const { error } = await supabase
+    .from("User")
+    .update({ phone, updatedAt: new Date().toISOString() })
+    .eq("clerkId", clerkUserId)
+    .is("deletedAt", null)
+    .is("phone", null);
+
+  if (error) {
+    console.error(`[account] rememberCheckoutPhone failed: ${error.message}`);
+  }
+}
+
+
 /*
  * NEXT STEP — `syncUser(userId)`.
  *
