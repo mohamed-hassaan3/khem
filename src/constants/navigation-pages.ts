@@ -92,7 +92,8 @@ export type CollectionEntry =
  *
  * Home Fragrance left the menu, the footer and the search index when its only
  * collection, Room Spray, became Hair Mist under Body Care
- * (`0084_hair_mist_range.sql`). Its category row is disabled, not deleted.
+ * (`0084_hair_mist_range.sql`). Its category row is gone, and
+ * `0093_hair_mist_ids.sql` dropped the `HOME` kind and `ROOM_SPRAY` type.
  *
  * Written here rather than in `src/lib/product-types.ts` because these are
  * *navigation* facts — which heading the disclosure prints and which row means

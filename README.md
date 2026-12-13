@@ -21,8 +21,8 @@ secrets.
 
 ## 1. Project overview
 
-KHEM sells perfumes, body care, home fragrance and gift sets, in **English and
-Arabic**, priced and settled in **Egyptian pounds (EGP)**. It is a storefront,
+KHEM sells perfumes, body care (body and hair mists), discovery and gift sets,
+in **English and Arabic**, priced and settled in **Egyptian pounds (EGP)**. It is a storefront,
 an editorial site ("World of KHEM"), and a full admin dashboard — content
 management, inventory, orders, customers, discounts, campaigns and finance — in
 one Next.js application.

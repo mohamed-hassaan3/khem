@@ -58,7 +58,7 @@ export async function generateMetadata({
  * The complete catalogue — every product the house makes.
  *
  * This page holds *everything*: the three fragrance collections plus body care,
- * home fragrance, discovery sets, and gift sets. Each collection keeps its own
+ * discovery sets, and gift sets. Each collection keeps its own
  * page under `/collections/[slug]` as the place to buy from — a card here links
  * back to it via `productHref()` — so widening the listing does not create a
  * second checkout URL for the same goods.

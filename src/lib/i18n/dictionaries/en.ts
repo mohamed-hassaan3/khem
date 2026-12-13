@@ -1172,7 +1172,7 @@ export const en = {
 
 
   /**
-   * `/ritual/[slug]` , the body-care and home-fragrance detail page.
+   * `/ritual/[slug]` , the body-care detail page (body and hair mists).
    *
    * One section for two collection kinds, because they are one page shape. Only
    * the eyebrow differs, and it is keyed by `CollectionKind` so a renamed member

@@ -321,7 +321,7 @@ export type ProductCardData = Pick<
   | "inventory"
   | "concentration"
   /*
-   * The next four serve the body-care, home-fragrance, and discovery grids,
+   * The next four serve the body-care and discovery grids,
    * which sell straight from the card because those goods have no detail page.
    * A card there prints the description, states its format in place of a
    * concentration, lists a set's contents, and carries its merchandising badge

@@ -83,8 +83,8 @@ export async function generateStaticParams() {
    * — `0047_reserved_slugs.sql` forbids it — so the two lists cannot collide.
    *
    * The product-type slugs that used to be appended are gone: `body-mist` and
-   * `room-spray` are real collection rows since `0046`, so they arrive in the
-   * list above.
+   * `hair-mist` (Room Spray until `0084`) are real collection rows since
+   * `0046`, so they arrive in the list above.
    */
   const slugs = [
     ...categories.map((category) => category.slug),

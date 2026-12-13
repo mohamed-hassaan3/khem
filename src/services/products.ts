@@ -71,9 +71,8 @@ function logFailure(query: string, message: string): void {
 /**
  * The collection kinds served by `/ritual/[slug]`.
  *
- * Body care and home fragrance are one page shape — three photographs, three
- * captions, a story, a buy block — so they share one route, and the kind only
- * decides which eyebrow it opens with.
+ * Body care — the body and hair mists — is one page shape: three photographs,
+ * three captions, a story, a buy block, on one route.
  *
  * Typed as `CollectionKind[]` rather than left to inference so a renamed member
  * of the union is a compile error here, in the file that queries on it.
@@ -84,8 +83,8 @@ const RITUAL_KINDS: readonly CollectionKind[] = ["BODY"];
  * The collection kinds served by `/set/[slug]`.
  *
  * Discovery and gift sets are one page shape — a boxed composition, a contents
- * list, a story, a buy block — so they share one route the way body care and
- * home fragrance share `/ritual/[slug]`.
+ * list, a story, a buy block — so they share one route the way the body and
+ * hair mists share `/ritual/[slug]`.
  */
 const SET_KINDS: readonly CollectionKind[] = ["DISCOVERY", "GIFT"];
 
@@ -369,7 +368,7 @@ export const getCollectionShelf = cache(async function getCollectionShelf(
 /**
  * Fragrance collections only — what the search panel offers to browse.
  *
- * Body care, home fragrance and the sets are collections too, and since their
+ * Body care and the sets are collections too, and since their
  * category routes were folded into `/collections/[slug]` they sit beside
  * Signature and Noir in the tab bar. They are still not chapters of the perfume
  * library, which is what this narrower list means.
@@ -794,7 +793,7 @@ export async function getProductCardsByCollection(
  *
  * That page is the one screen a visitor can reach every product from, so it
  * deliberately crosses the fragrance boundary the rest of the fragrance
- * surfaces hold: body care, home fragrance, discovery sets, and gift sets all
+ * surfaces hold: body care, discovery sets, and gift sets all
  * appear, reachable through the facet chips. Each collection's own page under
  * `/collections/[slug]` stays the canonical place to buy from — a card here
  * links back to it via `productHref()` — so no second checkout URL is created.
@@ -875,10 +874,10 @@ export async function getFeaturedProducts(
  * absent so the route can call `notFound()` rather than throwing
  * (AGENTS.md §1.7).
  *
- * Scoped to `FRAGRANCE` for the same reason `getProductSlugs()` is: body care,
- * home fragrance, and discovery sets have no detail page, so
- * `/perfume/amber-room-spray` must 404 rather than render a PDP with an empty
- * pyramid — a URL no link on the site ever produces.
+ * Scoped to `FRAGRANCE` for the same reason `getProductSlugs()` is: body care
+ * and discovery sets have no detail page, so `/perfume/onyx-night-hair-mist`
+ * must 404 rather than render a PDP with an empty pyramid — a URL no link on
+ * the site ever produces.
  */
 export async function getProductBySlug(
   locale: Locale,
@@ -905,7 +904,7 @@ export async function getProductBySlug(
 }
 
 /**
- * A single **ritual** product by slug — the body-care and home-fragrance detail
+ * A single **ritual** product by slug — the body-care detail
  * page (`/ritual/[slug]`). Returns `null` when absent so the route can call
  * `notFound()` rather than throwing (AGENTS.md §1.7).
  *
@@ -1015,7 +1014,7 @@ export async function getSetProductSlugs(): Promise<string[]> {
  * The lookup a *page-agnostic* caller needs, and `actions/comments.ts` is the
  * one that exists. It is not {@link getProductBySlug}, which is
  * fragrance-scoped by design: validating a comment through that rejected every
- * body-care and home-fragrance slug with `slugInvalid` the moment
+ * body-care slug with `slugInvalid` the moment
  * `/ritual/[slug]` began rendering the form.
  *
  * Returns a {@link LinkableProduct} rather than a `Product` because that is
@@ -1084,7 +1083,7 @@ export async function getFeaturedProduct(locale: Locale): Promise<Product | null
 /**
  * Every slug with a detail page, for `/perfume/[slug]`'s `generateStaticParams`.
  *
- * Fragrances only: body care, home fragrance, and discovery sets are sold from
+ * Fragrances only: body care and discovery sets are sold from
  * their category grid and have no PDP, so prerendering `/perfume/<their slug>`
  * would publish a URL nothing links to and `productHref()` never emits.
  */
@@ -1111,7 +1110,7 @@ export async function getProductSlugs(): Promise<string[]> {
 }
 
 /**
- * Every body-care and home-fragrance slug, for `/ritual/[slug]`'s
+ * Every body-care slug, for `/ritual/[slug]`'s
  * `generateStaticParams` and for the sitemap.
  *
  * The list twin of {@link getRitualProductBySlug}, scoped by the same `in`

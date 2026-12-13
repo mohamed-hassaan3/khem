@@ -131,7 +131,7 @@
       "categorySlug": "body-care"
     },
     {
-      "id": "room-spray",
+      "id": "hair-mist",
       "name": "Hair Mist",
       "name_ar": "بخّاخ الشعر",
       "slug": "hair-mist",
@@ -139,10 +139,10 @@
       "description_ar": "أكوردات كِيم مصنوعة للشعر. أخفّ من العطر، يتحرّك رذاذ الشعر مع حركتك ويترك العطر حيث مررت.",
       "subdescription": "The four Signature accords for the hair, worn alone or over their matching eau de parfum.",
       "subdescription_ar": "أكوردات Signature الأربعة للشعر، تُرتدى وحدها أو فوق ماء العطر المطابق لها.",
-      "bannerUrl": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790500142/room-spray-onyx-night.jpg",
+      "bannerUrl": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147385/bottle-onyx-night-hair.webp",
       "bannerAlt": "The ONYX NIGHT hair mist bottle in low light",
       "bannerAlt_ar": "زجاجة بخّاخ الشعر ONYX NIGHT في ضوء خافت",
-      "cardUrl": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790500142/room-spray-onyx-night.jpg",
+      "cardUrl": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147385/bottle-onyx-night-hair.webp",
       "cardAlt": "The ONYX NIGHT hair mist bottle in low light",
       "cardAlt_ar": "زجاجة بخّاخ الشعر ONYX NIGHT في ضوء خافت",
       "isFeatured": true,
@@ -1552,7 +1552,7 @@
       "description_ar": "رذاذ رفيع يحمل أكورد ONYX NIGHT — لبان، وعود أسود، وعنبر — على البشرة والشعر. خفيف بما يكفي ليُرتدى وحده طوال النهار، ومصنوع ليُطبَّق تحت ماء العطر الذي يشاركه قلبه.",
       "story": "Frankincense was burned in temple courtyards long before anyone wore it, something a room wore, not a person. The body mist is the house's concession to a modern morning: the same frankincense, black oud and amber as ONYX NIGHT, loosened until they sit on skin without announcing themselves. Sprayed at the shoulders it holds through a working day, and it deepens rather than fades when the eau de parfum goes over it.",
       "story_ar": "كان اللبان يُحرق في أفنية المعابد قبل أن يرتديه أحد بزمن طويل — عطرًا ترتديه الغرفة لا الإنسان. وهذا الرذاذ هو تنازل الدار للصباح المعاصر: اللبان والعود الأسود والعنبر نفسها في ONYX NIGHT، مخفَّفة حتى تستقرّ على البشرة دون أن تعلن عن نفسها. رشّة عند الكتفين تكفي ليوم عمل كامل، ويزداد عمقًا - لا خفوتًا - حين يأتي ماء العطر فوقه.",
-      "concentration": "ATTAR_OIL",
+      "concentration": "PARFUM",
       "format": "Body Mist",
       "productType": "BODY_MIST",
       "format_ar": "رذاذ للجسم",
@@ -1594,12 +1594,12 @@
       "volumeMl": 100,
       "priceInCents": 39000,
       "costInCents": null,
-      "sku": "KHEM-BOD-ONX-200",
+      "sku": "KHEM-BOD-ONX-100",
       "isBestseller": false,
       "collectionSlug": "body-mist",
       "images": [
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790499154/body-mist-onyx-night.png",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147132/body-mist-onyx-night_1.webp",
           "alt": "The ONYX NIGHT body mist: a deep blue bottle with a black wooden cap on pale stone, beside dark rock and white blossoms",
           "alt_ar": "بخّاخ الجسم ONYX NIGHT: زجاجة زرقاء داكنة بغطاء خشبي أسود على حجر فاتح، بجانب صخرة داكنة وأزهار بيضاء",
           "caption": "The bottle, photographed under the same low light the accord was corrected in.",
@@ -1608,7 +1608,7 @@
           "sortOrder": 0
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790535430/box-onyx-night-body.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147135/box-onyx-night-body.webp",
           "alt": "The ONYX NIGHT body mist in its ivory gift tube, on pale stone beside white blossoms",
           "alt_ar": "بخّاخ الجسم ONYX NIGHT في أنبوب الهدية العاجي، على حجر فاتح بجانب أزهار بيضاء",
           "caption": null,
@@ -1617,7 +1617,7 @@
           "sortOrder": 1
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790535430/bottle-box-onyx-night-body.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147135/bottle-box-onyx-night-body.webp",
           "alt": "The ONYX NIGHT body mist bottle beside its ivory gift tube, on pale stone",
           "alt_ar": "زجاجة بخّاخ الجسم ONYX NIGHT بجانب أنبوب الهدية العاجي، على حجر فاتح",
           "caption": null,
@@ -1637,7 +1637,7 @@
       "description_ar": "أكورد SUNLIT CITRINE رذاذًا — عنبر ذهبي، وزعفران، وخالدة، يُرشّ على البشرة والشعر. دافئ ولا وزن له تقريبًا، ويستقرّ على كل من يرتديه استقرارًا مختلفًا.",
       "story": "SUNLIT CITRINE was composed for the hour after bathing, when skin is warm and takes scent too readily. Golden amber and pink pepper give it its light; saffron and immortelle keep that warmth from going thin. It is the lightest way into the accord; worn alone it reads almost as sun on skin, and layered it turns the eau de parfum quieter and longer.",
       "story_ar": "رُكِّب SUNLIT CITRINE للساعة التي تلي الاستحمام، حين تكون البشرة دافئة وتلتقط العطر بسهولة مفرطة. العنبر الذهبي والفلفل الوردي يمنحانه ضوءه، والزعفران والخالدة يحفظان ذلك الدفء من أن يرقّ. هو أخفّ مدخل إلى الأكورد — وحده يكاد يُقرأ كشمس على البشرة؛ وفوق ماء العطر يجعله أهدأ وأطول بقاءً.",
-      "concentration": "ATTAR_OIL",
+      "concentration": "PARFUM",
       "format": "Body Mist",
       "productType": "BODY_MIST",
       "format_ar": "رذاذ للجسم",
@@ -1655,12 +1655,12 @@
       "volumeMl": 100,
       "priceInCents": 39000,
       "costInCents": null,
-      "sku": "KHEM-BOD-SUN-150",
+      "sku": "KHEM-BOD-SUN-100",
       "isBestseller": false,
       "collectionSlug": "body-mist",
       "images": [
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790500604/body-mist-sunlit-citrine.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147134/body-mist-sunlit-citrine.webp",
           "alt": "The SUNLIT CITRINE body mist: a deep blue bottle with a black wooden cap on pale stone, beside dark rock and white blossoms",
           "alt_ar": "بخّاخ الجسم SUNLIT CITRINE: زجاجة زرقاء داكنة بغطاء خشبي أسود على حجر فاتح، بجانب صخرة داكنة وأزهار بيضاء",
           "caption": "Photographed against a bathing-chamber wall, which is where it was meant to stand.",
@@ -1669,7 +1669,7 @@
           "sortOrder": 0
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790535454/box-sunlit-citrine-body.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147135/box-sunlit-citrine-body.webp",
           "alt": "The SUNLIT CITRINE body mist in its ivory gift tube, on pale stone beside white blossoms",
           "alt_ar": "بخّاخ الجسم SUNLIT CITRINE في أنبوب الهدية العاجي، على حجر فاتح بجانب أزهار بيضاء",
           "caption": null,
@@ -1678,7 +1678,7 @@
           "sortOrder": 1
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790535426/bottle-box-sunlit-citrine-body.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147135/bottle-box-sunlit-citrine-body.webp",
           "alt": "The SUNLIT CITRINE body mist bottle beside its ivory gift tube, on pale stone",
           "alt_ar": "زجاجة بخّاخ الجسم SUNLIT CITRINE بجانب أنبوب الهدية العاجي، على حجر فاتح",
           "caption": null,
@@ -1698,7 +1698,7 @@
       "description_ar": "أكورد IVORY TEMPLE رذاذًا — مسك شمسي، وزعفران، وعنبر أبيض. مشرق وناعم على البشرة، وهو ما تمدّ يدك إليه حين يكون ماء العطر الكامل أكثر من اللازم.",
       "story": "IVORY TEMPLE was composed for the first light on the temple stone. Solar musk, saffron and white amber keep something of that dawn warmth; the mist sits a little away from the skin rather than melting into it. It is the one to reach for on a day too warm for the eau de parfum, and the one that layers cleanest beneath it.",
       "story_ar": "رُكِّب IVORY TEMPLE لأول ضوء يلامس حجر المعبد. يحتفظ المسك الشمسي والزعفران والعنبر الأبيض بشيء من دفء ذلك الفجر، فيستقرّ الرذاذ على مبعدة قليلة من البشرة بدل أن يذوب فيها. هو ما تختاره في يوم أدفأ من أن يحتمل ماء العطر، وهو الأنظف حين يُطبَّق تحته.",
-      "concentration": "ATTAR_OIL",
+      "concentration": "PARFUM",
       "format": "Body Mist",
       "productType": "BODY_MIST",
       "format_ar": "رذاذ للجسم",
@@ -1716,12 +1716,12 @@
       "volumeMl": 100,
       "priceInCents": 39000,
       "costInCents": null,
-      "sku": "KHEM-BOD-IVO-150",
+      "sku": "KHEM-BOD-IVO-100",
       "isBestseller": false,
       "collectionSlug": "body-mist",
       "images": [
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790500605/body-mist-ivory-temple.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147134/body-mist-ivory-temple.webp",
           "alt": "The IVORY TEMPLE body mist: a deep blue bottle with a black wooden cap on pale stone, beside dark rock and white blossoms",
           "alt_ar": "بخّاخ الجسم IVORY TEMPLE: زجاجة زرقاء داكنة بغطاء خشبي أسود على حجر فاتح، بجانب صخرة داكنة وأزهار بيضاء",
           "caption": "Deep blue in low light only; by a window the bottle reads almost grey.",
@@ -1730,7 +1730,7 @@
           "sortOrder": 0
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790535427/box-ivory-temple-body.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147135/box-ivory-temple-body.webp",
           "alt": "The IVORY TEMPLE body mist in its ivory gift tube, on pale stone beside white blossoms",
           "alt_ar": "بخّاخ الجسم IVORY TEMPLE في أنبوب الهدية العاجي، على حجر فاتح بجانب أزهار بيضاء",
           "caption": null,
@@ -1739,7 +1739,7 @@
           "sortOrder": 1
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790535422/bottle-box-ivory-temple-body.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147134/bottle-box-ivory-temple-body.webp",
           "alt": "The IVORY TEMPLE body mist bottle beside its ivory gift tube, on pale stone",
           "alt_ar": "زجاجة بخّاخ الجسم IVORY TEMPLE بجانب أنبوب الهدية العاجي، على حجر فاتح",
           "caption": null,
@@ -1759,7 +1759,7 @@
       "description_ar": "أكورد SILK SERENITY رذاذًا — لوتس أبيض، وزنبق الماء، ومسك أبيض، يُرذّ على البشرة والشعر بعد الشمس أو الاستحمام. أخفّ ما تصنعه الدار، وأسرعها تلاشيًا في الحرّ.",
       "story": "The lightest thing the house makes, and deliberately so. White lotus, water lily and white musk, misted over skin after sun or shower, where anything heavier would sit wrongly. It does not last the day and is not meant to; this is the fragrance of the hour just after water, and the house would rather it were reapplied than made to endure.",
       "story_ar": "أخفّ ما تصنعه الدار، وعن قصد. لوتس أبيض وزنبق الماء ومسك أبيض، تُرذّ على البشرة بعد الشمس أو الاستحمام، حيث يستقرّ أي شيء أثقل في غير موضعه. لا يدوم اليوم كلّه، ولم يُصنع ليدوم. هذا عطر الساعة التي تلي الماء مباشرة، والدار تفضّل أن يُعاد رشّه على أن يُثقَل ليبقى.",
-      "concentration": "ATTAR_OIL",
+      "concentration": "PARFUM",
       "format": "Body Mist",
       "productType": "BODY_MIST",
       "format_ar": "رذاذ للجسم",
@@ -1769,33 +1769,32 @@
       "badge_ar": null,
       "tags": [],
       "topNotes": [
-        "Plum Liquor",
-        "Saffron",
-        "Bergamot Bergamot"
+        "White Lotus",
+        "Bergamot",
+        "Green Accord"
       ],
       "topNotes_ar": [],
       "heartNotes": [
-        "Lavender Sage",
-        "Sage",
-        "Orange Blossom"
+        "Aquatic Musk",
+        "Water Lily",
+        "Jasmine"
       ],
       "heartNotes_ar": [],
       "baseNotes": [
-        "Amberwood",
-        "Benzoin",
-        "Oud",
-        "Tobacco"
+        "Cedar",
+        "White Musk",
+        "Ambrette"
       ],
       "baseNotes_ar": [],
       "volumeMl": 100,
       "priceInCents": 39000,
       "costInCents": null,
-      "sku": "KHEM-BOD-sil-150",
+      "sku": "KHEM-BOD-SIL-100",
       "isBestseller": false,
       "collectionSlug": "body-mist",
       "images": [
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790500605/body-mist-silk-sernity.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147134/body-mist-silk-serenity.webp",
           "alt": "The SILK SERENITY body mist: a deep blue bottle with a black wooden cap on pale stone, beside dark rock and white blossoms",
           "alt_ar": "بخّاخ الجسم SILK SERENITY: زجاجة زرقاء داكنة بغطاء خشبي أسود على حجر فاتح، بجانب صخرة داكنة وأزهار بيضاء",
           "caption": "Pale sea-lit stone — the light the accord was corrected under.",
@@ -1804,7 +1803,7 @@
           "sortOrder": 0
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790535433/box-silk-serenity-body.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147135/box-silk-serenity-body.webp",
           "alt": "The SILK SERENITY body mist in its ivory gift tube, on pale stone beside white blossoms",
           "alt_ar": "بخّاخ الجسم SILK SERENITY في أنبوب الهدية العاجي، على حجر فاتح بجانب أزهار بيضاء",
           "caption": null,
@@ -1813,7 +1812,7 @@
           "sortOrder": 1
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790535424/bottle-box-silk-serenity-body.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147134/bottle-box-silk-serenity-body.webp",
           "alt": "The SILK SERENITY body mist bottle beside its ivory gift tube, on pale stone",
           "alt_ar": "زجاجة بخّاخ الجسم SILK SERENITY بجانب أنبوب الهدية العاجي، على حجر فاتح",
           "caption": null,
@@ -1824,7 +1823,7 @@
       ]
     },
     {
-      "id": "ivory-temple-room-spray",
+      "id": "ivory-temple-hair-mist",
       "name": "IVORY TEMPLE",
       "slug": "ivory-temple-hair-mist",
       "subtitle": "Carried in the hair · Light · Everyday",
@@ -1856,7 +1855,7 @@
       "collectionSlug": "hair-mist",
       "images": [
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790500142/room-spray-ivory-temple.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147384/bottle-ivory-temple-hair.webp",
           "alt": "The IVORY TEMPLE hair mist bottle against a warm wall",
           "alt_ar": "زجاجة بخّاخ الشعر IVORY TEMPLE أمام جدار دافئ",
           "caption": "Warm light on a warm wall — the hour this accord was composed for.",
@@ -1865,7 +1864,7 @@
           "sortOrder": 0
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790508754/box-ivory-temple-room.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147386/box-ivory-temple-hair.webp",
           "alt": "The IVORY TEMPLE hair mist bottle against a warm wall",
           "alt_ar": "زجاجة بخّاخ الشعر IVORY TEMPLE أمام جدار دافئ",
           "caption": null,
@@ -1874,7 +1873,7 @@
           "sortOrder": 1
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790508748/Bottle-box-ivory-temple-room.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147383/Bottle-box-ivory-temple-hair.webp",
           "alt": "The IVORY TEMPLE hair mist bottle against a warm wall",
           "alt_ar": "زجاجة بخّاخ الشعر IVORY TEMPLE أمام جدار دافئ",
           "caption": null,
@@ -1885,7 +1884,7 @@
       ]
     },
     {
-      "id": "onyx-night-room-spray",
+      "id": "onyx-night-hair-mist",
       "name": "ONYX NIGHT",
       "slug": "onyx-night-hair-mist",
       "subtitle": "Carried in the hair · Light · Everyday",
@@ -1917,7 +1916,7 @@
       "collectionSlug": "hair-mist",
       "images": [
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790500142/room-spray-onyx-night.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147385/bottle-onyx-night-hair.webp",
           "alt": "The ONYX NIGHT hair mist bottle in low light",
           "alt_ar": "زجاجة بخّاخ الشعر ONYX NIGHT في ضوء خافت",
           "caption": "Low light, where the incense in it reads best.",
@@ -1926,7 +1925,7 @@
           "sortOrder": 0
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790508756/box-onyx-night-room.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147386/box-onyx-night-hair.webp",
           "alt": "The ONYX NIGHT hair mist bottle in low light",
           "alt_ar": "زجاجة بخّاخ الشعر ONYX NIGHT في ضوء خافت",
           "caption": null,
@@ -1935,7 +1934,7 @@
           "sortOrder": 1
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790508751/Bottle-box-onyx-night-room.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147384/Bottle-box-onyx-night-hair.webp",
           "alt": "The ONYX NIGHT hair mist bottle in low light",
           "alt_ar": "زجاجة بخّاخ الشعر ONYX NIGHT في ضوء خافت",
           "caption": null,
@@ -1946,7 +1945,7 @@
       ]
     },
     {
-      "id": "silk-serenity-room-spray",
+      "id": "silk-serenity-hair-mist",
       "name": "SILK SERENITY",
       "slug": "silk-serenity-hair-mist",
       "subtitle": "Carried in the hair · Light · Everyday",
@@ -1964,11 +1963,23 @@
       "badge": null,
       "badge_ar": null,
       "tags": [],
-      "topNotes": [],
+      "topNotes": [
+        "White Lotus",
+        "Bergamot",
+        "Green Accord"
+      ],
       "topNotes_ar": [],
-      "heartNotes": [],
+      "heartNotes": [
+        "Aquatic Musk",
+        "Water Lily",
+        "Jasmine"
+      ],
       "heartNotes_ar": [],
-      "baseNotes": [],
+      "baseNotes": [
+        "Cedar",
+        "White Musk",
+        "Ambrette"
+      ],
       "baseNotes_ar": [],
       "volumeMl": 100,
       "priceInCents": 49000,
@@ -1978,7 +1989,7 @@
       "collectionSlug": "hair-mist",
       "images": [
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790500141/room-spray-silk-serinty.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147385/bottle-silk-serinty-hair.webp",
           "alt": "The SILK SERENITY hair mist bottle throwing blue light across dark stone",
           "alt_ar": "زجاجة بخّاخ الشعر SILK SERENITY تبعثر ضوءًا أزرق على حجر داكن",
           "caption": "Blue thrown across dark stone — the only way this accord photographs honestly.",
@@ -1987,7 +1998,7 @@
           "sortOrder": 0
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790508758/box-silk-serenity-room.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147387/box-silk-serenity-hair.webp",
           "alt": "The SILK SERENITY hair mist bottle throwing blue light across dark stone",
           "alt_ar": "زجاجة بخّاخ الشعر SILK SERENITY تبعثر ضوءًا أزرق على حجر داكن",
           "caption": null,
@@ -1996,7 +2007,7 @@
           "sortOrder": 1
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790508750/Bottle-box-silk-serenity-room.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147384/Bottle-box-silk-serenity-hair.webp",
           "alt": "The SILK SERENITY hair mist bottle throwing blue light across dark stone",
           "alt_ar": "زجاجة بخّاخ الشعر SILK SERENITY تبعثر ضوءًا أزرق على حجر داكن",
           "caption": null,
@@ -2007,7 +2018,7 @@
       ]
     },
     {
-      "id": "sunlit-citrine-room-spray",
+      "id": "sunlit-citrine-hair-mist",
       "name": "SUNLIT CITRINE",
       "slug": "sunlit-citrine-hair-mist",
       "subtitle": "Carried in the hair · Light · Everyday",
@@ -2039,7 +2050,7 @@
       "collectionSlug": "hair-mist",
       "images": [
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790506275/room-spray-sunlit-citrine.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147385/bottle-Sunlit-Citrine-hair.webp",
           "alt": "The SUNLIT CITRINE hair mist bottle against pale sea-lit stone",
           "alt_ar": "زجاجة بخّاخ الشعر SUNLIT CITRINE أمام حجر شاحب يضيئه البحر",
           "caption": "Pale stone, sea light — the morning this accord belongs to.",
@@ -2048,7 +2059,7 @@
           "sortOrder": 0
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790508760/box-sunlit-citrine-room.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147388/box-sunlit-citrine-hair.webp",
           "alt": "The SUNLIT CITRINE hair mist bottle against pale sea-lit stone",
           "alt_ar": "زجاجة بخّاخ الشعر SUNLIT CITRINE أمام حجر شاحب يضيئه البحر",
           "caption": null,
@@ -2057,7 +2068,7 @@
           "sortOrder": 1
         },
         {
-          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1790508752/Bottle-box-sunlit-citrine-room.jpg",
+          "url": "https://res.cloudinary.com/co1xzkhf/image/upload/v1797147384/Bottle-box-sunlit-citrine-hair.webp",
           "alt": "The SUNLIT CITRINE hair mist bottle against pale sea-lit stone",
           "alt_ar": "زجاجة بخّاخ الشعر SUNLIT CITRINE أمام حجر شاحب يضيئه البحر",
           "caption": null,

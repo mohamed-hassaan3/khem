@@ -45,9 +45,8 @@ import type { Dictionary } from "@/src/lib/i18n/dictionaries/en";
  * `HAIR_MIST` additionally name a range and have a page of their own. See
  * {@link PRODUCT_TYPES} for why that list is shorter than this one.
  *
- * The database enum still holds `ROOM_SPRAY` (Postgres cannot drop an enum
- * value safely), but since `0084_hair_mist_range.sql` no row carries it and the
- * application no longer knows it.
+ * `ROOM_SPRAY` is gone: `0084_hair_mist_range.sql` moved its rows to
+ * `HAIR_MIST`, and `0093_hair_mist_ids.sql` rebuilt the enum without it.
  */
 export const PRODUCT_TYPE_VALUES = [
   "PERFUME",
