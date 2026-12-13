@@ -51,9 +51,24 @@ function logFailure(query: string, message: string): void {
 /** A desk screen's worth. The RPC caps it at 200 whatever is asked for. */
 export const CUSTOMERS_PER_PAGE = 50;
 
+/**
+ * How the directory is ordered (`customer_summary.sort_by`, 0103).
+ *
+ * `newest` — the person who joined most recently first (an account's
+ * registration, or a walk-in's first purchase). `recent` — the most recent
+ * purchase first.
+ */
+export type CustomerSort = "newest" | "recent";
+
+export function readCustomerSort(value: unknown): CustomerSort {
+  return value === "recent" ? "recent" : "newest";
+}
+
 export interface CustomerListFilter {
   /** Matched against name, email and phone, case-insensitively. */
   search?: string;
+  /** Defaults to `newest`. */
+  sort?: CustomerSort;
   /** Zero-based. */
   offset?: number;
   limit?: number;
@@ -62,7 +77,7 @@ export interface CustomerListFilter {
 const EMPTY_PAGE: AdminCustomerPage = { customers: [], total: 0 };
 
 /**
- * One page of the directory, most recent custom first.
+ * One page of the directory, newest customer first unless `sort` says otherwise.
  *
  * The search term is passed as a *parameter*, never spliced into a filter
  * string: `customer_summary()` compares with `position()` rather than `ilike`,
@@ -74,11 +89,25 @@ export async function listAdminCustomers(
   const supabase = getSupabaseAdmin();
   if (!supabase) return EMPTY_PAGE;
 
-  const { data, error } = await supabase.rpc("customer_summary", {
+  const args = {
     search_term: filter.search ?? "",
     limit_count: filter.limit ?? CUSTOMERS_PER_PAGE,
     offset_count: filter.offset ?? 0,
+  };
+
+  let { data, error } = await supabase.rpc("customer_summary", {
+    ...args,
+    sort_by: filter.sort ?? "newest",
   });
+
+  /*
+   * `sort_by` arrived in 0103. On a database that has not run it yet,
+   * PostgREST finds no function with that argument (PGRST202) — read the list
+   * in its old order rather than showing an empty directory.
+   */
+  if (error?.code === "PGRST202") {
+    ({ data, error } = await supabase.rpc("customer_summary", args));
+  }
 
   if (error) {
     logFailure("listAdminCustomers", error.message);
@@ -110,12 +139,13 @@ const SUMMARY_PAGE = 200;
 export async function listAllAdminCustomers(
   search = "",
   max = 5000,
+  sort: CustomerSort = "newest",
 ): Promise<AdminCustomerSummary[]> {
   const all: AdminCustomerSummary[] = [];
   let total = Number.POSITIVE_INFINITY;
 
   for (let offset = 0; offset < Math.min(total, max); offset += SUMMARY_PAGE) {
-    const page = await listAdminCustomers({ search, offset, limit: SUMMARY_PAGE });
+    const page = await listAdminCustomers({ search, sort, offset, limit: SUMMARY_PAGE });
     if (page.customers.length === 0) break;
     all.push(...page.customers);
     total = page.total;
