@@ -886,66 +886,66 @@
   "timeline": [
     {
       "id": "birth-of-kyphi",
-      "year": "3000 BC",
-      "year_ar": "٣٠٠٠ ق.م",
+      "year": "c. 2400 BC",
+      "year_ar": "نحو 2400 ق.م",
       "title": "The Birth of Kyphi",
       "title_ar": "ولادة الكيفي",
-      "description": "Ancient Egyptians develop one of the first complex perfume formulas, Kyphi, from sixteen sacred ingredients. It is burned in the temples at sunset as an offering to the gods.",
-      "description_ar": "طوّر المصريون القدماء واحدة من أولى التركيبات العطرية المعقّدة، الكيفي، من ستة عشر مكوّنًا مقدّسًا، وكان يُحرق في المعابد عند الغروب قربانًا للآلهة."
+      "description": "Egyptian priests compound Kyphi from sixteen sacred ingredients and burn it in the temples at sunset — one of the first complex perfumes the world ever knew.",
+      "description_ar": "يمزج كهنة مصر الكيفي من ستة عشر مكوّنًا مقدّسًا، ويحرقونه في المعابد عند الغروب. إنه من أوائل العطور المركّبة التي عرفها العالم."
     },
     {
       "id": "great-papyrus-formulas",
       "year": "1550 BC",
-      "year_ar": "١٥٥٠ ق.م",
-      "title": "The Great Papyrus Formulas",
-      "title_ar": "وصفات البردية الكبرى",
-      "description": "The Ebers Papyrus records hundreds of scent formulas using frankincense, myrrh, cinnamon, and rare resins. Perfumery becomes a sacred art form.",
-      "description_ar": "تسجّل بردية إيبرس مئات الوصفات العطرية باللبان والمُرّ والقرفة والراتنجات النادرة، فيصبح العطر فنًّا مقدّسًا."
+      "year_ar": "1550 ق.م",
+      "title": "Written in Papyrus",
+      "title_ar": "وصفات البردية",
+      "description": "The Ebers Papyrus records hundreds of formulas using frankincense, myrrh, cinnamon and rare resins. Perfumery becomes a written science.",
+      "description_ar": "تسجّل بردية إيبرس مئات الوصفات باللبان والمُرّ والقرفة والراتنجات النادرة، فيصبح العطر علمًا مكتوبًا."
     },
     {
       "id": "the-scented-queen",
-      "year": "69 BC",
-      "year_ar": "٦٩ ق.م",
+      "year": "41 BC",
+      "year_ar": "41 ق.م",
       "title": "The Scented Queen",
-      "title_ar": "الملكة المعطَّرة",
-      "description": "Cleopatra VII saturates the sails of her ships in rose and jasmine perfume so that her arrival is announced by scent before she appears. Fragrance becomes power.",
-      "description_ar": "تعطّر كليوباترا السابعة أشرعة سفنها بالورد والياسمين، فيسبقها عطرها قبل أن تظهر. يصبح العطر قوة."
+      "title_ar": "الملكة المعطّرة",
+      "description": "Cleopatra sails to meet Mark Antony with her sails soaked in perfume, so the shore smells her arrival before it sees her. Fragrance becomes power.",
+      "description_ar": "تبحر كليوباترا للقاء مارك أنطونيو وأشرعتها مشبعة بالعطر، فيصل عبيرها إلى الشاطئ قبل أن تظهر. يصبح العطر قوة."
     },
     {
       "id": "khem-is-founded",
-      "year": "2025 AD",
-      "year_ar": "٢٠٢٥ م",
-      "title": "KHEM is Founded",
+      "year": "2025",
+      "year_ar": "2025 م",
+      "title": "KHEM Is Founded",
       "title_ar": "تأسيس كِيم",
-      "description": "Perfumer Mohamed Hassaan founds KHEM in Cairo — a fragrance house dedicated to turning ancient Egyptian heritage into modern luxury.",
-      "description_ar": "يؤسّس صانع العطور محمد حسّان دار كِيم في القاهرة — دار عطور تحوّل التراث المصري القديم إلى فخامة معاصرة."
+      "description": "Perfumer Mohamed Hassaan founds KHEM in Cairo with one question: what would Egyptian perfume smell like if it had never stopped?",
+      "description_ar": "يؤسّس صانع العطور محمد حسّان دار كِيم في القاهرة بسؤال واحد: كيف كانت ستبدو رائحة العطر المصري لو لم يتوقّف أبدًا؟"
     },
     {
       "id": "the-first-collection",
-      "year": "2025 AD",
-      "year_ar": "٢٠٢٥ م",
-      "title": "The Signature Chapter",
-      "title_ar": "الفصل الأول: مجموعة سيجنتشر",
-      "description": "The Signature collection launches with six fragrances, among them Onyx Night — KHEM's defining fragrance and the most complex formula in the house.",
-      "description_ar": "تنطلق مجموعة سيجنتشر بستة عطور، منها ONYX NIGHT — العطر الأبرز في كِيم وأكثر تركيباتها تعقيدًا."
+      "year": "2025",
+      "year_ar": "2025 م",
+      "title": "The Atelier Begins",
+      "title_ar": "الأتيليه يبدأ العمل",
+      "description": "Natural oils arrive from Grasse, and the work begins: three months and more than a hundred trials for every fragrance. Signature, the first collection, takes shape.",
+      "description_ar": "تصل الزيوت الطبيعية من غراس ويبدأ العمل: ثلاثة أشهر وأكثر من مئة تجربة لكل عطر. وتتشكّل سيجنتشر، المجموعة الأولى."
     },
     {
       "id": "the-noir-chapter",
-      "year": "2026 AD",
-      "year_ar": "٢٠٢٦ م",
-      "title": "The Noir Chapter",
-      "title_ar": "الفصل الثاني: مجموعة نور",
-      "description": "The second collection, Noir, explores the darker, more mysterious side of Egyptian heritage in two concentrated fragrances.",
-      "description_ar": "تستكشف المجموعة الثانية، نور، الوجه الأكثر عمقًا وغموضًا في التراث المصري، في عطرين مركّزين."
+      "year": "2026",
+      "year_ar": "2026 م",
+      "title": "Noir & Gemstone",
+      "title_ar": "نور والأحجار الكريمة",
+      "description": "The house goes deeper. Noir explores the darker side of Egyptian heritage, and Gemstone turns six ancient stones into fragrance.",
+      "description_ar": "تتعمّق الدار أكثر: مجموعة نور تستكشف الوجه الأعمق للتراث المصري، ومجموعة الأحجار الكريمة تحوّل ستة أحجار قديمة إلى عطور."
     },
     {
       "id": "the-gemstone-chapter",
-      "year": "2026 AD",
-      "year_ar": "٢٠٢٦ م",
-      "title": "The Gemstone Chapter",
-      "title_ar": "الفصل الثالث: مجموعة الأحجار الكريمة",
-      "description": "Gemstones are shaped by time, earth, pressure and light, and become precious through the story they carry. KHEM turns this idea into six fragrances, each crafted like a rare stone that reveals a new facet with every hour.",
-      "description_ar": "تصوغ الأحجار الكريمةَ عواملُ الزمن والأرض والضغط والضوء، فتزداد قيمتها بما تحمله من حكاية. ومن هذه الفكرة صنعت كِيم ستة عطور، كلٌّ منها كحجر نادر يكشف وجهًا جديدًا مع كل ساعة."
+      "year": "2027",
+      "year_ar": "2027 م",
+      "title": "The Doors Open",
+      "title_ar": "تُفتح الأبواب",
+      "description": "After five thousand years, Egyptian perfume returns. The house opens its doors in Egypt, beginning with our boutique in New Cairo.",
+      "description_ar": "بعد خمسة آلاف عام، يعود العطر المصري. تفتح الدار أبوابها في مصر، بدءًا من بوتيكنا في القاهرة الجديدة."
     }
   ],
   "brandValues": [

@@ -333,3 +333,6 @@ empty `_ar` beside non-empty English.
   Signature fragrances); announcement "TŪT 6268" → 2026; rose fact corrected
   in English; Gilded photo alt «زجاجتان». Wax seal on every bottle confirmed
   (copy already says so). Re-embedded; full Arabic scan clean; seeds dumped.
+- 0100 applied: heritage timeline rewritten (owner-approved). Kyphi c. 2400 BC,
+  Ebers 1550 BC, Cleopatra 41 BC; founded 2025; atelier 2025; Noir & Gemstone
+  2026; doors open in Egypt 2027 (New Cairo). Arabic years in Latin digits.
