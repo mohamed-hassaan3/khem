@@ -139,7 +139,8 @@ Owner's answers changed three points of the plan:
 - Data, in `0094_bottle_cutouts_and_mist_notes.sql` (applied to production, then `npm run embed`: 4 products re-embedded):
   - The owner supplied 22 Cloudinary cut-outs; 21 were set, covering all 14 perfumes and 7 mists.
   - **ivory-temple-hair-mist was skipped**: its file's label still reads "ROOM SPRAY · vaporisateur d'ambiance". Upload a corrected one in
-    Admin → Story & media.
+    Admin → Story & media. → The owner re-exported it with the Hair Mist label; set by
+    `0095_ivory_temple_hair_mist_cutout.sql` (applied 2026-12-13). All 22 products now have a cut-out.
   - Every mist now carries its perfume's six note columns (EN + AR).
     Scent families already matched.
 
