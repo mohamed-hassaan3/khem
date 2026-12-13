@@ -192,3 +192,14 @@ identical to `main` · unit tests 106/106 (7 new in
 - Regression pass: soft navigation and the progress bar, account and admin
   active states, admin shell (no storefront footer), Nav purchase variant
   ("Back to Noir") and checkout variant: all as before.
+
+**Second pass (owner asked for cookies and anything else that could break):**
+- Cookie banner, fresh browser at 1440 px: PDP and ritual at the start side
+  (left; clear of Add to Bag), `/` and `/heritage` at the end side. Arabic
+  mirrors correctly. Accept and Decline both hide it and persist across reload.
+- Welcome popup: opens on `/heritage` and `/journal`, never on `/perfume/…`
+  (en + ar).
+- Cart drawer: opens on add to bag and from the header bag, closes on Esc and
+  after following a link inside it.
+- Admin: product search → `/admin/products?q=kyphi`; sales date range →
+  `/admin/sales?from=2026-12-01`. No `/en` in either.
