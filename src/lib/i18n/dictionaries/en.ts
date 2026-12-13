@@ -1523,12 +1523,12 @@ export const en = {
     note: "Complimentary wrapping and a hand-written card with every set.",
     ritual: {
       presentation: {
-        title: "Lacquered Presentation",
-        body: "Every set arrives in a hand-lacquered box, wrapped in heavy paper and closed with a black wax seal.",
+        title: "Prepared by Hand",
+        body: "Every set is wrapped and sealed by hand at our atelier, so it arrives ready to be given.",
       },
       message: {
-        title: "Written by Hand",
-        body: "Your message is written onto a gold-embossed card at the atelier — never printed, never machine-lettered.",
+        title: "A Personal Note",
+        body: "Your words travel with the gift, written by hand — as personal as the fragrance itself.",
       },
       delivery: {
         title: "Discreet Delivery",
