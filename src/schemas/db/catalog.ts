@@ -543,7 +543,7 @@ export const PRODUCT_CARD_COLUMNS =
  * throws.
  */
 export const PLACEHOLDER_IMAGE: ProductImage = {
-  url: "https://images.unsplash.com/photo-1676950933747-5f886cadf014?w=600&h=800&fit=crop&auto=format",
+  url: "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_600,h_800/v1797161663/product-placeholder-flacon.webp",
   alt: "KHEM fragrance flacon",
   caption: null,
   isPrimary: true,

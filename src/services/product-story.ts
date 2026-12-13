@@ -116,16 +116,22 @@ export const getProductStory = cache(async function getProductStory(
 });
 
 /**
- * Wear · Layer · Carry — the Body Mist and Hair Mist sharing the perfume's name.
+ * Wear · Layer · Carry — the perfume, Body Mist and Hair Mist sharing a name.
  *
  * Derived, never authored (decision 6): matching is on the name,
- * case-insensitively, among live mists. An empty result hides the section.
+ * case-insensitively, among live products. An empty result hides the section.
+ * The perfume page fills "wear" with itself and ignores `perfume`; a mist page
+ * (`/ritual/[slug]`) takes it from here, and finds itself among the mists.
  */
 export const getRitualCompanions = cache(async function getRitualCompanions(
   productName: string,
   locale: Locale,
-): Promise<{ bodyMist: ProductCardData | null; hairMist: ProductCardData | null }> {
-  const none = { bodyMist: null, hairMist: null };
+): Promise<{
+  perfume: ProductCardData | null;
+  bodyMist: ProductCardData | null;
+  hairMist: ProductCardData | null;
+}> {
+  const none = { perfume: null, bodyMist: null, hairMist: null };
   const supabase = getSupabasePublic();
   if (!supabase || productName.trim().length === 0) return none;
 
@@ -133,7 +139,7 @@ export const getRitualCompanions = cache(async function getRitualCompanions(
     supabase
       .from("Product")
       .select(PRODUCT_CARD_COLUMNS)
-      .in("productType", ["BODY_MIST", "HAIR_MIST"])
+      .in("productType", ["PERFUME", "BODY_MIST", "HAIR_MIST"])
       // Exact, case-insensitive: `%`, `_` and `\` in a name are literals.
       .ilike("name", productName.trim().replace(/[%_\\]/g, "\\$&"))
       .eq("isArchived", false)
@@ -152,6 +158,7 @@ export const getRitualCompanions = cache(async function getRitualCompanions(
   });
 
   return {
+    perfume: cards.find((card) => card.productType === "PERFUME") ?? null,
     bodyMist: cards.find((card) => card.productType === "BODY_MIST") ?? null,
     hairMist: cards.find((card) => card.productType === "HAIR_MIST") ?? null,
   };

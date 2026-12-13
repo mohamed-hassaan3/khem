@@ -63,13 +63,13 @@ export function parseScentProfileSlug(slug: string): ScentProfileSlug | null {
  */
 export const SCENT_PROFILE_BANNERS: Record<ScentProfileSlug, string> = {
   oriental:
-    "https://images.unsplash.com/photo-1667070796007-185faecdf8a1?w=1800&h=900&fit=crop&auto=format",
+    "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_1800,h_900/v1797161671/scent-oriental.webp",
   floral:
-    "https://images.unsplash.com/photo-1631189944771-466264f05965?w=1800&h=900&fit=crop&auto=format",
+    "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_1800,h_900/v1797161677/scent-floral.webp",
   fresh:
-    "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=1800&h=900&fit=crop&auto=format",
+    "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_1800,h_900/v1797161683/scent-fresh.webp",
   woody:
-    "https://images.unsplash.com/photo-1425913397330-cf8af2ff40a1?w=1800&h=900&fit=crop&auto=format",
+    "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_1800,h_900/v1797161666/scent-woody.webp",
   gourmand:
-    "https://images.unsplash.com/photo-1471943311424-646960669fbc?w=1800&h=900&fit=crop&auto=format",
+    "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_1800,h_900/v1797161674/scent-gourmand.webp",
 };

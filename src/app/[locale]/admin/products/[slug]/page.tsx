@@ -90,14 +90,16 @@ export default async function EditProductPage({
         <ProductImageEditor productSlug={product.slug} images={product.images} />
       </section>
 
-      {collection?.kind === "FRAGRANCE" ? (
+      {/* Perfumes and mists share one page shape (`<ProductDetail>`), so both
+          carry the story: materials, film, and the bottle in the bottom bar. */}
+      {collection?.kind === "FRAGRANCE" || collection?.kind === "BODY" ? (
         <section className="mt-10 md:mt-16 max-w-3xl border-t border-ground-border pt-10">
           <h2 className="mb-2 font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
             Story &amp; media
           </h2>
           <p className="mb-6 max-w-xl text-[11px] leading-relaxed text-ground-muted">
-            The three materials, the film and the bottle cut-out on this
-            perfume&apos;s page. Anything left empty is simply not shown.
+            The three materials, the film and the bottle cut-out (bottom bar)
+            on this product&apos;s page. Anything left empty is simply not shown.
           </p>
           <ProductStoryEditor
             productSlug={product.slug}

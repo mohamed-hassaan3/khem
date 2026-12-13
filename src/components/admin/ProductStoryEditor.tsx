@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Story & media — the parts of a perfume page that are told rather than sold
+ * Story & media — the parts of a product page that are told rather than sold
  * (prompts/pdp-materials-story.md, Stage A).
  *
  * Three materials, one per stage of the pyramid, each picked from the
  * Ingredients library (its photograph, Latin name and origin come from there)
- * with a line of this perfume's own; the film; the bottle cut-out the bottom
+ * with a line of this product's own; the film; the bottle cut-out the bottom
  * bar stands up. Saved on its own, like the gallery, so a story edit never
  * touches price or stock. Any part left empty simply does not appear on the
  * page.
@@ -90,7 +90,7 @@ export default function ProductStoryEditor({
               <>
                 <AdminTextarea
                   id={`material-${row.tier}-line`}
-                  label="This perfume's line about it"
+                  label="This product's line about it"
                   rows={2}
                   value={row.line}
                   onChange={(value) => setMaterial(index, { line: value })}

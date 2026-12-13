@@ -109,7 +109,7 @@ export async function generateStaticParams() {
  */
 const MERCH_PAGE_BANNERS: Record<MerchPageFacet, string> = {
   "best-sellers":
-    "https://images.unsplash.com/photo-1738664926458-d8ca7f56549f?w=1800&h=900&fit=crop&auto=format",
+    "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_1800,h_900/v1797161689/best-sellers-banner-collections-hero.webp",
 };
 
 type RouteParams = { locale: string; slug: string };
@@ -562,7 +562,7 @@ async function renderMerchPage(locale: Locale, slug: string) {
  * the New Arrival hero opens with, so the panel looks like the page it leads to.
  */
 const BEST_SELLERS_ARRIVAL_IMAGE =
-  "https://images.unsplash.com/photo-1723997774348-545a51f8f50b?w=1200&q=80&auto=format&fit=crop";
+  "https://res.cloudinary.com/co1xzkhf/image/upload/v1797161686/incense-smoke-new-arrival-hero.webp";
 
 async function renderScentProfile(locale: Locale, slug: string) {
   if (slug === SCENT_FAMILIES_SLUG) return renderScentFamilies(locale);

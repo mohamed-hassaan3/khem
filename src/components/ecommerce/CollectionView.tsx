@@ -73,7 +73,7 @@ export interface CollectionViewProps {
 
 /** Hero fallback for the overview, carried over from the original design. */
 const ALL_HERO_IMAGE =
-  "https://images.unsplash.com/photo-1738664926458-d8ca7f56549f?w=1800&h=900&fit=crop&auto=format";
+  "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_1800,h_900/v1797161689/best-sellers-banner-collections-hero.webp";
 
 /**
  * Noir is graded darker than the rest, matching `<CollectionCard tone>` on the

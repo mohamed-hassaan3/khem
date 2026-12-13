@@ -7,11 +7,11 @@ import LocaleLink from "@/src/components/i18n/LocaleLink";
 /**
  * The last band of a set page: golden light through a carved temple passage,
  * and the other set page offered — discovery as a gift, or a gift that is a
- * discovery. The photograph is a code constant (Unsplash; AI replacement prompt
+ * discovery. The photograph is a code constant (an Unsplash photograph hosted on the house Cloudinary; AI replacement prompt
  * in `src/docs/quick-access-banner-prompts.md`).
  */
 export const TEMPLE_PASSAGE_IMAGE =
-  "https://images.unsplash.com/photo-1678287714479-adaa0cfbe6c6?w=2000&q=80&auto=format&fit=crop";
+  "https://res.cloudinary.com/co1xzkhf/image/upload/v1797161672/temple-passage-sets-closing.webp";
 
 export default function SetsClosing({
   copy,
