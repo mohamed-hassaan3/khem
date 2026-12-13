@@ -25,6 +25,9 @@ import { useEffect, useState, useTransition } from "react";
 /** Long enough to finish a word, short enough not to feel laggy. */
 const DEBOUNCE_MS = 250;
 
+/** How many of its own writes the box remembers (see `written`). */
+const WRITTEN_MEMORY = 50;
+
 export default function AdminSearch({
   placeholder,
   label,
@@ -51,14 +54,15 @@ export default function AdminSearch({
   const [term, setTerm] = useState(urlTerm);
 
   /**
-   * The last term *this component* wrote to the URL.
+   * Every term *this component* has written to the URL since the last change
+   * that came from elsewhere — capped, newest last.
    *
    * State rather than a ref, even though nothing renders it: the comparison
    * below happens *during* render, and a ref read during render is both
    * lint-flagged and genuinely unsafe — React does not guarantee a render that
    * reads a mutable ref will re-run when it changes.
    */
-  const [pushedTerm, setPushedTerm] = useState(urlTerm);
+  const [written, setWritten] = useState<readonly string[]>([]);
   const [isPending, startTransition] = useTransition();
 
   /*
@@ -70,35 +74,48 @@ export default function AdminSearch({
    * causing a visible flash and a cascading render; React re-runs this
    * component immediately instead, before anything is shown.
    *
-   * ⚠ The `pushedTerm` guard is what makes fast typing work, and removing it
-   * deletes characters. Each debounced write navigates, and that navigation
-   * arrives back here as a *changed* `urlTerm` some milliseconds later — by
-   * which time more has been typed. Without the guard the sync cannot tell the
-   * echo of its own write from a real outside change, and it "restores" the
-   * input to the older term, swallowing every keystroke made while the
-   * navigation was in flight. Comparing against what we last pushed
-   * distinguishes the two: an echo matches it, the back button does not.
+   * ⚠ This is what makes fast typing work; get it wrong and characters vanish.
+   * Each debounced write navigates, and that navigation arrives back here as a
+   * *changed* `urlTerm` some time later — by which time more has been typed,
+   * and on a slow connection a *second* write may already be in flight. The
+   * echoes can also land out of order: "ab" can come back after "abc" was
+   * sent, even after "abc" itself has come back. Remembering only the last
+   * term written (as this once did) read a late "ab" as an outside change and
+   * "restored" the box to it, deleting the "c". So every term written is
+   * remembered: a `urlTerm` that is one of them is our own echo, however late,
+   * and leaves the input alone. Only a term this box never wrote — the back
+   * button, a link into a filtered list — replaces what is in it, and starts
+   * the memory afresh.
    */
   const [lastUrlTerm, setLastUrlTerm] = useState(urlTerm);
   if (urlTerm !== lastUrlTerm) {
     setLastUrlTerm(urlTerm);
-    if (urlTerm !== pushedTerm) setTerm(urlTerm);
+    if (!written.includes(urlTerm)) {
+      setWritten([]);
+      setTerm(urlTerm);
+    }
   }
 
+  /**
+   * What the URL should hold for what is in the box — a blank or
+   * spaces-only box means no `q` at all.
+   */
+  const target = term.trim().length === 0 ? "" : term;
+
   useEffect(() => {
-    if (term === urlTerm) return;
+    if (target === urlTerm) return;
 
     const timer = setTimeout(() => {
       const next = new URLSearchParams(searchParams.toString());
-      if (term.trim().length === 0) {
+      if (target.length === 0) {
         next.delete("q");
       } else {
-        next.set("q", term);
+        next.set("q", target);
       }
 
       // Recorded before navigating, so the render that observes the resulting
       // `urlTerm` can recognise it as ours.
-      setPushedTerm(term);
+      setWritten((terms) => [...terms.slice(-(WRITTEN_MEMORY - 1)), target]);
 
       const query = next.toString();
       // A transition: React keeps the current list on screen until the new
@@ -111,7 +128,7 @@ export default function AdminSearch({
     }, DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [term, urlTerm, pathname, router, searchParams]);
+  }, [target, urlTerm, pathname, router, searchParams]);
 
   /*
    * While a search is in flight — debouncing or fetching — the results under
@@ -119,7 +136,7 @@ export default function AdminSearch({
    * the old list never passes for the answer to the new term. The panel is
    * the shell's, not this component's, hence the attribute rather than a prop.
    */
-  const searching = isPending || term !== urlTerm;
+  const searching = isPending || target !== urlTerm;
   useEffect(() => {
     const panel = document.getElementById("admin-panel");
     if (!panel) return;
