@@ -72,6 +72,12 @@ export interface OrderLabelCopy {
   /** Supports `{code}`. */
   trackingCode: string;
   yourNote: string;
+  /** Heading over the gift cards (0101). */
+  giftCards: string;
+  /** "For {name}" on one card. */
+  giftFor: string;
+  /** One line under the cards: wrapped free, no prices inside. */
+  giftPromise: string;
   /** Feedback letter: the heading above the linked item list. */
   shareYourThoughts: string;
   /** Feedback letter: the link beside each item. */
@@ -97,6 +103,9 @@ export const ORDER_LABELS: Record<Locale, OrderLabelCopy> = {
     tracking: "Tracking",
     trackingCode: "Your tracking reference is {code}.",
     yourNote: "Your Note",
+    giftCards: "Your Gift Cards",
+    giftFor: "For {name}",
+    giftPromise: "Each card is written by hand and every gift is wrapped, free. No prices travel inside the parcel.",
     shareYourThoughts: "What You Chose",
     leaveAComment: "Share your thoughts",
   },
@@ -118,6 +127,9 @@ export const ORDER_LABELS: Record<Locale, OrderLabelCopy> = {
     tracking: "التتبع",
     trackingCode: "رقم تتبع شحنتك هو {code}.",
     yourNote: "ملاحظتك",
+    giftCards: "بطاقات هداياك",
+    giftFor: "إلى {name}",
+    giftPromise: "نكتب كل بطاقة بخط اليد ونغلّف كل هدية مجانًا، ولا نضع أي أسعار داخل الطرد.",
     shareYourThoughts: "ما اخترته",
     leaveAComment: "شاركنا رأيك",
   },

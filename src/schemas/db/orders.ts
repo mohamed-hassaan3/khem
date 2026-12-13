@@ -68,7 +68,26 @@ export const ORDER_DETAIL_COLUMNS =
   'trackingCode, paymentProvider, paymobTransactionId, paymentTest, paidAt, ' +
   'creditId, creditAppliedInCents, discountId, discountCode, discountInCents, ' +
   'shipLine1, shipLine2, shipCity, shipState, shipPostalCode, shipCountry, ' +
-  'items:OrderItem(id, productSlug, productName, quantity, priceInCents, listPriceInCents)';
+  'items:OrderItem(id, productSlug, productName, quantity, priceInCents, listPriceInCents), ' +
+  'gifts:OrderGift(productSlug, recipient, message, sortOrder)';
+
+/** An embedded `"OrderGift"` row (0101). `.catch([])` at the use site: a card
+ * that fails to parse must never cost the order screen. */
+export const orderGiftRowSchema = z.object({
+  productSlug: z.string(),
+  recipient: z.string().nullable().default(null),
+  message: z.string(),
+  sortOrder: z.number().default(0),
+});
+
+/** Cards in the order they were added, without the sort key. */
+export function toOrderGiftCards(
+  rows: readonly z.infer<typeof orderGiftRowSchema>[],
+): { productSlug: string; recipient: string | null; message: string }[] {
+  return [...rows]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map(({ productSlug, recipient, message }) => ({ productSlug, recipient, message }));
+}
 
 const orderLineRowSchema = z.object({
   id: z.string(),
@@ -143,6 +162,7 @@ const orderDetailRowSchema = orderSummaryRowSchema
     shipPostalCode: z.string().nullable().default(null),
     shipCountry: z.string().nullable().default(null),
     items: z.array(orderLineRowSchema).default([]),
+    gifts: z.array(orderGiftRowSchema).default([]).catch([]),
   });
 
 function countItems(items: readonly { quantity: number }[]): number {
@@ -163,6 +183,7 @@ export function toAdminOrderDetail(row: unknown): AdminOrderDetail | null {
 
   const {
     items,
+    gifts,
     shipLine1,
     shipLine2,
     shipCity,
@@ -182,6 +203,7 @@ export function toAdminOrderDetail(row: unknown): AdminOrderDetail | null {
     ...order,
     itemCount: countItems(items),
     lines,
+    gifts: toOrderGiftCards(gifts),
     // Gathered into one object rather than six flat fields, so a component can
     // ask "is there an address?" once instead of six times.
     shipping: {
@@ -251,6 +273,7 @@ export const customerOrderSchema = z.object({
   events: z
     .array(z.object({ status: orderStatusSchema, occurredAt: z.string() }))
     .default([]),
+  gifts: z.array(orderGiftRowSchema).default([]).catch([]),
 });
 
 // ── Reports ───────────────────────────────────────────────────

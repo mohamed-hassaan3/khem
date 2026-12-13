@@ -458,6 +458,16 @@ export async function placeCustomerOrder(
        * between this line and that one.
        */
       pointsToRedeem: parsed.data.pointsToRedeem,
+      /*
+       * Gift cards, by slug like the items they ride on (0101). Complimentary:
+       * `place_order()` checks them and stores them, and no figure moves.
+       */
+      gifts: parsed.data.gifts.flatMap((card) => {
+        const line = resolution.lines.find((entry) => entry.productId === card.productId);
+        return line
+          ? [{ slug: line.slug, recipient: card.recipient, message: card.message }]
+          : [];
+      }),
       items: resolution.lines.map((line) => ({
         slug: line.slug,
         quantity: line.quantity,
@@ -474,6 +484,11 @@ export async function placeCustomerOrder(
      * else — stock, archived, a credit — keeps the English sentence beneath the
      * translated heading, for the reason `placementFailure` gives.
      */
+    // A gift card the database refused (0101): send the shopper back to the bag.
+    if (typeof error.hint === "string" && error.hint.startsWith("GIFT:")) {
+      return { ok: false, formError: "gifts" };
+    }
+
     const reasonCode = discountReasonFromHint(error.hint);
     const failure = placementFailure(error.message);
 

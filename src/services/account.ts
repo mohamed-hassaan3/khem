@@ -24,7 +24,7 @@ import "server-only";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import { parseList } from "@/src/schemas/db/catalog";
 import { savedAddressSchema } from "@/src/schemas/db/customers";
-import { customerOrderSchema } from "@/src/schemas/db/orders";
+import { customerOrderSchema, toOrderGiftCards } from "@/src/schemas/db/orders";
 import type {
   AccountSummary,
   OrderEvent,
@@ -66,7 +66,8 @@ export async function getOrdersForUser(
       "id, orderNumber, placedAt, status, totalInCents, trackingCode, " +
         "items:OrderItem(productSlug, productName, quantity, " +
         "product:Product(images:ProductImage(url, isPrimary, sortOrder))), " +
-        "events:OrderStatusEvent(status, occurredAt)",
+        "events:OrderStatusEvent(status, occurredAt), " +
+        "gifts:OrderGift(productSlug, recipient, message, sortOrder)",
     )
     .eq("clerkUserId", userId)
     .order("placedAt", { ascending: false })
@@ -81,9 +82,10 @@ export async function getOrdersForUser(
     const parsed = customerOrderSchema.safeParse(row);
     if (!parsed.success) return null;
 
-    const { items, events, ...order } = parsed.data;
+    const { items, events, gifts, ...order } = parsed.data;
     return {
       ...order,
+      gifts: toOrderGiftCards(gifts),
       lines: items.map(({ product, ...line }) => ({
         ...line,
         imageUrl: primaryImage(product?.images ?? []),

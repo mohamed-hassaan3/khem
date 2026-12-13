@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import BuyNowButton from "@/src/components/ecommerce/BuyNowButton";
 import QuantityStepper from "@/src/components/ecommerce/QuantityStepper";
 import StickyPurchaseBar from "@/src/components/ecommerce/StickyPurchaseBar";
+import GiftOption from "@/src/components/gift/GiftOption";
 import ProductPrice from "@/src/components/ecommerce/ProductPrice";
 import { quantityCeiling } from "@/src/lib/cart";
 import { BASE_CURRENCY } from "@/src/lib/currency";
@@ -335,6 +336,9 @@ export default function ProductPurchase({
         />
         {stockLabel}
       </p>
+
+      {/* A hand-written card on one bottle, wrapped free (prompts/gift-wrap-message.md). */}
+      <GiftOption productId={product.id} inventory={product.inventory} />
 
       {/*
         The four house promises as a 2×2 card with icons. `desc` carries

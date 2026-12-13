@@ -3,6 +3,7 @@
 import Image from "next/image";
 
 import QuantityStepper from "@/src/components/ecommerce/QuantityStepper";
+import GiftLineCards from "@/src/components/gift/GiftLineCards";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { lineTotalInCents, quantityCeiling } from "@/src/lib/cart";
 import { unitPriceInCents } from "@/src/lib/pricing";
@@ -126,6 +127,8 @@ export default function CartDrawerLine({
             {dict.cart.removeLabel}
           </button>
         </div>
+
+        <GiftLineCards productId={product.id} />
       </div>
     </article>
   );

@@ -12,6 +12,8 @@
  * rendering a customer other than the one holding the session.
  */
 
+import type { OrderGiftCard } from "@/src/types/order";
+
 /** Mirrors the §9 `OrderStatus` enum. */
 export type OrderStatus =
   | "PROCESSING"
@@ -74,6 +76,8 @@ export interface OrderSummary {
   events: readonly OrderEvent[];
   /** Absent until the order ships. */
   trackingCode: string | null;
+  /** Hand-written cards on this order (0101); empty for most. */
+  gifts: readonly OrderGiftCard[];
 }
 
 /** A saved shipping address. */

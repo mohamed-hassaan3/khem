@@ -23,7 +23,7 @@ import { hasDetailPage } from "@/src/lib/routes";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import { promotionalPricesBySlug } from "@/src/services/marketing";
 import { toDetailPageTarget } from "@/src/schemas/db/catalog";
-import { orderStatusSchema, parseList } from "@/src/schemas/db/orders";
+import { orderGiftRowSchema, orderStatusSchema, parseList } from "@/src/schemas/db/orders";
 import type { CollectionKind } from "@/src/types/catalog";
 import type { OrderConfirmation } from "@/src/types/checkout";
 import { z } from "zod";
@@ -64,6 +64,9 @@ const confirmationRowSchema = z.object({
   items: z
     .array(z.object({ productName: z.string(), quantity: z.number() }))
     .default([]),
+  // Counted, never read: this page is reachable by order number, so the card
+  // text stays in the email and the account (0101).
+  gifts: z.array(z.object({ id: z.string() })).default([]).catch([]),
 });
 
 /**
@@ -94,7 +97,7 @@ export async function getOrderForConfirmation(
     .select(
       "orderNumber, status, paymentMethod, paymentStatus, placedAt, subtotalInCents, " +
         "shipInCents, totalInCents, customerEmail, " +
-        "items:OrderItem(productName, quantity)",
+        "items:OrderItem(productName, quantity), gifts:OrderGift(id)",
     )
     .eq("orderNumber", orderNumber)
     .maybeSingle();
@@ -107,12 +110,13 @@ export async function getOrderForConfirmation(
   const parsed = confirmationRowSchema.safeParse(data);
   if (!parsed.success) return null;
 
-  const { items, customerEmail, ...order } = parsed.data;
+  const { items, customerEmail, gifts, ...order } = parsed.data;
 
   return {
     ...order,
     maskedEmail: maskEmail(customerEmail),
     lines: items,
+    giftCount: gifts.length,
   };
 }
 
@@ -280,6 +284,8 @@ const mailRowSchema = z.object({
       }),
     )
     .default([]),
+  /** Hand-written cards (0101). `.catch([])`: a bad card never costs the letter. */
+  gifts: z.array(orderGiftRowSchema).default([]).catch([]),
 });
 
 /** Everything the email templates need, in one shape. */
@@ -310,7 +316,8 @@ export async function getOrderForMail(
         "paymentMethod, paymentStatus, locale, subtotalInCents, shipInCents, " +
         "totalInCents, trackingCode, shipLine1, shipLine2, shipCity, shipState, " +
         "shipPostalCode, shipCountry, note, placedAt, " +
-        "items:OrderItem(productName, quantity, priceInCents, productSlug)",
+        "items:OrderItem(productName, quantity, priceInCents, productSlug), " +
+        "gifts:OrderGift(productSlug, recipient, message, sortOrder)",
     )
     .eq("id", orderId)
     .maybeSingle();

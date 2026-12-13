@@ -89,6 +89,8 @@ import PointsStep, {
 } from "./PointsStep";
 import type { CheckoutVoucher } from "./VoucherPicker";
 import OrderReview from "./OrderReview";
+import CheckoutGifts from "@/src/components/gift/CheckoutGifts";
+import { fitGiftsToLines } from "@/src/lib/gift";
 import PaymentStep from "./PaymentStep";
 import { rememberPendingPayment, startPaymobPayment } from "@/src/lib/checkout/paymob-redirect";
 
@@ -182,7 +184,7 @@ export default function CheckoutView({
   const footerInView = useSiteFooterInView();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { lines, isHydrated, clear } = useCart();
+  const { lines, isHydrated, clear, gifts } = useCart();
 
   /*
    * Where the edge says the visitor is, reduced to something the dropdown can
@@ -353,6 +355,16 @@ export default function CheckoutView({
     // and everything priced from it — on every keystroke in the address form.
     () => (directLine !== null ? [directLine] : lines),
     [directLine, lines],
+  );
+
+  /*
+   * Gift cards travel only with the bag. "Buy now" is one product straight to
+   * checkout and carries none; otherwise the cards are fitted to the lines
+   * actually being ordered, so none can outnumber its bottles.
+   */
+  const orderGifts = useMemo(
+    () => (directLine !== null ? [] : fitGiftsToLines(gifts, activeLines)),
+    [directLine, gifts, activeLines],
   );
 
   const resolved = useMemo(
@@ -759,6 +771,11 @@ export default function CheckoutView({
           productId: line.productId,
           quantity: line.quantity,
         })),
+        gifts: orderGifts.map((card) => ({
+          productId: card.productId,
+          recipient: card.recipient,
+          message: card.message,
+        })),
       });
 
       if (!result.ok) {
@@ -948,8 +965,15 @@ export default function CheckoutView({
             />
           </fieldset>
 
+          <CheckoutGifts
+            gifts={orderGifts}
+            productNames={new Map(resolved.map(({ product }) => [product.id, product.name]))}
+            locale={locale}
+          />
+
           <PaymentStep
             method={method}
+            hasGifts={orderGifts.length > 0}
             onMethodChange={(next) => {
               if (!awaitingPayment) setMethod(next);
             }}
