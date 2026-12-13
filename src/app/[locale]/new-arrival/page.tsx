@@ -45,13 +45,13 @@ const PATH = "/new-arrival";
  * flacons — so both are atmosphere: incense smoke on black, the Noir mood the
  * release opened with. Code constants because the page has no banner field;
  * the AI prompts to replace them with house photography are in
- * `src/docs/quick-access-banner-prompts.md`. Unsplash is an allowed host in
- * `next.config.ts`.
+ * `src/docs/quick-access-banner-prompts.md`. Both are house-hosted copies on
+ * Cloudinary (originally Unsplash photographs, moved 2026-12-13).
  */
 const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1723997774348-545a51f8f50b?w=2000&q=80&auto=format&fit=crop";
+  "https://res.cloudinary.com/co1xzkhf/image/upload/v1797161686/incense-smoke-new-arrival-hero.webp";
 const BAND_IMAGE =
-  "https://images.unsplash.com/photo-1516360298927-576d6d4d5004?w=2000&q=80&auto=format&fit=crop";
+  "https://res.cloudinary.com/co1xzkhf/image/upload/v1797161658/new-arrival-band.webp";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));

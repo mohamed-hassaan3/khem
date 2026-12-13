@@ -442,7 +442,7 @@ export default function ClassicHome({ data }: { data: HomeData }) {
         <section className="ground-charcoal mt-2 grid grid-cols-[150px_1fr] bg-ground-bg md:hidden">
           <div className="relative min-h-55">
             <Image
-              src={storyImage ?? "https://images.unsplash.com/photo-1678287714479-adaa0cfbe6c6?w=400&h=600&fit=crop&auto=format"}
+              src={storyImage ?? "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_400,h_600/v1797161672/temple-passage-sets-closing.webp"}
               alt={t("story", "imageAlt", dict.home.story.imageAlt)}
               fill
               sizes="150px"
@@ -470,7 +470,7 @@ export default function ClassicHome({ data }: { data: HomeData }) {
           <div className="grid min-h-[700px] grid-cols-1 lg:grid-cols-2">
             <div className="relative min-h-[400px] overflow-hidden">
               <Image
-                src={storyImage ?? "https://images.unsplash.com/photo-1678287714479-adaa0cfbe6c6?w=900&h=900&fit=crop&auto=format"}
+                src={storyImage ?? "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_center,w_900,h_900/v1797161672/temple-passage-sets-closing.webp"}
                 alt={t("story", "imageAlt", dict.home.story.imageAlt)}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
