@@ -2048,6 +2048,7 @@ export const en = {
   auth: {
     load: {
       busy: "Preparing the form",
+      still: "Your connection is slow. The form is still on its way.",
       slowTitle: "The door is taking a moment",
       slowBody: "Your connection is slow, so the form did not finish loading. It usually opens on a second try.",
       retry: "Try again",

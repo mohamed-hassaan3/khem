@@ -8,6 +8,7 @@ import {
   sanitizeAuthRedirect,
   signUpPathWithReturn,
 } from "@/src/lib/auth-redirect";
+import ClerkLoadState from "@/src/components/auth/ClerkLoadState";
 import type { Locale } from "@/src/lib/i18n/config";
 import { localizePath } from "@/src/lib/i18n/config";
 import { ACCOUNT_PATHS } from "@/src/lib/routes";
@@ -37,13 +38,17 @@ export default function SignInForm({ locale }: { locale: Locale }) {
   const returnTo = sanitizeAuthRedirect(searchParams.get(AUTH_REDIRECT_PARAM));
 
   return (
-    <SignIn
-      signUpUrl={signUpPathWithReturn(locale, returnTo)}
-      /*
-       * Only consulted when the URL carries no usable `redirect_url` — a
-       * bookmarked `/sign-in`, or a crafted target the sanitizer rejected.
-       */
-      fallbackRedirectUrl={localizePath(locale, ACCOUNT_PATHS.overview)}
-    />
+    <div className="flex w-full flex-col items-center">
+      {/* The skeleton while Clerk loads, a retry if it never does. */}
+      <ClerkLoadState />
+      <SignIn
+        signUpUrl={signUpPathWithReturn(locale, returnTo)}
+        /*
+         * Only consulted when the URL carries no usable `redirect_url` — a
+         * bookmarked `/sign-in`, or a crafted target the sanitizer rejected.
+         */
+        fallbackRedirectUrl={localizePath(locale, ACCOUNT_PATHS.overview)}
+      />
+    </div>
   );
 }

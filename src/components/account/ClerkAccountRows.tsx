@@ -5,6 +5,7 @@ import { ChevronRight, LockKeyhole, UserRound, X } from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+import ClerkLoadState from "@/src/components/auth/ClerkLoadState";
 import { khemUserProfileAppearance } from "@/src/lib/clerk-appearance";
 import { useDictionary } from "@/src/providers/i18n-provider";
 
@@ -150,6 +151,7 @@ export default function ClerkAccountRows({
               <span className="h-10" />
             </div>
             <div className="overflow-y-auto">
+              <ClerkLoadState variant="sheet" />
               <UserProfile routing="hash" appearance={khemUserProfileAppearance} />
             </div>
           </div>
