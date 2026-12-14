@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { setScentProfileOrder, updateScentProfile } from "@/src/actions/admin/catalog";
-import { AdminButton, AdminInput, AdminNotice, AdminTextarea } from "@/src/components/admin/fields";
+import { AdminButton, AdminInput, AdminResultNotice, AdminTextarea } from "@/src/components/admin/fields";
 import { localizePath, type Locale } from "@/src/lib/i18n/config";
 import type { AdminScentProfile, AdminScentProfileMember } from "@/src/services/admin/catalog";
 import type { AdminActionResult } from "@/src/schemas/admin";
@@ -56,7 +56,7 @@ export default function ScentProfileEditor({
 
   return (
     <div className="max-w-3xl space-y-10">
-      {result ? <AdminNotice tone={result.ok ? "success" : "error"}>{result.message}</AdminNotice> : null}
+      <AdminResultNotice result={result} />
       <section className="space-y-5">
         <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-accent">Profile copy</h2>
         <AdminInput id="name" label="Name" value={name} onChange={setName} error={fieldErrors.name} />

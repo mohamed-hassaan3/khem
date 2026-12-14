@@ -131,57 +131,68 @@ export default async function ProfilePage({
         </div>
       </header>
 
-      <div className="grid gap-7 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-10">
-        {/* ── Account (Clerk) ─────────────────────────── */}
-        <section id="details" className="acct-rise scroll-mt-32" style={rise(1)}>
-          <GroupLabel>{hub.profile.account}</GroupLabel>
-          <div className="overflow-hidden rounded-lg border border-ground-border bg-stone">
+      {/*
+       * Two columns on desktop, read as two groups: who you are and where you
+       * receive (Account, Addresses) on the left; how the house speaks to you
+       * (Communication, Region) on the right. On a phone they stack in that
+       * order, so Addresses sits directly under the account details.
+       * (prompts/admin-notices-and-profile-order.md)
+       */}
+      <div className="grid gap-7 lg:grid-cols-2 lg:items-start lg:gap-x-8">
+        <div className="grid gap-7 lg:gap-10">
+          {/* ── Account (Clerk) ─────────────────────────── */}
+          <section id="details" className="acct-rise scroll-mt-32" style={rise(1)}>
+            <GroupLabel>{hub.profile.account}</GroupLabel>
+            <div className="overflow-hidden rounded-lg border border-ground-border bg-stone">
+              {/*
+               * Photo, name, email, phone, then password — the photo and name
+               * edited in place, the email on Clerk's verified screen, the phone
+               * ours (`src/actions/profile.ts`).
+               */}
+              <ClerkAccountRows
+                securityDetail={securityDetail}
+                fullName={viewer.fullName}
+                primaryEmail={viewer.primaryEmail}
+                imageUrl={viewer.imageUrl}
+                initial={viewer.initial}
+                afterEmail={<ProfilePhoneRow initial={phone} />}
+              />
+            </div>
+          </section>
+
+          {/* ── Addresses ───────────────────────────────── */}
+          <section id="addresses" className="acct-rise scroll-mt-32" style={rise(2)}>
+            <GroupLabel>{hub.profile.addresses}</GroupLabel>
+            <AddressBook initial={addresses} locale={activeLocale} dict={dict.account.addresses} />
+          </section>
+        </div>
+
+        <div className="grid gap-7 lg:gap-10">
+          {/* ── Communication ───────────────────────────── */}
+          <section id="preferences" className="acct-rise scroll-mt-32" style={rise(3)}>
+            <GroupLabel>{hub.profile.communication}</GroupLabel>
+            <MarketingPreference initial={marketingOptIn} copy={dict.account.preferences.marketing} />
+          </section>
+
+          {/* ── Region ──────────────────────────────────── */}
+          <section className="acct-rise" style={rise(4)}>
+            <GroupLabel>{hub.profile.region}</GroupLabel>
             {/*
-             * Photo, name, email, phone, then password — the photo and name
-             * edited in place, the email on Clerk's verified screen, the phone
-             * ours (`src/actions/profile.ts`).
+             * Language and currency are not settings this page owns — they are
+             * chosen from the header and follow the visitor everywhere. The row
+             * shows the current pair and says where to change it, rather than a
+             * second control that would have to stay in step with the first.
              */}
-            <ClerkAccountRows
-              securityDetail={securityDetail}
-              fullName={viewer.fullName}
-              primaryEmail={viewer.primaryEmail}
-              imageUrl={viewer.imageUrl}
-              initial={viewer.initial}
-              afterEmail={<ProfilePhoneRow initial={phone} />}
-            />
-          </div>
-        </section>
-
-        {/* ── Communication ───────────────────────────── */}
-        <section id="preferences" className="acct-rise scroll-mt-32" style={rise(2)}>
-          <GroupLabel>{hub.profile.communication}</GroupLabel>
-          <MarketingPreference initial={marketingOptIn} copy={dict.account.preferences.marketing} />
-        </section>
-
-        {/* ── Addresses ───────────────────────────────── */}
-        <section id="addresses" className="acct-rise scroll-mt-32" style={rise(3)}>
-          <GroupLabel>{hub.profile.addresses}</GroupLabel>
-          <AddressBook initial={addresses} locale={activeLocale} dict={dict.account.addresses} />
-        </section>
-
-        {/* ── Region ──────────────────────────────────── */}
-        <section className="acct-rise" style={rise(4)}>
-          <GroupLabel>{hub.profile.region}</GroupLabel>
-          {/*
-           * Language and currency are not settings this page owns — they are
-           * chosen from the header and follow the visitor everywhere. The row
-           * shows the current pair and says where to change it, rather than a
-           * second control that would have to stay in step with the first.
-           */}
-          <div className="flex min-h-14 items-center gap-3 rounded-lg border border-ground-border bg-stone px-4 py-3 sm:px-5">
-            <Globe size={18} strokeWidth={1.25} aria-hidden="true" className="shrink-0 text-ground-accent" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] text-ground">{hub.region}</span>
-              <span className="mt-0.5 block text-[11px] text-ground-muted rtl:text-[12px]">{hub.regionHint}</span>
-            </span>
-            <RegionValue />
-          </div>
-        </section>
+            <div className="flex min-h-14 items-center gap-3 rounded-lg border border-ground-border bg-stone px-4 py-3 sm:px-5">
+              <Globe size={18} strokeWidth={1.25} aria-hidden="true" className="shrink-0 text-ground-accent" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] text-ground">{hub.region}</span>
+                <span className="mt-0.5 block text-[11px] text-ground-muted rtl:text-[12px]">{hub.regionHint}</span>
+              </span>
+              <RegionValue />
+            </div>
+          </section>
+        </div>
       </div>
 
       {/* Phones only: the rail carries sign-out on desktop. */}

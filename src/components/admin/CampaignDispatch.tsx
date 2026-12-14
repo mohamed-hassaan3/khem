@@ -14,6 +14,7 @@ import {
   AdminButton,
   AdminInput,
   AdminNotice,
+  AdminResultNotice,
   AdminStringList,
   AdminToggle,
 } from "@/src/components/admin/fields";
@@ -329,7 +330,7 @@ export default function CampaignDispatch({
           </p>
         </div>
 
-        {result ? <AdminNotice tone="error">{result.message}</AdminNotice> : null}
+        <AdminResultNotice result={result?.ok === false ? result : null} />
 
         {!sending && unsaved ? (
           <AdminNotice tone="error">

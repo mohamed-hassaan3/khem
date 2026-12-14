@@ -20,7 +20,7 @@ import { adjustCredit } from "@/src/actions/admin/credits";
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminTextarea,
 } from "@/src/components/admin/fields";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
@@ -68,11 +68,7 @@ export default function CreditAdjustForm({ creditId }: { creditId: string }) {
       }}
       className="space-y-4 md:space-y-6"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <AdminInput
         id="amountInCents"

@@ -30,6 +30,7 @@ import {
   AdminButton,
   AdminInput,
   AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminStringList,
   AdminTextarea,
@@ -432,9 +433,7 @@ export default function ProductForm({
       }}
       className="max-w-3xl space-y-10"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       {collections.length === 0 ? (
         <AdminNotice tone="error">

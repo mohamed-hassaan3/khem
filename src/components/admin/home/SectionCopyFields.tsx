@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { updateSectionCopy } from "@/src/actions/admin/landing";
 import {
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminTextarea,
 } from "@/src/components/admin/fields";
 import {
@@ -217,9 +217,7 @@ export default function SectionCopyForm({
       }}
       className="space-y-5"
     >
-      {result && !result.ok ? (
-        <AdminNotice tone="error">{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result?.ok === false ? result : null} />
       {note ? (
         <p className="text-[12px] leading-relaxed text-ground-muted">{note}</p>
       ) : null}

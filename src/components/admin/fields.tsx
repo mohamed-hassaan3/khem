@@ -20,7 +20,9 @@
  */
 
 import { Plus, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+
+import { useAdminToast } from "@/src/providers/admin-toast-provider";
 
 /*
  * These four are now thin aliases over the shared primitives in `globals.css`.
@@ -372,6 +374,86 @@ export function AdminButton({
  * but not quite as asked. Saying that in the same red as a refusal teaches the
  * desk to read both as noise.
  */
+/**
+ * The outcome of a save, written beside the form **and** raised at the bottom
+ * of the screen. (prompts/admin-notices-and-profile-order.md)
+ *
+ * Use this — not `AdminNotice` — wherever the notice reports what an action just
+ * did. `AdminNotice` stays for standing guidance ("Rewards is switched off
+ * above"), which must not pop up when a page loads.
+ *
+ * A failure raises one persistent error toast per new result object; its
+ * "Show" goes to the first invalid field in this form, or to this notice. The
+ * toast is cleared when the result is reset (the form is resubmitted), turns
+ * into a success, or the form unmounts. Successes are not toasted here — the
+ * forms already `toast()` them, and a second receipt would be noise.
+ */
+export function AdminResultNotice({
+  result,
+  children,
+}: {
+  result: { ok: boolean; message: string } | null | undefined;
+  /** Inline text, when it differs from `result.message`. */
+  children?: ReactNode;
+}) {
+  const { toastError, clear } = useAdminToast();
+  const key = useId();
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  /*
+   * Keyed on the sentence, not the object: a caller may build `result` inline
+   * (`{ ok: false, message: error }`), and an object-identity dependency would
+   * then re-raise on every render. Forms reset `result` to null when they
+   * submit, so a retry that fails the same way still raises a fresh toast.
+   */
+  const failure = result && !result.ok ? result.message : null;
+
+  useEffect(() => {
+    if (failure !== null) {
+      toastError(failure, { key, target: ref.current });
+    } else {
+      clear(key);
+    }
+  }, [failure, key, toastError, clear]);
+
+  useEffect(() => () => clear(key), [key, clear]);
+
+  if (!result) return null;
+
+  return (
+    <div ref={ref} className="scroll-mt-32">
+      <AdminNotice tone={result.ok ? "success" : "error"}>
+        {children ?? result.message}
+      </AdminNotice>
+    </div>
+  );
+}
+
+/**
+ * Raise a row control's failure (a toggle, a delete, a quantity) at the bottom
+ * of the screen. Renders nothing visible: the control keeps its own small
+ * inline error; this only makes sure the editor sees it. "Show" scrolls back to
+ * the control. Cleared when `message` goes back to null or the row unmounts.
+ */
+export function AdminFailureToast({ message }: { message: string | null | undefined }) {
+  const { toastError, clear } = useAdminToast();
+  const key = useId();
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const failure = message ? message : null;
+
+  useEffect(() => {
+    if (failure !== null) {
+      toastError(failure, { key, target: ref.current?.parentElement ?? null });
+    } else {
+      clear(key);
+    }
+  }, [failure, key, toastError, clear]);
+
+  useEffect(() => () => clear(key), [key, clear]);
+
+  return <span ref={ref} hidden />;
+}
+
 export function AdminNotice({
   tone,
   children,

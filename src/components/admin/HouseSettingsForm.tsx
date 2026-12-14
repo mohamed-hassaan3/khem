@@ -27,6 +27,7 @@ import {
   AdminButton,
   AdminInput,
   AdminNotice,
+  AdminResultNotice,
 } from "@/src/components/admin/fields";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
@@ -122,11 +123,7 @@ export default function HouseSettingsForm({
       }}
       className="max-w-3xl space-y-6"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       {settings === null ? (
         <AdminNotice tone="error">

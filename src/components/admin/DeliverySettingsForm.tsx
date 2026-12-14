@@ -33,6 +33,7 @@ import {
   AdminButton,
   AdminInput,
   AdminNotice,
+  AdminResultNotice,
 } from "@/src/components/admin/fields";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
@@ -144,11 +145,7 @@ function ChannelForm({ setting }: { setting: DeliverySetting }) {
         </p>
       </div>
 
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminInput

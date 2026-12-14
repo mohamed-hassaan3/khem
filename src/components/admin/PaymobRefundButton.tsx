@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { refundPaymobOrder } from "@/src/actions/admin/refunds";
+import { AdminFailureToast } from "@/src/components/admin/fields";
 
 export default function PaymobRefundButton({
   orderId,
@@ -76,6 +77,7 @@ export default function PaymobRefundButton({
           </div>
         </div>
       )}
+      <AdminFailureToast message={message && !message.ok ? message.text : null} />
       {message ? (
         <p role="status" className={`text-[13px] leading-relaxed ${message.ok ? "text-ground-muted" : "text-danger"}`}>
           {message.text}

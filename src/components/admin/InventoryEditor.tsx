@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { adjustInventory, receiveStock } from "@/src/actions/admin/inventory";
-import { FIELD_CLASS } from "@/src/components/admin/fields";
+import { AdminFailureToast, FIELD_CLASS } from "@/src/components/admin/fields";
 import { useDictionary } from "@/src/providers/i18n-provider";
 
 export default function InventoryEditor({
@@ -155,6 +155,7 @@ function ChannelField({
         </div>
       ) : null}
 
+      <AdminFailureToast message={error} />
       {error ? (
         <p id={`stock-error-${channel}-${slug}`} className="ps-18 text-[10px] text-danger" role="alert">
           {error}

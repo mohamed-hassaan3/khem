@@ -23,7 +23,7 @@ import { saveMarketingSettings } from "@/src/actions/admin/marketing";
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
   AdminToggle,
@@ -171,11 +171,7 @@ export default function MarketingSettingsForm({
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <section className="space-y-4 md:space-y-6">
         <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">

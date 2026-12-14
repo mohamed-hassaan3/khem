@@ -31,6 +31,7 @@ import {
   AdminButton,
   AdminInput,
   AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
 } from "@/src/components/admin/fields";
@@ -226,9 +227,7 @@ export default function OrderForm({
       }}
       className="max-w-3xl space-y-10"
     >
-      {result && !result.ok ? (
-        <AdminNotice tone="error">{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result?.ok === false ? result : null} />
 
       {products.length === 0 ? (
         <AdminNotice tone="error">

@@ -20,6 +20,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { setStockistPublished } from "@/src/actions/admin/directory";
+import { AdminFailureToast } from "@/src/components/admin/fields";
 
 /** How long an armed button stays armed. */
 const ARM_TIMEOUT_MS = 4_000;
@@ -69,6 +70,7 @@ export default function StockistPublishToggle({
     return (
       <span className="font-heading text-[9px] uppercase tracking-[0.2em] text-danger">
         Failed — reload
+        <AdminFailureToast message="The stockist could not be published or unpublished. Reload the page and try again." />
       </span>
     );
   }

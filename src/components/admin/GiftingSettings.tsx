@@ -14,7 +14,7 @@
 import { useState, useTransition } from "react";
 
 import { setGiftService } from "@/src/actions/admin/settings";
-import { AdminNotice, AdminToggle } from "@/src/components/admin/fields";
+import { AdminNotice, AdminResultNotice, AdminToggle } from "@/src/components/admin/fields";
 import type { GiftSettings } from "@/src/lib/gift";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 
@@ -44,7 +44,7 @@ export default function GiftingSettings({ settings: initial }: { settings: GiftS
 
   return (
     <div className="max-w-3xl space-y-4">
-      {error ? <AdminNotice tone="error">{error}</AdminNotice> : null}
+      <AdminResultNotice result={error ? { ok: false, message: error } : null} />
 
       <div className="space-y-4 border border-ground-border px-5 py-5">
         <AdminToggle

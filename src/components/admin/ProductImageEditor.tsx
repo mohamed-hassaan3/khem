@@ -27,7 +27,7 @@ import { useRouter } from "next/navigation";
 import { saveProductImages } from "@/src/actions/admin/catalog";
 import {
   AdminButton,
-  AdminNotice,
+  AdminResultNotice,
   ERROR_CLASS,
   FIELD_CLASS,
   LABEL_CLASS,
@@ -117,9 +117,7 @@ export default function ProductImageEditor({
 
   return (
     <div className="max-w-3xl space-y-6">
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
       {validationMessage ? (
         <p className={ERROR_CLASS} role="alert">
           {validationMessage}

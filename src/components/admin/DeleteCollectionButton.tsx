@@ -17,7 +17,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { deleteCollection } from "@/src/actions/admin/catalog";
-import { AdminButton } from "@/src/components/admin/fields";
+import { AdminButton, AdminFailureToast } from "@/src/components/admin/fields";
 import { localizePath, type Locale } from "@/src/lib/i18n/config";
 
 export default function DeleteCollectionButton({
@@ -76,6 +76,7 @@ export default function DeleteCollectionButton({
       </AdminButton>
 
       {error ? <p className="text-[11px] text-danger">{error}</p> : null}
+      <AdminFailureToast message={error} />
     </div>
   );
 }

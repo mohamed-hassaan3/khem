@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { setProductArchived } from "@/src/actions/admin/catalog";
 import { setArticlePublished } from "@/src/actions/admin/journal";
 import type { AdminActionResult } from "@/src/schemas/admin";
+import { AdminFailureToast } from "@/src/components/admin/fields";
 
 /** How long an armed button stays armed. */
 const ARM_TIMEOUT_MS = 4_000;
@@ -97,6 +98,7 @@ export default function StatusToggle({
       </button>
 
       {error ? <span className="text-[10px] text-danger">{error}</span> : null}
+      <AdminFailureToast message={error} />
     </div>
   );
 }

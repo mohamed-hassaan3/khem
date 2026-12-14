@@ -44,7 +44,7 @@ export default function CampaignAudienceList({
   campaignId: string;
   members: readonly CampaignAudienceMember[];
 }) {
-  const { toast } = useAdminToast();
+  const { toast, toastError } = useAdminToast();
   const [isPending, startTransition] = useTransition();
 
   /** Local truth for the ticks, so a change shows before the round trip. */
@@ -99,7 +99,11 @@ export default function CampaignAudienceList({
         emails,
         excluded: leaveOut,
       });
-      if (!result.ok) setExcluded(before);
+      if (!result.ok) {
+        setExcluded(before);
+        toastError(result.message);
+        return;
+      }
       toast(result.message);
     });
   }
