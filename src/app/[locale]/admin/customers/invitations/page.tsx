@@ -3,6 +3,7 @@ import { AdminPageHeader } from "@/src/components/admin/AdminTable";
 import InvitationList from "@/src/components/admin/InvitationList";
 import InviteCustomerForm from "@/src/components/admin/InviteCustomerForm";
 import { listAllAdminCustomers } from "@/src/services/admin/customers";
+import { getDeliveryIssues } from "@/src/services/admin/email-delivery";
 import { listInvitations } from "@/src/services/admin/invitations";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
@@ -36,6 +37,9 @@ export default async function InvitationsPage({
     customer.hasAccount && customer.email ? [customer.email.toLowerCase()] : [],
   );
 
+  // Letters Resend could not deliver (prompts/email-delivery-alerts.md).
+  const deliveryIssues = failed ? {} : await getDeliveryIssues(invitations.map((invitation) => invitation.email));
+
   // A walk-in's "Invite" link pre-fills the address; anything else is ignored.
   const raw = Array.isArray(query.email) ? query.email[0] : query.email;
   const initialEmail = typeof raw === "string" && raw.length <= 200 && raw.includes("@") ? raw : "";
@@ -53,7 +57,7 @@ export default async function InvitationsPage({
       {failed ? (
         <AdminNotice tone="error">Clerk could not be reached, so the list is unavailable. Try again shortly.</AdminNotice>
       ) : (
-        <InvitationList invitations={invitations} registered={registered} />
+        <InvitationList invitations={invitations} registered={registered} deliveryIssues={deliveryIssues} />
       )}
     </>
   );

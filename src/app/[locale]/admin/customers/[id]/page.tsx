@@ -14,6 +14,8 @@ import PointsAdjuster from "@/src/components/admin/PointsAdjuster";
 import { getAdminBenefitSettings } from "@/src/services/admin/benefits";
 import { creditsForClerkUser } from "@/src/services/admin/credits";
 import { getAdminCustomer } from "@/src/services/admin/customers";
+import DeliveryIssueNote from "@/src/components/admin/DeliveryIssueNote";
+import { getDeliveryIssue } from "@/src/services/admin/email-delivery";
 import {
   pointsLedgerForClerkUser,
   rewardBalanceForClerkUser,
@@ -111,6 +113,9 @@ export default async function AdminCustomerPage({
    */
   const clerkId = customer.clerkId;
 
+  // Mail Resend could not deliver to this address (prompts/email-delivery-alerts.md).
+  const deliveryIssuePromise = getDeliveryIssue(customer.email);
+
   const [benefits, rewardBalance, pointsLedger, credits] = clerkId
     ? await Promise.all([
         getAdminBenefitSettings(),
@@ -119,6 +124,7 @@ export default async function AdminCustomerPage({
         creditsForClerkUser(clerkId),
       ])
     : [null, null, [], []];
+  const deliveryIssue = await deliveryIssuePromise;
 
   const listPath = localizePath(activeLocale, "/admin/customers");
   const ordersPath = localizePath(activeLocale, "/admin/orders");
@@ -468,7 +474,10 @@ export default async function AdminCustomerPage({
               Contact
             </h2>
             <dl>
-              <Detail term="Email">{customer.email ?? "Not given"}</Detail>
+              <Detail term="Email">
+                {customer.email ?? "Not given"}
+                {deliveryIssue ? <DeliveryIssueNote issue={deliveryIssue} /> : null}
+              </Detail>
               <Detail term="Phone">{customer.phone ?? "Not given"}</Detail>
               <Detail term="Account">
                 {customer.hasAccount ? "Registered with Clerk" : "No account"}
