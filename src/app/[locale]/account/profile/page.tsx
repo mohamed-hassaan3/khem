@@ -137,16 +137,17 @@ export default async function ProfilePage({
           <GroupLabel>{hub.profile.account}</GroupLabel>
           <div className="overflow-hidden rounded-lg border border-ground-border bg-stone">
             {/*
-             * Name, email and phone read as one group: the first two under
-             * "Name & email" (Clerk's), the phone straight beneath it (ours —
-             * `src/actions/profile.ts`), then "Password & sign-in".
+             * Photo, name, email, phone, then password — the photo and name
+             * edited in place, the email on Clerk's verified screen, the phone
+             * ours (`src/actions/profile.ts`).
              */}
             <ClerkAccountRows
               securityDetail={securityDetail}
-              detailsDetail={
-                [viewer.fullName, viewer.primaryEmail].filter(Boolean).join(" · ") || null
-              }
-              afterDetails={<ProfilePhoneRow initial={phone} />}
+              fullName={viewer.fullName}
+              primaryEmail={viewer.primaryEmail}
+              imageUrl={viewer.imageUrl}
+              initial={viewer.initial}
+              afterEmail={<ProfilePhoneRow initial={phone} />}
             />
           </div>
         </section>

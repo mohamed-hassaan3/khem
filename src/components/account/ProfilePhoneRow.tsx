@@ -159,11 +159,11 @@ export default function ProfilePhoneRow({ initial }: { initial: string | null })
                 disabled={isPending}
                 className="btn btn-primary btn-sm max-sm:min-h-11 max-sm:w-full"
               >
-                {isPending ? copy.phoneSaving : copy.phoneSave}
+                {isPending ? copy.saving : copy.save}
               </button>
 
               <button type="button" disabled={isPending} onClick={close} className={GHOST_ACTION}>
-                {copy.phoneCancel}
+                {copy.cancel}
               </button>
 
               {phone !== null ? (
@@ -184,7 +184,7 @@ export default function ProfilePhoneRow({ initial }: { initial: string | null })
           ref={triggerRef}
           type="button"
           onClick={open}
-          aria-label={`${copy.phone}: ${phone ?? copy.phoneEmpty}. ${phone ? copy.phoneEdit : copy.phoneAdd}`}
+          aria-label={`${copy.phone}: ${phone ?? copy.phoneEmpty}. ${phone ? copy.edit : copy.add}`}
           className="group flex min-h-14 w-full cursor-pointer items-center gap-3 bg-transparent px-4 py-3 text-start text-ground transition-colors duration-300 hover:bg-ground-bg/60"
         >
           <Phone size={18} strokeWidth={1.25} aria-hidden="true" className="shrink-0 text-ground-accent" />
@@ -201,7 +201,7 @@ export default function ProfilePhoneRow({ initial }: { initial: string | null })
             )}
           </span>
           <span className="shrink-0 font-heading text-[10px] uppercase tracking-[0.16em] text-ground-accent transition-colors duration-300 group-hover:text-ground rtl:text-[12px] rtl:normal-case rtl:tracking-normal">
-            {phone ? copy.phoneEdit : copy.phoneAdd}
+            {phone ? copy.edit : copy.add}
           </span>
         </button>
       )}
