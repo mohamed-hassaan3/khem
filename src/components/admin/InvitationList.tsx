@@ -9,7 +9,9 @@
 import { useMemo, useState, useTransition } from "react";
 
 import { resendInvitation, withdrawInvitation } from "@/src/actions/admin/invitations";
+import DeliveryIssueNote from "@/src/components/admin/DeliveryIssueNote";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
+import type { DeliveryIssue } from "@/src/schemas/db/email-delivery";
 import type { AdminInvitation, InvitationState } from "@/src/services/admin/invitations";
 import { SHOP_TIME_ZONE } from "@/src/lib/shop-time";
 
@@ -34,10 +36,13 @@ function sentOn(iso: string): string {
 export default function InvitationList({
   invitations,
   registered = [],
+  deliveryIssues = {},
 }: {
   invitations: readonly AdminInvitation[];
   /** Emails that already have an account (from Customers). */
   registered?: readonly string[];
+  /** Open delivery problems by address, from Resend's webhook (prompts/email-delivery-alerts.md). */
+  deliveryIssues?: Readonly<Record<string, DeliveryIssue>>;
 }) {
   const hasAccount = useMemo(() => new Set(registered), [registered]);
   const { toast } = useAdminToast();
@@ -145,6 +150,9 @@ export default function InvitationList({
                     <span className="mt-1 block text-[12px] text-warning">
                       Already has an account — signed up without the invitation. You can withdraw it.
                     </span>
+                  ) : null}
+                  {invitation.status !== "revoked" && deliveryIssues[invitation.email] ? (
+                    <DeliveryIssueNote issue={deliveryIssues[invitation.email]} />
                   ) : null}
                 </span>
                 <span className={`inline-flex h-6 items-center rounded-full border px-2.5 text-[11px] ${tone}`}>
