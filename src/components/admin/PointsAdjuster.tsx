@@ -25,7 +25,7 @@
 import { useState, useTransition } from "react";
 
 import { adjustPoints } from "@/src/actions/admin/rewards";
-import { AdminButton, AdminInput, AdminNotice } from "@/src/components/admin/fields";
+import { AdminButton, AdminInput, AdminResultNotice } from "@/src/components/admin/fields";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 import type { AdminActionResult } from "@/src/schemas/admin";
 
@@ -65,9 +65,7 @@ export default function PointsAdjuster({
         Adjust {name}
       </p>
 
-      {result && !result.ok ? (
-        <AdminNotice tone="error">{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result?.ok === false ? result : null} />
 
       <AdminInput
         id={`points-${clerkUserId}`}

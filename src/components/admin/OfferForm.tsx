@@ -37,7 +37,7 @@ import {
   AdminButton,
   AdminField,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
   AdminToggle,
@@ -299,11 +299,7 @@ export default function OfferForm({
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <p className="border border-gold/30 bg-gold/6 px-5 py-4 font-heading text-[13px] tracking-[0.06em] text-ground-accent">
         {sentence}

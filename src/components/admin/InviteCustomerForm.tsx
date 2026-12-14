@@ -23,7 +23,7 @@ import { inviteCustomer } from "@/src/actions/admin/invitations";
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
 } from "@/src/components/admin/fields";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
@@ -79,11 +79,7 @@ export default function InviteCustomerForm({
         </p>
       </div>
 
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <AdminInput
         id="inviteEmail"

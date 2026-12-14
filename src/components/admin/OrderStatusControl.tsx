@@ -51,6 +51,7 @@ import {
 } from "@/src/schemas/orders";
 import type { OrderStatus } from "@/src/types/account";
 import type { PaymentMethod, PaymentStatus } from "@/src/types/order";
+import { AdminFailureToast } from "@/src/components/admin/fields";
 
 /** What the desk is about to confirm. One at a time, across both groups. */
 type Armed =
@@ -398,6 +399,7 @@ export default function OrderStatusControl({
       ) : null}
 
       {error ? <p className="text-[12px] text-danger">{error}</p> : null}
+      <AdminFailureToast message={error} />
     </div>
   );
 }

@@ -33,7 +33,7 @@ import {
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
 } from "@/src/components/admin/fields";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
@@ -151,11 +151,7 @@ function ProfileCard({
   return (
     <div className="border border-ground-border p-5 sm:p-6">
       <div className="space-y-4 md:space-y-6">
-        {result ? (
-          <AdminNotice tone={result.ok ? "success" : "error"}>
-            {result.message}
-          </AdminNotice>
-        ) : null}
+        <AdminResultNotice result={result} />
 
         <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput

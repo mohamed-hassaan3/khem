@@ -27,6 +27,7 @@ import {
   AdminButton,
   AdminInput,
   AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
   AdminToggle,
@@ -160,9 +161,7 @@ export default function RecurringExpenseForm({
 
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-8 md:space-y-10">
-      {result && !result.ok ? (
-        <AdminNotice tone="error">{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result?.ok === false ? result : null} />
 
       <AdminNotice tone="warning">
         Changes here apply to periods not yet written.{" "}

@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { saveOilsStory } from "@/src/actions/admin/story";
-import { AdminButton, AdminInput, AdminNotice, AdminTextarea } from "@/src/components/admin/fields";
+import { AdminButton, AdminInput, AdminResultNotice, AdminTextarea } from "@/src/components/admin/fields";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 import type { AdminActionResult } from "@/src/schemas/admin";
 import type { AdminOilsStory } from "@/src/services/admin/story";
@@ -48,7 +48,7 @@ export default function OilsStoryForm({ initial }: { initial: AdminOilsStory }) 
 
   return (
     <div className="max-w-3xl space-y-10">
-      {result && !result.ok ? <AdminNotice tone="error">{result.message}</AdminNotice> : null}
+      <AdminResultNotice result={result?.ok === false ? result : null} />
 
       <section className="space-y-4">
         {HEAD.map(({ en, ar, label, long }) => {

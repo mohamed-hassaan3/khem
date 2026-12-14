@@ -27,7 +27,7 @@
 import { useState, useTransition } from "react";
 
 import { setDiscoveryCreditEnabled } from "@/src/actions/admin/benefits";
-import { AdminNotice, AdminToggle } from "@/src/components/admin/fields";
+import { AdminResultNotice, AdminToggle } from "@/src/components/admin/fields";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 
 export default function DiscoveryCreditToggle({
@@ -43,7 +43,7 @@ export default function DiscoveryCreditToggle({
 
   return (
     <div className="max-w-3xl space-y-4 border border-ground-border px-5 py-5">
-      {error ? <AdminNotice tone="error">{error}</AdminNotice> : null}
+      <AdminResultNotice result={error ? { ok: false, message: error } : null} />
 
       <AdminToggle
         id="discoveryCreditEnabled"

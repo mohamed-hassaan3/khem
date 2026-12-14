@@ -15,6 +15,7 @@ import {
   type HomeStyle,
 } from "@/src/lib/landing-sections";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
+import { AdminFailureToast } from "@/src/components/admin/fields";
 
 const DESCRIPTIONS: Record<HomeStyle, string> = {
   CLASSIC:
@@ -160,6 +161,7 @@ export default function HomeStylePicker({
         })}
       </div>
 
+      <AdminFailureToast message={error} />
       {error ? (
         <p role="alert" className="mt-4 text-[12px] text-danger">
           {error}

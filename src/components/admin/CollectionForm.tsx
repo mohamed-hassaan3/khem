@@ -19,7 +19,7 @@ import { useState, useTransition } from "react";
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
   AdminToggle,
@@ -171,9 +171,7 @@ export default function CollectionForm({
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminInput

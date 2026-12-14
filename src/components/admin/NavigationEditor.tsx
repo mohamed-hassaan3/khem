@@ -36,7 +36,7 @@ import {
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminToggle,
 } from "@/src/components/admin/fields";
@@ -492,7 +492,7 @@ export default function NavigationEditor({
 
   return (
     <div className="max-w-3xl space-y-12">
-      {message ? <AdminNotice tone="error">{message}</AdminNotice> : null}
+      <AdminResultNotice result={message ? { ok: false, message } : null} />
 
       {COLUMNS.map((column) => {
         const rows = topLevel(column.value);

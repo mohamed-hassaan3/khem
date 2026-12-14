@@ -13,6 +13,7 @@ import {
   AdminButton,
   AdminInput,
   AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
 } from "@/src/components/admin/fields";
@@ -159,11 +160,7 @@ export default function CampaignForm({
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       {frozen ? (
         <AdminNotice tone="success">

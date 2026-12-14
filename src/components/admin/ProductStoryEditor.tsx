@@ -18,7 +18,7 @@ import { saveProductStory } from "@/src/actions/admin/story";
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
 } from "@/src/components/admin/fields";
@@ -68,7 +68,7 @@ export default function ProductStoryEditor({
 
   return (
     <div className="space-y-8">
-      {result && !result.ok ? <AdminNotice tone="error">{result.message}</AdminNotice> : null}
+      <AdminResultNotice result={result?.ok === false ? result : null} />
 
       <fieldset className="space-y-6">
         <legend className="label mb-2">The materials</legend>

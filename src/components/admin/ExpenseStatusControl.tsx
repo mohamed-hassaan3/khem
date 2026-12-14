@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation";
 
 import { setExpenseStatus } from "@/src/actions/admin/finance";
 import type { ExpenseStatus } from "@/src/types/finance";
+import { AdminFailureToast } from "@/src/components/admin/fields";
 
 /** How long an armed button stays armed. */
 const ARM_TIMEOUT_MS = 4_000;
@@ -67,6 +68,7 @@ export default function ExpenseStatusControl({
           {isPending ? "Working…" : "Restore"}
         </button>
         {error ? <span className="text-[10px] text-danger">{error}</span> : null}
+        <AdminFailureToast message={error} />
       </div>
     );
   }
@@ -98,6 +100,7 @@ export default function ExpenseStatusControl({
       </div>
 
       {error ? <span className="text-[10px] text-danger">{error}</span> : null}
+        <AdminFailureToast message={error} />
     </div>
   );
 }

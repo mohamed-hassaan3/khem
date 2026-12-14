@@ -23,7 +23,7 @@ import { updateMerchPage } from "@/src/actions/admin/catalog";
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminTextarea,
 } from "@/src/components/admin/fields";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
@@ -114,9 +114,7 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <p className="max-w-xl text-[11px] leading-relaxed text-ground-muted">
         {MEMBERSHIP_HINT[page.slug]} This screen sets the page&rsquo;s heading,

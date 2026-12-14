@@ -27,7 +27,7 @@ import {
   issueDiscountGrant,
   revokeDiscountGrant,
 } from "@/src/actions/admin/discounts";
-import { AdminButton, AdminInput, AdminNotice } from "@/src/components/admin/fields";
+import { AdminButton, AdminInput, AdminResultNotice } from "@/src/components/admin/fields";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 import type { AdminActionResult } from "@/src/schemas/admin";
 
@@ -72,11 +72,7 @@ export default function DiscountGrantForm({ code }: { code: string }) {
       }}
       className="space-y-4 md:space-y-6"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <AdminInput
         id="email"

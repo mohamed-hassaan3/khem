@@ -38,7 +38,7 @@ import {
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminToggle,
 } from "@/src/components/admin/fields";
@@ -249,11 +249,7 @@ export default function StockistForm({
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       {/* ── Identity ─────────────────────────────────────── */}
       <section className="space-y-4 md:space-y-6">

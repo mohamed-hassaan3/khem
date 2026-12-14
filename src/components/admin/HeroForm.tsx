@@ -45,7 +45,7 @@ import { PRIMARY_BUTTON } from "@/src/components/admin/home/ui";
 import type { SectionCopy } from "@/src/lib/landing-sections";
 import {
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
   AdminToggle,
@@ -274,11 +274,7 @@ export default function HeroForm({
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <section className="space-y-3">
         <p id="hero-mode-label" className="text-[12px] font-semibold text-ground">

@@ -31,7 +31,7 @@ import {
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminToggle,
 } from "@/src/components/admin/fields";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
@@ -154,11 +154,7 @@ export default function AnnouncementForm({
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       <section className="space-y-4 md:space-y-6">
         <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">

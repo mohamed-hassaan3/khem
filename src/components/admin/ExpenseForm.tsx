@@ -36,6 +36,7 @@ import {
   AdminButton,
   AdminInput,
   AdminNotice,
+  AdminResultNotice,
   AdminSelect,
   AdminTextarea,
 } from "@/src/components/admin/fields";
@@ -190,9 +191,7 @@ export default function ExpenseForm({
 
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-8 md:space-y-10">
-      {result && !result.ok ? (
-        <AdminNotice tone="error">{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result?.ok === false ? result : null} />
 
       {isEdit && expense.isRecurring ? (
         <AdminNotice tone="warning">

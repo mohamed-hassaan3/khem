@@ -27,7 +27,7 @@ import {
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminStringList,
   AdminTextarea,
 } from "@/src/components/admin/fields";
@@ -194,11 +194,7 @@ export default function IngredientForm({
       }}
       className="max-w-3xl space-y-8"
     >
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       {/* ── The material ─────────────────────────────────── */}
       <section className="space-y-4 md:space-y-6">

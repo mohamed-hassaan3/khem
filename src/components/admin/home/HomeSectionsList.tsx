@@ -13,6 +13,7 @@ import {
   type LandingSectionKey,
 } from "@/src/lib/landing-sections";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
+import { AdminFailureToast } from "@/src/components/admin/fields";
 
 /**
  * Step 3 — the sections, top to bottom as visitors scroll.
@@ -65,6 +66,7 @@ export default function HomeSectionsList({
 
   return (
     <>
+      <AdminFailureToast message={error} />
       {error ? (
         <p role="alert" className="px-5 pb-3 text-[12px] text-danger sm:px-6">
           {error}

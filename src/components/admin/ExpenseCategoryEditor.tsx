@@ -34,7 +34,7 @@ import {
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminSelect,
 } from "@/src/components/admin/fields";
 import { EXPENSE_GROUP_LABEL, EXPENSE_GROUPS } from "@/src/lib/admin/finance";
@@ -133,7 +133,7 @@ function Row({ category }: { category: ExpenseCategory }) {
 
       {result && !result.ok ? (
         <div className="mt-4">
-          <AdminNotice tone="error">{result.message}</AdminNotice>
+          <AdminResultNotice result={result} />
         </div>
       ) : null}
 
@@ -224,7 +224,7 @@ export default function ExpenseCategoryEditor({
           <div className="border border-ground-border p-6">
             {result && !result.ok ? (
               <div className="mb-4">
-                <AdminNotice tone="error">{result.message}</AdminNotice>
+                <AdminResultNotice result={result} />
               </div>
             ) : null}
 

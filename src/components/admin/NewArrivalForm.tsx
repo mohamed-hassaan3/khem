@@ -23,7 +23,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { updateNewArrival } from "@/src/actions/admin/landing";
-import { AdminSelect, FIELD_CLASS } from "@/src/components/admin/fields";
+import { AdminFailureToast, AdminSelect, FIELD_CLASS } from "@/src/components/admin/fields";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 import type {
   SectionMediaType,
@@ -295,6 +295,7 @@ export default function NewArrivalForm({
         </div>
       </Override>
 
+      <AdminFailureToast message={message} />
       {message ? (
         <p role="alert" className="text-[11px] text-danger">
           {message}

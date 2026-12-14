@@ -15,7 +15,7 @@ import { setIngredientProducts } from "@/src/actions/admin/content";
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
 } from "@/src/components/admin/fields";
 import {
   groupProductOptions,
@@ -125,11 +125,7 @@ export default function IngredientProductsPanel({
 
   return (
     <div className="space-y-5">
-      {result ? (
-        <AdminNotice tone={result.ok ? "success" : "error"}>
-          {result.message}
-        </AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result} />
 
       {products.length === 0 ? (
         <p className="border border-ground-border px-5 py-10 text-center text-[12px] leading-relaxed text-ground-muted">

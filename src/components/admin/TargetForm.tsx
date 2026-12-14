@@ -25,7 +25,7 @@ import {
   AdminButton,
   AdminField,
   AdminInput,
-  AdminNotice,
+  AdminResultNotice,
   AdminTextarea,
   FIELD_CLASS,
 } from "@/src/components/admin/fields";
@@ -127,9 +127,7 @@ export default function TargetForm({
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      {result && !result.ok ? (
-        <AdminNotice tone="error">{result.message}</AdminNotice>
-      ) : null}
+      <AdminResultNotice result={result?.ok === false ? result : null} />
 
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminField
