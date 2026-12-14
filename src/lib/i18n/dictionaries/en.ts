@@ -1162,6 +1162,12 @@ export const en = {
     wrapOnly: "Gift-wrapped · no card",
     wrapOnlyPreview: "Wrapped by hand, no card inside.",
     addCard: "Add a card",
+    /* When the house offers only one of the two (Admin → Settings → Gifting). */
+    openHintCardOnly: "A hand-written card, free",
+    openHintWrapOnly: "Gift wrapped, free · No prices inside",
+    promiseCardOnly: "Written by hand · No prices inside",
+    checkoutLedeCardOnly: "Every card is written by hand at the atelier, and no prices travel inside the parcel.",
+    checkoutLedeWrapOnly: "Every gift is wrapped by hand at the atelier, and no prices travel inside the parcel.",
     preview: "The card",
     previewEmpty: "Your words will appear here.",
     add: "Add as a gift",

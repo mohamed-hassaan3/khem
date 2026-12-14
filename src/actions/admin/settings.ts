@@ -33,8 +33,11 @@
  */
 
 import { requireAdmin } from "@/src/lib/admin/auth";
+import { z } from "zod";
+
 import {
   revalidateDelivery,
+  revalidateGifting,
   revalidateSettings,
 } from "@/src/lib/admin/revalidate";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
@@ -192,6 +195,65 @@ export async function updateDeliverySetting(
     ok: true,
     slug: channel,
     message: `${channel === "ONLINE" ? "Online" : "Offline"} delivery terms saved.`,
+  };
+}
+
+// ── Gifting ───────────────────────────────────────────────────
+
+const giftSwitchSchema = z.object({
+  service: z.enum(["cards", "wrap"]),
+  enabled: z.boolean(),
+});
+
+const GIFT_COLUMN = { cards: "giftCardsEnabled", wrap: "giftWrapEnabled" } as const;
+
+/**
+ * Turn hand-written gift cards or gift wrapping on or off (0104).
+ *
+ * The storefront hides what is off; `place_order()` reads the same columns and
+ * applies them itself, so a stale page cannot order a switched-off service.
+ * Orders already placed keep the gifts they were placed with.
+ */
+export async function setGiftService(input: unknown): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const parsed = giftSwitchSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: "That request could not be read." };
+  }
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return UNCONFIGURED;
+
+  const { service, enabled } = parsed.data;
+
+  const { data, error } = await supabase
+    .from("BoutiqueSetting")
+    .update({ [GIFT_COLUMN[service]]: enabled, updatedAt: new Date().toISOString() })
+    .eq("id", "default")
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    console.error(`[admin] setGiftService rejected (${actor.email}): ${error.message}`);
+    return postgresFailure(error as PostgresErrorLike, "collection");
+  }
+
+  if (!data) {
+    return {
+      ok: false,
+      message: "The house settings row is missing, so nothing was saved. Run the migrations, then try again.",
+    };
+  }
+
+  revalidateGifting();
+  console.info(`[admin] gift ${service} switched ${enabled ? "on" : "off"} by ${actor.email}`);
+
+  const name = service === "cards" ? "Hand-written gift cards" : "Gift wrapping";
+  return {
+    ok: true,
+    slug: service,
+    message: `${name} ${enabled ? "turned on" : "turned off"}. The storefront updates now; orders already placed are unchanged.`,
   };
 }
 

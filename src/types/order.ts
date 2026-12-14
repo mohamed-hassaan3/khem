@@ -96,6 +96,8 @@ export interface OrderGiftCard {
   recipient: string | null;
   /** What the atelier writes, line breaks kept. Null: wrapped, no card (0102). */
   message: string | null;
+  /** To be gift-wrapped (0104). False only when wrapping was switched off. */
+  wrapped: boolean;
 }
 
 /** An order on its own screen — everything the list omits. */

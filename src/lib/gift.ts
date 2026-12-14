@@ -136,3 +136,38 @@ export function newGiftId(): string {
     return `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
 }
+
+/**
+ * The house's switches (Admin → Settings → Gifting, 0104). `place_order()`
+ * reads the same two columns itself; this copy only decides what the
+ * storefront offers and shows.
+ */
+export interface GiftSettings {
+  /** Hand-written cards are offered. */
+  cards: boolean;
+  /** Gift wrapping is offered. */
+  wrap: boolean;
+}
+
+/** What a missing or unreadable settings row means: everything on. */
+export const DEFAULT_GIFT_SETTINGS: GiftSettings = { cards: true, wrap: true };
+
+/** Whether the house offers any gifting at all. */
+export function isGiftingOffered(settings: GiftSettings): boolean {
+  return settings.cards || settings.wrap;
+}
+
+/**
+ * The gifts that still mean something under the current switches — the same
+ * rule `place_order()` applies (0104): cards off → every gift is wrap-only;
+ * wrap off → a gift without a card is nothing and drops out; both off → none.
+ */
+export function giftsForSettings<T extends { message: string; recipient: string }>(
+  gifts: readonly T[],
+  settings: GiftSettings,
+): T[] {
+  if (!isGiftingOffered(settings)) return [];
+  return gifts
+    .map((gift) => (settings.cards ? gift : { ...gift, message: "", recipient: "" }))
+    .filter((gift) => settings.wrap || gift.message !== "");
+}

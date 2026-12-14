@@ -23,6 +23,7 @@ import {
   toBoutiqueSetting,
   type BoutiqueSetting,
 } from "@/src/schemas/db/directory";
+import { DEFAULT_GIFT_SETTINGS, type GiftSettings } from "@/src/lib/gift";
 import { HOME_STYLES, type HomeStyle } from "@/src/lib/landing-sections";
 
 const FALLBACK: BoutiqueSetting = {
@@ -77,4 +78,33 @@ export async function getHomeStyle(): Promise<HomeStyle> {
 
   const value = (data as { homeStyle?: unknown } | null)?.homeStyle;
   return HOME_STYLES.find((style) => style === value) ?? "CLASSIC";
+}
+
+/**
+ * The gifting switches (Admin → Settings → Gifting, 0104).
+ *
+ * Its own select for the same reason as `getHomeStyle()`: a deployment ahead
+ * of the migration, or an unreachable database, must not take the rest of the
+ * settings down. Any failure means both on — what the site offered before the
+ * switches existed — and `place_order()` reads the columns itself regardless.
+ */
+export async function getGiftSettings(): Promise<GiftSettings> {
+  const supabase = getSupabasePublic();
+  if (!supabase) return DEFAULT_GIFT_SETTINGS;
+
+  const { data, error } = await supabase
+    .from("BoutiqueSetting")
+    .select("giftCardsEnabled, giftWrapEnabled")
+    .eq("id", "default")
+    .maybeSingle();
+
+  if (error || !data) {
+    if (error) console.error(`[settings] getGiftSettings failed: ${error.message}`);
+    return DEFAULT_GIFT_SETTINGS;
+  }
+
+  return {
+    cards: data.giftCardsEnabled !== false,
+    wrap: data.giftWrapEnabled !== false,
+  };
 }

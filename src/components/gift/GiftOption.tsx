@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import GiftCardForm from "@/src/components/gift/GiftCardForm";
 import { useCart } from "@/src/providers/cart-provider";
+import { isGiftingOffered } from "@/src/lib/gift";
+import { useGiftSettings } from "@/src/providers/gift-settings-provider";
 import { useDictionary } from "@/src/providers/i18n-provider";
 
 /**
@@ -23,6 +25,7 @@ export default function GiftOption({ productId, inventory }: GiftOptionProps) {
   const dict = useDictionary();
   const copy = dict.gift;
   const { addGift } = useCart();
+  const settings = useGiftSettings();
   const panelId = useId();
 
   const [open, setOpen] = useState(false);
@@ -38,7 +41,14 @@ export default function GiftOption({ productId, inventory }: GiftOptionProps) {
     [],
   );
 
-  if (inventory === 0) return null;
+  // Sold out, or the house offers no gifting at all (Admin → Settings → Gifting).
+  if (inventory === 0 || !isGiftingOffered(settings)) return null;
+
+  const hint = settings.cards && settings.wrap
+    ? copy.openHint
+    : settings.cards
+      ? copy.openHintCardOnly
+      : copy.openHintWrapOnly;
 
   const handleSubmit = (card: { recipient: string; message: string }) => {
     const accepted = addGift(productId, card, inventory);
@@ -75,7 +85,7 @@ export default function GiftOption({ productId, inventory }: GiftOptionProps) {
           <span className="block font-heading text-[11px] uppercase tracking-[0.22em] text-ground">
             {justAdded ? copy.added : copy.open}
           </span>
-          <span className="mt-0.5 block text-[11px] text-ground-muted">{copy.openHint}</span>
+          <span className="mt-0.5 block text-[11px] text-ground-muted">{hint}</span>
         </span>
         <ChevronDown
           size={16}

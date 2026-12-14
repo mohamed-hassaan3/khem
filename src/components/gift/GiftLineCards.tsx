@@ -5,7 +5,9 @@ import { useState } from "react";
 
 import GiftCardForm from "@/src/components/gift/GiftCardForm";
 import { interpolate } from "@/src/lib/i18n/interpolate";
+import { giftsForSettings } from "@/src/lib/gift";
 import { useCart } from "@/src/providers/cart-provider";
+import { useGiftSettings } from "@/src/providers/gift-settings-provider";
 import { useDictionary } from "@/src/providers/i18n-provider";
 
 /**
@@ -16,9 +18,11 @@ export default function GiftLineCards({ productId }: { productId: string }) {
   const dict = useDictionary();
   const copy = dict.gift;
   const { gifts, updateGift, removeGift } = useCart();
+  const settings = useGiftSettings();
   const [editing, setEditing] = useState<string | null>(null);
 
-  const cards = gifts.filter((card) => card.productId === productId);
+  // Shown as the house's switches will treat them at checkout (0104).
+  const cards = giftsForSettings(gifts, settings).filter((card) => card.productId === productId);
   if (cards.length === 0) return null;
 
   return (
@@ -71,7 +75,7 @@ export default function GiftLineCards({ productId }: { productId: string }) {
                     onClick={() => setEditing(card.id)}
                     className="min-h-8 text-[10px] uppercase tracking-[0.16em] text-ground-muted transition-colors duration-300 hover:text-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ground-accent"
                   >
-                    {card.message === "" ? copy.addCard : copy.edit}
+                    {card.message === "" ? (settings.cards ? copy.addCard : null) : copy.edit}
                   </button>
                   <button
                     type="button"
@@ -94,7 +98,8 @@ export default function GiftLineCards({ productId }: { productId: string }) {
 export function GiftWrapRow({ className = "" }: { className?: string }) {
   const dict = useDictionary();
   const { gifts } = useCart();
-  if (gifts.length === 0) return null;
+  const settings = useGiftSettings();
+  if (!settings.wrap || giftsForSettings(gifts, settings).length === 0) return null;
 
   return (
     <div className={`flex justify-between py-0.5 ${className}`}>

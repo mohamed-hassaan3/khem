@@ -240,7 +240,12 @@ export default async function AdminOrderPage({
                   Gifts to prepare
                 </h2>
                 <p className="text-[12px] text-ground-accent">
-                  Wrap each gift · no prices inside the parcel
+                  {order.gifts.every((gift) => gift.wrapped)
+                    ? "Wrap each gift"
+                    : order.gifts.some((gift) => gift.wrapped)
+                      ? "Wrap where marked"
+                      : "Cards only — do not wrap"}{" "}
+                  · no prices inside the parcel
                 </p>
               </div>
               <ol className="mt-3.5 grid gap-3 sm:grid-cols-2">
@@ -273,6 +278,9 @@ export default async function AdminOrderPage({
                     ) : (
                       <p className="mt-2 text-[13px] text-ground-accent">Wrap only — no card</p>
                     )}
+                    {card.message && !card.wrapped ? (
+                      <p className="mt-2 text-[12px] text-ground-muted">Card only — do not wrap</p>
+                    ) : null}
                   </li>
                 ))}
               </ol>

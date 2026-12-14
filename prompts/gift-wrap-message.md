@@ -198,3 +198,24 @@ npx next build
   section "Gifts to prepare", team slip "Wrap only — no card". Headings now
   "Your gifts" so they fit both kinds.
 - Checks: tsc, eslint, 131/131 tests, build, browser (AR), email render.
+
+## Follow-up: admin switches (owner, 2026-12-14)
+
+- **Admin → Settings → Gifting** (beside Delivery): two instant switches,
+  "Hand-written gift cards" and "Gift wrapping" (`GiftingSettings`, action
+  `setGiftService`, `requireAdmin()` first, Zod, `revalidateGifting()`).
+- **0104 applied** (with the other session's 0103, owner-approved):
+  `"BoutiqueSetting"."giftCardsEnabled"/"giftWrapEnabled"`, `"OrderGift".wrapped`
+  (+ check: a card or a wrap, never neither); `place_order()` reads the switches
+  itself — cards off → wrap-only; wrap off → cards unwrapped, wrap-only gifts
+  skipped; both off → gifts ignored, order proceeds. Dry-run of all four
+  combinations rolled back before applying; `place_order` grants unchanged.
+- Storefront: `GiftSettingsProvider` from the `[locale]` layout
+  (`getGiftSettings()`, own select, fails to "both on"); one rule
+  `giftsForSettings()` shared by bag, summary and checkout; the PDP option
+  hides when both are off; the card switch only shows when both are on.
+- Team: admin order and team email say "Card only — do not wrap" when a gift
+  was ordered with wrapping off; instruction line adapts.
+- Checks: tsc, eslint, 132/132 tests, build, public key = SELECT only on
+  `"BoutiqueSetting"`. Not done: flipping the live switches (a production write)
+  — owner's manual test.
