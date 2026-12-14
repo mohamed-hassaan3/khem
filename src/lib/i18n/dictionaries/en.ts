@@ -1140,6 +1140,48 @@ export const en = {
     },
   },
 
+  /**
+   * "Make it a gift" — a hand-written card on one bottle, complimentary wrap
+   * (prompts/gift-wrap-message.md, src/lib/gift.ts). Limits are interpolated
+   * from `src/lib/gift.ts` so the copy and the rule cannot drift.
+   */
+  gift: {
+    open: "Make it a gift",
+    openHint: "A hand-written card · gift wrapped, free",
+    close: "Close",
+    to: "To",
+    toPlaceholder: "Their name (optional)",
+    message: "Your message",
+    messageHint: "We write it by hand on the card.",
+    messagePlaceholder: "Happy birthday — with love…",
+    counter: "{count} / {max}",
+    promise: "Gift wrapped, free · No prices inside",
+    preview: "The card",
+    previewEmpty: "Your words will appear here.",
+    add: "Add as a gift",
+    added: "Added as a gift",
+    save: "Save card",
+    cancel: "Cancel",
+    edit: "Edit card",
+    remove: "Remove card",
+    cardFor: "Gift for {name}",
+    cardNoName: "Gift card",
+    count: "{count} gift cards",
+    countOne: "1 gift card",
+    wrapRow: "Gift wrapping",
+    complimentary: "Complimentary",
+    messageRequired: "Write a few words for the card.",
+    unavailable: "No more bottles are available to gift.",
+    checkoutHeading: "Your gifts",
+    checkoutLede: "Every card is written by hand at the atelier, and no prices travel inside a gift parcel.",
+    editInBag: "Edit in bag",
+    cashNote:
+      "With cash on delivery, the courier collects the amount from whoever receives the parcel. If the gift goes straight to its recipient, paying by card or wallet keeps the surprise.",
+    confirmedHeading: "Your gift cards",
+    confirmedNote: "We've sent your cards in the confirmation email too. Not in your inbox? Have a look in spam.",
+    badge: "Gift",
+  },
+
   bodyCare: {
     meta: {
       title: "Body Care",
@@ -1925,6 +1967,7 @@ export const en = {
       noteLong: "Please keep delivery instructions under 500 characters.",
       quantity: "One of the quantities is not valid.",
       paymentMethod: "Please choose how you would like to pay.",
+      gifts: "One of your gift cards needs another look. Please review it in your bag.",
       locale: "Something went wrong with your language setting.",
 
       /* Form-level. */

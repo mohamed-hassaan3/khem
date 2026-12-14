@@ -89,8 +89,19 @@ export interface OrderShippingAddress {
   country: string | null;
 }
 
+/** A hand-written card riding on one bottle of an order (0101). */
+export interface OrderGiftCard {
+  productSlug: string;
+  /** Who it is for; null when the customer left it blank. */
+  recipient: string | null;
+  /** What the atelier writes, line breaks kept. */
+  message: string;
+}
+
 /** An order on its own screen — everything the list omits. */
 export interface AdminOrderDetail extends AdminOrderSummary {
+  /** Cards to write and wrap, in the order the customer added them. */
+  gifts: OrderGiftCard[];
   customerEmail: string | null;
   customerPhone: string | null;
   note: string | null;

@@ -13,6 +13,7 @@ import {
 import type { CartPricing } from "@/src/lib/pricing";
 import { BASE_CURRENCY } from "@/src/lib/currency";
 import { interpolate } from "@/src/lib/i18n/interpolate";
+import { useCart } from "@/src/providers/cart-provider";
 import { useCurrency } from "@/src/providers/currency-provider";
 import { useDeliveryTerms } from "@/src/providers/delivery-provider";
 import { useDictionary } from "@/src/providers/i18n-provider";
@@ -81,6 +82,8 @@ export default function CartSummary({ pricing, offer = null }: CartSummaryProps)
     pricing.subtotalInCents,
   );
   const total = cartTotalInCents(pricing.subtotalInCents, terms) - offerInCents;
+  // Complimentary, so it changes no figure above: a row of reassurance only.
+  const giftCount = useCart().gifts.length;
 
   return (
     <aside className="ground-sand px-4 pb-28 pt-8 transition-[top] duration-500 ease-luxury-bezier motion-reduce:transition-none sm:px-8 lg:sticky lg:top-[var(--chrome-h)] lg:h-fit lg:px-10 lg:py-14">
@@ -134,6 +137,18 @@ export default function CartSummary({ pricing, offer = null }: CartSummaryProps)
             )
           }
         />
+
+        {giftCount > 0 ? (
+          <Row
+            label={dict.gift.wrapRow}
+            value={
+              <span className="inline-flex items-center gap-1.5 text-ground-accent">
+                <Gift size={12} strokeWidth={1.25} aria-hidden="true" />
+                {dict.gift.complimentary}
+              </span>
+            }
+          />
+        ) : null}
 
         {remaining > 0 ? (
           <p className="text-xs leading-relaxed text-ground-muted">

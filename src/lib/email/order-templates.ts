@@ -227,6 +227,55 @@ function addressBlock(order: OrderMailRecord, locale: Locale): string {
 }
 
 /**
+ * The gift cards (0101), on the confirmation only: the customer reads back what
+ * the atelier will write. Customer text — escaped, line breaks kept as `<br>`.
+ */
+function giftBlock(order: OrderMailRecord, locale: Locale): string {
+  if (order.gifts.length === 0) return "";
+  const labels = ORDER_LABELS[locale];
+  const align = alignFor(locale);
+
+  const cards = [...order.gifts]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((card) => {
+      const product =
+        order.items.find((item) => item.productSlug === card.productSlug)?.productName ?? "";
+      const to = card.recipient
+        ? `<p style="margin:0 0 6px 0;font-family:${SANS};font-size:11px;letter-spacing:0.08em;color:${GOLD};">${escapeHtml(
+            interpolate(labels.giftFor, { name: card.recipient }),
+          )}<span style="color:${MUTED};"> · ${escapeHtml(product)}</span></p>`
+        : `<p style="margin:0 0 6px 0;font-family:${SANS};font-size:11px;letter-spacing:0.08em;color:${MUTED};">${escapeHtml(product)}</p>`;
+      const message = card.message
+        .split("\n")
+        .map((line) => escapeHtml(line))
+        .join("<br />");
+      return `
+        <tr>
+          <td dir="auto" style="padding:14px 18px;border-top:1px solid ${BORDER};text-align:${align};">
+            ${to}
+            <p style="margin:0;font-family:${SERIF};font-size:16px;font-style:italic;line-height:1.6;color:${IVORY};">${message}</p>
+          </td>
+        </tr>`;
+    })
+    .join("");
+
+  return `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${GOLD};background-color:${BACKGROUND};margin:0 0 26px 0;">
+      <tr>
+        <td style="padding:18px 18px 12px 18px;text-align:${align};">
+          <p style="margin:0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${GOLD};">${escapeHtml(labels.giftCards)}</p>
+        </td>
+      </tr>
+      ${cards}
+      <tr>
+        <td style="padding:12px 18px 16px 18px;border-top:1px solid ${BORDER};text-align:${align};">
+          <p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.6;color:${MUTED};">${escapeHtml(labels.giftPromise)}</p>
+        </td>
+      </tr>
+    </table>`;
+}
+
+/**
  * Payment method, and — only where money is still owed — the amount to have
  * ready at the door.
  *
@@ -384,6 +433,7 @@ export function customerOrderEmail({
     receiptTable(order, locale),
     isOpen ? paymentBlock(order, locale, kind) : "",
     isOpen ? addressBlock(order, locale) : "",
+    kind === "confirmation" ? giftBlock(order, locale) : "",
     mutedParagraph(copy.detail, align),
     tracking,
     spacer(8),
@@ -450,6 +500,16 @@ function customerOrderText(
     `${labels.delivery}: ${delivery}`,
     `${labels.total}: ${formatPrice(order.totalInCents)}`,
     "",
+    kind === "confirmation" && order.gifts.length > 0
+      ? [
+          `${labels.giftCards}:`,
+          ...order.gifts.map(
+            (card) =>
+              `  ${card.recipient ? interpolate(labels.giftFor, { name: card.recipient }) + " — " : ""}${card.message.replace(/\n/g, " / ")}`,
+          ),
+          labels.giftPromise,
+        ].join("\n")
+      : "",
     copy.detail,
     order.trackingCode && kind === "shipped"
       ? interpolate(labels.trackingCode, { code: order.trackingCode })
@@ -515,6 +575,23 @@ export function newOrderNotificationEmail(order: OrderMailRecord): EmailPayload 
       `${escapeHtml(order.customerEmail ?? "—")}<br />${escapeHtml(order.customerPhone ?? "—")}`,
     ),
     order.note ? internalRow("Customer note", escapeHtml(order.note)) : "",
+    order.gifts.length > 0
+      ? internalRow(
+          `GIFT — ${order.gifts.length} card${order.gifts.length === 1 ? "" : "s"} (wrap · no prices inside)`,
+          order.gifts
+            .map((card, index) => {
+              const product =
+                order.items.find((item) => item.productSlug === card.productSlug)?.productName ??
+                card.productSlug;
+              const head = `<strong>Card ${index + 1}</strong> · ${escapeHtml(product)}${
+                card.recipient ? ` · to ${escapeHtml(card.recipient)}` : ""
+              }`;
+              const body = card.message.split("\n").map((line) => escapeHtml(line)).join("<br />");
+              return `${head}<br /><em>${body}</em>`;
+            })
+            .join("<br /><br />"),
+        )
+      : "",
     internalRow("Language", order.locale === "ar" ? "Arabic" : "English"),
   ].join("");
 
@@ -542,6 +619,16 @@ export function newOrderNotificationEmail(order: OrderMailRecord): EmailPayload 
     order.customerEmail ?? "",
     order.customerPhone ?? "",
     order.note ? `Note: ${order.note}` : "",
+    ...(order.gifts.length > 0
+      ? [
+          "",
+          `GIFT — ${order.gifts.length} card(s), wrap each, no prices inside:`,
+          ...order.gifts.map(
+            (card, index) =>
+              `Card ${index + 1}${card.recipient ? ` to ${card.recipient}` : ""}: ${card.message.replace(/\n/g, " / ")}`,
+          ),
+        ]
+      : []),
   ]
     .filter((line) => line !== "")
     .join("\n");

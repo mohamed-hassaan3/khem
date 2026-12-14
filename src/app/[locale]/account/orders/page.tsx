@@ -182,6 +182,7 @@ export default async function OrdersPage({
                     order={order}
                     locale={activeLocale}
                     dict={dict.account}
+                    giftCopy={dict.gift}
                     defaultOpen={order.id === openId}
                   />
                 </div>

@@ -19,6 +19,9 @@
 /** Versioned so a future shape change can be introduced without a migration. */
 export const CART_STORAGE_KEY = "khem.cart.v1";
 
+/** Gift cards riding on bag lines (src/lib/gift.ts). Validated like the bag. */
+export const GIFT_STORAGE_KEY = "khem.gifts.v1";
+
 /*
  * `khem.wishlist.v1` used to live here. The wishlist is gone, and no cleanup
  * code was written to reclaim the key: a returning visitor may still carry the

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Gift } from "lucide-react";
 
 import {
   AdminCell,
@@ -129,6 +129,12 @@ export default async function AdminOrderPage({
           >
             {order.paymentMethod === "CARD" ? "Card" : "Cash"} · {label(order.paymentStatus)}
           </span>
+          {order.gifts.length > 0 ? (
+            <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-gradient-to-br from-gold-soft to-gold-deep px-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white">
+              <Gift size={12} strokeWidth={1.5} aria-hidden="true" />
+              Gift · {order.gifts.length}
+            </span>
+          ) : null}
         </div>
         <p className="mt-2 text-[13px] text-ground-muted">
           {order.channel === "OFFLINE" ? "In store" : "Online"} · placed {stamp(order.placedAt)} ·{" "}
@@ -221,6 +227,54 @@ export default async function AdminOrderPage({
         </aside>
 
         <div className="space-y-5 lg:col-start-1 lg:row-start-1">
+          {/*
+            Gift cards (0101), first in the column: the packing team reads this
+            before the lines. Customer text, rendered as text with its line
+            breaks — never as HTML.
+          */}
+          {order.gifts.length > 0 ? (
+            <section className="rounded-lg border border-gold/40 bg-gradient-to-br from-white to-ground-bg p-4 lg:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 font-heading text-[13px] uppercase tracking-[0.18em] text-ground">
+                  <Gift size={15} strokeWidth={1.25} aria-hidden="true" className="text-ground-accent" />
+                  Gift cards to write
+                </h2>
+                <p className="text-[12px] text-ground-accent">
+                  Wrap each gift · no prices inside the parcel
+                </p>
+              </div>
+              <ol className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                {order.gifts.map((card, index) => (
+                  <li
+                    key={`${card.productSlug}-${index}`}
+                    className="rounded-md border border-ground-border bg-white px-3.5 py-3"
+                  >
+                    <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-ground-muted">
+                      <span>
+                        Card {index + 1}
+                        {card.recipient ? (
+                          <>
+                            {" "}· to <bdi className="text-ground">{card.recipient}</bdi>
+                          </>
+                        ) : null}
+                      </span>
+                      <span>
+                        {order.lines.find((line) => line.productSlug === card.productSlug)?.productName ??
+                          card.productSlug}
+                      </span>
+                    </p>
+                    <p
+                      dir="auto"
+                      className="mt-2 whitespace-pre-line break-words gift-script text-[15px] leading-relaxed text-ground"
+                    >
+                      {card.message}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
           <AdminTable headers={["Product", "Unit price", "Qty", "Line total"]}>
             {order.lines.map((line) => (
               <AdminRow key={line.id}>

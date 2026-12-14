@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import CartDrawerLine from "@/src/components/ecommerce/CartDrawerLine";
+import { GiftWrapRow } from "@/src/components/gift/GiftLineCards";
 import DeliveryProgress from "@/src/components/ecommerce/DeliveryProgress";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { cartTotalInCents, shippingInCents } from "@/src/lib/cart";
@@ -446,6 +447,7 @@ export default function CartDrawer() {
                     : formatPrice(shipping)}
                 </dd>
               </div>
+              <GiftWrapRow />
               <div className="mt-1.5 flex justify-between border-t border-ground-border pt-2 font-heading text-base">
                 <dt className="text-ground">{dict.cart.total}</dt>
                 <dd className="tabular-nums text-ground-accent">

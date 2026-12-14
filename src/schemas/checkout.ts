@@ -26,6 +26,12 @@
 import { z } from "zod";
 
 import { MAX_QUANTITY_PER_LINE } from "@/src/lib/cart";
+import {
+  MAX_GIFT_CARDS,
+  cleanGiftMessage,
+  cleanGiftRecipient,
+  isValidGiftText,
+} from "@/src/lib/gift";
 import { isEgypt } from "@/src/lib/shipping";
 import { LOCALES } from "@/src/lib/i18n/config";
 
@@ -44,6 +50,19 @@ const checkoutItemSchema = z.object({
     .min(1, "quantity")
     .max(MAX_QUANTITY_PER_LINE, "quantity"),
 });
+
+/**
+ * A gift card as it crosses the wire (src/lib/gift.ts). Cleaned here, then
+ * judged on the cleaned text — the limits count what the atelier will write.
+ * `place_order()` applies the same limits again (0101).
+ */
+const checkoutGiftSchema = z
+  .object({
+    productId: z.string().trim().min(1, "gifts").max(64, "gifts"),
+    recipient: z.string().max(400, "gifts").default("").transform(cleanGiftRecipient),
+    message: z.string().max(2000, "gifts").transform(cleanGiftMessage),
+  })
+  .refine((card) => isValidGiftText(card.message, card.recipient), "gifts");
 
 export const checkoutSchema = z.object({
   customerName: z.string().trim().min(2, "name").max(120, "nameLong"),
@@ -152,6 +171,25 @@ export const checkoutSchema = z.object({
       (items) => new Set(items.map((item) => item.productId)).size === items.length,
       "duplicateLines",
     ),
+
+  /*
+   * Hand-written cards riding on bottles in `items` (prompts/gift-wrap-message.md).
+   * Complimentary: nothing here changes a price. Both payment methods stay open.
+   */
+  gifts: z.array(checkoutGiftSchema).max(MAX_GIFT_CARDS, "gifts").default([]),
+}).superRefine((order, context) => {
+  // Every card names a bottle in this bag, and no product carries more cards
+  // than bottles. Repeated in `place_order()`, which is the authority.
+  const quantities = new Map(order.items.map((item) => [item.productId, item.quantity]));
+  const used = new Map<string, number>();
+  for (const card of order.gifts) {
+    const count = (used.get(card.productId) ?? 0) + 1;
+    used.set(card.productId, count);
+    if (count > (quantities.get(card.productId) ?? 0)) {
+      context.addIssue({ code: "custom", message: "gifts", path: ["gifts"] });
+      return;
+    }
+  }
 });
 
 /**

@@ -1,5 +1,5 @@
 import { ARABIC_INTL_LOCALE } from "@/src/lib/format";
-import { ChevronDown, Truck } from "lucide-react";
+import { ChevronDown, Gift, Truck } from "lucide-react";
 
 import CopyButton from "@/src/components/account/CopyButton";
 import OrderRail, { isActiveOrder } from "@/src/components/account/OrderRail";
@@ -30,6 +30,8 @@ export interface OrderCardProps {
   order: OrderSummary;
   locale: Locale;
   dict: Dictionary["account"];
+  /** Wording for the gift cards on this order (0101). Omitted, none are shown. */
+  giftCopy?: Dictionary["gift"];
   defaultOpen?: boolean;
 }
 
@@ -68,6 +70,7 @@ export default function OrderCard({
   order,
   locale,
   dict,
+  giftCopy,
   defaultOpen = false,
 }: OrderCardProps) {
   const hub = dict.hub;
@@ -100,6 +103,12 @@ export default function OrderCard({
 
           <span className="mt-1.5 flex min-w-0 items-center gap-2">
             <StatusChip status={order.status} label={dict.orders.status[order.status]} />
+            {giftCopy && order.gifts.length > 0 ? (
+              <span className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full bg-gradient-to-br from-gold-soft to-gold-deep px-2 text-[9px] uppercase tracking-[0.16em] text-white rtl:text-[11px] rtl:normal-case rtl:tracking-normal">
+                <Gift size={10} strokeWidth={1.5} aria-hidden="true" />
+                {giftCopy.badge}
+              </span>
+            ) : null}
             <span className="truncate text-[11px] text-ground-muted">
               {formatOrderDate(order.placedAt, locale)}
               {items ? (
@@ -134,6 +143,29 @@ export default function OrderCard({
             </li>
           ))}
         </ul>
+
+        {giftCopy && order.gifts.length > 0 ? (
+          <div className="mt-4 rounded-md border border-gold/30 bg-gradient-to-br from-white to-ground-bg p-3.5">
+            <p className="flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-accent rtl:text-[12px] rtl:normal-case rtl:tracking-normal">
+              <Gift size={13} strokeWidth={1.25} aria-hidden="true" />
+              {giftCopy.confirmedHeading}
+            </p>
+            <ul className="mt-2.5 flex flex-col gap-2.5">
+              {order.gifts.map((card, index) => (
+                <li key={`${card.productSlug}-${index}`} className="border-s-2 border-gold/40 ps-3">
+                  <p dir="auto" className="text-[11px] text-ground-muted">
+                    {card.recipient
+                      ? interpolate(giftCopy.cardFor, { name: card.recipient })
+                      : giftCopy.cardNoName}
+                  </p>
+                  <p dir="auto" className="mt-0.5 whitespace-pre-line break-words gift-script text-[13px] leading-snug text-ground">
+                    {card.message}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <div className="mt-4 border-t border-ground-border pt-4">
           <OrderRail

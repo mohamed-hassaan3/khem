@@ -3660,3 +3660,18 @@ form.acct-details-body {
     transition: none;
   }
 }
+
+/*
+ * Gift card text (prompts/gift-wrap-message.md). Cinzel is capitals only, so a
+ * message set in it reads as engraving, not a hand-written card: English pages
+ * use an italic book serif instead. Arabic pages keep Amiri, which already
+ * carries the hand; Arabic typed on an English page falls back per glyph.
+ */
+.gift-script {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+:lang(ar) .gift-script,
+[dir="rtl"] .gift-script {
+  font-family: var(--font-heading), Georgia, serif;
+}

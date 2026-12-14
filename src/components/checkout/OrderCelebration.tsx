@@ -48,6 +48,7 @@
  */
 
 import Image from "next/image";
+import { Gift } from "lucide-react";
 
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { formatPrice } from "@/src/lib/format";
@@ -179,9 +180,30 @@ export default function OrderCelebration({
               ? interpolate(copy.emailSent, { email: order.maskedEmail })
               : copy.emailSentGeneric}
           </p>
-          <p className="mt-3 rounded-md border-s-2 border-ground-accent bg-ivory px-3.5 py-3 text-start text-xs leading-relaxed text-ground">
-            {copy.junkNotice}
-          </p>
+          {order.giftCount > 0 ? (
+            /*
+             * The gift note replaces the generic junk notice rather than
+             * stacking on it: one short line, and it already says "spam".
+             */
+            <div className="mt-3 flex items-start gap-3 rounded-md border border-gold/40 bg-gradient-to-br from-white to-ivory px-3.5 py-3 text-start">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-gold-soft to-gold-deep text-white"
+              >
+                <Gift size={13} strokeWidth={1.5} />
+              </span>
+              <p className="text-xs leading-relaxed text-ground">
+                <span className="block font-heading text-[10px] uppercase tracking-[0.2em] text-ground-accent rtl:text-[12px] rtl:normal-case rtl:tracking-normal">
+                  {dict.gift.confirmedHeading}
+                </span>
+                {dict.gift.confirmedNote}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-3 rounded-md border-s-2 border-ground-accent bg-ivory px-3.5 py-3 text-start text-xs leading-relaxed text-ground">
+              {copy.junkNotice}
+            </p>
+          )}
         </div>
 
         {/* 5. The way onward. */}

@@ -26,7 +26,7 @@
  * `dict.currencySwitcher.conversionNote`.
  */
 
-import { Banknote, CreditCard, Lock } from "lucide-react";
+import { Banknote, CreditCard, Gift, Lock } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { BASE_CURRENCY } from "@/src/lib/currency";
@@ -44,6 +44,11 @@ export interface PaymentStepProps {
   /** False when online payment is off — the card panel is replaced by a note. */
   cardAvailable: boolean;
   totalInCents: number;
+  /**
+   * The order carries gift cards. Both methods stay open (owner, 2026-12-13);
+   * with cash, one quiet line says who pays at the door.
+   */
+  hasGifts?: boolean;
   /** Status shown once the order is placed, while the browser leaves for Paymob. */
   children?: ReactNode;
 }
@@ -53,6 +58,7 @@ export default function PaymentStep({
   onMethodChange,
   cardAvailable,
   totalInCents,
+  hasGifts = false,
   children,
 }: PaymentStepProps) {
   const dict = useDictionary();
@@ -100,9 +106,17 @@ export default function PaymentStep({
 
       <div className="sm:col-span-2">
         {method === "CASH" ? (
-          <p className="border-s-2 border-ground-accent/40 ps-3 text-xs leading-relaxed text-ground-muted">
-            {copy.cashNotice}
-          </p>
+          <>
+            <p className="border-s-2 border-ground-accent/40 ps-3 text-xs leading-relaxed text-ground-muted">
+              {copy.cashNotice}
+            </p>
+            {hasGifts ? (
+              <p className="mt-3 flex items-start gap-2.5 rounded-md border border-gold/30 bg-white/70 px-3 py-2.5 text-xs leading-relaxed text-ground">
+                <Gift size={14} strokeWidth={1.25} aria-hidden="true" className="mt-0.5 shrink-0 text-ground-accent" />
+                {dict.gift.cashNote}
+              </p>
+            ) : null}
+          </>
         ) : (
           <>
             {/* The Elements form, or the "preparing" placeholder. */}

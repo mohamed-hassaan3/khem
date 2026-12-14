@@ -72,6 +72,8 @@ export interface CheckoutFormInput {
    */
   saveAddress: boolean;
   items: readonly { productId: string; quantity: number }[];
+  /** Hand-written cards on bottles in `items` (src/lib/gift.ts). Optional. */
+  gifts?: readonly { productId: string; recipient: string; message: string }[];
 }
 
 /**
@@ -161,4 +163,6 @@ export interface OrderConfirmation {
   /** `m•••@outlook.com` — enough to recognise, not enough to harvest. */
   maskedEmail: string | null;
   lines: readonly { productName: string; quantity: number }[];
+  /** Gift cards on the order (0101) — a count only; the text is not shown here. */
+  giftCount: number;
 }
