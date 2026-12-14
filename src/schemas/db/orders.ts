@@ -69,7 +69,7 @@ export const ORDER_DETAIL_COLUMNS =
   'creditId, creditAppliedInCents, discountId, discountCode, discountInCents, ' +
   'shipLine1, shipLine2, shipCity, shipState, shipPostalCode, shipCountry, ' +
   'items:OrderItem(id, productSlug, productName, quantity, priceInCents, listPriceInCents), ' +
-  'gifts:OrderGift(productSlug, recipient, message, sortOrder)';
+  'gifts:OrderGift(productSlug, recipient, message, wrapped, sortOrder)';
 
 /** An embedded `"OrderGift"` row (0101). `.catch([])` at the use site: a card
  * that fails to parse must never cost the order screen. */
@@ -77,16 +77,18 @@ export const orderGiftRowSchema = z.object({
   productSlug: z.string(),
   recipient: z.string().nullable().default(null),
   message: z.string().nullable().default(null),
+  /** 0104 — absent on rows read before it: they were all wrapped. */
+  wrapped: z.boolean().default(true),
   sortOrder: z.number().default(0),
 });
 
 /** Cards in the order they were added, without the sort key. */
 export function toOrderGiftCards(
   rows: readonly z.infer<typeof orderGiftRowSchema>[],
-): { productSlug: string; recipient: string | null; message: string | null }[] {
+): { productSlug: string; recipient: string | null; message: string | null; wrapped: boolean }[] {
   return [...rows]
     .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map(({ productSlug, recipient, message }) => ({ productSlug, recipient, message }));
+    .map(({ productSlug, recipient, message, wrapped }) => ({ productSlug, recipient, message, wrapped }));
 }
 
 const orderLineRowSchema = z.object({

@@ -7,6 +7,7 @@ import type { GiftCard } from "@/src/lib/gift";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 import { ltrIsland } from "@/src/lib/i18n/rtl";
 import type { Locale } from "@/src/lib/i18n/config";
+import { useGiftSettings } from "@/src/providers/gift-settings-provider";
 import { useDictionary } from "@/src/providers/i18n-provider";
 
 /**
@@ -26,7 +27,13 @@ export default function CheckoutGifts({
   const dict = useDictionary();
   const copy = dict.gift;
   const island = ltrIsland(locale);
+  const settings = useGiftSettings();
   if (gifts.length === 0) return null;
+  const lede = settings.cards && settings.wrap
+    ? copy.checkoutLede
+    : settings.cards
+      ? copy.checkoutLedeCardOnly
+      : copy.checkoutLedeWrapOnly;
 
   return (
     <section
@@ -53,7 +60,7 @@ export default function CheckoutGifts({
         </LocaleLink>
       </div>
 
-      <p className="mt-2 text-[12px] leading-relaxed text-ground-muted">{copy.checkoutLede}</p>
+      <p className="mt-2 text-[12px] leading-relaxed text-ground-muted">{lede}</p>
 
       <ul className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
         {gifts.map((card) => (

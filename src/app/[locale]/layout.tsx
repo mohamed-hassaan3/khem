@@ -35,6 +35,7 @@ import { getNavFeatures, getNavigationTree } from "@/src/services/navigation";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
 import { getSignupBenefit } from "@/src/services/benefits";
 import { getConciergeEmail, getSocialProfiles } from "@/src/services/contact";
+import { getGiftSettings } from "@/src/services/settings";
 import { jsonLdHtml } from "@/src/lib/json-ld";
 import { organizationGraph } from "@/src/lib/structured-data";
 import {
@@ -46,6 +47,7 @@ import { CartProvider } from "@/src/providers/cart-provider";
 import { ConsentProvider } from "@/src/providers/consent-provider";
 import { CurrencyProvider } from "@/src/providers/currency-provider";
 import { DeliveryProvider } from "@/src/providers/delivery-provider";
+import { GiftSettingsProvider } from "@/src/providers/gift-settings-provider";
 import { I18nProvider } from "@/src/providers/i18n-provider";
 import { hasEmbeddingCredentials } from "@/src/lib/search/embed";
 import { NavGroundProvider } from "@/src/providers/nav-ground-provider";
@@ -280,6 +282,7 @@ export default async function RootLayout({
     socialProfiles,
     navFeatures,
     conciergeEmail,
+    giftSettings,
   ] = await Promise.all([
     getMarketingSettings(locale),
     getLiveAnnouncements(locale),
@@ -323,6 +326,9 @@ export default async function RootLayout({
      * address rather than failing, exactly as the contact page does.
      */
     getConciergeEmail(),
+    // The gifting switches (Admin → Settings → Gifting, 0104). Cannot fail:
+    // an unreadable row means both on.
+    getGiftSettings(),
   ]);
 
   const showAnnouncements =
@@ -501,6 +507,7 @@ export default async function RootLayout({
                  * drawer, the cart page, the checkout — is inside the cart.
                  */}
                 <DeliveryProvider terms={deliveryTerms}>
+                <GiftSettingsProvider settings={giftSettings}>
                 <CartProvider>
                   {/*
                    * Panel visibility, nested inside the cart rather than
@@ -622,6 +629,7 @@ export default async function RootLayout({
                     </NavGroundProvider>
                   </CartDrawerProvider>
                 </CartProvider>
+                </GiftSettingsProvider>
                 </DeliveryProvider>
               </CurrencyProvider>
             </ConsentProvider>

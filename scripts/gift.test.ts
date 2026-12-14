@@ -12,6 +12,8 @@ import {
   cleanGiftMessage,
   cleanGiftRecipient,
   fitGiftsToLines,
+  giftsForSettings,
+  isGiftingOffered,
   isStoredGiftCard,
   isValidGiftText,
   type GiftCard,
@@ -113,4 +115,21 @@ test("checkout: a blank message is a wrapped gift with no card, and drops the na
     assert.equal(wrapOnly.data.gifts[0]?.message, "");
     assert.equal(wrapOnly.data.gifts[0]?.recipient, "");
   }
+});
+
+test("switches: the storefront treats gifts exactly as place_order() will (0104)", () => {
+  const gifts = [
+    { id: "a", productId: "p1", recipient: "سارة", message: "مع حبي" },
+    { id: "b", productId: "p1", recipient: "", message: "" },
+  ];
+  const ids = (s: { cards: boolean; wrap: boolean }) =>
+    giftsForSettings(gifts, s).map((g) => `${g.id}:${g.message || "wrap"}`);
+
+  assert.deepEqual(ids({ cards: true, wrap: true }), ["a:مع حبي", "b:wrap"]);
+  // Cards off: the card's text goes, both gifts are wrap-only.
+  assert.deepEqual(ids({ cards: false, wrap: true }), ["a:wrap", "b:wrap"]);
+  // Wrap off: the card stays, the wrap-only gift is nothing and drops out.
+  assert.deepEqual(ids({ cards: true, wrap: false }), ["a:مع حبي"]);
+  assert.deepEqual(ids({ cards: false, wrap: false }), []);
+  assert.equal(isGiftingOffered({ cards: false, wrap: false }), false);
 });

@@ -317,7 +317,7 @@ export async function getOrderForMail(
         "totalInCents, trackingCode, shipLine1, shipLine2, shipCity, shipState, " +
         "shipPostalCode, shipCountry, note, placedAt, " +
         "items:OrderItem(productName, quantity, priceInCents, productSlug), " +
-        "gifts:OrderGift(productSlug, recipient, message, sortOrder)",
+        "gifts:OrderGift(productSlug, recipient, message, wrapped, sortOrder)",
     )
     .eq("id", orderId)
     .maybeSingle();

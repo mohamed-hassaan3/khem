@@ -272,7 +272,9 @@ function giftBlock(order: OrderMailRecord, locale: Locale): string {
       ${cards}
       <tr>
         <td style="padding:12px 18px 16px 18px;border-top:1px solid ${BORDER};text-align:${align};">
-          <p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.6;color:${MUTED};">${escapeHtml(labels.giftPromise)}</p>
+          <p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.6;color:${MUTED};">${escapeHtml(
+            order.gifts.some((gift) => gift.wrapped) ? labels.giftPromise : labels.giftPromiseCardOnly,
+          )}</p>
         </td>
       </tr>
     </table>`;
@@ -510,7 +512,7 @@ function customerOrderText(
             (card) =>
               `  ${card.recipient ? interpolate(labels.giftFor, { name: card.recipient }) + " — " : ""}${card.message ? card.message.replace(/\n/g, " / ") : labels.giftWrapOnly}`,
           ),
-          labels.giftPromise,
+          order.gifts.some((gift) => gift.wrapped) ? labels.giftPromise : labels.giftPromiseCardOnly,
         ].join("\n")
       : "",
     copy.detail,
@@ -580,7 +582,7 @@ export function newOrderNotificationEmail(order: OrderMailRecord): EmailPayload 
     order.note ? internalRow("Customer note", escapeHtml(order.note)) : "",
     order.gifts.length > 0
       ? internalRow(
-          `GIFT — ${order.gifts.length} to wrap (no prices inside)`,
+          `GIFT — ${order.gifts.length} to prepare (no prices inside)`,
           order.gifts
             .map((card, index) => {
               const product =
@@ -591,7 +593,7 @@ export function newOrderNotificationEmail(order: OrderMailRecord): EmailPayload 
               }`;
               if (!card.message) return `${head}<br />Wrap only — no card`;
               const body = card.message.split("\n").map((line) => escapeHtml(line)).join("<br />");
-              return `${head}<br /><em>${body}</em>`;
+              return `${head}<br /><em>${body}</em>${card.wrapped ? "" : "<br />Card only — do not wrap"}`;
             })
             .join("<br /><br />"),
         )
@@ -626,10 +628,10 @@ export function newOrderNotificationEmail(order: OrderMailRecord): EmailPayload 
     ...(order.gifts.length > 0
       ? [
           "",
-          `GIFT — ${order.gifts.length} to wrap, no prices inside:`,
+          `GIFT — ${order.gifts.length} to prepare, no prices inside:`,
           ...order.gifts.map(
             (card, index) =>
-              `Gift ${index + 1}${card.recipient ? ` to ${card.recipient}` : ""}: ${card.message ? card.message.replace(/\n/g, " / ") : "wrap only — no card"}`,
+              `Gift ${index + 1}${card.recipient ? ` to ${card.recipient}` : ""}: ${card.message ? card.message.replace(/\n/g, " / ") + (card.wrapped ? "" : " (card only — do not wrap)") : "wrap only — no card"}`,
           ),
         ]
       : []),

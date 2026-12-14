@@ -10,6 +10,7 @@ import {
   cleanGiftMessage,
 } from "@/src/lib/gift";
 import { interpolate } from "@/src/lib/i18n/interpolate";
+import { useGiftSettings } from "@/src/providers/gift-settings-provider";
 import { useDictionary } from "@/src/providers/i18n-provider";
 
 /**
@@ -49,8 +50,17 @@ export default function GiftCardForm({
   const copy = dict.gift;
   const id = useId();
 
+  /*
+   * The house's switches (Admin → Settings → Gifting). The card switch is only
+   * offered when both services are on; with one of them off, the gift simply
+   * is the other.
+   */
+  const settings = useGiftSettings();
+  const offersChoice = settings.cards && settings.wrap;
+
   // A new gift starts with a card; editing a wrap-only gift starts without.
-  const [withCard, setWithCard] = useState(initial ? initial.message !== "" : true);
+  const [cardChosen, setWithCard] = useState(initial ? initial.message !== "" : true);
+  const withCard = offersChoice ? cardChosen : settings.cards;
   const [recipient, setRecipient] = useState(initial?.recipient ?? "");
   const [message, setMessage] = useState(initial?.message ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +98,8 @@ export default function GiftCardForm({
       className={compact ? "flex flex-col gap-4" : "grid gap-5 sm:grid-cols-[1fr_minmax(0,0.9fr)] sm:gap-6"}
     >
       <div className={compact ? "order-2 flex flex-col gap-3.5" : "flex flex-col gap-3.5"}>
-        {/* ── The card switch ── */}
+        {/* ── The card switch, when both services are offered ── */}
+        {offersChoice ? (
         <button
           type="button"
           role="switch"
@@ -116,6 +127,7 @@ export default function GiftCardForm({
             <span className="block text-[11px] text-ground-muted">{copy.withCardHint}</span>
           </span>
         </button>
+        ) : null}
 
         {/* ── The card fields, folding away when there is no card ── */}
         <div
@@ -176,7 +188,7 @@ export default function GiftCardForm({
 
         <p className="flex items-center gap-2 text-[11px] tracking-[0.04em] text-ground-muted">
           <span aria-hidden="true" className="h-px w-5 bg-ground-accent/50" />
-          {copy.promise}
+          {settings.wrap ? copy.promise : copy.promiseCardOnly}
         </p>
 
         <div className="flex flex-wrap items-center gap-2.5 pt-1">

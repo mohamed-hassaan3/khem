@@ -182,6 +182,15 @@ export function revalidateDelivery(): void {
   revalidateLocaleTree();
 }
 
+/**
+ * After a gifting switch moves (Admin → Settings → Gifting, 0104). The switches
+ * ride the `[locale]` layout into every product page, the bag and checkout,
+ * like the delivery terms — so the whole tree, and nothing narrower.
+ */
+export function revalidateGifting(): void {
+  revalidateLocaleTree();
+}
+
 /** After a product is created, edited or archived. */
 /** Every `[locale]` layout, so the Nav's data re-renders on every page. */
 function revalidateLayouts(): void {

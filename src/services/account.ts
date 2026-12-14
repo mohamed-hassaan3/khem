@@ -67,7 +67,7 @@ export async function getOrdersForUser(
         "items:OrderItem(productSlug, productName, quantity, " +
         "product:Product(images:ProductImage(url, isPrimary, sortOrder))), " +
         "events:OrderStatusEvent(status, occurredAt), " +
-        "gifts:OrderGift(productSlug, recipient, message, sortOrder)",
+        "gifts:OrderGift(productSlug, recipient, message, wrapped, sortOrder)",
     )
     .eq("clerkUserId", userId)
     .order("placedAt", { ascending: false })

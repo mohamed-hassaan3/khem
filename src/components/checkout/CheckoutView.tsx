@@ -90,7 +90,8 @@ import PointsStep, {
 import type { CheckoutVoucher } from "./VoucherPicker";
 import OrderReview from "./OrderReview";
 import CheckoutGifts from "@/src/components/gift/CheckoutGifts";
-import { fitGiftsToLines } from "@/src/lib/gift";
+import { fitGiftsToLines, giftsForSettings } from "@/src/lib/gift";
+import { useGiftSettings } from "@/src/providers/gift-settings-provider";
 import PaymentStep from "./PaymentStep";
 import { rememberPendingPayment, startPaymobPayment } from "@/src/lib/checkout/paymob-redirect";
 
@@ -365,9 +366,13 @@ export default function CheckoutView({
    * checkout and carries none; otherwise the cards are fitted to the lines
    * actually being ordered, so none can outnumber its bottles.
    */
+  const giftSettings = useGiftSettings();
   const orderGifts = useMemo(
-    () => (directLine !== null ? [] : fitGiftsToLines(gifts, activeLines)),
-    [directLine, gifts, activeLines],
+    () =>
+      directLine !== null
+        ? []
+        : giftsForSettings(fitGiftsToLines(gifts, activeLines), giftSettings),
+    [directLine, gifts, activeLines, giftSettings],
   );
 
   const resolved = useMemo(

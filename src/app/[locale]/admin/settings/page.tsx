@@ -2,6 +2,7 @@ import { AdminPageHeader } from "@/src/components/admin/AdminTable";
 import { ChevronDown } from "lucide-react";
 import ContactChannelsEditor from "@/src/components/admin/ContactChannelsEditor";
 import DeliverySettingsForm from "@/src/components/admin/DeliverySettingsForm";
+import GiftingSettings from "@/src/components/admin/GiftingSettings";
 import HouseSettingsForm from "@/src/components/admin/HouseSettingsForm";
 import SocialProfilesEditor from "@/src/components/admin/SocialProfilesEditor";
 import { isLocale } from "@/src/lib/i18n/config";
@@ -11,6 +12,7 @@ import {
   listAdminSocialProfiles,
   listDeliverySettings,
 } from "@/src/services/admin/settings";
+import { getGiftSettings } from "@/src/services/settings";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
 /**
@@ -57,11 +59,12 @@ export default async function AdminSettingsPage({
    * is where the band it controls is configured. The column it writes is
    * unchanged; only its editor moved, so there is still exactly one of it.
    */
-  const [settings, delivery, channels, profiles] = await Promise.all([
+  const [settings, delivery, channels, profiles, gifting] = await Promise.all([
     getAdminSettings(),
     listDeliverySettings(),
     listAdminContactChannels(),
     listAdminSocialProfiles(),
+    getGiftSettings(),
   ]);
 
   return (
@@ -109,6 +112,27 @@ export default async function AdminSettingsPage({
         <div className="space-y-5 border-t border-ground-border px-4 py-5">
 
         <DeliverySettingsForm settings={delivery} />
+        </div>
+      </details>
+
+      {/* Gifting (0104): beside Delivery — both are services the house offers at checkout. */}
+      <details className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
+        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
+          <div className="min-w-0 flex-1">
+          <h2 className="font-heading text-[17px] font-normal text-ground">
+            Gifting
+          </h2>
+          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
+            &ldquo;Make it a gift&rdquo; on every product page. Switch the
+            hand-written card and the gift wrapping on or off separately; both
+            are free to the customer. Changes show on the storefront at once and
+            never alter an order already placed.
+          </p>
+          </div>
+          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
+        </summary>
+        <div className="space-y-5 border-t border-ground-border px-4 py-5">
+          <GiftingSettings settings={gifting} />
         </div>
       </details>
 

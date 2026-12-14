@@ -80,6 +80,8 @@ export interface OrderLabelCopy {
   giftPromise: string;
   /** A bottle wrapped as a gift with no card (0102). */
   giftWrapOnly: string;
+  /** The closing line when wrapping was switched off (0104). */
+  giftPromiseCardOnly: string;
   /** Feedback letter: the heading above the linked item list. */
   shareYourThoughts: string;
   /** Feedback letter: the link beside each item. */
@@ -108,6 +110,7 @@ export const ORDER_LABELS: Record<Locale, OrderLabelCopy> = {
     giftCards: "Your Gifts",
     giftFor: "For {name}",
     giftWrapOnly: "Gift-wrapped, no card",
+    giftPromiseCardOnly: "Each card is written by hand. No prices travel inside the parcel.",
     giftPromise: "Every gift is wrapped by hand, free, and each card is written by hand. No prices travel inside the parcel.",
     shareYourThoughts: "What You Chose",
     leaveAComment: "Share your thoughts",
@@ -133,6 +136,7 @@ export const ORDER_LABELS: Record<Locale, OrderLabelCopy> = {
     giftCards: "هداياك",
     giftFor: "إلى {name}",
     giftWrapOnly: "مغلّفة كهدية، دون بطاقة",
+    giftPromiseCardOnly: "نكتب كل بطاقة بخط اليد، ولا نضع أي أسعار داخل الطرد.",
     giftPromise: "نغلّف كل هدية يدويًا مجانًا ونكتب كل بطاقة بخط اليد، ولا نضع أي أسعار داخل الطرد.",
     shareYourThoughts: "ما اخترته",
     leaveAComment: "شاركنا رأيك",
