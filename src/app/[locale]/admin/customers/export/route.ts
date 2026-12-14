@@ -1,5 +1,5 @@
 import { getAdminActor } from "@/src/lib/admin/auth";
-import { listAllAdminCustomers } from "@/src/services/admin/customers";
+import { listAllAdminCustomers, readCustomerSort } from "@/src/services/admin/customers";
 
 /**
  * Every customer as a CSV — name, email, phone, account, orders, spend, joined.
@@ -24,11 +24,13 @@ function cell(value: string | number | null): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   const actor = await getAdminActor();
   if (!actor) return new Response("Not found", { status: 404 });
 
-  const customers = await listAllAdminCustomers("", 10000);
+  // Rows in the order the list on screen was showing (`?sort=`, 0103).
+  const sort = readCustomerSort(new URL(request.url).searchParams.get("sort"));
+  const customers = await listAllAdminCustomers("", 10000, sort);
 
   const header = ["Name", "Email", "Phone", "Account", "Subscribed", "Orders", "Lifetime spend (EGP)", "Joined"];
   const rows = customers.map((customer) =>

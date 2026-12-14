@@ -5,6 +5,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 
 import SessionPublisher from "@/src/components/auth/SessionPublisher";
 import { khemClerkAppearance } from "@/src/lib/clerk-appearance";
+import { CLERK_LOAD_OPTIONS } from "@/src/lib/clerk-load";
 import { localizePath, type Locale } from "@/src/lib/i18n/config";
 
 /**
@@ -29,6 +30,9 @@ import { localizePath, type Locale } from "@/src/lib/i18n/config";
 export default function ClerkSessionBridge({ locale }: { locale: Locale }) {
   return (
     <ClerkProvider
+      // Same patience as the auth pages: this instance is the one a client
+      // navigation into `/account` reuses (`src/lib/clerk-load.ts`).
+      {...CLERK_LOAD_OPTIONS}
       appearance={khemClerkAppearance}
       localization={locale === "ar" ? arSA : undefined}
       signInUrl={localizePath(locale, "/sign-in")}

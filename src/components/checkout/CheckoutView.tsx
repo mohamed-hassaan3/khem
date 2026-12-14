@@ -98,8 +98,11 @@ export interface CheckoutViewProps {
   locale: Locale;
   /** Every sellable product, for id resolution. */
   catalog: readonly ProductCardData[];
-  /** Pre-fill from the Clerk session. Null for a guest. */
-  viewer: { fullName: string | null; primaryEmail: string | null } | null;
+  /**
+   * Pre-fill: name and email from the Clerk session, phone from the profile
+   * (`"User".phone`). Null for a guest.
+   */
+  viewer: { fullName: string | null; primaryEmail: string | null; phone: string | null } | null;
   /** Whether this visitor may pay online (Paymob). Decided on the server. */
   cardAvailable: boolean;
   /**
@@ -196,7 +199,7 @@ export default function CheckoutView({
 
   const [customerName, setCustomerName] = useState(viewer?.fullName ?? "");
   const [customerEmail, setCustomerEmail] = useState(viewer?.primaryEmail ?? "");
-  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerPhone, setCustomerPhone] = useState(viewer?.phone ?? "");
 
   /** Empty means "no credit". The server treats it the same way. */
   const [creditId, setCreditId] = useState("");

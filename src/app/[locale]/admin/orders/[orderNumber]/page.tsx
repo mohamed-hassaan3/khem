@@ -237,7 +237,7 @@ export default async function AdminOrderPage({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 font-heading text-[13px] uppercase tracking-[0.18em] text-ground">
                   <Gift size={15} strokeWidth={1.25} aria-hidden="true" className="text-ground-accent" />
-                  Gift cards to write
+                  Gifts to prepare
                 </h2>
                 <p className="text-[12px] text-ground-accent">
                   Wrap each gift · no prices inside the parcel
@@ -251,7 +251,7 @@ export default async function AdminOrderPage({
                   >
                     <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-ground-muted">
                       <span>
-                        Card {index + 1}
+                        Gift {index + 1}
                         {card.recipient ? (
                           <>
                             {" "}· to <bdi className="text-ground">{card.recipient}</bdi>
@@ -263,12 +263,16 @@ export default async function AdminOrderPage({
                           card.productSlug}
                       </span>
                     </p>
-                    <p
-                      dir="auto"
-                      className="mt-2 whitespace-pre-line break-words gift-script text-[15px] leading-relaxed text-ground"
-                    >
-                      {card.message}
-                    </p>
+                    {card.message ? (
+                      <p
+                        dir="auto"
+                        className="mt-2 whitespace-pre-line break-words gift-script text-[15px] leading-relaxed text-ground"
+                      >
+                        {card.message}
+                      </p>
+                    ) : (
+                      <p className="mt-2 text-[13px] text-ground-accent">Wrap only — no card</p>
+                    )}
                   </li>
                 ))}
               </ol>

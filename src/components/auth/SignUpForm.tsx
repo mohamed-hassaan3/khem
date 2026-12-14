@@ -1,6 +1,6 @@
 "use client";
 
-import { SignUp } from "@clerk/nextjs";
+import { ClerkLoaded, SignUp } from "@clerk/nextjs";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -9,6 +9,7 @@ import {
   sanitizeAuthRedirect,
   signInPathWithReturn,
 } from "@/src/lib/auth-redirect";
+import ClerkLoadState from "@/src/components/auth/ClerkLoadState";
 import type { Locale } from "@/src/lib/i18n/config";
 import { localizePath } from "@/src/lib/i18n/config";
 import { ACCOUNT_PATHS } from "@/src/lib/routes";
@@ -44,6 +45,9 @@ export default function SignUpForm({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex w-full flex-col items-center">
+      {/* The skeleton while Clerk loads, a retry if it never does. */}
+      <ClerkLoadState />
+
       {/*
        * `redirect_url` is read off the URL by Clerk itself and preferred to
        * the fallback below; it is re-read here only to rebuild the sign-in
@@ -69,30 +73,33 @@ export default function SignUpForm({ locale }: { locale: Locale }) {
        * box floating beneath it. `-mt-px` collapses the doubled border where
        * the two meet.
        */}
-      <label className="-mt-px flex w-full max-w-100 cursor-pointer items-start gap-3 border border-ground-border bg-stone px-6 py-5 text-start">
-        <input
-          type="checkbox"
-          checked={marketingOptIn}
-          onChange={(event) => setMarketingOptIn(event.target.checked)}
-          /*
-           * `accent-color` rather than a hand-built box: it keeps the native
-           * checkbox — and therefore its keyboard behaviour, its focus ring,
-           * and its announcement to screen readers — while painting the tick
-           * in house gold.
-           */
-          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-gold"
-        />
+      {/* Only beneath the real form — never under a skeleton or an error. */}
+      <ClerkLoaded>
+        <label className="-mt-px flex w-full max-w-100 cursor-pointer items-start gap-3 border border-ground-border bg-stone px-6 py-5 text-start">
+          <input
+            type="checkbox"
+            checked={marketingOptIn}
+            onChange={(event) => setMarketingOptIn(event.target.checked)}
+            /*
+             * `accent-color` rather than a hand-built box: it keeps the native
+             * checkbox — and therefore its keyboard behaviour, its focus ring,
+             * and its announcement to screen readers — while painting the tick
+             * in house gold.
+             */
+            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-gold"
+          />
 
-        <span>
-          <span className="block text-xs leading-relaxed text-ground-muted">
-            {dict.auth.marketing.label}
-          </span>
+          <span>
+            <span className="block text-xs leading-relaxed text-ground-muted">
+              {dict.auth.marketing.label}
+            </span>
 
-          <span className="mt-1 block text-[11px] leading-relaxed text-ground-muted/70">
-            {dict.auth.marketing.note}
+            <span className="mt-1 block text-[11px] leading-relaxed text-ground-muted/70">
+              {dict.auth.marketing.note}
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      </ClerkLoaded>
     </div>
   );
 }

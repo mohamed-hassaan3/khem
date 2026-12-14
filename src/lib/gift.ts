@@ -25,8 +25,16 @@ export interface GiftCard {
   productId: string;
   /** Who it is for. Optional; empty means "no name on the card". */
   recipient: string;
-  /** What the atelier writes by hand. */
+  /**
+   * What the atelier writes by hand. Empty means a **wrapped gift with no
+   * card** (0102) — and then `recipient` is empty too.
+   */
   message: string;
+}
+
+/** A gift wrapped with no card inside. */
+export function isWrapOnly(card: { message: string | null }): boolean {
+  return !card.message;
 }
 
 /**
@@ -57,13 +65,25 @@ export function cleanGiftRecipient(value: string): string {
   );
 }
 
-/** Whether cleaned card text is acceptable. */
+/**
+ * Whether cleaned card text is acceptable. An empty message is a wrapped gift
+ * with no card, which carries no name either.
+ */
 export function isValidGiftText(message: string, recipient: string): boolean {
+  if (message.length === 0) return recipient.length === 0;
   return (
-    message.length > 0 &&
     [...message].length <= GIFT_MESSAGE_MAX &&
     [...recipient].length <= GIFT_RECIPIENT_MAX
   );
+}
+
+/** Clean both fields together: no card, no name. */
+export function cleanGift(card: { recipient: string; message: string }): {
+  recipient: string;
+  message: string;
+} {
+  const message = cleanGiftMessage(card.message);
+  return { message, recipient: message ? cleanGiftRecipient(card.recipient) : "" };
 }
 
 /** Type guard for one persisted card — the blob in `localStorage` is untrusted. */

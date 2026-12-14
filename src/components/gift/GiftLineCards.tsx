@@ -33,6 +33,7 @@ export default function GiftLineCards({ productId }: { productId: string }) {
               compact
               initial={{ recipient: card.recipient, message: card.message }}
               submitLabel={copy.save}
+              wrappedLabel={copy.save}
               onSubmit={(next) => {
                 const ok = updateGift(card.id, next);
                 if (ok) setEditing(null);
@@ -50,23 +51,27 @@ export default function GiftLineCards({ productId }: { productId: string }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p dir="auto" className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-accent">
-                  {card.recipient
-                    ? interpolate(copy.cardFor, { name: card.recipient })
-                    : copy.cardNoName}
+                  {card.message === ""
+                    ? copy.wrapOnly
+                    : card.recipient
+                      ? interpolate(copy.cardFor, { name: card.recipient })
+                      : copy.cardNoName}
                 </p>
-                <p
-                  dir="auto"
-                  className="mt-1 line-clamp-2 whitespace-pre-line break-words gift-script text-[13px] leading-snug text-ground"
-                >
-                  {card.message}
-                </p>
+                {card.message ? (
+                  <p
+                    dir="auto"
+                    className="mt-1 line-clamp-2 whitespace-pre-line break-words gift-script text-[13px] leading-snug text-ground"
+                  >
+                    {card.message}
+                  </p>
+                ) : null}
                 <div className="mt-1.5 flex gap-3">
                   <button
                     type="button"
                     onClick={() => setEditing(card.id)}
                     className="min-h-8 text-[10px] uppercase tracking-[0.16em] text-ground-muted transition-colors duration-300 hover:text-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ground-accent"
                   >
-                    {copy.edit}
+                    {card.message === "" ? copy.addCard : copy.edit}
                   </button>
                   <button
                     type="button"

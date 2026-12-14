@@ -19,6 +19,8 @@ import {
   CUSTOMERS_PER_PAGE,
   listAdminCustomers,
   listAllAdminCustomers,
+  readCustomerSort,
+  type CustomerSort,
 } from "@/src/services/admin/customers";
 import { SHOP_TIME_ZONE } from "@/src/lib/shop-time";
 import { requireAdmin } from "@/src/lib/admin/auth";
@@ -38,6 +40,14 @@ import { requireAdmin } from "@/src/lib/admin/auth";
  * The **Account** column is what distinguishes them, and it is a fact worth
  * showing rather than hiding: it is the difference between somebody the house
  * can email a password reset to and somebody it can only telephone.
+ *
+ * ## Newest first
+ *
+ * The default order is by `joinedAt` — registration for an account, first
+ * purchase for a walk-in — so somebody who has just signed up or accepted an
+ * invitation is at the top rather than below everyone who ever bought
+ * something. "Recent order" is the old order. Both live in
+ * `customer_summary(sort_by)` (0103), so paging stays exact.
  *
  * ## Why searching and paging happen in the query
  *
@@ -73,6 +83,33 @@ function joinedOn(iso: string | null): string {
     timeZone: SHOP_TIME_ZONE,
   }).format(new Date(iso));
 }
+
+/**
+ * The list under a different order: every other param kept, the page reset,
+ * and `newest` — the default — written as no param at all.
+ */
+function sortHref(
+  basePath: string,
+  query: Record<string, string | string[] | undefined>,
+  sort: CustomerSort,
+): string {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(query)) {
+    if (key === "page" || key === "sort" || value === undefined) continue;
+    params.set(key, Array.isArray(value) ? (value[0] ?? "") : value);
+  }
+
+  if (sort !== "newest") params.set("sort", sort);
+
+  const search = params.toString();
+  return search.length > 0 ? `${basePath}?${search}` : basePath;
+}
+
+const SORTS: readonly { value: CustomerSort; label: string }[] = [
+  { value: "newest", label: "Newest" },
+  { value: "recent", label: "Recent order" },
+];
 
 /** Carries the search term across a page change, and vice versa. */
 function pageHref(
@@ -110,6 +147,7 @@ export default async function AdminCustomersPage({
   const page = readPage(query.page);
   const accountParam = readParam(query.account);
   const account = accountParam === "registered" || accountParam === "walkin" ? accountParam : null;
+  const sort = readCustomerSort(readParam(query.sort));
 
   /*
    * `customer_summary` pages and searches but cannot filter by account, and
@@ -118,9 +156,10 @@ export default async function AdminCustomersPage({
    * fewer customers than that, which it does by a wide margin.
    */
   const source = account
-    ? { customers: await listAllAdminCustomers(term, FILTER_WINDOW), total: 0 }
+    ? { customers: await listAllAdminCustomers(term, FILTER_WINDOW, sort), total: 0 }
     : await listAdminCustomers({
         search: term,
+        sort,
         offset: (page - 1) * CUSTOMERS_PER_PAGE,
         limit: CUSTOMERS_PER_PAGE,
       });
@@ -147,7 +186,7 @@ export default async function AdminCustomersPage({
           <div className="flex flex-wrap gap-2">
             {/* A plain link: the CSV is a download, not a page. */}
             <a
-              href={`${basePath}/export`}
+              href={sort === "newest" ? `${basePath}/export` : `${basePath}/export?sort=${sort}`}
               className="inline-flex h-11 items-center gap-2 rounded-lg border border-ground-border px-4 text-[13px] text-ground no-underline transition-colors duration-300 hover:border-gold/40"
             >
               <Download size={14} strokeWidth={1.5} aria-hidden="true" />
@@ -185,10 +224,39 @@ export default async function AdminCustomersPage({
         />
       ) : (
         <>
-          <p className="mb-2.5 text-[12px] text-ground-muted">
-            {total} {total === 1 ? "customer" : "customers"}
-            {term.length > 0 || account ? " matching" : ""}
-          </p>
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="text-[12px] text-ground-muted">
+              {total} {total === 1 ? "customer" : "customers"}
+              {term.length > 0 || account ? " matching" : ""}
+            </p>
+
+            {/*
+             * The order, as a quiet two-way switch beside the count rather than
+             * a second row of chips: it re-orders the list, it does not filter
+             * it, and it should not compete with "Everyone / Registered".
+             */}
+            <nav aria-label="Sort customers" className="flex items-center gap-1 text-[12px]">
+              <span className="me-1 text-ground-subtle">Sort</span>
+              {SORTS.map((option) => {
+                const isActive = option.value === sort;
+                return (
+                  <AdminLink
+                    key={option.value}
+                    href={sortHref(basePath, query, option.value)}
+                    scroll={false}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`inline-flex h-8 items-center rounded-md px-2.5 no-underline transition-colors duration-300 ${
+                      isActive
+                        ? "bg-ground/[0.06] text-ground"
+                        : "text-ground-muted hover:text-ground"
+                    }`}
+                  >
+                    {option.label}
+                  </AdminLink>
+                );
+              })}
+            </nav>
+          </div>
 
           <AdminTable
             headers={[

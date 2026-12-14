@@ -183,3 +183,18 @@ npx next build
   cards, quantity trim, cart, checkout); emails rendered with hostile text →
   escaped. Not done: a real end-to-end order (writes production) — owner's
   manual test.
+
+## Follow-up: gift wrap without a card (owner, 2026-12-13)
+
+- **0102 applied**: `"OrderGift".message` nullable (null = wrapped, no card;
+  then no recipient either — constraint `OrderGift_no_card_no_name`);
+  `place_order()` stores an empty message as null instead of refusing it.
+  Tested rolled back (order numbers 1201–1203 consumed).
+- Form: "Add a hand-written card" switch (on by default). Off → fields fold
+  away, preview becomes a ribbon-tied box, button "Add gift-wrapped". Editing a
+  wrap-only gift in the bag offers "Add a card"; "Remove gift" removes the
+  gift (the bottle stays).
+- Bag / checkout / account / admin / emails: "Gift-wrapped · no card"; admin
+  section "Gifts to prepare", team slip "Wrap only — no card". Headings now
+  "Your gifts" so they fit both kinds.
+- Checks: tsc, eslint, 131/131 tests, build, browser (AR), email render.

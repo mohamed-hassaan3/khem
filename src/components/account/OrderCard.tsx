@@ -156,11 +156,17 @@ export default function OrderCard({
                   <p dir="auto" className="text-[11px] text-ground-muted">
                     {card.recipient
                       ? interpolate(giftCopy.cardFor, { name: card.recipient })
-                      : giftCopy.cardNoName}
+                      : card.message
+                        ? giftCopy.cardNoName
+                        : giftCopy.badge}
                   </p>
-                  <p dir="auto" className="mt-0.5 whitespace-pre-line break-words gift-script text-[13px] leading-snug text-ground">
-                    {card.message}
-                  </p>
+                  {card.message ? (
+                    <p dir="auto" className="mt-0.5 whitespace-pre-line break-words gift-script text-[13px] leading-snug text-ground">
+                      {card.message}
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 text-[12px] text-ground-accent">{giftCopy.wrapOnly}</p>
+                  )}
                 </li>
               ))}
             </ul>

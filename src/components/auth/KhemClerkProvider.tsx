@@ -1,9 +1,11 @@
 import { arSA, enUS } from "@clerk/localizations";
 import { ClerkProvider } from "@clerk/nextjs";
 import type { ReactNode } from "react";
+import { preconnect } from "react-dom";
 
 import SessionPublisher from "@/src/components/auth/SessionPublisher";
 import { khemClerkAppearance } from "@/src/lib/clerk-appearance";
+import { CLERK_LOAD_OPTIONS, clerkFrontendOrigin } from "@/src/lib/clerk-load";
 import { localizePath, type Locale } from "@/src/lib/i18n/config";
 
 /**
@@ -31,8 +33,19 @@ export default function KhemClerkProvider({
   locale: Locale;
   children: ReactNode;
 }) {
+  /*
+   * Start the connection to the Clerk host with the HTML, not after
+   * hydration: on a slow link the TLS handshake alone is seconds, and these
+   * are the only routes that need it (`src/lib/clerk-load.ts`). Emitted as a
+   * `<link rel="preconnect">` in the head by React.
+   */
+  const clerkOrigin = clerkFrontendOrigin();
+  if (clerkOrigin) preconnect(clerkOrigin, { crossOrigin: "anonymous" });
+
   return (
     <ClerkProvider
+      // 45 s for Clerk's scripts instead of 15 — see `src/lib/clerk-load.ts`.
+      {...CLERK_LOAD_OPTIONS}
       appearance={khemClerkAppearance}
       /*
        * Always an explicit localization, never `undefined` for English. Clerk

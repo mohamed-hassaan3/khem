@@ -28,8 +28,7 @@ import { z } from "zod";
 import { MAX_QUANTITY_PER_LINE } from "@/src/lib/cart";
 import {
   MAX_GIFT_CARDS,
-  cleanGiftMessage,
-  cleanGiftRecipient,
+  cleanGift,
   isValidGiftText,
 } from "@/src/lib/gift";
 import { isEgypt } from "@/src/lib/shipping";
@@ -59,9 +58,11 @@ const checkoutItemSchema = z.object({
 const checkoutGiftSchema = z
   .object({
     productId: z.string().trim().min(1, "gifts").max(64, "gifts"),
-    recipient: z.string().max(400, "gifts").default("").transform(cleanGiftRecipient),
-    message: z.string().max(2000, "gifts").transform(cleanGiftMessage),
+    recipient: z.string().max(400, "gifts").default(""),
+    // Empty is a wrapped gift with no card (0102).
+    message: z.string().max(2000, "gifts").default(""),
   })
+  .transform(({ productId, ...text }) => ({ productId, ...cleanGift(text) }))
   .refine((card) => isValidGiftText(card.message, card.recipient), "gifts");
 
 export const checkoutSchema = z.object({
