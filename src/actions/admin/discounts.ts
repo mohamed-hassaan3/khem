@@ -130,7 +130,9 @@ export async function createDiscount(input: unknown): Promise<AdminActionResult>
   const supabase = getSupabaseAdmin();
   if (!supabase) return UNCONFIGURED;
 
-  const { productSlugs, collectionSlugs, ...fields } = parsed.data;
+  // `isWelcome` is set on the Welcome gift page only (Stage 5).
+  const { productSlugs, collectionSlugs, isWelcome: _isWelcome, ...fields } = parsed.data;
+  void _isWelcome;
 
   const { data, error } = await supabase
     .from("discounts")
@@ -186,7 +188,9 @@ export async function updateDiscount(input: unknown): Promise<AdminActionResult>
   const supabase = getSupabaseAdmin();
   if (!supabase) return UNCONFIGURED;
 
-  const { id, productSlugs, collectionSlugs, ...fields } = parsed.data;
+  // `isWelcome` is set on the Welcome gift page only (Stage 5).
+  const { id, productSlugs, collectionSlugs, isWelcome: _isWelcome, ...fields } = parsed.data;
+  void _isWelcome;
 
   const { data, error } = await supabase
     .from("discounts")

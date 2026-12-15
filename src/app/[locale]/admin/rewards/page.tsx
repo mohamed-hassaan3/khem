@@ -9,7 +9,6 @@ import {
   getRewardTotals,
   listRewardCustomers,
 } from "@/src/services/admin/rewards";
-import { getWelcomeOffer } from "@/src/services/marketing";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
 /**
@@ -48,26 +47,12 @@ export default async function AdminRewardsPage({
   const page = Math.max(1, Number(query.page ?? "1") || 1);
   const offset = (page - 1) * REWARD_CUSTOMERS_PER_PAGE;
 
-  const [settings, welcome, totals, customers] = await Promise.all([
+  const [settings, totals, customers] = await Promise.all([
     getAdminBenefitSettings(),
-    /*
-     * What the live welcome campaign is worth, for the note under the signup
-     * choice. `welcome_offer()` is itself gated on that choice, so it answers
-     * null under the other two modes — which is correct here and would be
-     * misleading, so the summary falls back to naming the campaign rather than
-     * its value.
-     */
-    getWelcomeOffer(),
     getRewardTotals(),
     listRewardCustomers({ search, offset }),
   ]);
 
-  const welcomeSummary =
-    welcome === null
-      ? "none running"
-      : welcome.kind === "PERCENTAGE"
-        ? `${welcome.value}% off a first order`
-        : `EGP ${Math.round(welcome.value / 100).toLocaleString("en-US")} off a first order`;
 
   return (
     <>
@@ -76,7 +61,7 @@ export default async function AdminRewardsPage({
         description="KHEM Points — what a pound earns, what a point is worth, and who holds a balance. Nothing here is a price: switching the programme off keeps every balance intact."
       />
 
-      <RewardSettingsForm settings={settings} welcomeSummary={welcomeSummary} />
+      <RewardSettingsForm settings={settings} />
 
       <section className="mt-14 space-y-5">
         <div>

@@ -86,9 +86,16 @@ export async function saveBenefitSettings(
   const supabase = getSupabaseAdmin();
   if (!supabase) return UNCONFIGURED;
 
+  // What signing up is worth is saved on the Welcome gift page since Stage 5
+  // (prompts/admin-people-and-benefits.md); this form no longer writes it, so
+  // the two screens can never overwrite each other.
+  const { signupBenefit: _signupBenefit, signupPoints: _signupPoints, ...fields } = parsed.data;
+  void _signupBenefit;
+  void _signupPoints;
+
   const { error } = await supabase
     .from("BenefitSetting")
-    .update({ ...parsed.data, updatedAt: new Date().toISOString() })
+    .update({ ...fields, updatedAt: new Date().toISOString() })
     .eq("id", "default");
 
   if (error) {
@@ -98,7 +105,7 @@ export async function saveBenefitSettings(
 
   revalidateBenefits();
   console.info(
-    `[admin] benefits saved by ${actor.email} — rewards ${parsed.data.rewardsEnabled ? "on" : "off"}, signup ${parsed.data.signupBenefit}`,
+    `[admin] benefits saved by ${actor.email} — rewards ${parsed.data.rewardsEnabled ? "on" : "off"}`,
   );
 
   return { ok: true, slug: "default", message: "Rewards settings saved." };

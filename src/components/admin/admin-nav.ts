@@ -10,6 +10,7 @@ import {
   MapPin,
   Megaphone,
   Package,
+  PackagePlus,
   Receipt,
   Search,
   Send,
@@ -124,6 +125,14 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
     label: "Benefits",
     entries: [
       {
+        key: "welcome",
+        label: "Welcome gift",
+        description: "What new people get, and the popup that promises it",
+        href: "/admin/benefits/welcome",
+        icon: Gift,
+        keywords: "welcome offer signup sign-up popup offer popup first order gift",
+      },
+      {
         key: "sales",
         label: "Sale prices",
         description: "Lower prices on bottles, shown on the card",
@@ -136,8 +145,8 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
         label: "Bundles",
         description: "Buy X, get Y — applied in the bag automatically",
         href: "/admin/offers",
-        icon: Gift,
-        keywords: "offers offer welcome offers buy get free bundle",
+        icon: PackagePlus,
+        keywords: "offers offer buy get free bundle",
       },
       {
         key: "codes",

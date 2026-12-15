@@ -140,7 +140,7 @@ export default function DiscountForm({
   );
   const [appliesTo, setAppliesTo] = useState<string>(discount?.appliesTo ?? "ALL");
   const [requiresGrant, setRequiresGrant] = useState(discount?.requiresGrant ?? false);
-  const [isWelcome, setIsWelcome] = useState(discount?.isWelcome ?? false);
+  const isWelcome = discount?.isWelcome ?? false;
   const [description, setDescription] = useState(discount?.description ?? "");
   const [productSlugs, setProductSlugs] = useState<string[]>([
     ...(discount?.restrictions.productSlugs ?? []),
@@ -374,13 +374,14 @@ export default function DiscountForm({
           onChange={setRequiresGrant}
         />
 
-        <AdminToggle
-          id="isWelcome"
-          label="Use as the welcome offer"
-          description="Every new account is given this code and told about it in their welcome letter. Only one campaign can hold this — ticking it here releases whichever held it before. Pair it with “Private code”."
-          checked={isWelcome}
-          onChange={setIsWelcome}
-        />
+        {/* Which code is the welcome gift is chosen on Benefits → Welcome gift
+            since Stage 5; the action no longer writes `isWelcome` from here. */}
+        {discount?.isWelcome ? (
+          <p className="rounded-lg border border-gold/40 bg-gold/5 px-4 py-3 text-[13px] leading-relaxed text-ground">
+            This code is the <strong className="font-medium">welcome gift</strong>: every new subscriber and account is given it.
+            To change which code that is, use Benefits → Welcome gift.
+          </p>
+        ) : null}
       </section>
 
       <section className="space-y-4 md:space-y-6">
