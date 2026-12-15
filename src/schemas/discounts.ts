@@ -192,3 +192,52 @@ export const revokeGrantSchema = z.object({
   code: codeField,
   grantId: z.string().min(1, "Which grant?"),
 });
+
+/** How many people one Give a code may reach in one go. */
+export const GIVE_CODE_MAX = 50;
+
+/**
+ * Give a private code to one or more people (Stage 4,
+ * prompts/admin-people-and-benefits.md).
+ *
+ * `emails` is what the Desk typed or the page filled in: addresses separated
+ * by commas, spaces, semicolons or new lines. They are split, lowercased,
+ * de-duplicated and each validated; one bad address refuses the whole batch
+ * so nobody is half-given a code without noticing.
+ */
+export const giveCodeSchema = z.object({
+  code: codeField,
+  emails: z
+    .string()
+    .max(20_000, "That list is too long.")
+    .transform((raw) => [...new Set(raw.split(/[\s,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean))])
+    .pipe(
+      z
+        .array(z.string())
+        .min(1, "Add at least one email address.")
+        .max(GIVE_CODE_MAX, `At most ${GIVE_CODE_MAX} people at a time.`)
+        // One message on the field itself, naming the address to fix.
+        .superRefine((list, context) => {
+          const bad = list.filter((value) => !z.email().safeParse(value).success);
+          if (bad.length > 0) {
+            context.addIssue({
+              code: "custom",
+              message: `Not a valid email address: ${bad.slice(0, 3).join(", ")}${bad.length > 3 ? ` and ${bad.length - 3} more` : ""}.`,
+            });
+          }
+        }),
+    ),
+  /** Empty means "until the code itself ends". */
+  expiresInDays: z
+    .union([z.literal(""), z.coerce.number().int().positive().max(3650)])
+    .transform((value) => (value === "" ? null : value)),
+  /** Send the house letter with the code. */
+  notify: z.boolean(),
+  /** Optional words from the Desk, printed in the letter. Plain text. */
+  note: z
+    .string()
+    .trim()
+    .max(400, "Please keep the note under 400 characters.")
+    .default("")
+    .transform((value) => (value === "" ? null : value)),
+});

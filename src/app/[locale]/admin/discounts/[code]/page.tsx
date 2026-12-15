@@ -9,9 +9,8 @@ import {
   AdminTable,
 } from "@/src/components/admin/AdminTable";
 import DiscountForm from "@/src/components/admin/DiscountForm";
-import DiscountGrantForm, {
-  DiscountGrantRevokeButton,
-} from "@/src/components/admin/DiscountGrantForm";
+import { DiscountGrantRevokeButton } from "@/src/components/admin/DiscountGrantForm";
+import GiveCodeForm from "@/src/components/admin/GiveCodeForm";
 import { egp } from "@/src/lib/admin/money";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import {
@@ -98,11 +97,15 @@ export default async function EditDiscountPage({
 
           <p className="mb-6 max-w-prose text-[12px] leading-relaxed text-ground-muted">
             This is a private code. Checkout refuses it for every address except
-            the ones listed here. Give it to someone below to let them use it.
+            the ones listed here. Give it to people below; by default each one also receives the house letter with the code.
           </p>
 
           <div className="mb-8 border border-ground-border p-6">
-            <DiscountGrantForm code={discount.code} />
+            <GiveCodeForm
+              codes={[]}
+              fixedCode={discount.code}
+              previewPath={localizePath(activeLocale, "/admin/customers/give/preview")}
+            />
           </div>
 
           {discount.grants.length === 0 ? (

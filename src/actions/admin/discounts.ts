@@ -38,11 +38,13 @@
 
 import { requireAdmin } from "@/src/lib/admin/auth";
 import { revalidateMarketing } from "@/src/lib/admin/revalidate";
+import { sendPrivateCodeMail } from "@/src/lib/email/send-welcome-mail";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import type { AdminActionResult } from "@/src/schemas/admin";
 import {
   createDiscountSchema,
   deleteDiscountSchema,
+  giveCodeSchema,
   issueGrantSchema,
   revokeGrantSchema,
   setDiscountActiveSchema,
@@ -396,4 +398,138 @@ export async function revokeDiscountGrant(input: unknown): Promise<AdminActionRe
   console.info(`[admin] ${actor.email} withdrew an invitation to ${parsed.data.code}`);
 
   return { ok: true, slug: parsed.data.code, message: "Taken back. That address can no longer use this code." };
+}
+
+/**
+ * Give a private code to one or more people, and — unless the Desk says not
+ * to — send each of them the house letter with it.
+ *
+ * (prompts/admin-people-and-benefits.md, Stage 4.) Eligibility is unchanged:
+ * each address goes through `issue_discount_grant()`, exactly like the single
+ * form before it, and checkout still runs `resolve_discount()` against it. This
+ * action adds the letter, a batch, and an optional note.
+ *
+ * ## Who is not emailed
+ *
+ *  - an address on `email_suppressions` (unsubscribed, bounced, complained):
+ *    the code is still given, the letter is not sent, and the result says so;
+ *  - everyone, when `notify` is false (the Desk will tell them itself).
+ *
+ * Each letter goes in the person's own language (People's `locale`), with
+ * their first name when the house has one. Letters are sent one after another
+ * with a short pause, so a batch of fifty stays inside Resend's rate limit.
+ *
+ * Addresses are never logged — the counts and the code are.
+ */
+export async function giveDiscountCode(input: unknown): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const parsed = giveCodeSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Some fields need attention.",
+      fieldErrors: fieldErrorsFrom(parsed.error),
+    };
+  }
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return UNCONFIGURED;
+
+  const { code, emails, expiresInDays, notify, note } = parsed.data;
+
+  const { data: discount, error: discountError } = await supabase
+    .from("discounts")
+    .select("code, kind, value, minimumOrderInCents, appliesTo, requiresGrant, isActive")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (discountError || !discount) {
+    return { ok: false, message: "That code could not be found." };
+  }
+  if (!discount.requiresGrant) {
+    return {
+      ok: false,
+      message: `${code} is a public code — anyone can type it, so there is nothing to give. Make it private first, or choose a private code.`,
+    };
+  }
+
+  // Names, languages and refusals for the whole batch, two reads.
+  const [{ data: people }, { data: suppressed }] = await Promise.all([
+    supabase.from("people_directory").select("email, name, locale").in("email", emails),
+    supabase.from("email_suppressions").select("email").in("email", emails),
+  ]);
+  const byEmail = new Map(
+    (people ?? []).map((row) => [String(row.email), row as { name: string | null; locale: string | null }]),
+  );
+  const refused = new Set((suppressed ?? []).map((row) => String(row.email)));
+
+  let given = 0;
+  let already = 0;
+  let emailed = 0;
+  let notEmailed = 0;
+  const failed: string[] = [];
+
+  for (const email of emails) {
+    const { data, error } = await supabase.rpc("issue_discount_grant", {
+      payload: { code, email, expiresInDays },
+    });
+
+    if (error) {
+      failed.push(email);
+      console.error(`[admin] giveDiscountCode grant refused (${actor.email}, ${code}): ${error.message}`);
+      continue;
+    }
+
+    const result = (data ?? {}) as { issued?: unknown; expiresAt?: unknown };
+    if (result.issued) given += 1;
+    else already += 1;
+
+    if (!notify) continue;
+    if (refused.has(email)) {
+      notEmailed += 1;
+      continue;
+    }
+
+    const person = byEmail.get(email);
+    const sent = await sendPrivateCodeMail({
+      to: email,
+      locale: person?.locale === "ar" ? "ar" : "en",
+      firstName: person?.name?.trim().split(/\s+/)[0] ?? null,
+      code,
+      terms: {
+        kind: discount.kind === "FIXED" ? "FIXED" : "PERCENTAGE",
+        value: Number(discount.value),
+        minimumOrderInCents: Number(discount.minimumOrderInCents ?? 0),
+        appliesToAll: discount.appliesTo === "ALL",
+      },
+      expiresAt: typeof result.expiresAt === "string" ? result.expiresAt : null,
+      note,
+    });
+    if (sent) emailed += 1;
+    else notEmailed += 1;
+
+    // Resend allows a few requests a second; a batch must not trip it.
+    await new Promise((resolve) => setTimeout(resolve, 350));
+  }
+
+  console.info(
+    `[admin] ${actor.email} gave ${code}: ${given} new, ${already} already held, ${emailed} emailed, ${notEmailed} not emailed, ${failed.length} refused`,
+  );
+
+  const parts = [
+    given > 0 ? `${code} given to ${given} ${given === 1 ? "person" : "people"}` : null,
+    already > 0 ? `${already} already had it` : null,
+    notify ? `${emailed} letter${emailed === 1 ? "" : "s"} sent` : "no letters sent",
+    notEmailed > 0 ? `${notEmailed} not emailed (unsubscribed, bounced, or the letter failed)` : null,
+  ].filter(Boolean);
+
+  if (failed.length > 0) {
+    return {
+      ok: false,
+      message: `${parts.join(" · ")}. Refused for ${failed.length}: ${failed.join(", ")}.`,
+    };
+  }
+
+  return { ok: true, slug: code, message: `${parts.join(" · ")}.` };
 }

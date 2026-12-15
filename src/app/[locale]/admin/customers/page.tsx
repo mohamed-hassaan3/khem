@@ -1,4 +1,4 @@
-import { Download, UserPlus } from "lucide-react";
+import { Download, Gift, UserPlus } from "lucide-react";
 
 import AdminLink from "@/src/components/admin/AdminLink";
 import AdminSearch from "@/src/components/admin/AdminSearch";
@@ -175,6 +175,15 @@ export default async function AdminPeoplePage({
               <Download size={14} strokeWidth={1.5} aria-hidden="true" />
               Download CSV
             </a>
+            <AdminLink
+              href={`${localizePath(activeLocale, "/admin/customers/give")}${
+                filter || term ? `?${new URLSearchParams({ ...(filter ? { filter } : {}), ...(term ? { q: term } : {}) }).toString()}` : ""
+              }`}
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-ground-border px-4 text-[13px] text-ground no-underline transition-colors duration-300 hover:border-gold/40"
+            >
+              <Gift size={14} strokeWidth={1.5} aria-hidden="true" />
+              {filter || term ? `Give a code to these ${total}` : "Give a code"}
+            </AdminLink>
             <AdminLinkButton href={invitePath}>
               <UserPlus size={14} strokeWidth={1.5} />
               Invite to open an account

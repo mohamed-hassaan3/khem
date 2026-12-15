@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Phone, UserPlus } from "lucide-react";
+import { Gift, Phone, UserPlus } from "lucide-react";
 
 import AdminCopyButton from "@/src/components/admin/AdminCopyButton";
 import AdminLink from "@/src/components/admin/AdminLink";
@@ -46,8 +46,8 @@ import type { CustomerAddress } from "@/src/types/customer";
  *  - **Orders** are moved from the order book.
  *
  * The actions are links into the screens that own them (Invitations, Phone
- * order) and the existing points adjuster, which writes its own ledger row.
- * "Give a code" arrives in Stage 4 with the letter that goes with it.
+ * order, Give a code) and the existing points adjuster, which writes its own
+ * ledger row.
  *
  * ## Ids
  *
@@ -249,6 +249,12 @@ export default async function AdminPersonPage({
             Invite to open an account
           </AdminLink>
         ) : null}
+        {person.email ? (
+          <AdminLink href={`${localizePath(activeLocale, "/admin/customers/give")}?person=${encodeURIComponent(person.id)}`} className={ACTION}>
+            <Gift size={14} strokeWidth={1.5} aria-hidden="true" />
+            Give a code
+          </AdminLink>
+        ) : null}
         <AdminLink href={phoneOrderHref} className={ACTION}>
           <Phone size={14} strokeWidth={1.5} aria-hidden="true" />
           Phone order
@@ -424,8 +430,8 @@ export default async function AdminPersonPage({
             <h2 className={PANEL_TITLE}>Private codes</h2>
             {codes.length === 0 ? (
               <p className="rounded-lg border border-dashed border-ground-border px-5 py-8 text-center text-[13px] text-ground-muted">
-                No private codes. A code is given from its page under{" "}
-                <AdminLink href={codesPath} className="text-ground-accent">Benefits → Codes</AdminLink>.
+                No private codes yet.{" "}
+                <AdminLink href={`${localizePath(activeLocale, "/admin/customers/give")}?person=${encodeURIComponent(person.id)}`} className="text-ground-accent">Give one</AdminLink>.
               </p>
             ) : (
               <AdminTable headers={["Code", "Given", "Expires", "State"]}>
