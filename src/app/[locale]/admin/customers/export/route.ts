@@ -38,7 +38,7 @@ export async function GET(request: Request): Promise<Response> {
       customer.name,
       customer.email,
       customer.phone,
-      customer.hasAccount ? "Registered" : "Walk-in",
+      customer.hasAccount ? "Registered" : "Guest",
       customer.marketingOptIn ? "Yes" : "No",
       customer.orderCount,
       (customer.lifetimeSpendInCents / 100).toFixed(2),

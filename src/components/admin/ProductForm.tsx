@@ -171,7 +171,6 @@ export default function ProductForm({
   );
   const [sortOrder, setSortOrder] = useState(String(product?.sortOrder ?? 0));
   const [initialInventoryOnline, setInitialInventoryOnline] = useState("0");
-  const [initialInventoryOffline, setInitialInventoryOffline] = useState("0");
   const [galleryRows, setGalleryRows] = useState<ProductImageDraftRow[]>([]);
   const [galleryErrors, setGalleryErrors] = useState<Record<string, string>>({});
   const [galleryMessage, setGalleryMessage] = useState<string | undefined>();
@@ -306,7 +305,6 @@ export default function ProductForm({
     scentProfiles: scentEligible ? selectedScentProfiles : [],
     sortOrder,
     initialInventoryOnline,
-    initialInventoryOffline,
   };
 
   const { toast } = useAdminToast();
@@ -357,9 +355,6 @@ export default function ProductForm({
       const initialErrors: Record<string, string> = {};
       if (!/^(0|[1-9]\d*)$/.test(initialInventoryOnline)) {
         initialErrors.initialInventoryOnline = dictionary.adminInventory.quantityNonNegative;
-      }
-      if (!/^(0|[1-9]\d*)$/.test(initialInventoryOffline)) {
-        initialErrors.initialInventoryOffline = dictionary.adminInventory.quantityNonNegative;
       }
       if (Object.keys(initialErrors).length > 0) {
         setResult({
@@ -768,8 +763,7 @@ export default function ProductForm({
             {product ? (
               <>
                 <p className="text-[12px] text-ground">
-                  Online {product.inventoryOnline} · Offline{" "}
-                  {product.inventoryOffline}
+                  In stock: {product.inventoryOnline}
                 </p>
                 <div className="flex gap-4">
                   <Link
@@ -801,16 +795,6 @@ export default function ProductForm({
                     value={initialInventoryOnline}
                     error={fieldErrors.initialInventoryOnline}
                     onChange={setInitialInventoryOnline}
-                  />
-                  <AdminInput
-                    id="initialInventoryOffline"
-                    label={dictionary.adminInventory.offline}
-                    type="number"
-                    min={0}
-                    step="1"
-                    value={initialInventoryOffline}
-                    error={fieldErrors.initialInventoryOffline}
-                    onChange={setInitialInventoryOffline}
                   />
                 </div>
                 <p className="text-[11px] leading-relaxed text-ground-muted">

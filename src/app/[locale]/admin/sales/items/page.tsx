@@ -30,12 +30,11 @@ import {
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import { listAdminCollections } from "@/src/services/admin/catalog";
 import { listSalesLedger } from "@/src/services/admin/sales";
-import type { OrderChannel } from "@/src/types/order";
 import { formatShopDate } from "@/src/lib/shop-time";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
 /**
- * Items Sold — one row per line the boutique has ever sold.
+ * Items Sold — one row per line the house has ever sold.
  *
  * The detail behind `/admin/sales`. Every figure is the snapshot
  * `order_item_sales_ledger` took when the sale happened, so a product renamed
@@ -43,7 +42,7 @@ import { requireAdmin } from "@/src/lib/admin/auth";
  *
  * ## Where each filter runs
  *
- * Date, channel, status, product, collection, instrument and free/paid are all
+ * Date, status, product, collection, instrument and free/paid are all
  * columns on `"SalesLedgerRow"`, so they narrow in Postgres — the ledger gains a
  * row per sold line and would otherwise be the one screen that got slower every
  * day. The free-text box is the exception, for `src/lib/admin/filter.ts`'s
@@ -84,9 +83,6 @@ export default async function AdminItemsSoldPage({
   const to = parseIsoDate(query.to);
   const window = salesWindow(period, from, to);
 
-  const rawChannel = readParam(query.channel);
-  const channel: OrderChannel | undefined =
-    rawChannel === "ONLINE" || rawChannel === "OFFLINE" ? rawChannel : undefined;
 
   const status = parseSaleStatus(readParam(query.status));
   const source = parseDiscountSource(readParam(query.source));
@@ -99,7 +95,6 @@ export default async function AdminItemsSoldPage({
     listSalesLedger({
       from: window.from,
       to: window.to,
-      channel,
       status: status ?? undefined,
       source: source ?? undefined,
       giveaway: giveaway ?? undefined,
@@ -131,13 +126,12 @@ export default async function AdminItemsSoldPage({
   const base = localizePath(activeLocale, "/admin/sales/items");
   const isCustom = Boolean(from || to);
 
-  // Carried across every chip row, so choosing a channel does not silently wipe
+  // Carried across every chip row, so choosing one filter does not silently wipe
   // the window, the instrument, or the term somebody typed.
   const carried = {
     ...(isCustom ? {} : { period }),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
-    ...(channel ? { channel } : {}),
     ...(status ? { status } : {}),
     ...(source ? { source } : {}),
     ...(giveaway ? { give: giveaway } : {}),
@@ -147,14 +141,14 @@ export default async function AdminItemsSoldPage({
   };
 
   const isFiltered =
-    Boolean(channel || status || source || giveaway || productSlug || collectionSlug || term) ||
+    Boolean(status || source || giveaway || productSlug || collectionSlug || term) ||
     isCustom;
 
   return (
     <>
       <AdminPageHeader
         title="Items Sold"
-        description="Every line the boutique has sold, exactly as it was sold. Original price, what each benefit took off, what was actually paid, what the goods cost, and the profit that left. Nothing here is recalculated from today's catalogue."
+        description="Every line the house has sold, exactly as it was sold. Original price, what each benefit took off, what was actually paid, what the goods cost, and the profit that left. Nothing here is recalculated from today's catalogue."
         action={
           <SalesPeriodTabs
             basePath={base}
@@ -182,18 +176,6 @@ export default async function AdminItemsSoldPage({
           </Link>
         ) : null}
       </div>
-
-      <FilterChips
-        basePath={base}
-        param="channel"
-        active={channel ?? ""}
-        query={{ ...carried, channel: undefined }}
-        chips={[
-          { value: "", label: "Both channels" },
-          { value: "ONLINE", label: "Online" },
-          { value: "OFFLINE", label: "Offline" },
-        ]}
-      />
 
       <FilterChips
         basePath={base}
@@ -304,9 +286,6 @@ export default async function AdminItemsSoldPage({
                   >
                     {row.orderNumber}
                   </Link>
-                  <span className="block text-[10px] tracking-wide text-ground-subtle">
-                    {row.channel === "OFFLINE" ? "Offline" : "Online"}
-                  </span>
                 </AdminCell>
 
                 <AdminCell>

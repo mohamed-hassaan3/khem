@@ -49,8 +49,8 @@ export default async function NewOrderPage({
     <>
       <AdminBackLink href={localizePath(isLocale(locale) ? locale : "en", "/admin/orders")}>Orders</AdminBackLink>
       <AdminPageHeader
-        title="Record order"
-        description="For a sale taken at the counter or over the phone. Prices come from the catalog, not from this form, and the stock comes off the website's inventory the moment it saves."
+        title="Phone / WhatsApp order"
+        description="For an order a customer places by phone or WhatsApp. Prices come from the catalogue, not from this form, and the units come off the online stock the moment it saves."
       />
 
       <OrderForm

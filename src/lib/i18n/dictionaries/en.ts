@@ -18,8 +18,7 @@ export const en = {
   adminInventory: {
     initialStock: "Initial stock",
     initialStockHelper: "Initial stock is recorded in Stock History as the first movement. To add more later, use Inventory.",
-    online: "Online",
-    offline: "Offline",
+    online: "Stock",
     addStock: "Add stock",
     quantityToAdd: "Quantity to add",
     correctStock: "Correct stock",

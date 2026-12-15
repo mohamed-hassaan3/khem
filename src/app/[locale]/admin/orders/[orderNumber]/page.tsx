@@ -137,7 +137,7 @@ export default async function AdminOrderPage({
           ) : null}
         </div>
         <p className="mt-2 text-[13px] text-ground-muted">
-          {order.channel === "OFFLINE" ? "In store" : "Online"} · placed {stamp(order.placedAt)} ·{" "}
+          Placed {stamp(order.placedAt)} ·{" "}
           <bdi className="text-ground">{order.customerName}</bdi>
         </p>
       </header>

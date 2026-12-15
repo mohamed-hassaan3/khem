@@ -148,6 +148,12 @@ finance/sales/analytics split by channel. Live: all 41 orders are ONLINE.
 - Migration to drop/retire offline columns only after the code no longer reads
   them; `place_order()` stock lines checked, not reshaped.
 
+**Stage 4 reminder (owner asked, 2026-12-15):** when "Give a code" can send
+the letter, send it to baskotaana2233@gmail.com, ramyterbo220@gmail.com and
+acevedoivan@hotmail.com: "your welcome gift is now WELCOME20". They held
+WELCOME15 (deleted in Stage 0) and were given WELCOME20 on 2026-12-15 without
+an email. **Remind the owner at Stage 4.**
+
 **Stage 1 — Words and menu (UI only)**
 - `src/components/admin/admin-nav.ts` (groups, labels, descriptions, keywords,
   tabs: newsletter under People; rewards/credits under Benefits).

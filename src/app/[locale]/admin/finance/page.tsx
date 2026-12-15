@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
-import FilterChips from "@/src/components/admin/FilterChips";
 import FinancePeriodTabs from "@/src/components/admin/FinancePeriodTabs";
 import MovementDateRange from "@/src/components/admin/MovementDateRange";
 import SalesFigure from "@/src/components/admin/SalesFigure";
@@ -32,7 +31,6 @@ import {
   getFinanceSummary,
   getMonthlyActuals,
 } from "@/src/services/admin/finance";
-import type { OrderChannel } from "@/src/types/order";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
 /**
@@ -90,9 +88,6 @@ export default async function AdminFinancePage({
   const to = parseIsoDate(query.to);
   const window = financeWindow(period, from, to);
 
-  const rawChannel = Array.isArray(query.channel) ? query.channel[0] : query.channel;
-  const channel: OrderChannel | undefined =
-    rawChannel === "ONLINE" || rawChannel === "OFFLINE" ? rawChannel : undefined;
 
   /*
    * Any recurring occurrence that has fallen due is written before anything is
@@ -107,10 +102,10 @@ export default async function AdminFinancePage({
   const granularity = resolveGranularity("daily", window);
 
   const [summary, series, breakdown, months] = await Promise.all([
-    getFinanceSummary(window, channel),
-    getFinanceSeries(window, granularity, channel),
+    getFinanceSummary(window),
+    getFinanceSeries(window, granularity),
     getExpenseBreakdown(window),
-    getMonthlyActuals(monthWindow.from ?? targetMonth, monthWindow.to ?? targetMonth, channel),
+    getMonthlyActuals(monthWindow.from ?? targetMonth, monthWindow.to ?? targetMonth),
   ]);
 
   const base = localizePath(activeLocale, "/admin/finance");
@@ -120,7 +115,6 @@ export default async function AdminFinancePage({
     ...(isCustom ? {} : { period }),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
-    ...(channel ? { channel } : {}),
   };
 
   /*
@@ -203,18 +197,6 @@ export default async function AdminFinancePage({
             overridden={isCustom}
           />
         }
-      />
-
-      <FilterChips
-        basePath={base}
-        param="channel"
-        active={channel ?? ""}
-        query={{ ...carried, channel: undefined }}
-        chips={[
-          { value: "", label: "Both channels" },
-          { value: "ONLINE", label: "Online" },
-          { value: "OFFLINE", label: "Offline — the boutique" },
-        ]}
       />
 
       <MovementDateRange basePath={base} from={from ?? ""} to={to ?? ""} />

@@ -16,7 +16,6 @@ import {
   INVENTORY_ACTIONS,
   INVENTORY_ACTION_LABEL,
   parseInventoryAction,
-  parseInventoryChannel,
 } from "@/src/lib/inventory";
 import { listMovements } from "@/src/services/admin/analytics";
 import { listAdminProducts } from "@/src/services/admin/catalog";
@@ -68,7 +67,6 @@ export default async function InventoryHistoryIndexPage({
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   const activeLocale = isLocale(locale) ? locale : "en";
 
-  const channel = parseInventoryChannel(readParam(query.channel));
   const action = parseInventoryAction(readParam(query.action));
   const slug = readParam(query.product);
   const from = readDate(query.from);
@@ -77,7 +75,8 @@ export default async function InventoryHistoryIndexPage({
 
   const [movements, products, orders] = await Promise.all([
     listMovements({
-      channel: channel ?? undefined,
+      // Online only since 2026-12-15: old offline rows stay stored, unseen.
+      channel: "ONLINE",
       action: action ?? undefined,
       slug: slug || undefined,
       from,
@@ -129,10 +128,9 @@ export default async function InventoryHistoryIndexPage({
     return search.length > 0 ? `${base}?${search}` : base;
   };
 
-  // Preserved across chip rows, so channel and action narrow together rather
+  // Preserved across chip rows, so filters narrow together rather
   // than each wiping the other.
   const carried = {
-    ...(channel ? { channel } : {}),
     ...(action ? { action } : {}),
     ...(slug ? { product: slug } : {}),
     ...(from ? { from } : {}),
@@ -146,7 +144,7 @@ export default async function InventoryHistoryIndexPage({
     <>
       <AdminPageHeader
         title="Stock history"
-        description="Every movement across the catalogue, newest first. Sales come from orders; restocks, transfers and adjustments come from the inventory screen. Nothing changes a count without appearing here."
+        description="Every movement across the catalogue, newest first. Sales come from orders; restocks and corrections come from the Stock screen. Nothing changes a count without appearing here."
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-4">
@@ -154,7 +152,7 @@ export default async function InventoryHistoryIndexPage({
           href={localizePath(activeLocale, "/admin/inventory")}
           className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
         >
-          Back to inventory
+          Back to stock
         </Link>
 
         {isFiltered ? (
@@ -169,24 +167,13 @@ export default async function InventoryHistoryIndexPage({
 
       <FilterChips
         basePath={base}
-        param="channel"
-        active={channel ?? ""}
-        query={{ ...carried, channel: undefined }}
-        chips={[
-          { value: "", label: "Both counters" },
-          { value: "ONLINE", label: "Online" },
-          { value: "OFFLINE", label: "Offline" },
-        ]}
-      />
-
-      <FilterChips
-        basePath={base}
         param="action"
         active={action ?? ""}
         query={{ ...carried, action: undefined }}
         chips={[
           { value: "", label: "All movements" },
-          ...INVENTORY_ACTIONS.map((value) => ({
+          // Transfers were offline ↔ online; gone with the offline count (stage 2).
+          ...INVENTORY_ACTIONS.filter((value) => !value.startsWith("TRANSFER")).map((value) => ({
             value,
             label: INVENTORY_ACTION_LABEL[value],
           })),
@@ -213,7 +200,6 @@ export default async function InventoryHistoryIndexPage({
           headers={[
             "When",
             "Product",
-            "Counter",
             "Action",
             "Change",
             "Before → after",
@@ -237,9 +223,6 @@ export default async function InventoryHistoryIndexPage({
                 >
                   {nameBySlug.get(movement.productSlug) ?? movement.productSlug}
                 </Link>
-              </AdminCell>
-              <AdminCell muted>
-                {movement.channel === "ONLINE" ? "Online" : "Offline"}
               </AdminCell>
               <AdminCell>{INVENTORY_ACTION_LABEL[movement.action]}</AdminCell>
               <AdminCell>

@@ -145,7 +145,7 @@ export default async function AdminCustomerPage({
         description={
           customer.hasAccount
             ? `Registered account · joined ${stamp(customer.joinedAt)}`
-            : `Walk-in · first order ${stamp(customer.joinedAt)}`
+            : `Guest · first order ${stamp(customer.joinedAt)}`
         }
       />
 

@@ -232,7 +232,7 @@ export default async function AdminDashboardPage({
   ];
 
   const quick = [
-    { label: "Manual order", href: href("/admin/orders/new") },
+    { label: "Phone order", href: href("/admin/orders/new") },
     { label: "Product", href: href("/admin/products/new") },
     { label: "Email campaign", href: href("/admin/campaigns/new") },
     { label: "Discount code", href: href("/admin/discounts/new") },
@@ -258,7 +258,7 @@ export default async function AdminDashboardPage({
             href={href("/admin/orders/new")}
             className="inline-flex h-10 items-center rounded-lg bg-ground px-4 text-[13px] text-ground-bg no-underline transition-colors duration-300 hover:bg-ground/85"
           >
-            + Manual order
+            + Phone order
           </AdminLink>
         </div>
       </header>
@@ -321,7 +321,7 @@ export default async function AdminDashboardPage({
           <Figure
             label="Customers"
             value={customerCount}
-            note="Registered and walk-in"
+            note="Registered and guests"
             href={href("/admin/customers")}
           />
           <Figure
@@ -360,9 +360,9 @@ export default async function AdminDashboardPage({
 
           {recentOrders.length === 0 ? (
             <p className="rounded-lg border border-dashed border-ground-border px-5 py-8 text-center text-[13px] text-ground-muted">
-              No orders yet. Record a sale under{" "}
+              No orders yet. Orders from the site appear here, and so does a{" "}
               <AdminLink href={`${ordersPath}/new`} className="text-ground-accent">
-                Manual order
+                phone order
               </AdminLink>{" "}
               and it appears here and on the curve.
             </p>

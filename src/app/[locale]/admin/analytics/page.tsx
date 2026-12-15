@@ -1,12 +1,11 @@
-import { AdminEmpty, AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminPageHeader } from "@/src/components/admin/AdminTable";
 import ChartPanel from "@/src/components/admin/charts/ChartPanel";
 import RangeTabs from "@/src/components/admin/charts/RangeTabs";
 import SalesChart from "@/src/components/admin/charts/SalesChart";
 import TopProductsBars from "@/src/components/admin/charts/TopProductsBars";
-import { egp, egpCompact } from "@/src/lib/admin/money";
+import { egpCompact } from "@/src/lib/admin/money";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import {
-  getChannelSplit,
   getSalesSeries,
   getSalesTotals,
   getTopProducts,
@@ -18,7 +17,7 @@ import { requireAdmin } from "@/src/lib/admin/auth";
  * Sales, read properly.
  *
  * Every figure comes from `supabase/sql/0015_orders.sql` — the daily view for
- * the curves, `product_sales()` for the ranking, `channel_split()` for the
+ * the curves, `product_sales()` for the ranking, the
  * counter-versus-site share. Cancelled and refunded orders are excluded by
  * those definitions, so nothing on this screen counts money the boutique
  * gave back.
@@ -45,11 +44,10 @@ export default async function AdminAnalyticsPage({
 
   const range = parseRange(query.range);
 
-  const [series, totals, top, channels] = await Promise.all([
+  const [series, totals, top] = await Promise.all([
     getSalesSeries(range),
     getSalesTotals(range),
     getTopProducts(range),
-    getChannelSplit(range),
   ]);
 
   const hasSales = totals.units > 0;
@@ -66,7 +64,6 @@ export default async function AdminAnalyticsPage({
     value: point.units,
   }));
 
-  const totalOrders = channels.reduce((sum, row) => sum + row.orderCount, 0);
 
   return (
     <>
@@ -124,41 +121,6 @@ export default async function AdminAnalyticsPage({
           </section>
         </div>
 
-        <section className="border border-ground-border bg-ivory/2 p-6 sm:p-8">
-          <h2 className="mb-6 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Where the sales came from
-          </h2>
-
-          {channels.length === 0 ? (
-            <AdminEmpty message="No orders in this window." />
-          ) : (
-            <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
-              {channels.map((row) => {
-                const share =
-                  totalOrders > 0
-                    ? Math.round((row.orderCount / totalOrders) * 100)
-                    : 0;
-
-                return (
-                  <div key={row.channel} className="border border-ground-border p-6">
-                    <p className="font-heading text-[9px] uppercase tracking-[0.2em] text-ground-subtle">
-                      {row.channel === "OFFLINE"
-                        ? "Offline — the boutique"
-                        : "Online — the website"}
-                    </p>
-                    <p className="mt-3 font-heading text-2xl tracking-[0.1em] text-ground-accent">
-                      {egp(row.revenueInCents)}
-                    </p>
-                    <p className="mt-2 text-[11px] tracking-wide text-ground-muted">
-                      {row.orderCount} order{row.orderCount === 1 ? "" : "s"} · {share}%
-                      of the book
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
       </div>
     </>
   );

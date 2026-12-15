@@ -48,14 +48,14 @@ const CHANNEL_COPY: Record<
   { title: string; description: string }
 > = {
   ONLINE: {
-    title: "Online",
+    title: "Delivery terms",
     description:
-      "What the website quotes in the bag and charges at checkout, and the figure the “Complimentary Delivery” badge promises on every product page.",
+      "What the website quotes in the bag and charges at checkout, the figure the “Complimentary Delivery” badge promises on every product page, and what a phone order starts from.",
   },
   OFFLINE: {
-    title: "Offline",
+    title: "Offline (retired)",
     description:
-      "The walk-in desk. These figures fill in the Delivery field on a new order — typing over it still wins, because a delivery arranged at the counter is often not the standard one.",
+      "No longer used: the shop is online only.",
   },
 };
 
@@ -157,7 +157,7 @@ function ChannelForm({ setting }: { setting: DeliverySetting }) {
           value={feeInCents}
           onChange={setFee}
           error={fieldErrors.feeInCents}
-          hint="Charged on every order below the minimum. Zero means delivery is always complimentary on this channel."
+          hint="Charged on every order below the minimum. Zero means delivery is always complimentary."
         />
 
         <AdminInput
@@ -198,7 +198,9 @@ export default function DeliverySettingsForm({
 
   return (
     <div className="space-y-8">
-      {settings.map((setting) => (
+      {/* Online only since 2026-12-15 (prompts/admin-people-benefits-stage-2.md):
+          the OFFLINE row stays stored but is no longer shown or used. */}
+      {settings.filter((setting) => setting.channel === "ONLINE").map((setting) => (
         <ChannelForm key={setting.channel} setting={setting} />
       ))}
     </div>

@@ -28,14 +28,14 @@ import { requireAdmin } from "@/src/lib/admin/auth";
 /**
  * The customer directory.
  *
- * ## Why walk-ins are here
+ * ## Why guests are here
  *
- * Most of this boutique's order book is cash at the counter, and those orders
- * carry a name and an email but no account. A Customers screen driven by the
- * `"User"` table would therefore show almost nobody who has ever bought
- * anything. `customer_directory` in `supabase/sql/0024_customers.sql` unions
- * the two populations and keys them on email, so a customer who orders online
- * once and is served at the desk twice is one person with one lifetime spend.
+ * Plenty of orders carry a name and an email but no account: guest checkouts
+ * and phone / WhatsApp orders (the shop is online only since 2026-12-15 —
+ * these were "walk-ins" before). A screen driven by the `"User"` table would
+ * miss them. `customer_directory` in `supabase/sql/0024_customers.sql` unions
+ * the two populations and keys them on email, so a customer who checks out as
+ * a guest and later opens an account is one person with one lifetime spend.
  *
  * The **Account** column is what distinguishes them, and it is a fact worth
  * showing rather than hiding: it is the difference between somebody the house
@@ -44,7 +44,7 @@ import { requireAdmin } from "@/src/lib/admin/auth";
  * ## Newest first
  *
  * The default order is by `joinedAt` — registration for an account, first
- * purchase for a walk-in — so somebody who has just signed up or accepted an
+ * purchase for a guest — so somebody who has just signed up or accepted an
  * invitation is at the top rather than below everyone who ever bought
  * something. "Recent order" is the old order. Both live in
  * `customer_summary(sort_by)` (0103), so paging stays exact.
@@ -146,7 +146,9 @@ export default async function AdminCustomersPage({
   const term = searchTerm(query);
   const page = readPage(query.page);
   const accountParam = readParam(query.account);
-  const account = accountParam === "registered" || accountParam === "walkin" ? accountParam : null;
+  // "walkin" is the pre-2026-12-15 spelling of "guest"; old links still work.
+  const account =
+    accountParam === "registered" ? "registered" : accountParam === "guest" || accountParam === "walkin" ? "guest" : null;
   const sort = readCustomerSort(readParam(query.sort));
 
   /*
@@ -210,7 +212,7 @@ export default async function AdminCustomersPage({
         chips={[
           { value: "", label: "Everyone" },
           { value: "registered", label: "Registered" },
-          { value: "walkin", label: "Walk-in" },
+          { value: "guest", label: "Guest" },
         ]}
       />
 
@@ -303,7 +305,7 @@ export default async function AdminCustomersPage({
                         : "border-ground-border text-ground-muted"
                     }`}
                   >
-                    {customer.hasAccount ? "Registered" : "Walk-in"}
+                    {customer.hasAccount ? "Registered" : "Guest"}
                   </span>
                 </AdminCell>
 

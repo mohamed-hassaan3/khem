@@ -72,9 +72,11 @@ export const createOrderSchema = z.object({
     .trim()
     .max(40, "That phone number is too long.")
     .default(""),
-  // A walk-in is the default. `ONLINE` exists so a phone order taken by the
-  // desk can be recorded honestly, and so checkout has a value to write.
-  channel: z.enum(["ONLINE", "OFFLINE"]).default("OFFLINE"),
+  // Online only since 2026-12-15 (prompts/admin-people-benefits-stage-2.md):
+  // a phone or WhatsApp order draws on the same online stock as the site.
+  // `place_order()` falls back to OFFLINE when no channel is sent, so the
+  // value is always written explicitly and nothing else is accepted.
+  channel: z.literal("ONLINE").default("ONLINE"),
   note: z.string().trim().max(2_000, "That note is too long.").default(""),
   /** Delivery charged on this order, in piastres. Zero for a collection. */
   shipInCents: z.coerce
@@ -117,23 +119,12 @@ export const updatePaymentStatusSchema = z.object({
 });
 
 /**
- * The counter a stock operation addresses.
- *
- * Online and offline move independently: the website sells from one, the desk
- * from the other, and neither borrows. Reused from `"OrderChannel"` in the
- * database rather than twinned, because an order's channel *is* the counter it
- * draws from.
+ * The stock a movement addresses. Online only since 2026-12-15
+ * (prompts/admin-people-benefits-stage-2.md): the shop sells from one count.
+ * The database still has an offline column, held at 0; nothing here can
+ * address it.
  */
-const inventoryChannel = z.enum(["ONLINE", "OFFLINE"], {
-  error: "Choose online or offline.",
-});
-
-/** A quantity that actually moves something. */
-const movementQuantity = z.coerce
-  .number({ error: "Enter a quantity." })
-  .int("Quantity must be a whole number.")
-  .min(1, "Quantity must be at least 1.")
-  .max(1_000_000, "That quantity looks like a typing mistake.");
+const inventoryChannel = z.literal("ONLINE").default("ONLINE");
 
 /** Strict string boundary: Number("") is zero, which must not make a blank addition valid. */
 const positiveMovementQuantity = z.string().trim()
@@ -166,46 +157,17 @@ export const adjustInventorySchema = z.object({
     .regex(/^(0|[1-9]\d*)$/, "Enter zero or a positive whole number.")
     .transform(Number)
     .pipe(z.number().int().min(0).max(1_000_000, "That stock count looks like a typing mistake.")),
-  /**
-   * Which counter is being corrected. Stock is two independent numbers since
-   * `supabase/sql/0042_inventory_channels.sql` — see `channel` below.
-   */
+  /** Always the online count — see `inventoryChannel`. */
   channel: inventoryChannel,
 });
 
-/** Units sold at the counter, entered at the end of the day. */
-export const offlineSaleSchema = z.object({
-  slug: productSlug,
-  quantity: movementQuantity,
-  reason: movementReason,
-});
-
-/** New stock arriving into one counter. */
+/** New stock arriving. */
 export const receiveStockSchema = z.object({
   slug: productSlug,
   channel: inventoryChannel,
   quantity: positiveMovementQuantity,
   reason: movementReason,
 });
-
-/**
- * Units moved between counters.
- *
- * `from` and `to` are both required and must differ — the database refuses a
- * same-channel transfer too, but a form should not be able to ask for one.
- */
-export const transferStockSchema = z
-  .object({
-    slug: productSlug,
-    from: inventoryChannel,
-    to: inventoryChannel,
-    quantity: movementQuantity,
-    reason: movementReason,
-  })
-  .refine((value) => value.from !== value.to, {
-    error: "A transfer needs two different counters.",
-    path: ["to"],
-  });
 
 /**
  * Which status may follow which. **Forward only.**

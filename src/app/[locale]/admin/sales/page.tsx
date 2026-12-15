@@ -7,7 +7,6 @@ import {
   AdminRow,
   AdminTable,
 } from "@/src/components/admin/AdminTable";
-import FilterChips from "@/src/components/admin/FilterChips";
 import MovementDateRange from "@/src/components/admin/MovementDateRange";
 import SalesFigure from "@/src/components/admin/SalesFigure";
 import SalesPeriodTabs from "@/src/components/admin/SalesPeriodTabs";
@@ -26,7 +25,6 @@ import {
   getSalesSummary,
   listProductPerformance,
 } from "@/src/services/admin/sales";
-import type { OrderChannel } from "@/src/types/order";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
 /**
@@ -80,13 +78,10 @@ export default async function AdminSalesPage({
   const to = parseIsoDate(query.to);
   const window = salesWindow(period, from, to);
 
-  const rawChannel = Array.isArray(query.channel) ? query.channel[0] : query.channel;
-  const channel: OrderChannel | undefined =
-    rawChannel === "ONLINE" || rawChannel === "OFFLINE" ? rawChannel : undefined;
 
   const [summary, products, missingCost] = await Promise.all([
-    getSalesSummary(window, channel),
-    listProductPerformance(window, channel),
+    getSalesSummary(window),
+    listProductPerformance(window),
     countProductsMissingCost(),
   ]);
 
@@ -97,7 +92,6 @@ export default async function AdminSalesPage({
     ...(isCustom ? {} : { period }),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
-    ...(channel ? { channel } : {}),
   };
 
   /*
@@ -127,18 +121,6 @@ export default async function AdminSalesPage({
             overridden={isCustom}
           />
         }
-      />
-
-      <FilterChips
-        basePath={base}
-        param="channel"
-        active={channel ?? ""}
-        query={{ ...carried, channel: undefined }}
-        chips={[
-          { value: "", label: "Both channels" },
-          { value: "ONLINE", label: "Online" },
-          { value: "OFFLINE", label: "Offline — the boutique" },
-        ]}
       />
 
       <MovementDateRange basePath={base} from={from ?? ""} to={to ?? ""} />
