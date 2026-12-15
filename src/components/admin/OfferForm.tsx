@@ -540,7 +540,7 @@ export default function OfferForm({
           value={audience}
           onChange={setAudience}
           options={[...AUDIENCE_OPTIONS]}
-          hint="Judged from paid orders, the Inner Circle list, or an invitation issued by address."
+          hint="Judged from paid orders, the Inner Circle list, or a private code given by address."
         />
 
         <AdminInput

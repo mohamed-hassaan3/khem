@@ -227,7 +227,7 @@ export default function MarketingSettingsForm({
             href={localizePath(locale, "/admin/discounts")}
             className="text-ground-accent underline-offset-4 transition-colors duration-300 hover:text-ground-accent"
           >
-            edited with the discount codes
+            edited under Benefits → Codes
           </Link>
           , so the percentage shown here and the one honoured at checkout are the
           same row. With no welcome offer running, the popup still invites people

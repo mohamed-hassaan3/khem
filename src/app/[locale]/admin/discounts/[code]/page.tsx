@@ -70,7 +70,7 @@ export default async function EditDiscountPage({
         className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
       >
         <ArrowLeft size={13} strokeWidth={1.25} />
-        All discounts
+        All codes
       </Link>
 
       <AdminPageHeader
@@ -93,12 +93,12 @@ export default async function EditDiscountPage({
       {discount.requiresGrant ? (
         <section className="mt-12 max-w-3xl">
           <h2 className="mb-5 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Grants
+            People who can use it
           </h2>
 
           <p className="mb-6 max-w-prose text-[12px] leading-relaxed text-ground-muted">
-            This code is invitation only. It is refused for every address except
-            the ones listed here — issue one below to let somebody redeem it.
+            This is a private code. Checkout refuses it for every address except
+            the ones listed here. Give it to someone below to let them use it.
           </p>
 
           <div className="mb-8 border border-ground-border p-6">
@@ -107,10 +107,10 @@ export default async function EditDiscountPage({
 
           {discount.grants.length === 0 ? (
             <p className="border border-ground-border px-5 py-10 text-center text-[12px] leading-relaxed text-ground-muted">
-              No invitations issued. Nobody can redeem this code until one is.
+              Not given to anyone yet. Nobody can use this code until you give it to someone.
             </p>
           ) : (
-            <AdminTable headers={["Email", "Issued", "Expires", "Used", ""]}>
+            <AdminTable headers={["Email", "Given", "Expires", "Used", ""]}>
               {discount.grants.map((grant) => (
                 <AdminRow key={grant.id}>
                   <AdminCell>{grant.email}</AdminCell>

@@ -180,8 +180,8 @@ export default async function AdminCustomersPage({
   return (
     <>
       <AdminPageHeader
-        title="Customers"
-        description="Everyone with an account, and everyone who bought in store or as a guest. Spend leaves out cancelled and refunded orders."
+        title="People"
+        description="Everyone who has bought or opened an account. Spend leaves out cancelled and refunded orders. Newsletter readers are on the Newsletter list tab."
         action={
           <div className="flex flex-wrap gap-2">
             {/* A plain link: the CSV is a download, not a page. */}
@@ -194,7 +194,7 @@ export default async function AdminCustomersPage({
             </a>
             <AdminLinkButton href={invitePath}>
               <UserPlus size={14} strokeWidth={1.5} />
-              Invite someone
+              Invite to open an account
             </AdminLinkButton>
           </div>
         }
@@ -219,7 +219,7 @@ export default async function AdminCustomersPage({
           message={
             term.length > 0 || account
               ? "Nobody matches."
-              : "No customers yet. Record an order or invite someone and they appear here."
+              : "Nobody yet. Record an order or invite someone to open an account, and they appear here."
           }
         />
       ) : (

@@ -8,7 +8,7 @@
  * Editable while creating and fixed afterwards. Orders carry the code as a
  * snapshot (`"Order"."discountCode"`), and grants are keyed to the row — a
  * rename would leave old orders naming a code that no longer exists and would
- * silently invalidate every outstanding grant.
+ * silently invalidate everyone it was given to.
  *
  * ## Restrictions appear only when they mean something
  *
@@ -276,7 +276,7 @@ export default function DiscountForm({
             readOnly={isEdit}
             hint={
               isEdit
-                ? "Permanent — orders carry it and grants are keyed to it."
+                ? "Permanent — orders carry it and private gifts are keyed to it."
                 : "Letters, numbers and hyphens. Stored uppercased."
             }
           />
@@ -368,8 +368,8 @@ export default function DiscountForm({
 
         <AdminToggle
           id="requiresGrant"
-          label="By invitation only"
-          description="Only customers issued a grant may redeem it — how the welcome offer shares one code string without it leaking."
+          label="Private code"
+          description="Only the people you give it to can use it. The welcome gift works this way, so its code is useless to anyone it was not given to."
           checked={requiresGrant}
           onChange={setRequiresGrant}
         />
@@ -377,7 +377,7 @@ export default function DiscountForm({
         <AdminToggle
           id="isWelcome"
           label="Use as the welcome offer"
-          description="Every new account is granted this code and told about it in their welcome letter. Only one campaign can hold this — ticking it here releases whichever held it before. Pair it with “By invitation only”."
+          description="Every new account is given this code and told about it in their welcome letter. Only one campaign can hold this — ticking it here releases whichever held it before. Pair it with “Private code”."
           checked={isWelcome}
           onChange={setIsWelcome}
         />
@@ -443,7 +443,7 @@ export default function DiscountForm({
 
       {armed ? (
         <p className="text-[11px] leading-relaxed text-ground-muted">
-          Deleting removes the code, its restrictions, every outstanding grant
+          Deleting removes the code, its restrictions, everyone it was given to
           and its whole redemption history — the usage figures go with it. To
           stop a code and keep the record, switch off &ldquo;Accepted at
           checkout&rdquo; instead.

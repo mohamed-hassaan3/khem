@@ -7,7 +7,6 @@ import {
   House,
   LayoutList,
   Library,
-  Mail,
   MapPin,
   Megaphone,
   Package,
@@ -35,6 +34,11 @@ import {
  * old rail rows now live as tabs inside one entry (Points + Credits are
  * "Loyalty"; Collections, Categories and Scent families are one entry), which
  * is what `tabs` and `match` express.
+ *
+ * Regrouped 2026-12-15 (prompts/admin-people-and-benefits.md, Stage 1): one
+ * People entry (customers, invitations, the newsletter list) and one Benefits
+ * group (sale prices, bundles, codes, loyalty). The old words — subscribers,
+ * welcome offers, discount codes, grant — stay in `keywords` for jump search.
  */
 
 export interface AdminTab {
@@ -92,17 +96,56 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
         icon: Receipt,
         keywords: "fulfil ship refund manual order",
       },
+    ],
+  },
+  {
+    key: "people",
+    label: "People",
+    entries: [
       {
-        key: "customers",
-        label: "Customers",
-        description: "Registered and walk-in, invite someone",
+        key: "people",
+        label: "People",
+        description: "Customers, accounts, invitations and the newsletter list",
         href: "/admin/customers",
         icon: Users,
+        match: ["/admin/customers", "/admin/newsletter"],
         tabs: [
-          { label: "Customers", href: "/admin/customers" },
+          { label: "Everyone", href: "/admin/customers" },
           { label: "Invitations", href: "/admin/customers/invitations" },
+          { label: "Newsletter list", href: "/admin/newsletter" },
         ],
-        keywords: "people clients invite invitation walk-in",
+        keywords:
+          "customers clients invite invitation walk-in guest subscribers newsletter inner circle list",
+      },
+    ],
+  },
+  {
+    key: "benefits",
+    label: "Benefits",
+    entries: [
+      {
+        key: "sales",
+        label: "Sale prices",
+        description: "Lower prices on bottles, shown on the card",
+        href: "/admin/promotions",
+        icon: BadgePercent,
+        keywords: "promotions promotion sale price reduction",
+      },
+      {
+        key: "bundles",
+        label: "Bundles",
+        description: "Buy X, get Y — applied in the bag automatically",
+        href: "/admin/offers",
+        icon: Gift,
+        keywords: "offers offer welcome offers buy get free bundle",
+      },
+      {
+        key: "codes",
+        label: "Codes",
+        description: "Public codes and private codes given to people",
+        href: "/admin/discounts",
+        icon: Tag,
+        keywords: "discount codes voucher coupon private grant welcome code",
       },
       {
         key: "loyalty",
@@ -116,6 +159,28 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
           { label: "Discovery credits", href: "/admin/credits" },
         ],
         keywords: "rewards points credits balance",
+      },
+    ],
+  },
+  {
+    key: "marketing",
+    label: "Marketing",
+    entries: [
+      {
+        key: "campaigns",
+        label: "Email campaigns",
+        description: "Write, test, schedule, see who got it",
+        href: "/admin/campaigns",
+        icon: Send,
+        keywords: "email letter newsletter send",
+      },
+      {
+        key: "announcements",
+        label: "Announcement bar",
+        description: "The line at the top of every page, and the pop-up's look",
+        href: "/admin/announcements",
+        icon: Megaphone,
+        keywords: "banner marquee announcement popup",
       },
     ],
   },
@@ -156,60 +221,6 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
           { label: "History", href: "/admin/inventory/history" },
         ],
         keywords: "inventory quantity low stock movement",
-      },
-    ],
-  },
-  {
-    key: "marketing",
-    label: "Marketing",
-    entries: [
-      {
-        key: "campaigns",
-        label: "Email campaigns",
-        description: "Write, test, schedule, see who got it",
-        href: "/admin/campaigns",
-        icon: Send,
-        keywords: "email letter newsletter send",
-      },
-      {
-        key: "subscribers",
-        label: "Subscribers",
-        description: "The newsletter list, English and Arabic",
-        href: "/admin/newsletter",
-        icon: Mail,
-        keywords: "newsletter inner circle list",
-      },
-      {
-        key: "discounts",
-        label: "Discount codes",
-        description: "Codes customers type at checkout",
-        href: "/admin/discounts",
-        icon: Tag,
-        keywords: "voucher coupon code",
-      },
-      {
-        key: "sales",
-        label: "Sale prices",
-        description: "Reduced prices on products (was “Promotions”)",
-        href: "/admin/promotions",
-        icon: BadgePercent,
-        keywords: "promotions promotion sale price reduction",
-      },
-      {
-        key: "offers",
-        label: "Welcome offers",
-        description: "The sign-up gift (was “Offers”)",
-        href: "/admin/offers",
-        icon: Gift,
-        keywords: "offers popup signup gift",
-      },
-      {
-        key: "announcements",
-        label: "Announcement bar",
-        description: "The line at the top of every page, and the pop-up's look",
-        href: "/admin/announcements",
-        icon: Megaphone,
-        keywords: "banner marquee announcement",
       },
     ],
   },

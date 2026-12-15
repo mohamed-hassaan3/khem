@@ -36,11 +36,11 @@ export default async function NewDiscountPage({
         className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
       >
         <ArrowLeft size={13} strokeWidth={1.25} />
-        All discounts
+        All codes
       </Link>
 
       <AdminPageHeader
-        title="New discount"
+        title="New code"
         description="What the code is worth is decided by the database when an order is placed. This screen describes the rule."
       />
 

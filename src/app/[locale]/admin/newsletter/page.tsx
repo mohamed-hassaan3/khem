@@ -133,7 +133,7 @@ export default async function AdminNewsletterPage({
   return (
     <>
       <AdminPageHeader
-        title="Subscribers"
+        title="Newsletter list"
         description="The Inner Circle list. People join and leave it themselves — through the sign-up forms, the link in every letter, or their account — so this screen shows it but does not edit it."
       />
 

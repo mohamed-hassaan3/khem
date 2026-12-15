@@ -360,8 +360,8 @@ export async function issueDiscountGrant(input: unknown): Promise<AdminActionRes
     ok: true,
     slug: parsed.data.code,
     message: issued
-      ? "Invitation issued. That address can now redeem this code."
-      : "That address already holds a grant for this code.",
+      ? "Code given. That address can now use it at checkout."
+      : "That address can already use this code.",
   };
 }
 
@@ -389,11 +389,11 @@ export async function revokeDiscountGrant(input: unknown): Promise<AdminActionRe
   if (data !== true) {
     return {
       ok: false,
-      message: "That invitation has already been used and cannot be withdrawn.",
+      message: "That code has already been used, so it can’t be taken back.",
     };
   }
 
   console.info(`[admin] ${actor.email} withdrew an invitation to ${parsed.data.code}`);
 
-  return { ok: true, slug: parsed.data.code, message: "Invitation withdrawn." };
+  return { ok: true, slug: parsed.data.code, message: "Taken back. That address can no longer use this code." };
 }

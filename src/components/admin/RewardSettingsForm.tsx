@@ -209,10 +209,10 @@ export default function RewardSettingsForm({
           error={fieldErrors.signupBenefit}
           hint={
             signupBenefit === "WELCOME_DISCOUNT"
-              ? `The popup and the welcome letter promise the live welcome offer — currently ${welcomeSummary}. Edit it under Discounts.`
+              ? `The popup and the welcome letter promise the live welcome offer — currently ${welcomeSummary}. Edit it under Benefits → Codes.`
               : signupBenefit === "REWARD_POINTS"
-                ? "The popup promises points instead, no welcome code is issued, and a new account is credited the amount below. Codes already granted stay valid."
-                : "The popup still invites people to the list but promises nothing, no welcome code is issued, and registering awards nothing. Codes already granted stay valid."
+                ? "The popup promises points instead, no welcome code is issued, and a new account is credited the amount below. Codes already given stay valid."
+                : "The popup still invites people to the list but promises nothing, no welcome code is issued, and registering awards nothing. Codes already given stay valid."
           }
         />
 

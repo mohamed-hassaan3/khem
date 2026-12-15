@@ -48,7 +48,7 @@ export default async function InvitationsPage({
     <>
       <AdminPageHeader
         title="Invitations"
-        description="Invite someone to open an account. When they accept, they appear under Customers as Registered and receive the welcome letter."
+        description="Invite someone to open an account. When they accept, they appear under People as Registered and receive the welcome letter."
       />
 
       <InviteCustomerForm initialEmail={initialEmail} />

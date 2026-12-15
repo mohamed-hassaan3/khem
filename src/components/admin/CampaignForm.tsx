@@ -287,7 +287,7 @@ export default function CampaignForm({
             value={discountCode}
             onChange={(value) => setDiscountCode(value.toUpperCase())}
             error={fieldErrors.discountCode}
-            hint="Optional, and must be a code that already exists in Discounts — the letter never invents one."
+            hint="Optional, and must be a code that already exists under Benefits → Codes — the letter never invents one."
           />
         </section>
       </fieldset>

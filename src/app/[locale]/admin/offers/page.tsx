@@ -79,22 +79,22 @@ export default async function AdminOffersPage({
   return (
     <>
       <AdminPageHeader
-        title="Welcome offers"
-        description="Buy X, get Y — applied automatically to a qualifying basket. The lowest-priced eligible item is the one given away unless you say otherwise."
+        title="Bundles"
+        description="Buy X, get Y, applied automatically to a qualifying bag. Nothing to type at checkout. The lowest-priced eligible item is the one given away unless you say otherwise."
         action={
           <AdminLinkButton href={`${basePath}/new`}>
             <Plus size={13} strokeWidth={1.25} />
-            New offer
+            New bundle
           </AdminLinkButton>
         }
       />
 
       {offers.length === 0 ? (
         <AdminEmpty
-          message="No offers yet. Baskets are priced by the catalog and any running promotion."
+          message="No bundles yet. Bags are priced by the catalogue and any running sale."
           action={
             <AdminLinkButton href={`${basePath}/new`}>
-              Create the first offer
+              Create the first bundle
             </AdminLinkButton>
           }
         />
