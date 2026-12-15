@@ -201,9 +201,9 @@ export default function CampaignForm({
             onChange={setCampaignLocale}
             options={LANGUAGES}
             error={fieldErrors.locale}
-            hint={`This letter goes to the ${
+            hint={`Written in ${campaignLocale === "ar" ? "Arabic" : "English"}, so it goes to ${
               campaignLocale === "ar" ? "Arabic" : "English"
-            } list — ${audience} subscribed ${audience === 1 ? "address" : "addresses"} today.`}
+            } readers only (${audience} on that newsletter list today). Send the other language as its own campaign.`}
           />
         </section>
 

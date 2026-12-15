@@ -34,7 +34,10 @@
 
 import { revalidatePath } from "next/cache";
 
+import { z } from "zod";
+
 import { requireAdmin } from "@/src/lib/admin/auth";
+import { listPeople } from "@/src/services/admin/people";
 import { dispatchCampaign } from "@/src/services/admin/campaign-dispatch";
 import { sendCampaignTest } from "@/src/lib/email/send-campaign-mail";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
@@ -134,7 +137,10 @@ export async function createCampaign(input: unknown): Promise<AdminActionResult>
     .from("campaigns")
     // The status is not in `parsed.data` and cannot be: a new campaign is a
     // draft, and the column's default says so.
-    .insert({ ...parsed.data, createdBy: actor.id })
+    // A new campaign starts addressed to everyone who has bought or signed up —
+    // the usual audience for a launch, an offer or a new boutique (Stage 7).
+    // The Desk narrows it on the campaign's page before sending.
+    .insert({ ...parsed.data, toSubscribers: true, toCustomers: true, createdBy: actor.id })
     .select("id")
     .maybeSingle();
 
@@ -426,7 +432,8 @@ export async function unscheduleCampaign(input: unknown): Promise<AdminActionRes
 /**
  * Choose which stored audiences a campaign speaks to.
  *
- * Two booleans, and neither of them is who: **membership is not decided here.**
+ * Two booleans and an optional People group (0108), and none of them is who:
+ * **membership is not decided here.** The group only narrows the two lists.
  * The Customers audience is every `customer_directory` row with an address, and
  * the suppression list is subtracted from every source — both in
  * `campaign_audience()`, where no form can reach them. What this action chooses
@@ -464,6 +471,7 @@ export async function setCampaignAudience(
     .update({
       toSubscribers: parsed.data.toSubscribers,
       toCustomers: parsed.data.toCustomers,
+      audienceGroup: parsed.data.audienceGroup,
       updatedAt: new Date().toISOString(),
     })
     .eq("id", parsed.data.id)
@@ -714,4 +722,26 @@ export async function setCampaignExclusion(
     slug: parsed.data.id,
     message: parsed.data.excluded ? `${count} left out.` : `${count} brought back.`,
   };
+}
+
+/**
+ * Find people to name on a campaign — the search box above "Named addresses"
+ * (Stage 7, prompts/admin-people-and-benefits.md). Read only: it returns at
+ * most eight people with an email address; adding one still goes through
+ * `setCampaignRecipients` and its own checks.
+ */
+export async function searchPeopleForCampaign(
+  term: unknown,
+): Promise<{ name: string | null; email: string; onNewsletter: boolean; hasAccount: boolean }[]> {
+  await requireAdmin();
+
+  const parsed = z.string().trim().min(2).max(100).safeParse(term);
+  if (!parsed.success) return [];
+
+  const { people } = await listPeople({ search: parsed.data, limit: 8 });
+  return people.flatMap((person) =>
+    person.email
+      ? [{ name: person.name, email: person.email, onNewsletter: person.onNewsletter, hasAccount: person.hasAccount }]
+      : [],
+  );
 }

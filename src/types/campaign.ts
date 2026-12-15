@@ -49,8 +49,11 @@ export interface Campaign {
   discountCode: string | null;
   /** Whether the Inner Circle list in this campaign's language is included. */
   toSubscribers: boolean;
-  /** Whether consenting customers are included. Never anybody who declined. */
+  /** Whether everyone who has bought or opened an account is included (soft
+   *  opt-in, 0055). Anybody who unsubscribed is always left out. */
   toCustomers: boolean;
+  /** Optional People group that narrows the two lists (0108). Null = no narrowing. */
+  audienceGroup: string | null;
   status: CampaignStatus;
   scheduledAt: string | null;
   sentAt: string | null;
