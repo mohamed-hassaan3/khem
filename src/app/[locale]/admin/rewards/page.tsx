@@ -2,7 +2,9 @@ import AdminSearch from "@/src/components/admin/AdminSearch";
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
 import PointsAdjuster from "@/src/components/admin/PointsAdjuster";
 import RewardSettingsForm from "@/src/components/admin/RewardSettingsForm";
-import { isLocale } from "@/src/lib/i18n/config";
+import AdminLink from "@/src/components/admin/AdminLink";
+import { egp } from "@/src/lib/admin/money";
+import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import { getAdminBenefitSettings } from "@/src/services/admin/benefits";
 import {
   REWARD_CUSTOMERS_PER_PAGE,
@@ -41,7 +43,7 @@ export default async function AdminRewardsPage({
   await requireAdmin();
 
   const [{ locale }, query] = await Promise.all([params, searchParams]);
-  void isLocale(locale);
+  const activeLocale = isLocale(locale) ? locale : "en";
 
   const search = (query.q ?? "").trim();
   const page = Math.max(1, Number(query.page ?? "1") || 1);
@@ -54,6 +56,17 @@ export default async function AdminRewardsPage({
   ]);
 
 
+  const backPercent =
+    settings.earnSpendInCents > 0 && settings.redeemPoints > 0
+      ? Math.round(((settings.earnPoints / settings.earnSpendInCents) * (settings.redeemValueInCents / settings.redeemPoints)) * 1000) / 10
+      : null;
+  const stacking = [
+    settings.pointsStackWithCodes ? "a code" : null,
+    settings.pointsStackWithPromotions ? "a sale price" : null,
+    settings.pointsStackWithOffers ? "a bundle" : null,
+    settings.pointsStackWithCredit ? "a Discovery credit" : null,
+  ].filter((item): item is string => item !== null);
+
   return (
     <>
       <AdminPageHeader
@@ -61,9 +74,43 @@ export default async function AdminRewardsPage({
         description="KHEM Points — what a pound earns, what a point is worth, and who holds a balance. Nothing here is a price: switching the programme off keeps every balance intact."
       />
 
-      <RewardSettingsForm settings={settings} />
+      {/*
+        People first, rules second (prompts/admin-people-and-benefits.md,
+        Stage 6): the programme in one sentence, then what it owes and who holds
+        a balance — the daily questions — and the full rules form behind
+        "Edit rules". The rules open by themselves while the programme is off,
+        because then setting it up is the job.
+      */}
+      <section className="rounded-lg border border-ground-border bg-stone/50 p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">The programme in one sentence</h2>
+          <span
+            className={`inline-flex h-6 items-center rounded-full border px-2.5 text-[11px] ${
+              settings.rewardsEnabled ? "border-success/40 text-success" : "border-ground-border text-ground-muted"
+            }`}
+          >
+            {settings.rewardsEnabled ? "Running" : "Off"}
+          </span>
+        </div>
+        <p className="mt-3 max-w-3xl text-[14px] leading-relaxed text-ground">
+          Spend <strong className="font-medium">{egp(settings.earnSpendInCents)}</strong> → earn{" "}
+          <strong className="font-medium">{settings.earnPoints} points</strong>.{" "}
+          <strong className="font-medium">{settings.redeemPoints} points</strong> ={" "}
+          <strong className="font-medium">{egp(settings.redeemValueInCents)}</strong> off
+          {backPercent !== null ? ` (about ${backPercent}% back)` : ""}.{" "}
+          {settings.pointsExpiryMonths ? `Points expire after ${settings.pointsExpiryMonths} months.` : "Points never expire."}{" "}
+          {stacking.length === 0
+            ? "They can’t be used together with any other benefit."
+            : `They can be used together with ${stacking.join(", ")}.`}
+        </p>
+        <p className="mt-2 text-[12px] text-ground-muted">
+          Bonuses: first purchase {settings.firstPurchaseEnabled ? `${settings.firstPurchasePoints} points` : "off"} · review{" "}
+          {settings.reviewEnabled ? `${settings.reviewPoints} points` : "off"}. Combining is also shown on{" "}
+          <AdminLink href={localizePath(activeLocale, "/admin/benefits")} className="text-ground-accent">Benefits → Overview</AdminLink>.
+        </p>
+      </section>
 
-      <section className="mt-14 space-y-5">
+      <section className="mt-10 space-y-5">
         <div>
           <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
             Outstanding
@@ -188,6 +235,22 @@ export default async function AdminRewardsPage({
           </p>
         ) : null}
       </section>
+
+      <details open={!settings.rewardsEnabled} className="group mt-12 rounded-lg border border-ground-border bg-stone/40">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block font-heading text-[15px] text-ground">Edit rules</span>
+            <span className="block text-[12px] text-ground-muted">
+              Switching the programme on or off, earning, bonuses, spending, limits and combining. One save.
+            </span>
+          </span>
+          <span className="text-[12px] text-ground-accent group-open:hidden">Open</span>
+          <span className="hidden text-[12px] text-ground-muted group-open:inline">Close</span>
+        </summary>
+        <div className="border-t border-ground-border px-4 py-6 sm:px-6">
+          <RewardSettingsForm settings={settings} />
+        </div>
+      </details>
     </>
   );
 }

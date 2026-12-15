@@ -29,6 +29,8 @@
  * the authority.
  */
 
+import { z } from "zod";
+
 import { requireAdmin } from "@/src/lib/admin/auth";
 import { revalidateBenefits } from "@/src/lib/admin/revalidate";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
@@ -148,5 +150,57 @@ export async function setDiscoveryCreditEnabled(
     message: enabled
       ? "Discovery Credit is on. New Discovery Set purchases will earn a credit."
       : "Discovery Credit is off. New purchases earn nothing and the messaging is withdrawn; credits already held are untouched.",
+  };
+}
+
+/** The four Points combining switches, each its own column. */
+const POINTS_PAIR_COLUMN = {
+  codes: "pointsStackWithCodes",
+  promotions: "pointsStackWithPromotions",
+  offers: "pointsStackWithOffers",
+  credit: "pointsStackWithCredit",
+} as const;
+
+const pointsPairSchema = z.object({
+  pair: z.enum(["codes", "promotions", "offers", "credit"]),
+  allowed: z.boolean(),
+});
+
+/**
+ * One cell of the "Can these be combined?" table on Benefits → Overview
+ * (prompts/admin-people-and-benefits.md, Stage 6): may points be spent beside a
+ * code, a sale price, a bundle or a Discovery credit.
+ *
+ * Writes exactly one column, so it can never undo a rate saved on the Points
+ * page a moment ago. The rule itself is unchanged: `place_order()` reads these
+ * same columns (0061).
+ */
+export async function setPointsStacking(input: unknown): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const parsed = pointsPairSchema.safeParse(input);
+  if (!parsed.success) return INVALID_REQUEST;
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return UNCONFIGURED;
+
+  const column = POINTS_PAIR_COLUMN[parsed.data.pair];
+  const { error } = await supabase
+    .from("BenefitSetting")
+    .update({ [column]: parsed.data.allowed, updatedAt: new Date().toISOString() })
+    .eq("id", "default");
+
+  if (error) {
+    console.error(`[admin] setPointsStacking rejected (${actor.email}): ${error.message}`);
+    return failure(error as PostgresErrorLike);
+  }
+
+  revalidateBenefits();
+  console.info(`[admin] ${actor.email} set ${column} = ${parsed.data.allowed}`);
+
+  return {
+    ok: true,
+    slug: "default",
+    message: parsed.data.allowed ? "Allowed. Points can now be used together with it." : "Not allowed any more.",
   };
 }

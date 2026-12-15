@@ -5,6 +5,7 @@ import {
   FileText,
   Gift,
   House,
+  LayoutGrid,
   LayoutList,
   Library,
   MapPin,
@@ -124,6 +125,14 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
     key: "benefits",
     label: "Benefits",
     entries: [
+      {
+        key: "benefits-overview",
+        label: "Overview",
+        description: "What customers get today, and what combines at checkout",
+        href: "/admin/benefits",
+        icon: LayoutGrid,
+        keywords: "benefits discounts stacking combine together overview",
+      },
       {
         key: "welcome",
         label: "Welcome gift",
