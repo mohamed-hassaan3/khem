@@ -67,19 +67,22 @@ export default function OrderForm({
   locale,
   products,
   deliveryTerms,
+  initialCustomer,
 }: {
   locale: Locale;
   products: readonly SellableProduct[];
   /** Both rows from `"DeliverySetting"`; empty if they could not be read. */
   deliveryTerms: readonly DeliverySetting[];
+  /** Prefilled when the order is started from a person's page on People. */
+  initialCustomer?: { name: string; email: string; phone: string };
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<AdminActionResult | null>(null);
 
-  const [customerName, setCustomerName] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerName, setCustomerName] = useState(initialCustomer?.name ?? "");
+  const [customerEmail, setCustomerEmail] = useState(initialCustomer?.email ?? "");
+  const [customerPhone, setCustomerPhone] = useState(initialCustomer?.phone ?? "");
   const [shipEgp, setShipEgp] = useState("");
   /*
    * Whether the desk has typed a delivery figure of its own.

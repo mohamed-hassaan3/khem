@@ -17,15 +17,30 @@ import { requireAdmin } from "@/src/lib/admin/auth";
 
 export const dynamic = "force-dynamic";
 
+/** A prefill value from the URL: a short plain string, or nothing. */
+function prefill(value: string | string[] | undefined, max: number): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return typeof raw === "string" && raw.length <= max ? raw.trim() : "";
+}
+
 export default async function NewOrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   // The layout's gate does not cover a page on client navigation — see requireAdmin().
   await requireAdmin();
 
-  const { locale } = await params;
+  const [{ locale }, query] = await Promise.all([params, searchParams]);
+  // "Phone order" on a person's page carries who it is for. Only prefills the
+  // form — the action validates every field again on save.
+  const initialCustomer = {
+    name: prefill(query.name, 120),
+    email: prefill(query.email, 200),
+    phone: prefill(query.phone, 40),
+  };
   const activeLocale = isLocale(locale) ? locale : "en";
 
   /*
@@ -57,6 +72,7 @@ export default async function NewOrderPage({
         locale={activeLocale}
         products={products}
         deliveryTerms={delivery}
+        initialCustomer={initialCustomer}
       />
     </>
   );
