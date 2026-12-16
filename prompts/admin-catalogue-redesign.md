@@ -59,3 +59,18 @@ predates them). Archive stays immediate (not part of Save).
 Tested on archived Sphinx: Arabic subtitle saved → only that column changed →
 reverted → row identical to before; Discard leaves nothing; a refused save
 jumps to the tab with the error and writes nothing.
+
+## 8.3 done — photo & film upload
+
+- `src/actions/admin/media.ts` `signMediaUpload` (requireAdmin, folder pinned
+  under `khem/`, `allowed_formats` + timestamp signed with the secret, SHA-1 as
+  Cloudinary's signed-upload scheme). Secret never leaves the server.
+- `src/components/admin/MediaUpload.tsx`: pre-checks type/size (Free plan:
+  images 10 MB, films 100 MB), direct XHR upload with progress, post-checks
+  size/shape (warnings only).
+- Gallery: drop area, rows prefilled "Name — photo N"; film and bottle
+  cut-out: upload buttons. Paste still works.
+- `next.config.ts` CSP `connect-src` += `https://api.cloudinary.com` (upload
+  endpoint only). Ships with the next deploy; VPS keys already set.
+- Tested: real upload on archived Sphinx → row added → Discarded (Sphinx
+  identical) → test asset destroyed via API (`ok`).

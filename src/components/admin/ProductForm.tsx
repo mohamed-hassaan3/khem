@@ -469,7 +469,7 @@ export default function ProductForm({
         the other tabs' blocks (they stay mounted, so nothing typed is lost); on
         New product every block shows, as before.
       */}
-      <section className="space-y-6">
+      <section data-tab="essentials words" className="space-y-6">
         <h2 data-tab="untabbed" className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
           Identity
         </h2>
@@ -572,7 +572,7 @@ export default function ProductForm({
       </section>
 
       {/* ── Character ────────────────────────────────────── */}
-      <section className="space-y-6 border-t border-ground-border pt-10">
+      <section data-tab="essentials scent words" className="space-y-6 border-t border-ground-border pt-10">
         <h2 data-tab="untabbed" className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
           Character
         </h2>
@@ -709,7 +709,7 @@ export default function ProductForm({
       </section>
 
       {/* ── Commerce ─────────────────────────────────────── */}
-      <section className="space-y-6 border-t border-ground-border pt-10">
+      <section data-tab="essentials words visibility" className="space-y-6 border-t border-ground-border pt-10">
         <h2 data-tab="essentials" className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
           Commerce
         </h2>
@@ -915,6 +915,7 @@ export default function ProductForm({
           </p>
           <ProductImageEditor
             images={[]}
+            productName={name}
             draft
             onChange={onGalleryChange}
             validationErrors={galleryErrors}

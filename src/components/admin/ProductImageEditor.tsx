@@ -23,6 +23,7 @@
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
+import MediaUpload from "@/src/components/admin/MediaUpload";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 import { useRouter } from "next/navigation";
 
@@ -62,7 +63,10 @@ export default function ProductImageEditor({
   validationErrors,
   validationMessage,
   embedded = false,
+  productName = "",
 }: {
+  /** Prefills the description of an uploaded photo (Stage 8.3). */
+  productName?: string;
   /** On the tabbed product page the page-wide Save bar saves the gallery (Stage 8.2). */
   embedded?: boolean;
   productSlug?: string;
@@ -78,6 +82,8 @@ export default function ProductImageEditor({
   const [isPending, startTransition] = useTransition();
 
   const fieldErrors = result && !result.ok ? (result.fieldErrors ?? {}) : {};
+  // Size/shape notes from an upload, by address (Stage 8.3). Never block a save.
+  const [notes, setNotes] = useState<Record<string, string[]>>({});
 
   // Draft rows belong to the parent create form and participate in its dirty
   // guard. The edit page omits this callback and keeps its existing behavior.
@@ -144,6 +150,30 @@ export default function ProductImageEditor({
         </p>
       ) : null}
 
+      {/*
+        Upload (Stage 8.3): files go straight to Cloudinary and arrive here as
+        rows, exactly as a pasted address did — reorder, choose the primary
+        photo and save as before. Pasting an address still works below.
+      */}
+      <MediaUpload
+        kind="image"
+        purpose="gallery"
+        multiple
+        folder={`khem/products/${productSlug && /^[a-z0-9-]+$/.test(productSlug) ? productSlug : "new"}`}
+        onUploaded={(media) => {
+          setRows((current) => [
+            ...current,
+            {
+              id: null,
+              url: media.url,
+              alt: productName.trim() ? `${productName.trim()} — photo ${current.length + 1}` : "",
+              isPrimary: current.length === 0,
+            },
+          ]);
+          if (media.warnings.length > 0) setNotes((current) => ({ ...current, [media.url]: media.warnings }));
+        }}
+      />
+
       {rows.length === 0 ? (
         <p className="border border-ground-border px-6 py-10 text-center text-[12px] tracking-wide text-ground-muted">
           No photographs yet. The grid will show a placeholder until one is added.
@@ -170,7 +200,7 @@ export default function ProductImageEditor({
               <div className="min-w-0 flex-1 space-y-3">
                 <div>
                   <label className={LABEL_CLASS} htmlFor={`image-url-${index}`}>
-                    Image URL
+                    Image address
                   </label>
                   <input
                     id={`image-url-${index}`}
@@ -185,11 +215,16 @@ export default function ProductImageEditor({
                       {urlError}
                     </p>
                   ) : null}
+                  {(notes[row.url] ?? []).map((note) => (
+                    <p key={note} className="mt-1 text-[11px] text-warning">
+                      {note}
+                    </p>
+                  ))}
                 </div>
 
                 <div>
                   <label className={LABEL_CLASS} htmlFor={`image-alt-${index}`}>
-                    Alt text
+                    Photo description (for screen readers)
                   </label>
                   <input
                     id={`image-alt-${index}`}

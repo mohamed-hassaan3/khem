@@ -14,6 +14,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import MediaUpload from "@/src/components/admin/MediaUpload";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 
 import { saveProductStory } from "@/src/actions/admin/story";
@@ -139,6 +140,14 @@ export default function ProductStoryEditor({
           error={errors.filmUrl}
         />
         <VideoUrlCheck url={draft.filmUrl} />
+        {/* Stage 8.3: upload instead of pasting; the address lands in the field above. */}
+        <MediaUpload
+          kind="video"
+          purpose="film"
+          compact
+          folder={`khem/products/${/^[a-z0-9-]+$/.test(productSlug) ? productSlug : "new"}`}
+          onUploaded={(media) => setDraft((current) => ({ ...current, filmUrl: media.url }))}
+        />
       </fieldset>
 
       <fieldset data-tab="photos" className="space-y-3">
@@ -151,6 +160,13 @@ export default function ProductStoryEditor({
           onChange={(value) => setDraft({ ...draft, bottleCutoutUrl: value })}
           hint="Upright, tightly cropped, no background. Left empty, the bar shows the name and price without a bottle."
           error={errors.bottleCutoutUrl}
+        />
+        <MediaUpload
+          kind="image"
+          purpose="cutout"
+          compact
+          folder={`khem/products/${/^[a-z0-9-]+$/.test(productSlug) ? productSlug : "new"}`}
+          onUploaded={(media) => setDraft((current) => ({ ...current, bottleCutoutUrl: media.url }))}
         />
         {/^https:\/\/\S+$/.test(draft.bottleCutoutUrl.trim()) ? (
           // eslint-disable-next-line @next/next/no-img-element -- previewing an unsaved, possibly broken link

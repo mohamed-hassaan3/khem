@@ -115,7 +115,7 @@ export default async function EditProductPage({
           the detail page displays them in.
         </p>
 
-        <ProductImageEditor productSlug={product.slug} images={product.images} embedded />
+        <ProductImageEditor productSlug={product.slug} images={product.images} productName={product.name} embedded />
       </section>
 
       {/* Perfumes and mists share one page shape (`<ProductDetail>`), so both
