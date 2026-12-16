@@ -112,3 +112,23 @@ Design page (owner-facing, dark): https://claude.ai/artifact/NubXM3ndPL5PSGWULDy
 - Tested: stockists show Cairo "Coming soon" / Dubai "Hidden"; journal shows
   6 EN + AR; Unpublish → Confirm appears (not pressed, all 6 still published);
   Announcement bar active under Website. tsc + eslint over all admin clean.
+
+## Stage 10 done — full audit (2026-12-16)
+
+- Desk: 48 routes (every menu entry + product/collection detail + every
+  "new" form), desktop and 390 px: all load, no error text, no page errors,
+  no sideways scroll. Arabic Desk (/ar/admin…) spot-checked: 6 routes fine.
+- Shop as a signed-out visitor (separate browser session): 21 routes × EN/AR
+  on desktop (42) and 18 × EN/AR at 390 px (36): all clean.
+- Content from today verified on the live pages: /stockists lists Cairo only;
+  no sample testimonials; Heritage timeline in order with its 3 values;
+  /contact lines + social links; Arabic menu wording on /ar.
+- Shopper path: Add to Bag → bag (complimentary delivery above EGP 1,000) →
+  checkout renders; empty submit refused on 5 fields, order count unchanged
+  (3). Non-Egypt countries are refused by checkout ("delivers within Egypt
+  only") — existing behaviour, fine.
+- Account pages (/account, /account/orders, /ar/account) load.
+- `next build` of HEAD in a throwaway worktree: compiled, exit 0, 168 routes.
+  (A symlinked node_modules makes Turbopack panic; an APFS clone `cp -cR` works.)
+- Not run: a Paymob sandbox payment — it writes a real order row to the live
+  database; payment code is unchanged since the owner's 2026-12-13 sandbox pass.
