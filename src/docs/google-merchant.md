@@ -39,7 +39,7 @@ the geo-converted display currency. A US crawl would otherwise see USD and flag 
 ## Policy facts stated in code
 
 `src/lib/merchant/policy.ts` holds four facts:
-- returns within 14 days;
+- returns within 7 days;
 - EGP 80 return shipping for a change of mind;
 - defective items are returned free;
 - discovery sets are final sale.
@@ -79,7 +79,7 @@ Google trusts Merchant Center over page markup.
      - free at or above EGP 1,000;
      - delivery 1–3 days.
    - **Returns:**
-     - 14 days;
+     - 7 days;
      - customer pays EGP 80 for a change of mind;
      - free for damaged or wrong items;
      - discovery sets not returnable.

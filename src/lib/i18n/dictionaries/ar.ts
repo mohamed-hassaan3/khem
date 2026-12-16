@@ -886,7 +886,7 @@ export const ar: Dictionary = {
       },
       // ⚠ See the English tree: `RETURN_WINDOW_DAYS`, the policy page and Merchant Center.
       returns: {
-        title: "إرجاع خلال 14 يومًا",
+        title: "إرجاع خلال 7 أيام",
         desc: "للمنتجات المغلقة وغير المستخدمة",
       },
     },

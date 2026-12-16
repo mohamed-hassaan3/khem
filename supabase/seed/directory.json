@@ -623,7 +623,7 @@
           "blocks": [
             {
               "kind": "text",
-              "text": "You have fourteen days from delivery to return a product that is unopened, sealed and in its original packaging. If you return an item because you changed your mind, the return delivery charge is yours to pay. Faulty, damaged or incorrect items are collected free of charge. Samples and discovery sets cannot be returned, and opened fragrance cannot be returned for hygiene reasons unless it is faulty."
+              "text": "You have seven days from delivery to return a product that is unopened, sealed and in its original packaging. If you return an item because you changed your mind, the return delivery charge is yours to pay. Faulty, damaged or incorrect items are collected free of charge. Samples and discovery sets cannot be returned, and opened fragrance cannot be returned for hygiene reasons unless it is faulty."
             },
             {
               "href": "/return-exchange",
@@ -767,7 +767,7 @@
           "blocks": [
             {
               "kind": "text",
-              "text": "لديك أربعة عشر يومًا من الاستلام لإرجاع منتج غير مفتوح ومغلّف في عبوته الأصلية. إذا كان الإرجاع لأنك غيّرت رأيك، فرسوم توصيل الإرجاع على حسابك، أما المنتجات المعيبة أو التالفة أو الخاطئة فنستلمها مجانًا. لا يمكن إرجاع العيّنات وأطقم الاكتشاف، ولا العطر المفتوح لأسباب صحية إلا إذا كان معيبًا."
+              "text": "لديك سبعة أيام من الاستلام لإرجاع منتج غير مفتوح ومغلّف في عبوته الأصلية. إذا كان الإرجاع لأنك غيّرت رأيك، فرسوم توصيل الإرجاع على حسابك، أما المنتجات المعيبة أو التالفة أو الخاطئة فنستلمها مجانًا. لا يمكن إرجاع العيّنات وأطقم الاكتشاف، ولا العطر المفتوح لأسباب صحية إلا إذا كان معيبًا."
             },
             {
               "href": "/return-exchange",
@@ -891,12 +891,12 @@
           "blocks": [
             {
               "kind": "text",
-              "text": "You have fourteen days from the day your order arrives to request a return. The product must be unopened and unused, with its seal and wrapping intact, in its original undamaged packaging, and complete with everything it came with."
+              "text": "You have seven days from the day your order arrives to request a return. The product must be unopened and unused, with its seal and wrapping intact, in its original undamaged packaging, and complete with everything it came with."
             },
             {
               "kind": "list",
               "items": [
-                "Email info@khemperfumes.com within fourteen days with your order number and the items you want to return.",
+                "Email info@khemperfumes.com within seven days with your order number and the items you want to return.",
                 "Tell us whether you would like a refund or an exchange.",
                 "Wait for our confirmation before sending anything back.",
                 "We arrange a courier to collect the parcel from your address."
@@ -955,7 +955,7 @@
           "blocks": [
             {
               "kind": "text",
-              "text": "An exchange follows the same steps as a return: request it within fourteen days, wait for our confirmation, and hand the sealed product to our courier. We send the new item as soon as the return arrives and passes inspection. If you are exchanging because you changed your mind, the return delivery charge is yours to pay."
+              "text": "An exchange follows the same steps as a return: request it within seven days, wait for our confirmation, and hand the sealed product to our courier. We send the new item as soon as the return arrives and passes inspection. If you are exchanging because you changed your mind, the return delivery charge is yours to pay."
             },
             {
               "kind": "text",
@@ -969,7 +969,7 @@
           "blocks": [
             {
               "kind": "text",
-              "text": "Refunds are issued within fourteen days of the returned product reaching us and passing inspection. Card and wallet payments are refunded to the same card or wallet; cash-on-delivery orders are refunded by bank transfer or mobile wallet. Your bank may take a few extra days to show it."
+              "text": "Refunds are issued within seven days of the returned product reaching us and passing inspection. Card and wallet payments are refunded to the same card or wallet; cash-on-delivery orders are refunded by bank transfer or mobile wallet. Your bank may take a few extra days to show it."
             },
             {
               "kind": "text",
@@ -1009,12 +1009,12 @@
           "blocks": [
             {
               "kind": "text",
-              "text": "لديك أربعة عشر يومًا من يوم استلام طلبك لتطلب الإرجاع. يجب أن يكون المنتج غير مفتوح وغير مستخدم، بغلافه وختمه سليمين، في عبوته الأصلية دون تلف، ومعه كل ما وصل به."
+              "text": "لديك سبعة أيام من يوم استلام طلبك لتطلب الإرجاع. يجب أن يكون المنتج غير مفتوح وغير مستخدم، بغلافه وختمه سليمين، في عبوته الأصلية دون تلف، ومعه كل ما وصل به."
             },
             {
               "kind": "list",
               "items": [
-                "راسلنا على info@khemperfumes.com خلال أربعة عشر يومًا، واذكر رقم طلبك والمنتجات التي تريد إرجاعها.",
+                "راسلنا على info@khemperfumes.com خلال سبعة أيام، واذكر رقم طلبك والمنتجات التي تريد إرجاعها.",
                 "أخبرنا إن كنت تفضّل استرداد المبلغ أم الاستبدال.",
                 "انتظر تأكيدنا قبل إرسال أي شيء.",
                 "نرسل إليك مندوب شحن لاستلام الطرد من عنوانك."
@@ -1073,7 +1073,7 @@
           "blocks": [
             {
               "kind": "text",
-              "text": "يتّبع الاستبدال خطوات الإرجاع نفسها: اطلبه خلال أربعة عشر يومًا، وانتظر تأكيدنا، ثم سلّم المنتج المغلّف لمندوبنا. نرسل إليك المنتج الجديد فور وصول المرتجع وفحصه. وإذا كان الاستبدال لأنك غيّرت رأيك، فرسوم توصيل الإرجاع على حسابك."
+              "text": "يتّبع الاستبدال خطوات الإرجاع نفسها: اطلبه خلال سبعة أيام، وانتظر تأكيدنا، ثم سلّم المنتج المغلّف لمندوبنا. نرسل إليك المنتج الجديد فور وصول المرتجع وفحصه. وإذا كان الاستبدال لأنك غيّرت رأيك، فرسوم توصيل الإرجاع على حسابك."
             },
             {
               "kind": "text",
@@ -1087,7 +1087,7 @@
           "blocks": [
             {
               "kind": "text",
-              "text": "نردّ المبلغ خلال أربعة عشر يومًا من وصول المنتج المرتجع إلينا واجتيازه الفحص. يُردّ المدفوع بالبطاقة أو المحفظة إلى البطاقة أو المحفظة نفسها، ويُردّ مبلغ الطلبات المدفوعة عند الاستلام بتحويل بنكي أو إلى محفظة إلكترونية. وقد يستغرق ظهور المبلغ لدى البنك بضعة أيام إضافية."
+              "text": "نردّ المبلغ خلال سبعة أيام من وصول المنتج المرتجع إلينا واجتيازه الفحص. يُردّ المدفوع بالبطاقة أو المحفظة إلى البطاقة أو المحفظة نفسها، ويُردّ مبلغ الطلبات المدفوعة عند الاستلام بتحويل بنكي أو إلى محفظة إلكترونية. وقد يستغرق ظهور المبلغ لدى البنك بضعة أيام إضافية."
             },
             {
               "kind": "text",
