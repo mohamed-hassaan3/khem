@@ -58,17 +58,16 @@ const productTypeSchema = z.enum(PRODUCT_TYPE_VALUES);
 
 export const ADMIN_NAV_LINK_COLUMNS =
   'id, column_key, "parentId", "targetType", "categorySlug", "collectionSlug", ' +
-  '"pageKey", "groupKey", label, "desc", "showInNav", "showInFooter", ' +
+  '"pageKey", "groupKey", label, label_ar, "desc", desc_ar, "showInNav", "showInFooter", ' +
   '"isEnabled", "sortOrder"';
 
 /**
  * A menu entry as the dashboard reads it — `0048_navigation.sql`.
  *
- * The `_ar` overrides are deliberately absent: no dashboard screen has ever
- * written Arabic (the translations are seeded and revised in SQL), and a label
- * left blank falls back to the target's own name, which *is* translated. So an
- * editor adding a collection to the menu gets both languages without touching
- * either.
+ * The `_ar` overrides are read since Stage 9.3 (prompts/admin-website-redesign.md):
+ * the menu editor shows and edits them beside the English, so rewording an
+ * entry can no longer leave a stale Arabic label behind. A label left blank
+ * still falls back to the target's own name, which is translated.
  */
 const adminNavLinkRowSchema = z.object({
   id: z.string(),
@@ -80,7 +79,9 @@ const adminNavLinkRowSchema = z.object({
   pageKey: z.string().nullable().default(null),
   groupKey: z.string().nullable().default(null),
   label: z.string().nullable().default(null),
+  label_ar: z.string().nullable().default(null),
   desc: z.string().nullable().default(null),
+  desc_ar: z.string().nullable().default(null),
   showInNav: z.boolean(),
   showInFooter: z.boolean(),
   isEnabled: z.boolean(),

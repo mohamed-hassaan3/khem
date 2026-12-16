@@ -332,7 +332,10 @@ const navLinkFields = {
   groupKey: optionalText(64),
   /** Blank means "use the target's own name" — see `0048_navigation.sql`. */
   label: optionalText(120),
+  /** Optional: absent leaves the stored Arabic as it is (Stage 9.3). */
+  label_ar: arabicTwin(120),
   desc: optionalText(200),
+  desc_ar: arabicTwin(200),
   showInNav: z.boolean().default(true),
   showInFooter: z.boolean().default(true),
   isEnabled: z.boolean().default(true),

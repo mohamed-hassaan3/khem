@@ -73,3 +73,25 @@ Design page (owner-facing, dark): https://claude.ai/artifact/NubXM3ndPL5PSGWULDy
   bad wholesale email refused and marked, nothing written; social order saved
   and restored (DB checked); phone layout. **Delivery fee was not saved** — it
   is live money.
+
+## 9.3 done — Menu & footer
+
+- "What visitors see": a dark preview of the three header columns (shown,
+  in-menu entries; children and the collections a shelf prints by itself).
+- Rows in plain words ("Opens /new-arrival", "Shelf Body Care — shows Body
+  Mist, Hair Mist", "Heading over 5 links"); chips Hidden / Menu only / Footer
+  only / Arabic missing; bordered Edit; ↑ ↓ as on other lists.
+- **Remove now asks** (× → Remove / Keep) — it used to delete on one click.
+- Entry form is its own component with `useUnsavedGuard`, so leaving with a
+  half-edited entry asks; "Opens / Shelf / Own wording / Small line beneath"
+  wording.
+- **Arabic wording editable**: `label_ar` / `desc_ar` added to the admin read
+  (`ADMIN_NAV_LINK_COLUMNS`), the form (RTL, beside English) and the Zod schema
+  as optional `arabicTwin`s; `toRow()` writes them only when sent, so no caller
+  can blank a stored translation. Previously rewording English left the old
+  Arabic in place silently.
+- Moves and removals still apply at once (existing actions unchanged); the page
+  says so.
+- Tested: Signature opened with its Arabic shown, edited → leave guard asked →
+  reverted → left freely; saved unchanged → DB Arabic intact (updatedAt only);
+  Remove → Keep left all 22 links; phone layout.
