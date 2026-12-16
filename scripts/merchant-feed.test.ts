@@ -282,9 +282,9 @@ test("markup: shipping follows the stored terms", () => {
   assert.equal(markupFor(source({ priceInCents: 147_000 })).offers.shippingDetails.shippingRate.value, 0);
 });
 
-test("markup: returns — 14 days, EGP 80 return shipping; discovery sets final sale", () => {
+test("markup: returns — 7 days, EGP 80 return shipping; discovery sets final sale", () => {
   const policy = markupFor(source()).offers.hasMerchantReturnPolicy;
-  assert.equal(policy.merchantReturnDays, 14);
+  assert.equal(policy.merchantReturnDays, 7);
   assert.equal(policy.returnFees, "https://schema.org/ReturnShippingFees");
   assert.deepEqual(policy.returnShippingFeesAmount, { "@type": "MonetaryAmount", value: 80, currency: "EGP" });
 
@@ -346,7 +346,7 @@ test("organization: brand names, mark logo, the full return policy", () => {
   const policy = org.hasMerchantReturnPolicy as Record<string, unknown>;
   assert.equal(policy.customerRemorseReturnFees, "https://schema.org/ReturnShippingFees");
   assert.equal(policy.itemDefectReturnFees, "https://schema.org/FreeReturn");
-  assert.equal(policy.merchantReturnDays, 14);
+  assert.equal(policy.merchantReturnDays, 7);
 });
 
 // ── Crawler currency ─────────────────────────────────────────

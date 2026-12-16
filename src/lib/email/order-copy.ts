@@ -179,7 +179,7 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
       intro:
         "Your order has been delivered. We hope the first impression is everything you hoped for — a fragrance is best met unhurried, in the quiet of your own room.",
       detail:
-        "If anything is not as it should be, write to us within fourteen days and we will put it right.",
+        "If anything is not as it should be, write to us within seven days and we will put it right.",
       cta: "Explore The Collections",
       signoff: "With warm regards,",
     },
@@ -241,7 +241,7 @@ export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>>
       intro:
         "تم تسليم طلبك. نرجو أن يكون الانطباع الأول كما تمنيت — فالعطر يُستقبل على مهل، في هدوء غرفتك.",
       detail:
-        "إن كان هناك ما لا يرضيك، اكتب إلينا خلال أربعة عشر يومًا وسنعالج الأمر.",
+        "إن كان هناك ما لا يرضيك، اكتب إلينا خلال سبعة أيام وسنعالج الأمر.",
       cta: "استكشف المجموعات",
       signoff: "مع أطيب التحيات،",
     },

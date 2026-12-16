@@ -1074,11 +1074,11 @@ export const en = {
       /*
        * ⚠ The window is `RETURN_WINDOW_DAYS` in `src/lib/merchant/policy.ts`,
        * the published Returns & Exchanges page and Merchant Center — and the
-       * product structured data states it. It read "7-Day" while the policy
-       * said fourteen; change all of them together.
+       * product structured data states it. Seven days since 2026-12-16
+       * (prompts/return-window-7-days.md); change all of them together.
        */
       returns: {
-        title: "14-Day Returns",
+        title: "7-Day Returns",
         desc: "Unworn, sealed items",
       },
     },

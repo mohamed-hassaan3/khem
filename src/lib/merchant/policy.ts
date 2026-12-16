@@ -28,8 +28,8 @@ import type { CollectionKind } from "@/src/types/catalog";
 /** Where the full policy is published. App path, localised by the caller. */
 export const RETURN_POLICY_PATH = "/return-exchange";
 
-/** Days from delivery to request a return — "fourteen days" on the policy page. */
-export const RETURN_WINDOW_DAYS = 14;
+/** Days from delivery to request a return — "seven days" on the policy page. */
+export const RETURN_WINDOW_DAYS = 7;
 
 /**
  * What a change-of-mind return costs the customer for return shipping, in
