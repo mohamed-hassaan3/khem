@@ -142,7 +142,7 @@ export default function ProductImageEditor({
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-4">
       <AdminResultNotice result={result} />
       {validationMessage ? (
         <p className={ERROR_CLASS} role="alert">
@@ -180,55 +180,43 @@ export default function ProductImageEditor({
         </p>
       ) : null}
 
-      <ul className="space-y-4">
+      {/*
+        Stage 8.6: photos as a grid of cards — the picture first, then its
+        description, with order, primary and remove on one row. The address is
+        tucked under "Address" (uploads fill it in); an error opens it.
+      */}
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((row, index) => {
           const urlError =
             validationErrors?.[`images.${index}.url`] ?? fieldErrors[`images.${index}.url`];
           const altError =
             validationErrors?.[`images.${index}.alt`] ?? fieldErrors[`images.${index}.alt`];
+          const control =
+            "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-ground-border bg-ground-bg/60 text-ground-muted transition-colors duration-300 hover:border-gold/40 hover:text-ground-accent disabled:cursor-default disabled:opacity-25";
 
           return (
-          <li key={row.id ?? `new-${index}`} className="border border-ground-border p-4">
-            <div className="flex gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={row.url || undefined}
-                alt=""
-                className="h-24 w-20 shrink-0 border border-ground-border object-cover"
-              />
+            <li key={row.id ?? `new-${index}`} className={`overflow-hidden rounded-xl border bg-ground-bg/50 ${row.isPrimary ? "border-gold/60" : "border-ground-border"}`}>
+              <div className="relative aspect-[4/5] bg-stone">
+                {row.url ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- previewing a possibly unsaved link
+                  <img src={row.url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="flex h-full items-center justify-center px-4 text-center text-[12px] text-ground-muted">Paste an address below</span>
+                )}
+                <span className="absolute start-2 top-2 rounded-full bg-black/65 px-2 py-0.5 text-[10px] text-white">
+                  {row.isPrimary ? "Primary · on every card" : `Photo ${index + 1}`}
+                </span>
+              </div>
 
-              <div className="min-w-0 flex-1 space-y-3">
-                <div>
-                  <label className={LABEL_CLASS} htmlFor={`image-url-${index}`}>
-                    Image address
-                  </label>
-                  <input
-                    id={`image-url-${index}`}
-                    value={row.url}
-                    onChange={(event) => update(index, { url: event.target.value })}
-                    aria-invalid={urlError ? true : undefined}
-                    aria-describedby={urlError ? `image-url-error-${index}` : undefined}
-                    className={FIELD_CLASS}
-                  />
-                  {urlError ? (
-                    <p id={`image-url-error-${index}`} className={ERROR_CLASS} role="alert">
-                      {urlError}
-                    </p>
-                  ) : null}
-                  {(notes[row.url] ?? []).map((note) => (
-                    <p key={note} className="mt-1 text-[11px] text-warning">
-                      {note}
-                    </p>
-                  ))}
-                </div>
-
+              <div className="space-y-2.5 p-3">
                 <div>
                   <label className={LABEL_CLASS} htmlFor={`image-alt-${index}`}>
-                    Photo description (for screen readers)
+                    Description
                   </label>
                   <input
                     id={`image-alt-${index}`}
                     value={row.alt}
+                    placeholder="What the photo shows"
                     onChange={(event) => update(index, { alt: event.target.value })}
                     aria-invalid={altError ? true : undefined}
                     aria-describedby={altError ? `image-alt-error-${index}` : undefined}
@@ -241,8 +229,31 @@ export default function ProductImageEditor({
                   ) : null}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4">
-                  <label className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-ground-muted">
+                <details open={Boolean(urlError) || row.url === ""} className="text-[12px]">
+                  <summary className="cursor-pointer text-ground-muted">Address</summary>
+                  <input
+                    id={`image-url-${index}`}
+                    aria-label="Image address"
+                    value={row.url}
+                    onChange={(event) => update(index, { url: event.target.value })}
+                    aria-invalid={urlError ? true : undefined}
+                    aria-describedby={urlError ? `image-url-error-${index}` : undefined}
+                    className={`${FIELD_CLASS} mt-1.5`}
+                  />
+                  {urlError ? (
+                    <p id={`image-url-error-${index}`} className={ERROR_CLASS} role="alert">
+                      {urlError}
+                    </p>
+                  ) : null}
+                  {(notes[row.url] ?? []).map((note) => (
+                    <p key={note} className="mt-1 text-[11px] text-warning">
+                      {note}
+                    </p>
+                  ))}
+                </details>
+
+                <div className="flex items-center gap-1.5">
+                  <label className="me-auto flex cursor-pointer items-center gap-1.5 text-[12px] text-ground-muted">
                     <input
                       type="radio"
                       name="primary-image"
@@ -252,47 +263,32 @@ export default function ProductImageEditor({
                     />
                     Primary
                   </label>
-
-                  <div className="ms-auto flex gap-2">
-                    <button
-                      type="button"
-                      aria-label="Move up"
-                      disabled={index === 0}
-                      onClick={() => move(index, -1)}
-                      className="border border-ground-border p-2 text-ground-muted transition-colors duration-300 hover:border-gold/40 hover:text-ground-accent disabled:opacity-25"
-                    >
-                      <ArrowUp size={13} strokeWidth={1.25} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Move down"
-                      disabled={index === rows.length - 1}
-                      onClick={() => move(index, 1)}
-                      className="border border-ground-border p-2 text-ground-muted transition-colors duration-300 hover:border-gold/40 hover:text-ground-accent disabled:opacity-25"
-                    >
-                      <ArrowDown size={13} strokeWidth={1.25} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Remove image"
-                      onClick={() =>
-                        setRows((current) => {
-                          const next = current.filter((_, at) => at !== index);
-                          if (draft && next.length > 0 && !next.some((row) => row.isPrimary)) {
-                            next[0] = { ...next[0], isPrimary: true };
-                          }
-                          return next;
-                        })
-                      }
-                      className="border border-ground-border p-2 text-ground-muted transition-colors duration-300 hover:border-danger/50 hover:text-danger"
-                    >
-                      <X size={13} strokeWidth={1.25} />
-                    </button>
-                  </div>
+                  <button type="button" aria-label="Move earlier" title="Move earlier" disabled={index === 0} onClick={() => move(index, -1)} className={control}>
+                    <ArrowUp size={13} strokeWidth={1.5} className="-rotate-90 rtl:rotate-90" />
+                  </button>
+                  <button type="button" aria-label="Move later" title="Move later" disabled={index === rows.length - 1} onClick={() => move(index, 1)} className={control}>
+                    <ArrowDown size={13} strokeWidth={1.5} className="-rotate-90 rtl:rotate-90" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Remove photo"
+                    title="Remove photo"
+                    onClick={() =>
+                      setRows((current) => {
+                        const next = current.filter((_, at) => at !== index);
+                        if (draft && next.length > 0 && !next.some((item) => item.isPrimary)) {
+                          next[0] = { ...next[0], isPrimary: true };
+                        }
+                        return next;
+                      })
+                    }
+                    className={`${control} hover:border-danger/50 hover:text-danger`}
+                  >
+                    <X size={13} strokeWidth={1.5} />
+                  </button>
                 </div>
               </div>
-            </div>
-          </li>
+            </li>
           );
         })}
       </ul>

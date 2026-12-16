@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
 import ProductEditor from "@/src/components/admin/ProductEditor";
-import ProductForm from "@/src/components/admin/ProductForm";
+import ProductForm, { EditorCard } from "@/src/components/admin/ProductForm";
 import { productReadiness } from "@/src/lib/admin/product-readiness";
 import ProductImageEditor from "@/src/components/admin/ProductImageEditor";
 import ProductStoryEditor from "@/src/components/admin/ProductStoryEditor";
@@ -106,43 +106,26 @@ export default async function EditProductPage({
       >
       <ProductForm product={product} collections={collections} locale={activeLocale} scentProfileSlugs={scentProfileSlugs} embedded />
 
-      <section data-tab="photos" className="mt-10 max-w-3xl">
-        <h2 className="mb-2 font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
-          Gallery
-        </h2>
-        <p className="mb-6 max-w-xl text-[11px] leading-relaxed text-ground-muted">
-          The primary image is what every grid card shows. Order is the order
-          the detail page displays them in.
-        </p>
-
+      <div className="mt-4 space-y-4">
+      <EditorCard tab="photos" title="Photos" hint="The primary photo is what every card shows; the order is the order on the product page.">
         <ProductImageEditor productSlug={product.slug} images={product.images} productName={product.name} embedded />
-      </section>
+      </EditorCard>
 
       {/* Perfumes and mists share one page shape (`<ProductDetail>`), so both
           carry the story: materials, film, and the bottle in the bottom bar. */}
       {collection?.kind === "FRAGRANCE" || collection?.kind === "BODY" ? (
-        <section className="mt-10 max-w-3xl border-t border-ground-border pt-10">
-          <h2 data-tab="untabbed" className="mb-2 font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
-            Story &amp; media
-          </h2>
-          <p data-tab="scent photos" className="mb-6 max-w-xl text-[11px] leading-relaxed text-ground-muted">
-            The three materials (Scent), the film and the bottle cut-out (Photos &amp; film) on this product&apos;s
-            page. Anything left empty is simply not shown.
-          </p>
+        <div>
           <ProductStoryEditor
             productSlug={product.slug}
             initial={await getAdminProductStory(product.slug)}
             ingredients={await listIngredientOptions()}
             embedded
           />
-        </section>
+        </div>
       ) : null}
 
-      <section data-tab="visibility" className="mt-10 max-w-3xl border-t border-ground-border pt-8">
-        <h2 className="font-heading text-[10px] uppercase tracking-[0.25em] text-danger/70">
-          Availability
-        </h2>
-        <p className="mt-3 mb-5 max-w-xl text-[11px] leading-relaxed text-ground-muted">
+      <EditorCard tab="visibility" title="Availability">
+        <p className="max-w-xl text-[12px] leading-relaxed text-ground-muted">
           Archiving removes this product from every grid and 404s its detail
           page. Nothing is deleted, and it can be restored from here (Products →
           Archived). Takes effect at once — it is not part of Save.
@@ -156,7 +139,8 @@ export default async function EditProductPage({
           offLabel="Restore product"
           confirmLabel="Click again to confirm"
         />
-      </section>
+      </EditorCard>
+      </div>
       </ProductEditor>
     </>
   );

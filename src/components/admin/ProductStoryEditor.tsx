@@ -25,7 +25,7 @@ import {
   AdminSelect,
   AdminTextarea,
 } from "@/src/components/admin/fields";
-import VideoUrlCheck, { FILM_HINT } from "@/src/components/admin/VideoUrlCheck";
+import VideoUrlCheck from "@/src/components/admin/VideoUrlCheck";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 import type { AdminActionResult } from "@/src/schemas/admin";
 import type { AdminProductStory } from "@/src/services/admin/story";
@@ -83,17 +83,14 @@ export default function ProductStoryEditor({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <AdminResultNotice result={result?.ok === false ? result : null} />
 
-      <fieldset data-tab="scent" className="space-y-6">
-        <legend className="label mb-2">The materials</legend>
-        <p className="field-hint -mt-1">
-          One per stage. Missing an ingredient? Add it first in Content → World of KHEM → Ingredients — its photograph,
-          Latin name and origin appear here automatically.
-        </p>
+      <section data-tab="scent" className="space-y-4 rounded-xl border border-ground-border bg-stone/40 p-4 sm:p-5">
+        <header><h3 className="font-heading text-[13px] uppercase tracking-[0.16em] text-ground">Materials</h3><p className="mt-1 text-[12px] leading-relaxed text-ground-muted">One raw material per stage, with a line about it. Missing one? Add it under Website → Story pages → Ingredients; its photo, Latin name and origin appear here.</p></header>
+        <div className="grid gap-4 lg:grid-cols-3">
         {draft.materials.map((row, index) => (
-          <div key={row.tier} className="space-y-3 border-s border-ground-border ps-4">
+          <div key={row.tier} className="space-y-3 rounded-lg border border-ground-border bg-ground-bg/50 p-3">
             <AdminSelect
               id={`material-${row.tier}`}
               label={STAGE_LABEL[row.tier]}
@@ -125,18 +122,18 @@ export default function ProductStoryEditor({
             ) : null}
           </div>
         ))}
+        </div>
         {errors.materials ? <p className="field-error">{errors.materials}</p> : null}
-      </fieldset>
+      </section>
 
-      <fieldset data-tab="photos" className="space-y-3">
-        <legend className="label mb-2">The film</legend>
+      <section data-tab="photos" className="space-y-4 rounded-xl border border-ground-border bg-stone/40 p-4 sm:p-5">
+        <header><h3 className="font-heading text-[13px] uppercase tracking-[0.16em] text-ground">Film</h3><p className="mt-1 text-[12px] leading-relaxed text-ground-muted">A short silent loop on the product page. Upload one, or paste a Cloudinary video link.</p></header>
         <AdminInput
           id="filmUrl"
           type="url"
           label="Cloudinary video link"
           value={draft.filmUrl}
           onChange={(value) => setDraft({ ...draft, filmUrl: value })}
-          hint={FILM_HINT}
           error={errors.filmUrl}
         />
         <VideoUrlCheck url={draft.filmUrl} />
@@ -148,10 +145,10 @@ export default function ProductStoryEditor({
           folder={`khem/products/${/^[a-z0-9-]+$/.test(productSlug) ? productSlug : "new"}`}
           onUploaded={(media) => setDraft((current) => ({ ...current, filmUrl: media.url }))}
         />
-      </fieldset>
+      </section>
 
-      <fieldset data-tab="photos" className="space-y-3">
-        <legend className="label mb-2">Bottle cut-out (bottom bar)</legend>
+      <section data-tab="photos" className="space-y-4 rounded-xl border border-ground-border bg-stone/40 p-4 sm:p-5">
+        <header><h3 className="font-heading text-[13px] uppercase tracking-[0.16em] text-ground">Bottle cut-out</h3><p className="mt-1 text-[12px] leading-relaxed text-ground-muted">The bottle alone on a transparent background, shown in the bar at the bottom of the product page.</p></header>
         <AdminInput
           id="bottleCutoutUrl"
           type="url"
@@ -192,7 +189,7 @@ export default function ProductStoryEditor({
             error={errors.bottleCutoutAlt_ar}
           />
         </div>
-      </fieldset>
+      </section>
 
 {embedded ? null : (
       <AdminButton disabled={isPending} onClick={save}>
