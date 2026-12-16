@@ -3691,32 +3691,61 @@ form.acct-details-body {
 }
 
 /*
- * Compact fields inside the product editor (Stage 8.6,
- * prompts/admin-catalogue-redesign.md). Scoped to `.product-tabs` (the tabbed
- * page) and `.product-form` (New product), so no other admin screen changes.
+ * The Desk's form style (Stage 8.6, prompts/admin-catalogue-redesign.md).
+ *
+ * 1. Compact fields on tablet and desktop. Phones keep 16px text: iOS Safari
+ *    zooms the page into any input smaller than that.
+ * 2. Every top-level <section> of an admin form is a titled card, and its
+ *    first heading is the card title — the product editor's look, applied to
+ *    every form without rewriting each one. Unlayered, so it wins over the
+ *    utilities those sections still carry (border-t, pt-10).
  */
-.product-tabs .field,
-.product-form .field {
-  padding: 8px 11px;
-  font-size: 14px;
-  line-height: 1.45;
+@media (min-width: 768px) {
+  [data-admin-desk] .field {
+    padding: 8px 11px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  [data-admin-desk] textarea.field {
+    line-height: 1.6;
+  }
 }
-.product-tabs textarea.field,
-.product-form textarea.field {
-  line-height: 1.6;
-}
-.product-tabs .label,
-.product-form .label {
+[data-admin-desk] .label {
   margin-bottom: 6px;
   font-size: 9.5px;
 }
-.product-tabs .field-hint,
-.product-form .field-hint {
+[data-admin-desk] .field-hint {
   margin-top: 5px;
   font-size: 11.5px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
-.product-tabs .field-error,
-.product-form .field-error {
+[data-admin-desk] .field-error {
   margin-top: 5px;
+}
+
+[data-admin-desk] form > section,
+[data-admin-desk] form > fieldset > section {
+  border: 1px solid var(--color-ground-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-stone) 45%, transparent);
+  padding: 16px;
+  margin-top: 0;
+}
+@media (min-width: 640px) {
+  [data-admin-desk] form > section,
+  [data-admin-desk] form > fieldset > section {
+    padding: 20px;
+  }
+}
+[data-admin-desk] form > section > h2:first-child,
+[data-admin-desk] form > section > header:first-child > h2,
+/* As strong as the #admin-panel legibility floor below, which otherwise wins. */
+#admin-panel form > section > h2:first-child,
+#admin-panel form > fieldset > section > h2:first-child,
+#admin-panel form > section > header:first-child > h2 {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ground);
 }

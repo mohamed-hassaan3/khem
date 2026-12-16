@@ -19,6 +19,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import AdminCard from "@/src/components/admin/AdminCard";
 import MediaUpload from "@/src/components/admin/MediaUpload";
 
 import { updateMerchPage } from "@/src/actions/admin/catalog";
@@ -121,7 +122,7 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
         event.preventDefault();
         submit();
       }}
-      className="max-w-3xl space-y-8"
+      className="max-w-3xl space-y-4"
     >
       <AdminResultNotice result={result} />
 
@@ -130,6 +131,7 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
         its opening paragraph and its hero photograph, in English and Arabic.
       </p>
 
+      <AdminCard title="Heading" hint="The page title, in both languages. The menu and footer keep their own wording.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminInput
           id="name"
@@ -156,6 +158,9 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
       <div dir="rtl">
         <AdminInput id="name_ar" label="Name — Arabic" value={nameAr} error={fieldErrors.name_ar} onChange={setNameAr} />
       </div>
+      </AdminCard>
+
+      <AdminCard title="Opening paragraph" hint="Under the photograph, English beside Arabic.">
 
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminTextarea
@@ -173,12 +178,9 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
         </div>
       </div>
 
-      <fieldset className="space-y-6 border-t border-ground-border pt-8">
-        <legend className="sr-only">Banner image</legend>
+      </AdminCard>
 
-        <p className="font-heading text-[11px] uppercase tracking-[0.2em] text-ground-accent">
-          Banner image
-        </p>
+      <AdminCard title="Banner image" hint="The wide photograph at the top of the page. Upload one, or paste its address.">
 
         <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
@@ -208,9 +210,9 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
             <AdminInput id="bannerAlt_ar" label="Banner alt text — Arabic" value={bannerAltAr} error={fieldErrors.bannerAlt_ar} onChange={setBannerAltAr} />
           </div>
         </div>
-      </fieldset>
+      </AdminCard>
 
-      <div className="flex gap-3 border-t border-ground-border pt-8">
+      <div className="flex gap-3">
         <AdminButton type="submit" disabled={isPending}>
           {isPending ? "Saving…" : "Save page"}
         </AdminButton>

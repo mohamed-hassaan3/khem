@@ -37,6 +37,7 @@ import {
   AdminToggle,
 } from "@/src/components/admin/fields";
 import Link from "@/src/components/admin/AdminLink";
+import AdminCard from "@/src/components/admin/AdminCard";
 import ProductImageEditor, {
   type ProductImageDraftRow,
 } from "@/src/components/admin/ProductImageEditor";
@@ -791,29 +792,9 @@ export default function ProductForm({
   );
 }
 
-/**
- * A titled card (Stage 8.6). `tab` decides which product tab shows it.
- */
-export function EditorCard({
-  tab,
-  title,
-  hint,
-  children,
-}: {
-  tab: string;
-  title: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section data-tab={tab} className="space-y-4 rounded-xl border border-ground-border bg-stone/40 p-4 sm:p-5">
-      <header>
-        <h3 className="font-heading text-[13px] uppercase tracking-[0.16em] text-ground">{title}</h3>
-        {hint ? <p className="mt-1 text-[12px] leading-relaxed text-ground-muted">{hint}</p> : null}
-      </header>
-      {children}
-    </section>
-  );
+/** The product tabs' card; the shared Desk card with a tab. */
+export function EditorCard(props: { tab: string; title: string; hint?: string; children: React.ReactNode }) {
+  return <AdminCard {...props} />;
 }
 
 /** One text with its English and Arabic side by side (Stage 8.6). */

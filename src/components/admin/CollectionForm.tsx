@@ -16,6 +16,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import AdminCard from "@/src/components/admin/AdminCard";
 import MediaUpload from "@/src/components/admin/MediaUpload";
 
 import {
@@ -182,10 +183,11 @@ export default function CollectionForm({
         event.preventDefault();
         submit();
       }}
-      className="max-w-3xl space-y-8"
+      className="max-w-3xl space-y-4"
     >
       <AdminResultNotice result={result} />
 
+      <AdminCard title="Name" hint="What the range is called, in both languages, and its web address.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminInput
           id="name"
@@ -221,6 +223,9 @@ export default function CollectionForm({
       <div dir="rtl">
         <AdminInput id="name_ar" label="Name — Arabic" value={nameAr} error={fieldErrors.name_ar} onChange={setNameAr} hint={missingHint(name, nameAr)} />
       </div>
+      </AdminCard>
+
+      <AdminCard title="Words" hint="Each English text beside its Arabic.">
 
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminTextarea
@@ -253,6 +258,8 @@ export default function CollectionForm({
         </div>
       </div>
 
+      </AdminCard>
+
       {/*
         Two images, because they are cropped for two different frames: the
         banner is the landscape hero on the collection page, the card is the
@@ -260,12 +267,7 @@ export default function CollectionForm({
         left as four adjacent URL fields, which is where the wrong file gets
         pasted into the wrong box.
       */}
-      <fieldset className="space-y-6 border-t border-ground-border pt-8">
-        <legend className="sr-only">Banner image</legend>
-
-        <p className="font-heading text-[11px] uppercase tracking-[0.2em] text-ground-accent">
-          Banner image
-        </p>
+      <AdminCard title="Banner image" hint="The wide photograph at the top of the collection page. Upload one, or paste its address.">
 
         <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
@@ -301,14 +303,9 @@ export default function CollectionForm({
             <AdminInput id="bannerAlt_ar" label="Banner alt text — Arabic" value={bannerAltAr} error={fieldErrors.bannerAlt_ar} onChange={setBannerAltAr} hint={missingHint(bannerAlt, bannerAltAr)} />
           </div>
         </div>
-      </fieldset>
+      </AdminCard>
 
-      <fieldset className="space-y-6 border-t border-ground-border pt-8">
-        <legend className="sr-only">Card image</legend>
-
-        <p className="font-heading text-[11px] uppercase tracking-[0.2em] text-ground-accent">
-          Card image
-        </p>
+      <AdminCard title="Card image" hint="The portrait tile in the home page grid. Leave empty to reuse the banner.">
 
         <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
@@ -342,8 +339,9 @@ export default function CollectionForm({
             <AdminInput id="cardAlt_ar" label="Card alt text — Arabic" value={cardAltAr} error={fieldErrors.cardAlt_ar} onChange={setCardAltAr} hint={missingHint(cardAlt, cardAltAr)} />
           </div>
         </div>
-      </fieldset>
+      </AdminCard>
 
+      <AdminCard title="Shelf & placement" hint="The category it stands on, its order, and whether it shows on the home page.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         {/*
           The category, which replaced the old "Kind" select.
@@ -386,8 +384,9 @@ export default function CollectionForm({
         checked={isFeatured}
         onChange={setIsFeatured}
       />
+      </AdminCard>
 
-      <div className="flex gap-3 border-t border-ground-border pt-8">
+      <div className="flex gap-3">
         <AdminButton type="submit" disabled={isPending}>
           {isPending ? "Saving…" : isEdit ? "Save collection" : "Create collection"}
         </AdminButton>

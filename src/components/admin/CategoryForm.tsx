@@ -17,6 +17,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import AdminCard from "@/src/components/admin/AdminCard";
 import MediaUpload from "@/src/components/admin/MediaUpload";
 
 import {
@@ -148,10 +149,11 @@ export default function CategoryForm({
         event.preventDefault();
         submit();
       }}
-      className="max-w-3xl space-y-8"
+      className="max-w-3xl space-y-4"
     >
       <AdminResultNotice result={result} />
 
+      <AdminCard title="Name" hint="What the shelf is called, in both languages, and its web address.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminInput
           id="name"
@@ -187,6 +189,9 @@ export default function CategoryForm({
       <div dir="rtl">
         <AdminInput id="name_ar" label="Name — Arabic" value={nameAr} error={fieldErrors.name_ar} onChange={setNameAr} hint={missingHint(name, nameAr)} />
       </div>
+      </AdminCard>
+
+      <AdminCard title="Description" hint="Under the heading on the category page, and its search description.">
 
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminTextarea
@@ -204,8 +209,9 @@ export default function CategoryForm({
         </div>
       </div>
 
-      <fieldset className="space-y-4 md:space-y-6">
-        <legend className="label mb-2">Banner</legend>
+      </AdminCard>
+
+      <AdminCard title="Banner image" hint="The wide photograph at the top of the category page. Upload one, or paste its address.">
 
         <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
@@ -240,8 +246,9 @@ export default function CategoryForm({
             <AdminInput id="bannerAlt_ar" label="Banner alt text — Arabic" value={bannerAltAr} error={fieldErrors.bannerAlt_ar} onChange={setBannerAltAr} hint={missingHint(bannerAlt, bannerAltAr)} />
           </div>
         </div>
-      </fieldset>
+      </AdminCard>
 
+      <AdminCard title="How it sells" hint="What kind of goods stand on this shelf, its order in the menu, and whether it is open.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminSelect
           id="kind"
@@ -273,8 +280,9 @@ export default function CategoryForm({
         checked={isEnabled}
         onChange={setIsEnabled}
       />
+      </AdminCard>
 
-      <div className="flex gap-3 border-t border-ground-border pt-8">
+      <div className="flex gap-3">
         <AdminButton type="submit" disabled={isPending}>
           {isPending ? "Saving…" : isEdit ? "Save category" : "Create category"}
         </AdminButton>
