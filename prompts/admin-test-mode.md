@@ -1,7 +1,7 @@
 # Test mode and order numbers (2026-12-16)
 
 ## Owner decisions
-- Real numbers start at **1000**: next real order KHEM-2027-1000 (counter set
+- Real numbers: next real order **KHEM-2027-1001** (owner chose 1001; 0110 set 1000, 0112 moved to 1001 — counter set
   in 0110). The 3 real cancelled orders keep 1142/1152/1209 in history.
 - The 0109 "Counting from" mark is **removed** (0110 drops the column and
   `reports_start_at()`); reports keep excluding every test order.
