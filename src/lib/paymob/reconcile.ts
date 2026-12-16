@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getOrderTransactions } from "./api";
-import { getPaymobConfig } from "./server";
+import { paymobConfigForOrder } from "./server";
 import { applyTransaction, classifyTransaction, type ApplyResult } from "./settle";
 
 /**
@@ -27,6 +27,7 @@ interface Candidate {
   id: string;
   orderNumber: string;
   paymobOrderId: string;
+  paymentTest: boolean;
 }
 
 export async function reconcileUnpaidCardOrders(
@@ -36,13 +37,14 @@ export async function reconcileUnpaidCardOrders(
 ): Promise<ReconcileSummary> {
   const summary: ReconcileSummary = { checked: 0, settled: 0, rejected: 0, errors: 0 };
 
-  const config = getPaymobConfig();
-  if (!config) return summary; // Nothing to ask with — and nothing was paid through us.
+  // Nothing to ask with at all — and nothing was paid through us. Each order is
+  // then asked with its own keys: a TEST order with test keys (0110).
+  if (!paymobConfigForOrder(false) && !paymobConfigForOrder(true)) return summary;
 
   const now = Date.now();
   const { data, error } = await supabase
     .from("Order")
-    .select("id, orderNumber, paymobOrderId")
+    .select("id, orderNumber, paymobOrderId, paymentTest")
     .eq("paymentMethod", "CARD")
     .eq("paymentStatus", "UNPAID")
     .eq("status", "PROCESSING")
@@ -61,6 +63,8 @@ export async function reconcileUnpaidCardOrders(
   for (const order of (data ?? []) as Candidate[]) {
     summary.checked += 1;
     try {
+      const config = paymobConfigForOrder(order.paymentTest === true);
+      if (!config) continue; // Its keys are not on this server any more.
       const transactions = await getOrderTransactions(config, order.paymobOrderId);
       for (const tx of transactions) {
         if (classifyTransaction(tx) !== "paid") continue;

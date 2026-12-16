@@ -161,6 +161,8 @@ export const transactionSchema = z.object({
   has_parent_transaction: z.boolean().optional().default(false),
   error_occured: z.boolean().optional().default(false),
   refunded_amount_cents: z.number().int().optional().nullable(),
+  /** Signed (TRANSACTION_HMAC_FIELDS). Says which integration — test or live — took the payment. */
+  integration_id: z.union([z.number(), z.string()]).transform(Number).optional().nullable(),
   order: z.object({
     id: z.union([z.number(), z.string()]).transform(String),
     merchant_order_id: z.string().nullable().optional(),

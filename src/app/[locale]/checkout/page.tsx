@@ -10,7 +10,8 @@ import { localeMetadata } from "@/src/lib/i18n/metadata";
 import { visitorCountry } from "@/src/lib/geo";
 import { SHIPPING_COUNTRY } from "@/src/lib/shipping";
 import { getAdminActor } from "@/src/lib/admin/auth";
-import { canPayOnline, paymentRail } from "@/src/lib/paymob/server";
+import { canPayOnline, canPayTestOrderOnline, paymentRail } from "@/src/lib/paymob/server";
+import { getTestMode } from "@/src/services/settings";
 import { getAddressesForUser, getProfilePhone } from "@/src/services/account";
 import { getBenefitSettings } from "@/src/services/benefits";
 import { spendableCreditsForUser } from "@/src/services/credits";
@@ -217,6 +218,18 @@ export default async function CheckoutPage({
       postalCode: address.postalCode,
     }));
 
+  /*
+   * Test mode (0110, prompts/admin-test-mode.md). Asked only when it could
+   * matter, so a customer's checkout never waits on Clerk for it. The checkout
+   * action decides again on the server; this only shapes the page.
+   */
+  const rail = paymentRail();
+  const testMode = await getTestMode();
+  const mayTest = testMode || rail === "test";
+  const isAdminViewer = mayTest && viewer ? Boolean(await getAdminActor()) : false;
+  const testOrder = isAdminViewer && testMode;
+  const cardAvailable = isAdminViewer ? canPayTestOrderOnline() : canPayOnline(false);
+
   return (
     <>
     <ChromeMarker kind="task" />
@@ -240,7 +253,9 @@ export default async function CheckoutPage({
       // and while they are *test* keys only an admin is offered the rail
       // (prompts/paymob-payments.md, decision 4). The checkout action and the
       // intent route ask the same question again; this only shapes the page.
-      cardAvailable={canPayOnline(paymentRail() === "test" && Boolean(await getAdminActor()))}
+      cardAvailable={cardAvailable}
+      // Shown only to a signed-in admin while Desk test mode is on (0110).
+      testOrder={testOrder}
       // Prefills the delivery fields. Empty for a guest and for a customer with
       // no Egyptian address, in which case the form starts as it always has.
       savedAddresses={savedAddresses}

@@ -55,6 +55,8 @@ export interface OrderListFilter {
   status?: OrderStatus;
   channel?: OrderChannel;
   seen?: OrderSeenFilter;
+  /** Only TEST orders (0110). */
+  testOnly?: boolean;
   /** Newest first, capped. A desk screen is not a data export. */
   limit?: number;
 }
@@ -89,6 +91,7 @@ export async function listAdminOrders(
   // `= null` is never true in SQL and would silently return nothing.
   if (filter.seen === "new") query = query.is("firstOpenedAt", null);
   if (filter.seen === "opened") query = query.not("firstOpenedAt", "is", null);
+  if (filter.testOnly) query = query.eq("paymentTest", true);
 
   const { data, error } = await query;
 

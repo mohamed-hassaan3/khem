@@ -71,6 +71,7 @@ export default async function AdminOrdersPage({
 
   const statusParam = readParam(query.status);
   const seenParam = readParam(query.seen);
+  const testOnly = readParam(query.kind) === "test";
 
   // An unknown value in the URL filters by nothing rather than throwing — a
   // hand-edited address should degrade to the full list.
@@ -82,13 +83,13 @@ export default async function AdminOrdersPage({
   // that shrank as somebody narrowed by status would answer a question nobody
   // asked.
   const [orders, unopened] = await Promise.all([
-    listAdminOrders({ status, seen }),
+    listAdminOrders({ status, seen, testOnly }),
     countUnopenedOrders(),
   ]);
 
   const basePath = localizePath(activeLocale, "/admin/orders");
-  const filtered = Boolean(status || seen);
-  const activeView = seen === "new" ? "new" : seen === "opened" ? "opened" : (status ?? "");
+  const filtered = Boolean(status || seen || testOnly);
+  const activeView = testOnly ? "test" : seen === "new" ? "new" : seen === "opened" ? "opened" : (status ?? "");
 
   return (
     <>
@@ -113,6 +114,7 @@ export default async function AdminOrdersPage({
           { value: "", label: "All" },
           { value: "new", label: "New", count: unopened, param: "seen" },
           ...STATUSES.map((value) => ({ value, label: orderStatusLabel(value) })),
+          { value: "test", label: "Test orders", param: "kind" },
         ]}
       />
 

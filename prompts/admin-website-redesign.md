@@ -158,3 +158,7 @@ Design page (owner-facing, dark): https://claude.ai/artifact/NubXM3ndPL5PSGWULDy
   suites also fail at setup since the online-only stage (offline stock retired,
   test stock assumptions). Don't run them before launch without resetting the
   counter after; fixing them is a separate task.
+
+**Superseded the same day:** the owner chose test mode instead of a mark — see
+`prompts/admin-test-mode.md`. 0110 removed `reportsFromOrderId` /
+`reports_start_at()` and set the next real order to …-1000.

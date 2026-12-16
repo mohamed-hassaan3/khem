@@ -8,7 +8,6 @@ import {
   AdminTable,
 } from "@/src/components/admin/AdminTable";
 import MovementDateRange from "@/src/components/admin/MovementDateRange";
-import { getReportStart } from "@/src/services/admin/report-start";
 import SalesFigure from "@/src/components/admin/SalesFigure";
 import SalesPeriodTabs from "@/src/components/admin/SalesPeriodTabs";
 import { egp, egpCompact } from "@/src/lib/admin/money";
@@ -80,11 +79,10 @@ export default async function AdminSalesPage({
   const window = salesWindow(period, from, to);
 
 
-  const [summary, products, missingCost, reportStart] = await Promise.all([
+  const [summary, products, missingCost] = await Promise.all([
     getSalesSummary(window),
     listProductPerformance(window),
     countProductsMissingCost(),
-    getReportStart(),
   ]);
 
   const base = localizePath(activeLocale, "/admin/sales");
@@ -114,7 +112,7 @@ export default async function AdminSalesPage({
     <>
       <AdminPageHeader
         title="Sales & profit"
-        description="What was sold, what was given away, and what was left after the goods cost. Every figure is a snapshot taken when the sale happened, so changing a price today never rewrites a closed month. Cancelled and refunded orders, and Paymob test payments, are excluded."
+        description="What was sold, what was given away, and what was left after the goods cost. Every figure is a snapshot taken when the sale happened, so changing a price today never rewrites a closed month. Cancelled and refunded orders, and test orders, are excluded."
         action={
           <SalesPeriodTabs
             basePath={base}
@@ -125,19 +123,6 @@ export default async function AdminSalesPage({
         }
       />
 
-      <p className="mb-6 text-[13px] text-ground-muted">
-        {reportStart ? (
-          <>
-            Counting from <span className="text-ground">{reportStart.orderNumber}</span> ·{" "}
-            {new Date(reportStart.placedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" })}.{" "}
-          </>
-        ) : (
-          <>Counting every order — no first real order marked yet. </>
-        )}
-        <Link href={localizePath(activeLocale, "/admin/finance")} className="text-ground-accent">
-          Change in Finance
-        </Link>
-      </p>
 
       <MovementDateRange basePath={base} from={from ?? ""} to={to ?? ""} />
 

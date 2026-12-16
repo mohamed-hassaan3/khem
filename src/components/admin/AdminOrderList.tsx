@@ -81,10 +81,10 @@ export default function AdminOrderList({
                   <AdminOrderStatus status={order.status} />
                   {order.paymentTest ? (
                     <span
-                      title="Paid with Paymob test keys — left out of Sales, Finance and Today"
+                      title="A test order — left out of Sales, Finance and Today; removed with Settings → Test mode → Delete test orders"
                       className="shrink-0 rounded-full border border-warning/40 px-2 text-[11px] text-warning"
                     >
-                      Test payment
+                      Test order
                     </span>
                   ) : null}
                   <span className="truncate text-[12px] text-ground-muted">

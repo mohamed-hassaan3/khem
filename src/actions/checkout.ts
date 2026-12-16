@@ -63,7 +63,7 @@ import { clientKey, isRateLimited } from "@/src/lib/email/rate-limit";
 import { announceOrder } from "@/src/lib/email/send-order-mail";
 import { SHIPPING_COUNTRY } from "@/src/lib/shipping";
 import { getAdminActor } from "@/src/lib/admin/auth";
-import { canPayOnline, paymentRail } from "@/src/lib/paymob/server";
+import { canPayOnline, canPayTestOrderOnline, paymentRail } from "@/src/lib/paymob/server";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import { discountRefusalCodeSchema } from "@/src/schemas/db/discount-preview";
 import {
@@ -74,6 +74,7 @@ import {
 import { getAddressesForUser, rememberCheckoutPhone } from "@/src/services/account";
 import { isValidPhone, normalisePhone } from "@/src/schemas/profile";
 import { getDeliveryTerms } from "@/src/services/delivery";
+import { getTestMode } from "@/src/services/settings";
 import { getOrderForMailByNumber, resolveCartToLines } from "@/src/services/orders";
 import type { CheckoutFormInput, CheckoutResult } from "@/src/types/checkout";
 import type { DiscountRefusalCode } from "@/src/types/discount";
@@ -359,12 +360,28 @@ export async function placeCustomerOrder(
    * a missing Supabase key below — the house cannot take this order right now —
    * and the dictionary already says so in both languages.
    */
+  /*
+   * 3b. Is this a TEST order? (0110, prompts/admin-test-mode.md)
+   *
+   * Only for a signed-in admin — `getAdminActor()` reads the verified Clerk
+   * session and the `ADMIN_EMAILS` allowlist; nothing in the request can say
+   * "test". It is one while Desk test mode is on, and always for a card order
+   * on Paymob test keys (the admin-only sandbox, as before launch). A customer's
+   * order is never a test order, test mode or not.
+   */
   const rail = paymentRail();
-  const isSandboxOrder = parsed.data.paymentMethod === "CARD" && rail === "test";
-  if (parsed.data.paymentMethod === "CARD") {
-    const isAdmin = rail === "test" ? Boolean(await getAdminActor()) : false;
-    if (!canPayOnline(isAdmin)) {
-      console.error(`[checkout] CARD requested while the rail is ${rail === "test" ? "test (admins only)" : "off"}.`);
+  const wantsCard = parsed.data.paymentMethod === "CARD";
+  const testMode = await getTestMode();
+  const mayBeTest = testMode || (wantsCard && rail === "test");
+  const isAdmin = mayBeTest ? Boolean(await getAdminActor()) : false;
+  const isTestOrder = isAdmin && mayBeTest;
+
+  if (wantsCard) {
+    const allowed = isTestOrder ? canPayTestOrderOnline() : canPayOnline(false);
+    if (!allowed) {
+      console.error(
+        `[checkout] CARD requested but not available (${isTestOrder ? "test order, no test keys" : `rail ${rail}`}).`,
+      );
       return { ok: false, formError: "unconfigured" };
     }
   }
@@ -422,6 +439,8 @@ export async function placeCustomerOrder(
       // Never `OFFLINE` from this path. It is what separates storefront revenue
       // from walk-ins in `"DailySales"`.
       channel: "ONLINE",
+      // TEST-… number and paymentTest, decided above from the admin's session.
+      testOrder: isTestOrder,
       paymentMethod: parsed.data.paymentMethod,
       locale: parsed.data.locale,
       note: parsed.data.note,
@@ -605,22 +624,8 @@ export async function placeCustomerOrder(
   // Card: the order id is needed for the payment intent, so it is read now.
   const order = await getOrderForMailByNumber(orderNumber);
 
-  /*
-   * A sandbox order (Paymob test keys, admin only) is marked as such before any
-   * payment starts: `startOnlinePayment` (`src/lib/paymob/start.ts`) refuses to pay a test order with
-   * live keys or a real order with test keys, and finance leaves test orders
-   * out. Written with the server key, never from the request.
-   */
-  if (order && isSandboxOrder) {
-    const { error: testFlagError } = await supabase
-      .from("Order")
-      .update({ paymentTest: true })
-      .eq("id", order.id);
-    if (testFlagError) {
-      console.error(`[checkout] ${orderNumber} sandbox flag not set: ${testFlagError.message}`);
-      return { ok: false, formError: "server" };
-    }
-  }
+  // A TEST order carries "paymentTest" from the moment place_order() writes it
+  // (0110), so it is never paid with live keys and never counted in reports.
 
   if (!order) {
     // The row exists — `place_order()` returned its number — so this is a read

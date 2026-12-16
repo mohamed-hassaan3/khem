@@ -17,7 +17,7 @@
 import "server-only";
 
 import { HOUSE_EMAIL } from "@/src/constants/contact";
-import { getSupabasePublic } from "@/src/lib/supabase";
+import { getSupabaseAdmin, getSupabasePublic } from "@/src/lib/supabase";
 import {
   BOUTIQUE_SETTING_COLUMNS,
   toBoutiqueSetting,
@@ -107,4 +107,23 @@ export async function getGiftSettings(): Promise<GiftSettings> {
     cards: data.giftCardsEnabled !== false,
     wrap: data.giftWrapEnabled !== false,
   };
+}
+
+/**
+ * Desk test mode (0110, prompts/admin-test-mode.md). Read with the server key,
+ * never the public one: whether the house is testing is nobody else's business.
+ * Off when it cannot be read — the safe direction, since off means every order
+ * is a real one.
+ */
+export async function getTestMode(): Promise<boolean> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return false;
+
+  const { data, error } = await supabase.from("BoutiqueSetting").select("testMode").eq("id", "default").maybeSingle();
+  if (error) {
+    // Before 0110 is applied the column does not exist; that is "off".
+    console.error(`[settings] getTestMode failed: ${error.message}`);
+    return false;
+  }
+  return data?.testMode === true;
 }

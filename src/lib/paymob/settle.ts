@@ -6,6 +6,7 @@ import { announceOrder, notifyCustomerOfOrder } from "@/src/lib/email/send-order
 import { getOrderForMail } from "@/src/services/orders";
 
 import type { PaymobTransaction } from "./api";
+import { paymobConfigForOrder } from "./server";
 import { SETTLEMENT_CURRENCY, classifyTransaction, orderIdFromReference } from "./outcome";
 
 /**
@@ -23,7 +24,7 @@ import { SETTLEMENT_CURRENCY, classifyTransaction, orderIdFromReference } from "
 export { SETTLEMENT_CURRENCY, classifyTransaction, orderIdFromReference, type TransactionOutcome } from "./outcome";
 
 const ORDER_COLUMNS =
-  "id, orderNumber, status, paymentStatus, paymentMethod, totalInCents, paymobTransactionId";
+  "id, orderNumber, status, paymentStatus, paymentMethod, totalInCents, paymobTransactionId, paymentTest";
 
 interface OrderRow {
   id: string;
@@ -33,6 +34,7 @@ interface OrderRow {
   paymentMethod: string;
   totalInCents: number;
   paymobTransactionId: string | null;
+  paymentTest: boolean;
 }
 
 export async function readOrder(supabase: SupabaseClient, orderId: string): Promise<OrderRow | null> {
@@ -70,6 +72,22 @@ export async function applyTransaction(
   if (!order) {
     console.warn(`[paymob] ${source}: transaction ${tx.id} names unknown order ${orderId}; ignored.`);
     return "ignored";
+  }
+
+  /*
+   * The rail guard (0110, prompts/admin-test-mode.md). `integration_id` is part
+   * of the signed message, and test and live integrations have different ids.
+   * A TEST order may only be moved by a test integration, a real order only by
+   * a live one — so a sandbox payment can never mark a real order paid, nor a
+   * live payment a test one, whichever HMAC secret the callback was signed with.
+   */
+  const allowed = paymobConfigForOrder(order.paymentTest === true)?.integrationIds ?? [];
+  if (tx.integration_id == null || !allowed.includes(tx.integration_id)) {
+    console.error(
+      `[paymob] ALERT ${source}: ${order.orderNumber} (${order.paymentTest ? "test" : "real"} order) ` +
+        `got transaction ${tx.id} from integration ${tx.integration_id ?? "none"}, which is not one of its keys. Ignored; needs a person.`,
+    );
+    return "rejected";
   }
 
   if (outcome === "refunded" || outcome === "voided") {
