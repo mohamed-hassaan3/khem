@@ -1,17 +1,14 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import {
   AdminCell,
   AdminPageHeader,
   AdminRow,
-  AdminTable,
-} from "@/src/components/admin/AdminTable";
+  AdminTable, AdminBackLink } from "@/src/components/admin/AdminTable";
 import DiscountForm from "@/src/components/admin/DiscountForm";
-import DiscountGrantForm, {
-  DiscountGrantRevokeButton,
-} from "@/src/components/admin/DiscountGrantForm";
+import { DiscountGrantRevokeButton } from "@/src/components/admin/DiscountGrantForm";
+import GiveCodeForm from "@/src/components/admin/GiveCodeForm";
 import { egp } from "@/src/lib/admin/money";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import {
@@ -65,13 +62,7 @@ export default async function EditDiscountPage({
 
   return (
     <>
-      <Link
-        href={localizePath(activeLocale, "/admin/discounts")}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        All discounts
-      </Link>
+      <AdminBackLink href={localizePath(activeLocale, "/admin/discounts")}>All codes</AdminBackLink>
 
       <AdminPageHeader
         title={discount.code}
@@ -93,24 +84,28 @@ export default async function EditDiscountPage({
       {discount.requiresGrant ? (
         <section className="mt-12 max-w-3xl">
           <h2 className="mb-5 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Grants
+            People who can use it
           </h2>
 
           <p className="mb-6 max-w-prose text-[12px] leading-relaxed text-ground-muted">
-            This code is invitation only. It is refused for every address except
-            the ones listed here — issue one below to let somebody redeem it.
+            This is a private code. Checkout refuses it for every address except
+            the ones listed here. Give it to people below; by default each one also receives the house letter with the code.
           </p>
 
           <div className="mb-8 border border-ground-border p-6">
-            <DiscountGrantForm code={discount.code} />
+            <GiveCodeForm
+              codes={[]}
+              fixedCode={discount.code}
+              previewPath={localizePath(activeLocale, "/admin/customers/give/preview")}
+            />
           </div>
 
           {discount.grants.length === 0 ? (
             <p className="border border-ground-border px-5 py-10 text-center text-[12px] leading-relaxed text-ground-muted">
-              No invitations issued. Nobody can redeem this code until one is.
+              Not given to anyone yet. Nobody can use this code until you give it to someone.
             </p>
           ) : (
-            <AdminTable headers={["Email", "Issued", "Expires", "Used", ""]}>
+            <AdminTable headers={["Email", "Given", "Expires", "Used", ""]}>
               {discount.grants.map((grant) => (
                 <AdminRow key={grant.id}>
                   <AdminCell>{grant.email}</AdminCell>

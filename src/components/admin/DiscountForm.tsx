@@ -8,7 +8,7 @@
  * Editable while creating and fixed afterwards. Orders carry the code as a
  * snapshot (`"Order"."discountCode"`), and grants are keyed to the row — a
  * rename would leave old orders naming a code that no longer exists and would
- * silently invalidate every outstanding grant.
+ * silently invalidate everyone it was given to.
  *
  * ## Restrictions appear only when they mean something
  *
@@ -140,7 +140,7 @@ export default function DiscountForm({
   );
   const [appliesTo, setAppliesTo] = useState<string>(discount?.appliesTo ?? "ALL");
   const [requiresGrant, setRequiresGrant] = useState(discount?.requiresGrant ?? false);
-  const [isWelcome, setIsWelcome] = useState(discount?.isWelcome ?? false);
+  const isWelcome = discount?.isWelcome ?? false;
   const [description, setDescription] = useState(discount?.description ?? "");
   const [productSlugs, setProductSlugs] = useState<string[]>([
     ...(discount?.restrictions.productSlugs ?? []),
@@ -276,7 +276,7 @@ export default function DiscountForm({
             readOnly={isEdit}
             hint={
               isEdit
-                ? "Permanent — orders carry it and grants are keyed to it."
+                ? "Permanent — orders carry it and private gifts are keyed to it."
                 : "Letters, numbers and hyphens. Stored uppercased."
             }
           />
@@ -368,19 +368,20 @@ export default function DiscountForm({
 
         <AdminToggle
           id="requiresGrant"
-          label="By invitation only"
-          description="Only customers issued a grant may redeem it — how the welcome offer shares one code string without it leaking."
+          label="Private code"
+          description="Only the people you give it to can use it. The welcome gift works this way, so its code is useless to anyone it was not given to."
           checked={requiresGrant}
           onChange={setRequiresGrant}
         />
 
-        <AdminToggle
-          id="isWelcome"
-          label="Use as the welcome offer"
-          description="Every new account is granted this code and told about it in their welcome letter. Only one campaign can hold this — ticking it here releases whichever held it before. Pair it with “By invitation only”."
-          checked={isWelcome}
-          onChange={setIsWelcome}
-        />
+        {/* Which code is the welcome gift is chosen on Benefits → Welcome gift
+            since Stage 5; the action no longer writes `isWelcome` from here. */}
+        {discount?.isWelcome ? (
+          <p className="rounded-lg border border-gold/40 bg-gold/5 px-4 py-3 text-[13px] leading-relaxed text-ground">
+            This code is the <strong className="font-medium">welcome gift</strong>: every new subscriber and account is given it.
+            To change which code that is, use Benefits → Welcome gift.
+          </p>
+        ) : null}
       </section>
 
       <section className="space-y-4 md:space-y-6">
@@ -443,7 +444,7 @@ export default function DiscountForm({
 
       {armed ? (
         <p className="text-[11px] leading-relaxed text-ground-muted">
-          Deleting removes the code, its restrictions, every outstanding grant
+          Deleting removes the code, its restrictions, everyone it was given to
           and its whole redemption history — the usage figures go with it. To
           stop a code and keep the record, switch off &ldquo;Accepted at
           checkout&rdquo; instead.

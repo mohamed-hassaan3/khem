@@ -25,7 +25,7 @@ import {
   ExternalLink,
   House,
   Menu as MenuIcon,
-  Megaphone,
+  Users,
   Package,
   Receipt,
   Search,
@@ -369,15 +369,15 @@ function TabBar({
 }) {
   const today = entry?.key === "today";
   const orders = entry?.key === "orders";
+  const people = group === "people";
   const catalogue = group === "catalogue";
-  const marketing = group === "marketing";
-  const elsewhere = !today && !orders && !catalogue && !marketing;
+  const elsewhere = !today && !orders && !people && !catalogue;
 
   const tabs = [
     { key: "today", label: "Today", href: "/admin", icon: House, on: today },
     { key: "orders", label: "Orders", href: "/admin/orders", icon: Receipt, on: orders },
+    { key: "people", label: "People", href: "/admin/customers", icon: Users, on: people },
     { key: "catalogue", label: "Catalogue", href: "/admin/products", icon: Package, on: catalogue },
-    { key: "marketing", label: "Marketing", href: "/admin/campaigns", icon: Megaphone, on: marketing },
   ];
 
   const itemClass = (on: boolean) =>

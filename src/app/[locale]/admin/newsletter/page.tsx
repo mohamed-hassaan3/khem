@@ -4,7 +4,7 @@ import {
   AdminPageHeader,
 } from "@/src/components/admin/AdminTable";
 import FilterChips from "@/src/components/admin/FilterChips";
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 import { searchTerm } from "@/src/lib/admin/filter";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
@@ -133,7 +133,7 @@ export default async function AdminNewsletterPage({
   return (
     <>
       <AdminPageHeader
-        title="Subscribers"
+        title="Newsletter list"
         description="The Inner Circle list. People join and leave it themselves — through the sign-up forms, the link in every letter, or their account — so this screen shows it but does not edit it."
       />
 

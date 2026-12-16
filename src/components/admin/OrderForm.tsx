@@ -67,27 +67,29 @@ export default function OrderForm({
   locale,
   products,
   deliveryTerms,
+  initialCustomer,
 }: {
   locale: Locale;
   products: readonly SellableProduct[];
   /** Both rows from `"DeliverySetting"`; empty if they could not be read. */
   deliveryTerms: readonly DeliverySetting[];
+  /** Prefilled when the order is started from a person's page on People. */
+  initialCustomer?: { name: string; email: string; phone: string };
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<AdminActionResult | null>(null);
 
-  const [customerName, setCustomerName] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [channel, setChannel] = useState("ONLINE");
+  const [customerName, setCustomerName] = useState(initialCustomer?.name ?? "");
+  const [customerEmail, setCustomerEmail] = useState(initialCustomer?.email ?? "");
+  const [customerPhone, setCustomerPhone] = useState(initialCustomer?.phone ?? "");
   const [shipEgp, setShipEgp] = useState("");
   /*
    * Whether the desk has typed a delivery figure of its own.
    *
    * Until it has, the field follows the house terms for the selected channel and
    * the running subtotal — which is the point of making them editable. Once
-   * somebody types in it, it stops moving: a delivery arranged at the counter is
+   * somebody types in it, it stops moving: a delivery agreed with the customer is
    * frequently not the standard one, and a field that silently re-derived itself
    * after a quantity change would overwrite a figure that had been agreed with a
    * customer on the telephone.
@@ -127,13 +129,13 @@ export default function OrderForm({
   }, 0);
 
   /*
-   * The terms for the channel the desk has chosen. `DEFAULT_DELIVERY_TERMS` when
+   * The online delivery terms. `DEFAULT_DELIVERY_TERMS` when
    * the rows could not be read — the same fallback the storefront quotes, so a
-   * database the dashboard cannot reach does not make the counter charge
+   * database the dashboard cannot reach does not make a phone order charge
    * something different from the website.
    */
   const terms =
-    deliveryTerms.find((row) => row.channel === channel) ??
+    deliveryTerms.find((row) => row.channel === "ONLINE") ??
     DEFAULT_DELIVERY_TERMS;
 
   const suggestedShipInCents = shippingInCents(subtotalInCents, terms);
@@ -165,7 +167,7 @@ export default function OrderForm({
     customerName,
     customerEmail,
     customerPhone,
-    channel,
+    channel: "ONLINE" as const,
     note,
     shipInCents,
     items: lines
@@ -250,20 +252,7 @@ export default function OrderForm({
             value={customerName}
             error={fieldErrors.customerName}
             onChange={setCustomerName}
-            hint="A walk-in needs a name on the order; everything else is optional."
-          />
-
-          <AdminSelect
-            id="channel"
-            label="Channel"
-            value={channel}
-            onChange={setChannel}
-            error={fieldErrors.channel}
-            options={[
-              { value: "ONLINE", label: "Online — placed through the site" },
-              { value: "OFFLINE", label: "Offline — recorded at the boutique" },
-            ]}
-            hint="Both draw stock from the same website inventory. This records where the sale came from."
+            hint="Every order needs a name; everything else is optional."
           />
 
           <AdminInput
@@ -379,7 +368,7 @@ export default function OrderForm({
             hint={
               shipTouched
                 ? "Your figure, and it stays: changing a line will not recompute it. Zero for a collection at the boutique."
-                : `From the ${channel === "ONLINE" ? "online" : "offline"} terms in Settings — ${egp(terms.feeInCents)} below ${egp(terms.freeThresholdInCents)}. Type over it for anything agreed at the counter.`
+                : `From the delivery terms in Settings — ${egp(terms.feeInCents)} below ${egp(terms.freeThresholdInCents)}. Type over it for anything agreed with the customer.`
             }
           />
 

@@ -10,16 +10,14 @@ import { useDictionary } from "@/src/providers/i18n-provider";
 export default function InventoryEditor({
   slug,
   inventoryOnline,
-  inventoryOffline,
 }: {
   slug: string;
   inventoryOnline: number;
-  inventoryOffline: number;
 }) {
+  // Online only since 2026-12-15 (prompts/admin-people-benefits-stage-2.md).
   return (
     <div className="flex flex-col gap-3">
       <ChannelField slug={slug} channel="ONLINE" inventory={inventoryOnline} />
-      <ChannelField slug={slug} channel="OFFLINE" inventory={inventoryOffline} />
     </div>
   );
 }
@@ -30,7 +28,7 @@ function ChannelField({
   inventory,
 }: {
   slug: string;
-  channel: "ONLINE" | "OFFLINE";
+  channel: "ONLINE";
   inventory: number;
 }) {
   const router = useRouter();
@@ -41,7 +39,7 @@ function ChannelField({
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const label = channel === "ONLINE" ? dictionary.online : dictionary.offline;
+  const label = dictionary.online;
 
   function add() {
     setError(null);

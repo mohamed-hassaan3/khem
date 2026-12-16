@@ -9,7 +9,7 @@
  * filtered order list does not silently clear the filter.
  */
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 import { SALES_RANGES, type SalesRange } from "@/src/services/admin/analytics";
 

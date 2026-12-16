@@ -1,7 +1,7 @@
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
-import ContentBackLink from "@/src/components/admin/ContentBackLink";
+import AdminCard from "@/src/components/admin/AdminCard";
 import ContentRowsEditor from "@/src/components/admin/ContentRowsEditor";
-import { isLocale, localizePath } from "@/src/lib/i18n/config";
+import SaveAllFrame from "@/src/components/admin/SaveAllFrame";
 import {
   createBrandValue,
   createTimelineEvent,
@@ -33,16 +33,10 @@ import { requireAdmin } from "@/src/lib/admin/auth";
  */
 export const dynamic = "force-dynamic";
 
-export default async function AdminHeritageContentPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function AdminHeritageContentPage() {
   // The layout's gate does not cover a page on client navigation — see requireAdmin().
   await requireAdmin();
 
-  const { locale } = await params;
-  const activeLocale = isLocale(locale) ? locale : "en";
 
   const [timeline, values] = await Promise.all([
     listAdminTimeline(),
@@ -51,32 +45,21 @@ export default async function AdminHeritageContentPage({
 
   return (
     <>
-      <ContentBackLink
-        href={localizePath(activeLocale, "/admin/content/world")}
-        label="World of KHEM"
-      />
 
       <AdminPageHeader
         title="Heritage"
-        description="The editorial sections on /heritage. Arabic fields left empty fall back to the English text — they do not render blank."
+        description="The timeline down /heritage and the values panel beneath it. Open a row to edit it, move it with the arrows, then save once. An empty Arabic field shows the English text."
       />
 
-      <section className="space-y-5">
-        <div>
-          <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Heritage timeline
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The dated moments on /heritage. The year is display text rather than
-            a date, which is why it has an Arabic field of its own — &ldquo;1550
-            BC&rdquo; becomes &ldquo;1550 ق.م&rdquo; (Latin digits, like every
-            other number on the site).
-          </p>
-        </div>
+      <SaveAllFrame noun="entry">
+      <div className="max-w-4xl space-y-6">
+
+      <AdminCard title={<>Heritage timeline</>} hint={<>The dated moments on /heritage. The year is display text rather than a date, which is why it has an Arabic field of its own — &ldquo;1550 BC&rdquo; becomes &ldquo;1550 ق.م&rdquo; (Latin digits, like every other number on the site).</>}>
 
         <ContentRowsEditor
           rows={timeline}
           headingField="title"
+          leadField="year"
           entityLabel="timeline entry"
           emptyMessage="No timeline entries. The heritage page renders its rail empty until one is added."
           onCreate={createTimelineEvent}
@@ -96,17 +79,9 @@ export default async function AdminHeritageContentPage({
             },
           ]}
         />
-      </section>
+      </AdminCard>
 
-      <section className="mt-12 space-y-5">
-        <div>
-          <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Brand values
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The values panel further down /heritage.
-          </p>
-        </div>
+      <AdminCard title={<>Brand values</>} hint={<>The values panel further down /heritage.</>}>
 
         <ContentRowsEditor
           rows={values}
@@ -128,7 +103,9 @@ export default async function AdminHeritageContentPage({
             },
           ]}
         />
-      </section>
+      </AdminCard>
+      </div>
+      </SaveAllFrame>
     </>
   );
 }

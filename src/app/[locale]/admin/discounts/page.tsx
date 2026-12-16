@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { Plus } from "lucide-react";
 
 import {
@@ -73,8 +73,8 @@ export default async function AdminDiscountsPage({
   return (
     <>
       <AdminPageHeader
-        title="Discount codes"
-        description="Codes the house honours at checkout. What a code is worth is decided by the database when an order is placed — never by the browser."
+        title="Codes"
+        description="Public codes anyone can type at checkout, and private codes only the people you give them to can use. What a code is worth is decided when the order is placed, never by the browser."
         action={
           <AdminLinkButton href={`${basePath}/new`}>
             <Plus size={13} strokeWidth={1.25} />
@@ -116,10 +116,10 @@ export default async function AdminDiscountsPage({
                   </span>
                   {discount.requiresGrant ? (
                     <span
-                      title="Only customers issued a grant may redeem this code"
+                      title="Only the people it is given to can use this code"
                       className="mt-2 inline-block border border-gold/40 px-2 py-0.5 font-heading text-[9px] uppercase tracking-[0.2em] text-ground-accent"
                     >
-                      By invitation
+                      Private
                     </span>
                   ) : null}
                 </AdminCell>

@@ -17,6 +17,9 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import AdminCard from "@/src/components/admin/AdminCard";
+import MediaUpload from "@/src/components/admin/MediaUpload";
+
 import {
   AdminButton,
   AdminInput,
@@ -76,6 +79,10 @@ export default function CategoryForm({
   const [description, setDescription] = useState(category?.description ?? "");
   const [bannerUrl, setBannerUrl] = useState(category?.bannerUrl ?? "");
   const [bannerAlt, setBannerAlt] = useState(category?.bannerAlt ?? "");
+  // Arabic twins (Stage 8.4, prompts/admin-catalogue-redesign.md).
+  const [nameAr, setNameAr] = useState(category?.name_ar ?? "");
+  const [descriptionAr, setDescriptionAr] = useState(category?.description_ar ?? "");
+  const [bannerAltAr, setBannerAltAr] = useState(category?.bannerAlt_ar ?? "");
   const [kind, setKind] = useState<string>(category?.kind ?? "FRAGRANCE");
   const [isEnabled, setIsEnabled] = useState(category?.isEnabled ?? true);
   const [sortOrder, setSortOrder] = useState(String(category?.sortOrder ?? 0));
@@ -91,6 +98,9 @@ export default function CategoryForm({
     description,
     bannerUrl,
     bannerAlt,
+    name_ar: nameAr,
+    description_ar: descriptionAr,
+    bannerAlt_ar: bannerAltAr,
     kind,
     isEnabled,
     sortOrder,
@@ -139,10 +149,11 @@ export default function CategoryForm({
         event.preventDefault();
         submit();
       }}
-      className="max-w-3xl space-y-8"
+      className="max-w-3xl space-y-4"
     >
       <AdminResultNotice result={result} />
 
+      <AdminCard title="Name" hint="What the shelf is called, in both languages, and its web address.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminInput
           id="name"
@@ -175,19 +186,32 @@ export default function CategoryForm({
         />
       </div>
 
-      <AdminTextarea
-        id="description"
-        label="Description"
-        required
-        rows={4}
-        value={description}
-        error={fieldErrors.description}
-        hint="Printed under the heading on the category page, and used as its search description."
-        onChange={setDescription}
-      />
+      <div dir="rtl">
+        <AdminInput id="name_ar" label="Name — Arabic" value={nameAr} error={fieldErrors.name_ar} onChange={setNameAr} hint={missingHint(name, nameAr)} />
+      </div>
+      </AdminCard>
 
-      <fieldset className="space-y-4 md:space-y-6">
-        <legend className="label mb-2">Banner</legend>
+      <AdminCard title="Description" hint="Under the heading on the category page, and its search description.">
+
+      <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+        <AdminTextarea
+          id="description"
+          label="Description — English"
+          required
+          rows={4}
+          value={description}
+          error={fieldErrors.description}
+          hint="Printed under the heading on the category page, and used as its search description."
+          onChange={setDescription}
+        />
+        <div dir="rtl">
+          <AdminTextarea id="description_ar" label="Description — Arabic" rows={4} value={descriptionAr} error={fieldErrors.description_ar} onChange={setDescriptionAr} hint={missingHint(description, descriptionAr)} />
+        </div>
+      </div>
+
+      </AdminCard>
+
+      <AdminCard title="Banner image" hint="The wide photograph at the top of the category page. Upload one, or paste its address.">
 
         <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
@@ -210,8 +234,21 @@ export default function CategoryForm({
             onChange={setBannerAlt}
           />
         </div>
-      </fieldset>
+        <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+          <MediaUpload
+            kind="image"
+            purpose="cutout"
+            compact
+            folder={`khem/categories/${/^[a-z0-9-]+$/.test(slug) ? slug : "new"}`}
+            onUploaded={(media) => setBannerUrl(media.url)}
+          />
+          <div dir="rtl">
+            <AdminInput id="bannerAlt_ar" label="Banner alt text — Arabic" value={bannerAltAr} error={fieldErrors.bannerAlt_ar} onChange={setBannerAltAr} hint={missingHint(bannerAlt, bannerAltAr)} />
+          </div>
+        </div>
+      </AdminCard>
 
+      <AdminCard title="How it sells" hint="What kind of goods stand on this shelf, its order in the menu, and whether it is open.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminSelect
           id="kind"
@@ -243,12 +280,20 @@ export default function CategoryForm({
         checked={isEnabled}
         onChange={setIsEnabled}
       />
+      </AdminCard>
 
-      <div className="flex gap-3 border-t border-ground-border pt-8">
+      <div className="flex gap-3">
         <AdminButton type="submit" disabled={isPending}>
           {isPending ? "Saving…" : isEdit ? "Save category" : "Create category"}
         </AdminButton>
       </div>
     </form>
   );
+}
+
+/** "Missing" note under an empty Arabic twin whose English is written (Stage 8.4). */
+function missingHint(english: string, arabic: string): string | undefined {
+  return english.trim() !== "" && arabic.trim() === ""
+    ? "Missing — the Arabic shop shows the English until this is written."
+    : undefined;
 }

@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
-import { AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
 import RecurringExpenseForm from "@/src/components/admin/RecurringExpenseForm";
 import { EXPENSE_CADENCE_LABEL, dayLabel } from "@/src/lib/admin/finance";
 import { egpCompact } from "@/src/lib/admin/money";
@@ -44,13 +42,7 @@ export default async function EditRecurringExpensePage({
 
   return (
     <>
-      <Link
-        href={localizePath(activeLocale, "/admin/finance/expenses")}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        All expenses
-      </Link>
+      <AdminBackLink href={localizePath(activeLocale, "/admin/finance/expenses")}>All expenses</AdminBackLink>
 
       <AdminPageHeader
         title={rule.name}

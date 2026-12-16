@@ -219,6 +219,11 @@ export const campaignAudienceSchema = z.object({
   id: z.string().trim().min(8, "Unknown campaign."),
   toSubscribers: z.boolean(),
   toCustomers: z.boolean(),
+  /** Optional People group (0108); "" means everybody the lists above reach. */
+  audienceGroup: z
+    .enum(["", "customers", "registered", "guest", "newsletter", "newsletter_only", "codes", "no_order"])
+    .default("")
+    .transform((value) => (value === "" ? null : value)),
 });
 
 /** Nothing legitimate is longer, and the check happens before any query. */

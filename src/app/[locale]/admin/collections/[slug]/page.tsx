@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { notFound } from "next/navigation";
 
 import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
@@ -114,6 +114,7 @@ async function renderMerchPage(locale: Locale, slug: string) {
 
   return (
     <>
+      <AdminBackLink href={localizePath(locale, "/admin/shop-pages")}>Shop pages</AdminBackLink>
       <AdminPageHeader
         title={page.name}
         description={

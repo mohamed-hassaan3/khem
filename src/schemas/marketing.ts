@@ -282,3 +282,51 @@ export const setPromotionActiveSchema = z.object({
   id: z.string().trim().min(1, "Which promotion?"),
   isActive: booleanField,
 });
+
+// ── Welcome gift (Stage 5) ────────────────────────────────────
+
+/**
+ * The Welcome gift page, saved in one go (prompts/admin-people-and-benefits.md,
+ * Stage 5): what new people get, which private code the gift is, and the
+ * popup's timing, words and photograph. The bar's own settings stay on the
+ * Announcement bar page.
+ */
+export const welcomeGiftSchema = marketingSettingsSchema
+  .pick({
+    offerPopupEnabled: true,
+    offerPopupDelayMs: true,
+    offerPopupScrollPercent: true,
+    offerPopupSnoozeDays: true,
+    offerPopupEyebrow: true,
+    offerPopupEyebrowAr: true,
+    offerPopupHeading: true,
+    offerPopupHeadingAr: true,
+    offerPopupBody: true,
+    offerPopupBodyAr: true,
+    offerPopupImageUrl: true,
+    offerPopupImageAlt: true,
+    offerPopupImageAltAr: true,
+  })
+  .extend({
+    signupBenefit: z.enum(["WELCOME_DISCOUNT", "REWARD_POINTS", "NONE"], {
+      error: "Choose what new people get.",
+    }),
+    signupPoints: z.coerce
+      .number({ error: "Enter the points." })
+      .int("Whole points only.")
+      .min(1, "A gift of nothing is the “Nothing” choice.")
+      .max(100_000, "That is more points than the house intends to give."),
+    welcomeCode: z.string().trim().toUpperCase().max(40).default(""),
+  })
+  .superRefine((value, context) => {
+    if (value.signupBenefit === "WELCOME_DISCOUNT" && value.welcomeCode === "") {
+      context.addIssue({ code: "custom", path: ["welcomeCode"], message: "Choose the private code new people receive." });
+    }
+  });
+
+/** The bar's own settings, now saved apart from the popup's. */
+export const announcementBarSettingsSchema = marketingSettingsSchema.pick({
+  announcementsEnabled: true,
+  announcementMode: true,
+  announcementIntervalMs: true,
+});

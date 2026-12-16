@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { Plus } from "lucide-react";
 
 import {
@@ -10,14 +10,11 @@ import {
   AdminTable,
 } from "@/src/components/admin/AdminTable";
 import MarketingSettingsForm from "@/src/components/admin/MarketingSettingsForm";
-import { egp } from "@/src/lib/admin/money";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import {
   getAdminMarketingSettings,
   listAdminAnnouncements,
 } from "@/src/services/admin/marketing";
-import { getAdminBenefitSettings } from "@/src/services/admin/benefits";
-import { getWelcomeOffer } from "@/src/services/marketing";
 import { SHOP_TIME_ZONE } from "@/src/lib/shop-time";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
@@ -71,44 +68,18 @@ export default async function AdminAnnouncementsPage({
   const { locale } = await params;
   const activeLocale = isLocale(locale) ? locale : "en";
 
-  const [announcements, settings, offer, benefits] = await Promise.all([
+  const [announcements, settings] = await Promise.all([
     listAdminAnnouncements(),
     getAdminMarketingSettings(),
-    getWelcomeOffer(),
-    getAdminBenefitSettings(),
   ]);
 
   const basePath = localizePath(activeLocale, "/admin/announcements");
-
-  /*
-   * Stated on the toggle so the desk can see what the popup is currently
-   * promising without opening the discount editor. Read from the live welcome
-   * offer — never a number kept on this screen.
-   */
-  /*
-   * Which of the three signup settings is in force comes first, because it is
-   * the answer to the question an editor actually arrives with — "why has the
-   * popup stopped promising 20%". `welcome_offer()` is itself gated on that
-   * setting, so under the other two modes it answers null and the sentence
-   * below would otherwise read as "no campaign is running", which is a
-   * different and misleading thing.
-   */
-  const offerSummary =
-    benefits.signupBenefit === "REWARD_POINTS"
-      ? `The signup benefit is set to KHEM Rewards, so the popup promises ${benefits.signupPoints} points instead of a discount. Change it under Marketing → Rewards.`
-      : benefits.signupBenefit === "NONE"
-        ? "The signup benefit is switched off, so the popup invites people to the list and promises nothing. Change it under Marketing → Rewards."
-        : offer === null
-          ? "No welcome offer is running, so the popup invites people to the list and promises nothing."
-          : offer.kind === "PERCENTAGE"
-            ? `It currently promises ${offer.value}% off a first order.`
-            : `It currently promises ${egp(offer.value)} off a first order.`;
 
   return (
     <>
       <AdminPageHeader
         title="Announcement bar"
-        description="The line above the header, and the offer popup. Both are house chrome — neither can change what anybody is charged."
+        description="The line above the header on every page. The welcome popup is on Benefits → Welcome gift."
         action={
           <AdminLinkButton href={`${basePath}/new`}>
             <Plus size={13} strokeWidth={1.25} />
@@ -214,7 +185,6 @@ export default async function AdminAnnouncementsPage({
           <MarketingSettingsForm
             settings={settings}
             locale={activeLocale}
-            offerSummary={offerSummary}
           />
         )}
       </section>

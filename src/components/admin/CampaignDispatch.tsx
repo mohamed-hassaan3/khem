@@ -15,11 +15,12 @@ import {
   AdminInput,
   AdminNotice,
   AdminResultNotice,
+  AdminSelect,
   AdminStringList,
-  AdminToggle,
 } from "@/src/components/admin/fields";
 import AdminLink from "@/src/components/admin/AdminLink";
 import LocalTimestamp from "@/src/components/admin/LocalTimestamp";
+import PeoplePicker from "@/src/components/admin/PeoplePicker";
 import {
   dispatchCadencePhrase,
   fromDateTimeLocalValue,
@@ -87,6 +88,48 @@ import type { CampaignWithProgress } from "@/src/types/campaign";
  * later — and a control that quoted one host's timetable would be wrong the
  * morning it moved.
  */
+/** The audience, as the four choices a marketer actually makes (Stage 7). */
+const AUDIENCE_CHOICES = [
+  {
+    key: "everyone",
+    subscribers: true,
+    customers: true,
+    title: "Everyone who bought or signed up",
+    text: "The newsletter list, every customer and every account holder. For a new perfume, an offer or a new boutique.",
+  },
+  {
+    key: "newsletter",
+    subscribers: true,
+    customers: false,
+    title: "Newsletter list only",
+    text: "People who joined the newsletter themselves — the warmest audience, for editorial letters and stories.",
+  },
+  {
+    key: "customers",
+    subscribers: false,
+    customers: true,
+    title: "Customers and account holders only",
+    text: "Everyone who has ordered or opened an account, on the newsletter or not.",
+  },
+  {
+    key: "named",
+    subscribers: false,
+    customers: false,
+    title: "Only the people I name below",
+    text: "No list — just the addresses you add by hand.",
+  },
+] as const;
+
+const GROUP_OPTIONS = [
+  { value: "", label: "No — everyone the choice above reaches" },
+  { value: "customers", label: "Customers (have ordered)" },
+  { value: "guest", label: "Guests (ordered without an account)" },
+  { value: "registered", label: "Account holders" },
+  { value: "no_order", label: "Account, no order yet" },
+  { value: "newsletter_only", label: "Newsletter only (no account, no order)" },
+  { value: "codes", label: "Holding a private code" },
+] as const;
+
 export default function CampaignDispatch({
   campaign,
   audienceList,
@@ -111,6 +154,7 @@ export default function CampaignDispatch({
   const [edited, setEdited] = useState<string | null>(null);
   const [toSubscribers, setToSubscribers] = useState(campaign.toSubscribers);
   const [toCustomers, setToCustomers] = useState(campaign.toCustomers);
+  const [audienceGroup, setAudienceGroup] = useState(campaign.audienceGroup ?? "");
   const [emails, setEmails] = useState<string[]>(campaign.recipients);
   const [result, setResult] = useState<AdminActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -138,7 +182,8 @@ export default function CampaignDispatch({
 
   const audienceChanged =
     toSubscribers !== campaign.toSubscribers ||
-    toCustomers !== campaign.toCustomers;
+    toCustomers !== campaign.toCustomers ||
+    audienceGroup !== (campaign.audienceGroup ?? "");
 
   const recipientsChanged =
     typed.length !== campaign.recipients.length ||
@@ -205,35 +250,83 @@ export default function CampaignDispatch({
           <section className="space-y-4 border border-ground-border bg-stone/60 px-6 py-6">
             <div>
               <p className="font-heading text-[11px] uppercase tracking-[0.2em] text-ground-accent">
-                Audience
+                Who receives it
               </p>
               <p className="mt-2 text-[12px] leading-relaxed text-ground-muted">
-                The house&rsquo;s stored lists. The second is everyone who has
-                ordered and left an address. Anybody who has unsubscribed is
-                left out of both, permanently and from every source &mdash;
-                including an address typed by hand below.
+                Each person receives one letter, however many lists they are on. Anybody who unsubscribed or whose
+                address bounced is left out automatically &mdash; including addresses named below.
               </p>
             </div>
 
-            <AdminToggle
-              id="toSubscribers"
-              label="Subscribers"
-              description={`The Inner Circle on the ${listName} list — ${audience.subscribers} ${
-                audience.subscribers === 1 ? "address" : "addresses"
-              } as selected.`}
-              checked={toSubscribers}
-              onChange={setToSubscribers}
-            />
+            {/*
+              Audience as plain choices (Stage 7, prompts/admin-people-and-benefits.md).
+              The two stored booleans are unchanged underneath; each choice is a
+              pair of them, so nothing about who may be written to has moved.
+            */}
+            <div className="space-y-2" role="radiogroup" aria-label="Who receives it">
+              {AUDIENCE_CHOICES.map((choice) => {
+                const on = toSubscribers === choice.subscribers && toCustomers === choice.customers;
+                return (
+                  <label
+                    key={choice.key}
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors duration-300 ${
+                      on ? "border-gold/60 bg-gold/5" : "border-ground-border bg-ground-bg/40"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="audience-choice"
+                      checked={on}
+                      onChange={() => {
+                        setToSubscribers(choice.subscribers);
+                        setToCustomers(choice.customers);
+                      }}
+                      className="mt-1 accent-[var(--color-gold)]"
+                    />
+                    <span>
+                      <span className="block text-[13px] text-ground">
+                        {choice.title}
+                        {choice.key === "everyone" ? (
+                          <span className="ms-2 rounded-full border border-gold/40 px-2 py-0.5 text-[10px] text-ground-accent">Recommended</span>
+                        ) : null}
+                      </span>
+                      <span className="block text-[12px] text-ground-muted">{choice.text}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
 
-            <AdminToggle
-              id="toCustomers"
-              label="Customers"
-              description={`Everyone who has ordered and left an address — ${audience.customers} ${
-                audience.customers === 1 ? "address" : "addresses"
-              } not already counted above.`}
-              checked={toCustomers}
-              onChange={setToCustomers}
-            />
+            {toSubscribers || toCustomers ? (
+              <AdminSelect
+                id="audienceGroup"
+                label="Narrow to a group (optional)"
+                value={audienceGroup}
+                onChange={setAudienceGroup}
+                options={[...GROUP_OPTIONS]}
+                hint="Only narrows the choice above — it never adds anyone. For example: Guests for a “come back” offer, Account, no order for a first-purchase nudge."
+              />
+            ) : null}
+
+            <div className="rounded-lg border border-ground-border bg-ground-bg/50 px-4 py-3 text-[13px] text-ground">
+              {audienceChanged ? (
+                <span className="text-ground-muted">Save to see how many people this reaches.</span>
+              ) : (
+                <>
+                  Reaches <strong className="font-medium">{audience.total}</strong>{" "}
+                  {audience.total === 1 ? "person" : "people"} reading {listName}
+                  <span className="text-ground-muted">
+                    {" "}
+                    ({audience.subscribers} on the newsletter, {audience.customers} customers or account holders
+                    {audience.specific > 0 ? `, ${audience.specific} named` : ""}).
+                  </span>
+                </>
+              )}
+              <span className="mt-1 block text-[12px] text-ground-muted">
+                This letter is in {listName}, so it goes to {listName} readers only. To reach everyone, send the{" "}
+                {campaign.locale === "ar" ? "English" : "Arabic"} version as its own campaign.
+              </span>
+            </div>
 
             {audienceChanged ? (
               <AdminButton
@@ -245,6 +338,7 @@ export default function CampaignDispatch({
                       id: campaign.id,
                       toSubscribers,
                       toCustomers,
+                      audienceGroup: toSubscribers || toCustomers ? audienceGroup : "",
                     }),
                   )
                 }
@@ -257,12 +351,12 @@ export default function CampaignDispatch({
           <section className="space-y-4 border border-ground-border bg-stone/60 px-6 py-6">
             <div>
               <p className="font-heading text-[11px] uppercase tracking-[0.2em] text-ground-accent">
-                Named addresses
+                Named people
               </p>
               <p className="mt-2 text-[12px] leading-relaxed text-ground-muted">
-                Addresses to include by hand. They are added to whatever the
-                audience above selects — for a campaign meant only for these
-                people, switch both of those off.
+                People to include by name. They are added on top of the
+                choice above and are not narrowed by its group — for a letter
+                meant only for them, choose &ldquo;Only the people I name below&rdquo;.
               </p>
               {/*
                 A typed address receives a marketing letter, not an account.
@@ -276,13 +370,22 @@ export default function CampaignDispatch({
                   href={localizePath(stripLocale(pathname).locale, "/admin/customers/invitations")}
                   className="text-ground-accent underline-offset-2 hover:underline"
                 >
-                  Customers → Invitations
+                  People → Invitations
                 </AdminLink>{" "}
                 instead. A campaign sends a marketing letter, so only add people
                 who expect to hear from the house.
               </p>
             </div>
 
+            <PeoplePicker
+              added={typed.map((email) => email.toLowerCase())}
+              onAdd={(email) =>
+                setEmails((current) => {
+                  const kept = current.filter((value) => value.trim() !== "");
+                  return kept.some((value) => value.trim().toLowerCase() === email.toLowerCase()) ? kept : [...kept, email];
+                })
+              }
+            />
             <AdminStringList
               label="Email address"
               values={emails}

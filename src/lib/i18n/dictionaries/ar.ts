@@ -19,8 +19,7 @@ export const ar: Dictionary = {
   adminInventory: {
     initialStock: "المخزون الأولي",
     initialStockHelper: "يُسجَّل المخزون الأولي في سجل المخزون بوصفه الحركة الأولى. لإضافة المزيد لاحقًا، استخدم صفحة المخزون.",
-    online: "المتجر الإلكتروني",
-    offline: "المتجر الفعلي",
+    online: "المخزون",
     addStock: "إضافة مخزون",
     quantityToAdd: "الكمية المراد إضافتها",
     correctStock: "تصحيح المخزون",

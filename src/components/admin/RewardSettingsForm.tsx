@@ -31,9 +31,7 @@ import { saveBenefitSettings } from "@/src/actions/admin/benefits";
 import {
   AdminButton,
   AdminInput,
-  AdminNotice,
   AdminResultNotice,
-  AdminSelect,
   AdminToggle,
 } from "@/src/components/admin/fields";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
@@ -42,14 +40,6 @@ import { useAdminToast } from "@/src/providers/admin-toast-provider";
 import type { AdminActionResult } from "@/src/schemas/admin";
 import type { BenefitSettings } from "@/src/types/benefits";
 
-const SIGNUP_OPTIONS = [
-  {
-    value: "WELCOME_DISCOUNT",
-    label: "20% First Purchase — the welcome discount code",
-  },
-  { value: "REWARD_POINTS", label: "KHEM Rewards — points on the new account" },
-  { value: "NONE", label: "Off — promise nothing" },
-] as const;
 
 /** Piastres in, pounds out, for a field a marketer types a rate into. */
 function toPounds(cents: number): string {
@@ -63,18 +53,15 @@ function toCents(pounds: string): number {
 
 export default function RewardSettingsForm({
   settings,
-  /** What the live welcome campaign is worth, for the note under the choice. */
-  welcomeSummary,
 }: {
   settings: BenefitSettings;
-  welcomeSummary: string;
 }) {
   const [rewardsEnabled, setRewardsEnabled] = useState(settings.rewardsEnabled);
 
-  const [signupBenefit, setSignupBenefit] = useState<string>(
-    settings.signupBenefit,
-  );
-  const [signupPoints, setSignupPoints] = useState(String(settings.signupPoints));
+  // Sent unchanged so the row still parses; the server no longer writes them
+  // (they belong to Benefits → Welcome gift since Stage 5).
+  const signupBenefit = settings.signupBenefit;
+  const signupPoints = String(settings.signupPoints);
 
   const [earnSpendPounds, setEarnSpendPounds] = useState(
     toPounds(settings.earnSpendInCents),
@@ -199,55 +186,11 @@ export default function RewardSettingsForm({
         />
       </Section>
 
-      <Section title="Signup benefit">
-        <AdminSelect
-          id="signupBenefit"
-          label="What signing up is worth"
-          value={signupBenefit}
-          onChange={setSignupBenefit}
-          options={[...SIGNUP_OPTIONS]}
-          error={fieldErrors.signupBenefit}
-          hint={
-            signupBenefit === "WELCOME_DISCOUNT"
-              ? `The popup and the welcome letter promise the live welcome offer — currently ${welcomeSummary}. Edit it under Discounts.`
-              : signupBenefit === "REWARD_POINTS"
-                ? "The popup promises points instead, no welcome code is issued, and a new account is credited the amount below. Codes already granted stay valid."
-                : "The popup still invites people to the list but promises nothing, no welcome code is issued, and registering awards nothing. Codes already granted stay valid."
-          }
-        />
-
-        {signupBenefit === "REWARD_POINTS" ? (
-          <>
-            <AdminInput
-              id="signupPoints"
-              label="Points on a new account"
-              type="number"
-              value={signupPoints}
-              onChange={setSignupPoints}
-              error={fieldErrors.signupPoints}
-              hint="Awarded once, the first time an account is created."
-            />
-
-            {/*
-              The one inconsistent pair this form can produce, surfaced where it
-              can be fixed rather than silently resolved.
-
-              The popup honours the choice above and promises points either way —
-              a setting that quietly did the opposite of what it says would be
-              worse than the mismatch. But nothing would actually be awarded
-              while the programme is off, so the desk is told plainly, next to
-              the switch that fixes it.
-            */}
-            {!rewardsEnabled ? (
-              <AdminNotice tone="error">
-                The popup will promise {signupPoints || 0} points, but Rewards is
-                switched off above — so nothing would actually be awarded. Turn
-                the programme on, or choose a different signup benefit.
-              </AdminNotice>
-            ) : null}
-          </>
-        ) : null}
-      </Section>
+      {/* What signing up is worth moved to Benefits → Welcome gift in Stage 5
+          (prompts/admin-people-and-benefits.md). This form no longer saves it. */}
+      <p className="rounded-lg border border-gold/40 bg-gold/5 px-4 py-3 text-[13px] leading-relaxed text-ground">
+        What a new account receives — a welcome code, points, or nothing — is set on Benefits → Welcome gift.
+      </p>
 
       <Section title="Earning" sentence={earnSentence}>
         <div className="grid gap-4 md:gap-6 sm:grid-cols-2">

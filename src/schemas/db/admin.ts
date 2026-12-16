@@ -58,17 +58,16 @@ const productTypeSchema = z.enum(PRODUCT_TYPE_VALUES);
 
 export const ADMIN_NAV_LINK_COLUMNS =
   'id, column_key, "parentId", "targetType", "categorySlug", "collectionSlug", ' +
-  '"pageKey", "groupKey", label, "desc", "showInNav", "showInFooter", ' +
+  '"pageKey", "groupKey", label, label_ar, "desc", desc_ar, "showInNav", "showInFooter", ' +
   '"isEnabled", "sortOrder"';
 
 /**
  * A menu entry as the dashboard reads it — `0048_navigation.sql`.
  *
- * The `_ar` overrides are deliberately absent: no dashboard screen has ever
- * written Arabic (the translations are seeded and revised in SQL), and a label
- * left blank falls back to the target's own name, which *is* translated. So an
- * editor adding a collection to the menu gets both languages without touching
- * either.
+ * The `_ar` overrides are read since Stage 9.3 (prompts/admin-website-redesign.md):
+ * the menu editor shows and edits them beside the English, so rewording an
+ * entry can no longer leave a stale Arabic label behind. A label left blank
+ * still falls back to the target's own name, which is translated.
  */
 const adminNavLinkRowSchema = z.object({
   id: z.string(),
@@ -80,7 +79,9 @@ const adminNavLinkRowSchema = z.object({
   pageKey: z.string().nullable().default(null),
   groupKey: z.string().nullable().default(null),
   label: z.string().nullable().default(null),
+  label_ar: z.string().nullable().default(null),
   desc: z.string().nullable().default(null),
+  desc_ar: z.string().nullable().default(null),
   showInNav: z.boolean(),
   showInFooter: z.boolean(),
   isEnabled: z.boolean(),
@@ -95,7 +96,8 @@ export function toAdminNavLink(row: unknown): AdminNavLink | null {
 }
 
 export const ADMIN_CATEGORY_COLUMNS =
-  "id, name, slug, description, bannerUrl, bannerAlt, kind, isEnabled, sortOrder";
+  "id, name, slug, description, bannerUrl, bannerAlt, kind, isEnabled, sortOrder, " +
+  "name_ar, description_ar, bannerAlt_ar";
 
 /**
  * A category as the dashboard reads it — `0045_category.sql`.
@@ -114,6 +116,9 @@ const adminCategoryRowSchema = z.object({
   kind: collectionKindSchema,
   isEnabled: z.boolean(),
   sortOrder: z.number(),
+  name_ar: z.string().nullable().default(null),
+  description_ar: z.string().nullable().default(null),
+  bannerAlt_ar: z.string().nullable().default(null),
 });
 
 export type AdminCategory = z.infer<typeof adminCategoryRowSchema>;
@@ -126,7 +131,8 @@ export function toAdminCategory(row: unknown): AdminCategory | null {
 export const ADMIN_COLLECTION_COLUMNS =
   "id, name, slug, description, subdescription, bannerUrl, bannerAlt, " +
   "cardUrl, cardAlt, " +
-  "isFeatured, kind, categorySlug, sortOrder";
+  "isFeatured, kind, categorySlug, sortOrder, " +
+  "name_ar, description_ar, subdescription_ar, bannerAlt_ar, cardAlt_ar";
 
 /**
  * Note `cardUrl` / `cardAlt` stay **raw** here, null and all — unlike
@@ -154,6 +160,11 @@ const adminCollectionRowSchema = z.object({
   kind: collectionKindSchema,
   categorySlug: z.string(),
   sortOrder: z.number(),
+  name_ar: z.string().nullable().default(null),
+  description_ar: z.string().nullable().default(null),
+  subdescription_ar: z.string().nullable().default(null),
+  bannerAlt_ar: z.string().nullable().default(null),
+  cardAlt_ar: z.string().nullable().default(null),
 });
 
 export type AdminCollection = z.infer<typeof adminCollectionRowSchema>;
@@ -170,13 +181,8 @@ export const ADMIN_MERCH_PAGE_COLUMNS =
   "name_ar, description_ar, bannerAlt_ar, updatedAt";
 
 /**
- * The `_ar` columns are carried but never edited.
- *
- * No dashboard screen has ever written Arabic — the translations are seeded and
- * revised in SQL — so the form edits the English columns only. They are read
- * here so a page whose translation is present cannot be dropped by the parser,
- * and so the list can eventually say which pages are translated without another
- * projection.
+ * The `_ar` columns are read and, since Stage 8.4, edited beside the English
+ * (prompts/admin-catalogue-redesign.md).
  */
 const adminMerchPageRowSchema = z.object({
   slug: z.enum(MERCH_PAGE_SLUGS),
@@ -205,7 +211,8 @@ export function toAdminMerchPage(row: unknown): AdminMerchPage | null {
  * of which would ride into the page payload.
  */
 export const ADMIN_PRODUCT_COLUMNS =
-  "id, name, slug, subtitle, description, description_ar, story, story_ar, " +
+  "id, name, slug, subtitle, subtitle_ar, description, description_ar, story, story_ar, " +
+  "format_ar, badge_ar, includes_ar, topNotes_ar, heartNotes_ar, baseNotes_ar, " +
   "concentration, format, includes, " +
   "badge, tags, topNotes, heartNotes, baseNotes, volumeMl, priceInCents, " +
   /*
@@ -269,6 +276,14 @@ const adminProductRowSchema = z.object({
   topNotes: z.array(z.string()),
   heartNotes: z.array(z.string()),
   baseNotes: z.array(z.string()),
+  // Arabic twins (Stage 8.2). Null = no Arabic yet; the shop shows English.
+  subtitle_ar: z.string().nullable().default(null),
+  format_ar: z.string().nullable().default(null),
+  badge_ar: z.string().nullable().default(null),
+  includes_ar: z.array(z.string()).nullable().default(null),
+  topNotes_ar: z.array(z.string()).nullable().default(null),
+  heartNotes_ar: z.array(z.string()).nullable().default(null),
+  baseNotes_ar: z.array(z.string()).nullable().default(null),
   productType: productTypeSchema.nullable(),
   volumeMl: z.number().nullable(),
   priceInCents: z.number(),

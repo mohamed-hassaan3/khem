@@ -1,10 +1,18 @@
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
-import { ChevronDown } from "lucide-react";
-import ContactChannelsEditor from "@/src/components/admin/ContactChannelsEditor";
+import {
+  createContactChannel,
+  createSocialProfile,
+  deleteContactChannel,
+  deleteSocialProfile,
+  updateContactChannel,
+  updateSocialProfile,
+} from "@/src/actions/admin/settings";
+import AdminCard from "@/src/components/admin/AdminCard";
+import ContentRowsEditor from "@/src/components/admin/ContentRowsEditor";
 import DeliverySettingsForm from "@/src/components/admin/DeliverySettingsForm";
 import GiftingSettings from "@/src/components/admin/GiftingSettings";
 import HouseSettingsForm from "@/src/components/admin/HouseSettingsForm";
-import SocialProfilesEditor from "@/src/components/admin/SocialProfilesEditor";
+import SaveAllFrame from "@/src/components/admin/SaveAllFrame";
 import { isLocale } from "@/src/lib/i18n/config";
 import {
   getAdminSettings,
@@ -67,114 +75,113 @@ export default async function AdminSettingsPage({
     getGiftSettings(),
   ]);
 
+  const sections = [
+    { id: "delivery", label: "Delivery & gifts" },
+    { id: "emails", label: "Store emails" },
+    { id: "contact", label: "Contact page" },
+    { id: "social", label: "Social links" },
+  ];
+
   return (
     <>
       <AdminPageHeader
         title="Settings"
-        description="What the house says about itself. API keys and secrets are not here and never will be — they live in environment variables."
+        description="How the house runs: what delivery costs, gifting, where enquiries arrive, and what the contact page says. Passwords and API keys are never kept here."
       />
 
-      <details open className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            The house
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The house address receives the contact form and every Inner Circle
-            signup. A typo there is a swallowed enquiry, so it is checked as a
-            real address before it is saved.
-          </p>
+      <SaveAllFrame noun="block">
+        <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)]">
+          <nav aria-label="Settings sections" className="hidden lg:block">
+            <ul className="sticky top-24 space-y-1">
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <a
+                    href={`#${section.id}`}
+                    className="block rounded-lg px-3 py-2 text-[13px] text-ground-muted no-underline transition-colors duration-300 hover:bg-stone hover:text-ground"
+                  >
+                    {section.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="min-w-0 max-w-4xl space-y-6">
+            <div id="delivery" className="scroll-mt-24">
+              <AdminCard
+                title="Delivery & gifts — what customers pay"
+                hint="The fee is what the bag quotes and the checkout charges; the minimum is what the “Complimentary Delivery” line promises on every product page. Both apply on the next page load after saving."
+              >
+                <DeliverySettingsForm settings={delivery} />
+                <div className="border-t border-ground-border pt-5">
+                  <h4 className="mb-1 text-[13px] text-ground">Make it a gift</h4>
+                  <p className="mb-4 text-[12px] text-ground-muted">
+                    Both are free to the customer. These switches apply the moment you flip them.
+                  </p>
+                  <GiftingSettings settings={gifting} />
+                </div>
+              </AdminCard>
+            </div>
+
+            <div id="emails" className="scroll-mt-24">
+              <AdminCard
+                title="Store emails"
+                hint="The house address receives the contact form and every Inner Circle signup, so it is checked as a real address before saving."
+              >
+                <HouseSettingsForm settings={settings} />
+              </AdminCard>
+            </div>
+
+            <div id="contact" className="scroll-mt-24">
+              <AdminCard
+                title="Contact page"
+                hint="The lines beside the enquiry form on /contact. Line breaks are kept. Leave the link empty for anything that is not a phone number or an email."
+              >
+                <ContentRowsEditor
+                  rows={channels}
+                  headingField="label"
+                  summaryField="value"
+                  entityLabel="contact line"
+                  emptyMessage="No contact lines. The panel on /contact stays empty until one is added."
+                  onCreate={createContactChannel}
+                  onUpdate={updateContactChannel}
+                  onDelete={deleteContactChannel}
+                  fields={[
+                    { name: "label", label: "Label", hint: "Shown in gold beside the value — Boutique, Email, Hours." },
+                    { name: "label_ar", label: "Label — Arabic", isTranslation: true },
+                    { name: "value", label: "Value", kind: "textarea" },
+                    { name: "value_ar", label: "Value — Arabic", kind: "textarea", isTranslation: true, hint: "Leave empty for an email or a number — the English shows." },
+                    { name: "href", label: "Link", hint: "mailto:… or tel:… — leave empty for an address or hours." },
+                  ]}
+                />
+              </AdminCard>
+            </div>
+
+            <div id="social" className="scroll-mt-24">
+              <AdminCard
+                title="Social links"
+                hint="Shown on /contact and at the foot of every email the house sends — a dead link here is a dead link in somebody’s inbox."
+              >
+                <ContentRowsEditor
+                  rows={profiles}
+                  headingField="platform"
+                  summaryField="url"
+                  entityLabel="social link"
+                  emptyMessage="No social links yet."
+                  onCreate={createSocialProfile}
+                  onUpdate={updateSocialProfile}
+                  onDelete={deleteSocialProfile}
+                  fields={[
+                    { name: "platform", label: "Platform", hint: "Instagram, Pinterest…" },
+                    { name: "handle", label: "Handle", hint: "@khemperfumes" },
+                    { name: "url", label: "Address", hint: "The full link, starting with https://" },
+                  ]}
+                />
+              </AdminCard>
+            </div>
           </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
-
-        <HouseSettingsForm settings={settings} />
         </div>
-      </details>
-
-      <details className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            Delivery
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            These are the terms of business, not a display setting. The fee here
-            is what the bag quotes and what the card is charged; the minimum is
-            what the &ldquo;Complimentary Delivery&rdquo; badge promises on every
-            product page. Both take effect on the next page load — no deploy.
-          </p>
-          </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
-
-        <DeliverySettingsForm settings={delivery} />
-        </div>
-      </details>
-
-      {/* Gifting (0104): beside Delivery — both are services the house offers at checkout. */}
-      <details className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            Gifting
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            &ldquo;Make it a gift&rdquo; on every product page. Switch the
-            hand-written card and the gift wrapping on or off separately; both
-            are free to the customer. Changes show on the storefront at once and
-            never alter an order already placed.
-          </p>
-          </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
-          <GiftingSettings settings={gifting} />
-        </div>
-      </details>
-
-      <details className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            Contact channels
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The panel beside the enquiry form on /contact. Line breaks in a
-            value are preserved; leave the link target empty for anything that
-            is not a telephone number or an address to write to.
-          </p>
-          </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
-
-        <ContactChannelsEditor channels={channels} />
-        </div>
-      </details>
-
-      <details className="group rounded-lg border border-ground-border bg-stone/60 [&+details]:mt-3">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-[17px] font-normal text-ground">
-            Social profiles
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            Shown on /contact and in the signature of every branded email the
-            house sends — a dead link here is a dead link in somebody&rsquo;s
-            inbox.
-          </p>
-          </div>
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="mt-1 shrink-0 text-ground-subtle transition-transform duration-300 group-open:rotate-180" />
-        </summary>
-        <div className="space-y-5 border-t border-ground-border px-4 py-5">
-
-        <SocialProfilesEditor profiles={profiles} />
-        </div>
-      </details>
+      </SaveAllFrame>
     </>
   );
 }

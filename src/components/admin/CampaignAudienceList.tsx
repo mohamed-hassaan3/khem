@@ -30,8 +30,8 @@ import type {
 const PAGE_SIZE = 50;
 
 const KIND_LABEL: Record<CampaignRecipientKind, string> = {
-  SUBSCRIBER: "Subscriber",
-  CUSTOMER: "Customer",
+  SUBSCRIBER: "Newsletter",
+  CUSTOMER: "Customer or account",
   SPECIFIC: "Typed by hand",
 };
 
@@ -114,8 +114,8 @@ export default function CampaignAudienceList({
 
   const filters: { key: Filter; label: string; count: number }[] = [
     { key: "all", label: "Everyone", count: members.length },
-    ...(counts.SUBSCRIBER > 0 ? [{ key: "SUBSCRIBER" as const, label: "Subscribers", count: counts.SUBSCRIBER }] : []),
-    ...(counts.CUSTOMER > 0 ? [{ key: "CUSTOMER" as const, label: "Customers", count: counts.CUSTOMER }] : []),
+    ...(counts.SUBSCRIBER > 0 ? [{ key: "SUBSCRIBER" as const, label: "Newsletter", count: counts.SUBSCRIBER }] : []),
+    ...(counts.CUSTOMER > 0 ? [{ key: "CUSTOMER" as const, label: "Customers & accounts", count: counts.CUSTOMER }] : []),
     ...(counts.SPECIFIC > 0 ? [{ key: "SPECIFIC" as const, label: "Typed", count: counts.SPECIFIC }] : []),
     { key: "excluded", label: "Left out", count: excluded.size },
   ];

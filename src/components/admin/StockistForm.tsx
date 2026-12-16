@@ -64,7 +64,7 @@ const TYPE_OPTIONS = [
 
 const STATUS_OPTIONS = [
   { value: "open", label: "Open — trading today" },
-  { value: "comingSoon", label: "Announced — no details published" },
+  { value: "comingSoon", label: "Coming soon — listed as opening, no address or hours yet" },
 ] as const;
 
 /** Id suggestion, applied only while creating and only if untouched. */

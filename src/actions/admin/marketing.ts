@@ -29,7 +29,7 @@ import type { AdminActionResult } from "@/src/schemas/admin";
 import {
   announcementIdSchema,
   createAnnouncementSchema,
-  marketingSettingsSchema,
+  announcementBarSettingsSchema,
   setAnnouncementActiveSchema,
   updateAnnouncementSchema,
 } from "@/src/schemas/marketing";
@@ -241,7 +241,8 @@ export async function saveMarketingSettings(
 ): Promise<AdminActionResult> {
   const actor = await requireAdmin();
 
-  const parsed = marketingSettingsSchema.safeParse(input);
+  // The bar only: the popup is saved on the Welcome gift page since Stage 5.
+  const parsed = announcementBarSettingsSchema.safeParse(input);
   if (!parsed.success) {
     return {
       ok: false,
@@ -261,19 +262,6 @@ export async function saveMarketingSettings(
       announcementsEnabled: fields.announcementsEnabled,
       announcementMode: fields.announcementMode,
       announcementIntervalMs: fields.announcementIntervalMs,
-      offerPopupEnabled: fields.offerPopupEnabled,
-      offerPopupDelayMs: fields.offerPopupDelayMs,
-      offerPopupScrollPercent: fields.offerPopupScrollPercent,
-      offerPopupSnoozeDays: fields.offerPopupSnoozeDays,
-      offerPopupEyebrow: fields.offerPopupEyebrow,
-      offerPopupEyebrow_ar: fields.offerPopupEyebrowAr,
-      offerPopupHeading: fields.offerPopupHeading,
-      offerPopupHeading_ar: fields.offerPopupHeadingAr,
-      offerPopupBody: fields.offerPopupBody,
-      offerPopupBody_ar: fields.offerPopupBodyAr,
-      offerPopupImageUrl: fields.offerPopupImageUrl,
-      offerPopupImageAlt: fields.offerPopupImageAlt,
-      offerPopupImageAlt_ar: fields.offerPopupImageAltAr,
       updatedAt: new Date().toISOString(),
     })
     .eq("id", "default");
@@ -288,5 +276,5 @@ export async function saveMarketingSettings(
 
   // `slug` is the row's identity in `AdminActionResult`; this table has exactly
   // one row, and "default" is what its primary key says.
-  return { ok: true, slug: "default", message: "Marketing settings saved." };
+  return { ok: true, slug: "default", message: "Announcement bar settings saved." };
 }

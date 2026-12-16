@@ -1,8 +1,8 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, PackagePlus } from "lucide-react";
 
 import AdminLink from "@/src/components/admin/AdminLink";
 
-import { AdminEmpty, AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminEmpty, AdminLinkButton, AdminPageHeader } from "@/src/components/admin/AdminTable";
 import AdminSearch from "@/src/components/admin/AdminSearch";
 import FilterChips from "@/src/components/admin/FilterChips";
 import InventoryEditor from "@/src/components/admin/InventoryEditor";
@@ -73,7 +73,13 @@ export default async function AdminInventoryPage({
     <>
       <AdminPageHeader
         title="Stock"
-        description={`Two counts per product. The website sells from Online: below ${LOW_STOCK_THRESHOLD} it shows the number left, at zero it says sold out. In store moves only when a sale, delivery or transfer is recorded. Every change is kept in the history.`}
+        description={`One count per product, the number the website sells from. Below ${LOW_STOCK_THRESHOLD} the shop shows how many are left; at zero it says sold out. Every change is kept in the history.`}
+        action={
+          <AdminLinkButton href={hrefFor("/admin/inventory/receive")}>
+            <PackagePlus size={13} strokeWidth={1.25} />
+            Receive a delivery
+          </AdminLinkButton>
+        }
       />
 
       <AdminSearch
@@ -124,7 +130,6 @@ export default async function AdminInventoryPage({
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     <StockChip inventory={row.inventoryOnline} />
-                    <span className="text-[11px] text-ground-muted">In store {row.inventoryOffline}</span>
                   </span>
                   <ChevronDown
                     size={16}
@@ -138,7 +143,6 @@ export default async function AdminInventoryPage({
                   <InventoryEditor
                     slug={row.slug}
                     inventoryOnline={row.inventoryOnline}
-                    inventoryOffline={row.inventoryOffline}
                   />
                   <span className="flex flex-col gap-2 text-[13px]">
                     <AdminLink href={hrefFor(`/admin/inventory/${row.slug}`)} className="text-ground-accent no-underline hover:text-ground">

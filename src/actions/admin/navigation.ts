@@ -49,7 +49,9 @@ function toRow(data: {
   pageKey: string | null;
   groupKey: string | null;
   label: string | null;
+  label_ar?: string | null;
   desc: string | null;
+  desc_ar?: string | null;
   showInNav: boolean;
   showInFooter: boolean;
   isEnabled: boolean;
@@ -67,6 +69,10 @@ function toRow(data: {
     groupKey: data.groupKey,
     label: data.label,
     desc: data.desc,
+    // Written only when the form sent them, so a caller without the Arabic
+    // fields never blanks a stored translation.
+    ...(data.label_ar !== undefined ? { label_ar: data.label_ar } : {}),
+    ...(data.desc_ar !== undefined ? { desc_ar: data.desc_ar } : {}),
     showInNav: data.showInNav,
     showInFooter: data.showInFooter,
     isEnabled: data.isEnabled,

@@ -14,6 +14,7 @@
  * field and not a timestamp taken behind the editor's back.
  */
 
+import AdminCard from "@/src/components/admin/AdminCard";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -160,10 +161,11 @@ export default function ArticleForm({
         event.preventDefault();
         submit();
       }}
-      className="max-w-3xl space-y-8"
+      className="max-w-3xl space-y-4"
     >
       <AdminResultNotice result={result} />
 
+      <AdminCard title="Title" hint="The headline and its section, in both languages, and the web address.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminInput
           id="title"
@@ -227,7 +229,9 @@ export default function ArticleForm({
           </p>
         ) : null}
       </div>
+      </AdminCard>
 
+      <AdminCard title="Words" hint="The short excerpt on cards, and the article itself.">
       <AdminTextarea
         id="excerpt"
         label="Excerpt"
@@ -270,7 +274,9 @@ export default function ArticleForm({
         error={fieldErrors.body_ar}
         onChange={setBodyAr}
       />
+      </AdminCard>
 
+      <AdminCard title="Photo & publishing" hint="The lead photograph, the date, and whether it is live.">
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
         <AdminInput
           id="publishedAt"
@@ -340,8 +346,9 @@ export default function ArticleForm({
           onChange={setIsFeatured}
         />
       </div>
+      </AdminCard>
 
-      <div className="flex gap-3 border-t border-ground-border pt-8">
+      <div className="flex gap-3">
         <AdminButton type="submit" disabled={isPending}>
           {isPending ? "Saving…" : isEdit ? "Save article" : "Create article"}
         </AdminButton>

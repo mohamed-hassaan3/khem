@@ -32,7 +32,7 @@ export const campaignStatusSchema = z.enum([
 
 export const CAMPAIGN_COLUMNS =
   "id, name, type, locale, subject, preheader, body, heroUrl, heroAlt, " +
-  "ctaLabel, ctaHref, discountCode, toSubscribers, toCustomers, " +
+  "ctaLabel, ctaHref, discountCode, toSubscribers, toCustomers, audienceGroup, " +
   "status, scheduledAt, sentAt, " +
   "audienceCount, createdAt, updatedAt";
 
@@ -51,6 +51,7 @@ const campaignRowSchema = z.object({
   discountCode: z.string().nullable().default(null),
   toSubscribers: z.boolean().default(true),
   toCustomers: z.boolean().default(false),
+  audienceGroup: z.string().nullable().default(null),
   status: campaignStatusSchema.catch("DRAFT"),
   scheduledAt: z.string().nullable().default(null),
   sentAt: z.string().nullable().default(null),

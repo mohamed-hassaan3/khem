@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
-import { AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
 import AnnouncementForm from "@/src/components/admin/AnnouncementForm";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import { getAdminAnnouncement } from "@/src/services/admin/marketing";
@@ -27,13 +25,7 @@ export default async function EditAnnouncementPage({
 
   return (
     <>
-      <Link
-        href={localizePath(activeLocale, "/admin/announcements")}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        All announcements
-      </Link>
+      <AdminBackLink href={localizePath(activeLocale, "/admin/announcements")}>All announcements</AdminBackLink>
 
       <AdminPageHeader
         title="Announcement"

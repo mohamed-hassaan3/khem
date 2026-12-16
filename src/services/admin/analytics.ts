@@ -264,6 +264,8 @@ export async function listInventoryMovements(
       'id, productSlug, channel, action, quantity, previousQuantity, newQuantity, reason, actor, orderId, createdAt',
     )
     .eq("productSlug", slug)
+    // Online only since 2026-12-15: old offline rows stay stored, unseen.
+    .eq("channel", "ONLINE")
     .order("createdAt", { ascending: false })
     .limit(limit);
 

@@ -5,7 +5,8 @@ export async function addStockMovement(input: {
   slug: string;
   channel: "ONLINE" | "OFFLINE";
   quantity: number;
-  reason: "restock" | "initial stock";
+  /** "restock", "initial stock", or a delivery note (Stage 8.5) — shown in Stock history. */
+  reason: string;
   actor: string;
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!Number.isSafeInteger(input.quantity) || input.quantity <= 0) {

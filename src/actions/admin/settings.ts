@@ -194,7 +194,7 @@ export async function updateDeliverySetting(
   return {
     ok: true,
     slug: channel,
-    message: `${channel === "ONLINE" ? "Online" : "Offline"} delivery terms saved.`,
+    message: "Delivery terms saved.",
   };
 }
 

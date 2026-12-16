@@ -11,7 +11,7 @@
  * discard the range or the search term.
  */
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 export interface FilterChip {
   /** The value written to the param — empty string clears it. */

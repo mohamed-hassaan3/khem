@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
 import FilterChips from "@/src/components/admin/FilterChips";
@@ -27,7 +27,6 @@ import {
   getFinanceSummary,
 } from "@/src/services/admin/finance";
 import type { FinancePoint } from "@/src/types/finance";
-import type { OrderChannel } from "@/src/types/order";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
 /**
@@ -125,9 +124,6 @@ export default async function AdminFinanceReportsPage({
   const to = parseIsoDate(query.to);
   const window = financeWindow(period, from, to);
 
-  const rawChannel = Array.isArray(query.channel) ? query.channel[0] : query.channel;
-  const channel: OrderChannel | undefined =
-    rawChannel === "ONLINE" || rawChannel === "OFFLINE" ? rawChannel : undefined;
 
   const asked = parseGranularity(query.grain);
   const granularity = resolveGranularity(asked, window);
@@ -138,10 +134,10 @@ export default async function AdminFinanceReportsPage({
   await ensureRecurringExpenses();
 
   const [summary, series, breakdown, before] = await Promise.all([
-    getFinanceSummary(window, channel),
-    getFinanceSeries(window, granularity, channel),
+    getFinanceSummary(window),
+    getFinanceSeries(window, granularity),
     getExpenseBreakdown(window),
-    previous ? getFinanceSummary(previous, channel) : Promise.resolve(null),
+    previous ? getFinanceSummary(previous) : Promise.resolve(null),
   ]);
 
   const base = localizePath(activeLocale, "/admin/finance/reports");
@@ -151,7 +147,6 @@ export default async function AdminFinanceReportsPage({
     ...(isCustom ? {} : { period }),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
-    ...(channel ? { channel } : {}),
     ...(asked === "monthly" ? { grain: "monthly" } : {}),
   };
 
@@ -190,18 +185,6 @@ export default async function AdminFinanceReportsPage({
         chips={[
           { value: "daily", label: "Daily" },
           { value: "monthly", label: "Monthly" },
-        ]}
-      />
-
-      <FilterChips
-        basePath={base}
-        param="channel"
-        active={channel ?? ""}
-        query={{ ...carried, channel: undefined }}
-        chips={[
-          { value: "", label: "Both channels" },
-          { value: "ONLINE", label: "Online" },
-          { value: "OFFLINE", label: "Offline — the boutique" },
         ]}
       />
 

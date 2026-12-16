@@ -192,7 +192,10 @@ function contentSecurityPolicy(): string {
     // The pre-launch cover's film, and any Cloudinary-hosted video.
     "media-src": ["'self'", "https://res.cloudinary.com", ...supabase],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...clerk, ...supabase],
+    // `api.cloudinary.com`: the Desk uploads photos and films straight to
+    // Cloudinary with a server-signed request (Stage 8.3,
+    // src/actions/admin/media.ts). Upload endpoint only; nothing else is read.
+    "connect-src": ["'self'", ...clerk, ...supabase, "https://api.cloudinary.com"],
     // Clerk's challenge renders in an iframe.
     "frame-src": [
       "https://challenges.cloudflare.com",

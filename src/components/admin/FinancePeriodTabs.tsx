@@ -14,7 +14,7 @@
  * whatever is still sitting in `?from=`.
  */
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 import {
   FINANCE_PERIODS,

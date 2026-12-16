@@ -1,24 +1,68 @@
-import Link from "next/link";
 import { Plus } from "lucide-react";
 
+import AdminLink from "@/src/components/admin/AdminLink";
+import AdminSearch from "@/src/components/admin/AdminSearch";
+import FilterChips from "@/src/components/admin/FilterChips";
 import {
   AdminCell,
   AdminEmpty,
   AdminLinkButton,
   AdminPageHeader,
   AdminRow,
-  AdminStatus,
   AdminTable,
 } from "@/src/components/admin/AdminTable";
-import AdminSearch from "@/src/components/admin/AdminSearch";
-import StatusToggle from "@/src/components/admin/StatusToggle";
+import { requireAdmin } from "@/src/lib/admin/auth";
 import { matchesTerm, searchTerm } from "@/src/lib/admin/filter";
 import { egp } from "@/src/lib/admin/money";
+import { needsAttention, type ReadinessCheck } from "@/src/lib/admin/product-readiness";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
-import { listAdminProducts } from "@/src/services/admin/catalog";
-import { requireAdmin } from "@/src/lib/admin/auth";
+import { listProductOverview, type ProductOverview } from "@/src/services/admin/product-overview";
+
+/**
+ * Products — every bottle at a glance, and what each one still needs.
+ *
+ * (prompts/admin-catalogue-redesign.md, Stage 8.1, mockup A.) A photo, the
+ * type and the collection by name, price with cost and margin, stock, and four
+ * "ready to sell" dots — cost · photos · stock · Arabic — from the same check
+ * the product editor uses (`src/lib/admin/product-readiness.ts`). The owner's
+ * rule: they **warn**, they never stop a bottle going live.
+ *
+ * Archive moved off this list into the product (Visibility), so it can no
+ * longer be clicked by mistake beside Edit. Archived products have their own
+ * filter instead of mixing with live ones.
+ */
 
 export const dynamic = "force-dynamic";
+
+type Show = "" | "perfume" | "mist" | "set" | "attention" | "archived";
+const SHOWS: readonly Show[] = ["", "perfume", "mist", "set", "attention", "archived"];
+
+const LEVEL_DOT: Record<ReadinessCheck["level"], string> = {
+  ok: "bg-success",
+  warn: "bg-warning",
+  missing: "bg-danger",
+};
+
+const CHIP = "inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2.5 text-[11px]";
+
+function readShow(value: string | string[] | undefined): Show {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return SHOWS.find((show) => show === raw) ?? "";
+}
+
+function visible(product: ProductOverview, show: Show): boolean {
+  if (show === "archived") return product.isArchived;
+  if (product.isArchived) return false;
+  if (show === "attention") return needsAttention(product.checks);
+  if (show === "") return true;
+  return product.kind === show;
+}
+
+function StockChip({ count }: { count: number }) {
+  if (count <= 0) return <span className={`${CHIP} border-danger/40 text-danger`}>Sold out</span>;
+  if (count < 3) return <span className={`${CHIP} border-warning/40 text-warning`}>{count} left</span>;
+  return <span className="tabular-nums text-ground">{count}</span>;
+}
 
 export default async function AdminProductsPage({
   params,
@@ -32,38 +76,47 @@ export default async function AdminProductsPage({
 
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   const activeLocale = isLocale(locale) ? locale : "en";
+  const basePath = localizePath(activeLocale, "/admin/products");
 
   const term = searchTerm(query);
-  const all = await listAdminProducts();
+  const show = readShow(query.show);
+  const all = await listProductOverview();
 
-  // Name, slug, SKU and collection — an editor hunting for a row types whichever
-  // of those they happen to remember, and should not have to know which one the
-  // box searches.
-  const products = all.filter((product) =>
-    matchesTerm(term, [
-      product.name,
-      product.slug,
-      product.sku,
-      product.collectionSlug,
-    ]),
-  );
+  const live = all.filter((product) => !product.isArchived);
+  const count = (predicate: (product: ProductOverview) => boolean) => live.filter(predicate).length;
+
+  const products = all
+    .filter((product) => visible(product, show))
+    .filter((product) => matchesTerm(term, [product.name, product.slug, product.sku, product.collectionName, product.typeLine]));
 
   return (
     <>
       <AdminPageHeader
         title="Products"
-        description="Archived products vanish from every storefront surface but keep their row, because order history will point at them."
+        description={`${live.length} live${all.length > live.length ? ` · ${all.length - live.length} archived` : ""}. The dots show what each bottle still needs: cost · photos · stock · Arabic.`}
         action={
-          <AdminLinkButton href={localizePath(activeLocale, "/admin/products/new")}>
+          <AdminLinkButton href={`${basePath}/new`}>
             <Plus size={13} strokeWidth={1.25} />
             New product
           </AdminLinkButton>
         }
       />
 
-      <AdminSearch
-        placeholder="Search products"
-        label="Search products by name, slug, SKU or collection"
+      <AdminSearch placeholder="Name, SKU, collection or type" label="Search products by name, SKU, collection or type" />
+
+      <FilterChips
+        basePath={basePath}
+        param="show"
+        active={show}
+        query={query}
+        chips={[
+          { value: "", label: "All", count: live.length },
+          { value: "perfume", label: "Perfumes", count: count((product) => product.kind === "perfume") },
+          { value: "mist", label: "Mists", count: count((product) => product.kind === "mist") },
+          { value: "set", label: "Sets & gifts", count: count((product) => product.kind === "set") },
+          { value: "attention", label: "Needs attention", count: count((product) => needsAttention(product.checks)) },
+          { value: "archived", label: "Archived", count: all.length - live.length },
+        ]}
       />
 
       {products.length === 0 ? (
@@ -71,70 +124,104 @@ export default async function AdminProductsPage({
           message={
             term.length > 0
               ? `Nothing matches “${term}”.`
-              : "No products yet."
+              : show === "attention"
+                ? "Every live product is ready to sell."
+                : show === "archived"
+                  ? "Nothing is archived."
+                  : "No products yet."
           }
           action={
-            term.length > 0 ? undefined : (
-              <AdminLinkButton href={localizePath(activeLocale, "/admin/products/new")}>
-                Create the first product
-              </AdminLinkButton>
+            term.length > 0 || show !== "" ? undefined : (
+              <AdminLinkButton href={`${basePath}/new`}>Create the first product</AdminLinkButton>
             )
           }
         />
       ) : (
         <AdminTable
-          headers={[
-            "Name",
-            "Collection",
-            "SKU",
-            "Price",
-            "Stock",
-            "Status",
-            { label: "Availability action", hidden: true },
-            { label: "Edit", hidden: true },
-          ]}
+          headers={["Product", "Collection", "Price", "Cost · margin", "Stock", "Ready", "Shop", { label: "Edit", hidden: true }]}
         >
-          {products.map((product) => (
-            <AdminRow key={product.slug}>
-              <AdminCell>
-                <span className="block">{product.name}</span>
-                <span className="mt-1 block text-[10px] tracking-wide text-ground-subtle">
-                  {product.slug}
-                </span>
-              </AdminCell>
-              <AdminCell muted>{product.collectionSlug}</AdminCell>
-              <AdminCell muted>{product.sku}</AdminCell>
-              <AdminCell>{egp(product.priceInCents)}</AdminCell>
-              <AdminCell muted={product.inventory > 0}>
-                {product.inventory === 0 ? (
-                  <span className="text-danger">Out of stock</span>
-                ) : (
-                  product.inventory
-                )}
-              </AdminCell>
-              <AdminCell>
-                <AdminStatus live={!product.isArchived} />
-              </AdminCell>
-              <AdminCell>
-                <StatusToggle
-                  kind="product-archive"
-                  slug={product.slug}
-                  isOn={!product.isArchived}
-                  onLabel="Archive"
-                  offLabel="Restore"
-                  confirmLabel="Confirm"
-                />
-              </AdminCell>
-              <AdminCell>
-                <Link
-                  href={localizePath(activeLocale, `/admin/products/${product.slug}`)}
-                  className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-accent transition-colors duration-300 hover:text-ground-accent"
-                >
-                  Edit
-                </Link>
-              </AdminCell>
-            </AdminRow>
-          ))}
+          {products.map((product) => {
+            const href = `${basePath}/${product.slug}`;
+            const gaps = product.checks.filter((check) => check.level !== "ok");
+            return (
+              <AdminRow key={product.slug}>
+                <AdminCell>
+                  <AdminLink href={href} className="flex min-w-0 items-center gap-3 text-ground no-underline">
+                    {product.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a 48×60 admin thumbnail; next/image would proxy Cloudinary for nothing
+                      <img
+                        src={product.photo}
+                        alt=""
+                        width={40}
+                        height={50}
+                        loading="lazy"
+                        className="h-[50px] w-10 shrink-0 rounded-md bg-stone object-cover"
+                      />
+                    ) : (
+                      <span aria-hidden="true" className="flex h-[50px] w-10 shrink-0 items-center justify-center rounded-md border border-dashed border-danger/40 text-[9px] text-danger">
+                        No photo
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate text-[14px]">{product.name}</span>
+                      <span className="mt-0.5 block truncate text-[11px] text-ground-muted">{product.typeLine}</span>
+                      <span dir="ltr" className="block truncate text-[10px] text-ground-subtle">{product.sku}</span>
+                    </span>
+                  </AdminLink>
+                </AdminCell>
+                <AdminCell muted>{product.collectionName}</AdminCell>
+                <AdminCell>
+                  <span className="whitespace-nowrap tabular-nums">{egp(product.priceInCents)}</span>
+                </AdminCell>
+                <AdminCell>
+                  {product.costInCents === null ? (
+                    <span className={`${CHIP} border-danger/40 text-danger`}>No cost</span>
+                  ) : (
+                    <span className="whitespace-nowrap tabular-nums">
+                      {egp(product.costInCents)}
+                      <span className="ms-1.5 text-success">{product.marginPercent}%</span>
+                    </span>
+                  )}
+                </AdminCell>
+                <AdminCell>
+                  <StockChip count={product.inventoryOnline} />
+                </AdminCell>
+                <AdminCell>
+                  <span
+                    className="flex items-center gap-1"
+                    title={gaps.length === 0 ? "Ready to sell" : gaps.map((check) => check.detail).join("\n")}
+                  >
+                    {product.checks.map((check) => (
+                      <span key={check.key} aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${LEVEL_DOT[check.level]}`} />
+                    ))}
+                    <span className="sr-only">
+                      {gaps.length === 0 ? "Ready to sell" : `Needs: ${gaps.map((check) => check.label).join(", ")}`}
+                    </span>
+                  </span>
+                  {gaps.length > 0 ? (
+                    <span className="mt-1 block max-w-[11rem] truncate text-[10px] text-ground-muted">
+                      {gaps.map((check) => check.label).join(" · ")}
+                    </span>
+                  ) : null}
+                </AdminCell>
+                <AdminCell>
+                  {product.isArchived ? (
+                    <span className={`${CHIP} border-ground-border text-ground-muted`}>Archived</span>
+                  ) : (
+                    <span className={`${CHIP} border-success/40 text-success`}>Live</span>
+                  )}
+                </AdminCell>
+                <AdminCell>
+                  <AdminLink
+                    href={href}
+                    className="inline-flex h-9 items-center rounded-lg border border-ground-border px-3 text-[12px] text-ground no-underline hover:border-gold/40"
+                  >
+                    Edit
+                  </AdminLink>
+                </AdminCell>
+              </AdminRow>
+            );
+          })}
         </AdminTable>
       )}
     </>

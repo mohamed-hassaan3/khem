@@ -80,7 +80,7 @@ export default function DiscountGrantForm({ code }: { code: string }) {
         value={email}
         onChange={setEmail}
         error={fieldErrors.email}
-        hint="The address that will be able to redeem this code. Nobody else can."
+        hint="The address that will be able to use this code. Nobody else can."
       />
 
       <AdminInput
@@ -93,7 +93,7 @@ export default function DiscountGrantForm({ code }: { code: string }) {
       />
 
       <AdminButton type="submit" disabled={isPending}>
-        {isPending ? "Inviting" : "Issue invitation"}
+        {isPending ? "Giving" : "Give the code"}
       </AdminButton>
     </form>
   );

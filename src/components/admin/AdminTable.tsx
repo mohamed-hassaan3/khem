@@ -9,7 +9,7 @@
  * the rail and the header slide off too.
  */
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import type { ReactNode } from "react";
 
 export function AdminPageHeader({
@@ -249,14 +249,24 @@ export function AdminEmpty({
  * "← Products" above an edit or detail screen: the way back to the list it
  * came from, on every screen one level below a section.
  */
+/**
+ * The one way back, on every admin page that has a parent.
+ *
+ * Sticky (2026-12-16, owner: "sometimes it's at the bottom and I have to go up
+ * to go back"): a small pill that rides just under the top bar while the page
+ * scrolls, so the way back is always one tap away. It goes through AdminLink,
+ * so it asks before leaving unsaved work.
+ */
 export function AdminBackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link
-      href={href}
-      className="mb-5 inline-flex min-h-9 items-center gap-1.5 text-[13px] text-ground-muted no-underline transition-colors duration-300 hover:text-ground-accent"
-    >
-      <span aria-hidden="true" className="rtl:rotate-180">←</span>
-      {children}
-    </Link>
+    <div className="pointer-events-none sticky top-[4.25rem] z-30 mb-5 lg:top-[4.5rem]">
+      <Link
+        href={href}
+        className="pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-ground-border bg-ground-bg/90 px-3.5 text-[13px] text-ground-muted no-underline shadow-sm backdrop-blur-md transition-colors duration-300 hover:border-gold/40 hover:text-ground"
+      >
+        <span aria-hidden="true" className="rtl:rotate-180">←</span>
+        {children}
+      </Link>
+    </div>
   );
 }

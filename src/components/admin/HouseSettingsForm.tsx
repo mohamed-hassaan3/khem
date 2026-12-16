@@ -29,6 +29,7 @@ import {
   AdminNotice,
   AdminResultNotice,
 } from "@/src/components/admin/fields";
+import { useInSaveAllFrame } from "@/src/components/admin/SaveAllFrame";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 import type { AdminActionResult } from "@/src/schemas/admin";
@@ -75,6 +76,7 @@ export default function HouseSettingsForm({
   };
 
   const { toast } = useAdminToast();
+  const inFrame = useInSaveAllFrame();
 
   const { markSaved } = useUnsavedGuard({
     payload,
@@ -132,7 +134,7 @@ export default function HouseSettingsForm({
         </AdminNotice>
       ) : null}
 
-      <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+      <div className="grid gap-4 md:gap-6 sm:grid-cols-2 xl:grid-cols-3">
         <AdminInput
           id="houseEmail"
           type="email"
@@ -163,9 +165,11 @@ export default function HouseSettingsForm({
 
       </div>
 
-      <AdminButton type="submit" disabled={isPending}>
-        {isPending ? "Saving" : "Save settings"}
-      </AdminButton>
+      {!inFrame ? (
+        <AdminButton type="submit" disabled={isPending}>
+          {isPending ? "Saving" : "Save settings"}
+        </AdminButton>
+      ) : null}
     </form>
   );
 }

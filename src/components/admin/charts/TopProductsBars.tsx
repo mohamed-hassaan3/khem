@@ -11,7 +11,7 @@
  * between the rows, not against an absolute scale.
  */
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 import { egpCompact } from "@/src/lib/admin/money";
 import type { ProductSalesRow } from "@/src/types/order";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { notFound } from "next/navigation";
 
 import {
@@ -54,7 +54,7 @@ export default async function InventoryHistoryPage({
       <AdminBackLink href={localizePath(isLocale(locale) ? locale : "en", "/admin/inventory")}>Stock</AdminBackLink>
       <AdminPageHeader
         title={`${product.name} — stock history`}
-        description={`Online ${product.inventoryOnline}, offline ${product.inventoryOffline}. Every movement below carries the figure before and after it, so the counters above can be read back from this list.`}
+        description={`In stock: ${product.inventoryOnline}. Every movement below carries the figure before and after it, so the count can be read back from this list.`}
       />
 
       <p className="mb-8">
@@ -70,15 +70,12 @@ export default async function InventoryHistoryPage({
         <AdminEmpty message="No movements recorded yet." />
       ) : (
         <AdminTable
-          headers={["When", "Counter", "Action", "Change", "Before → after", "Reason", "By"]}
+          headers={["When", "Action", "Change", "Before → after", "Reason", "By"]}
         >
           {movements.map((movement: InventoryMovement) => (
             <AdminRow key={movement.id}>
               <AdminCell muted>
                 {formatShopDateTime(movement.createdAt)}
-              </AdminCell>
-              <AdminCell muted>
-                {movement.channel === "ONLINE" ? "Online" : "Offline"}
               </AdminCell>
               <AdminCell>{INVENTORY_ACTION_LABEL[movement.action]}</AdminCell>
               {/* Signed, and coloured by direction: the sign is the fact an

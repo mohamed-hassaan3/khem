@@ -35,6 +35,7 @@ import { AUTO_REPLY_HEADERS } from "./headers";
 import { logoAttachment, logoSrc } from "./logo";
 import type { EmailPayload } from "./templates";
 import { accountWelcomeEmail, invitationEmail } from "./welcome-templates";
+import { privateCodeEmail, type PrivateCodeTerms } from "./private-code-mail";
 
 function logFailure(context: string, cause: unknown): void {
   const message =
@@ -173,4 +174,35 @@ export async function sendInvitationMail(
   });
 
   return deliver("invitation", input.to, payload, attachment);
+}
+
+export interface PrivateCodeMailInput {
+  to: string;
+  locale: Locale;
+  firstName: string | null;
+  code: string;
+  terms: PrivateCodeTerms;
+  expiresAt: string | null;
+  note: string | null;
+}
+
+/**
+ * The letter that goes with Give a code (prompts/admin-people-and-benefits.md,
+ * Stage 4). Same envelope as the welcome and invitation letters.
+ */
+export async function sendPrivateCodeMail(input: PrivateCodeMailInput): Promise<boolean> {
+  const [socials, attachment] = await Promise.all([getSocialProfiles(), logoAttachment()]);
+
+  const payload = privateCodeEmail({
+    locale: input.locale,
+    firstName: input.firstName,
+    code: input.code,
+    terms: input.terms,
+    expiresAt: input.expiresAt,
+    note: input.note,
+    socials,
+    logoSrc: logoSrc(attachment),
+  });
+
+  return deliver("private-code", input.to, payload, attachment);
 }

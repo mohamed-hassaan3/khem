@@ -87,12 +87,12 @@ export default function StockistPublishToggle({
             ? "Hide this location from the public directory"
             : "Publish this location to the public directory"
       }
-      className={`inline-block border px-3 py-1 font-heading text-[9px] uppercase tracking-[0.2em] transition-colors duration-300 disabled:opacity-40 disabled:pointer-events-none ${
+      className={`inline-flex h-8 items-center rounded-lg border px-3 text-[12px] transition-colors duration-300 disabled:opacity-40 disabled:pointer-events-none ${
         armed
           ? "border-danger/50 text-danger"
           : isPublished
-            ? "border-success/40 text-success hover:border-gold/40 hover:text-ground-accent"
-            : "border-ground-border text-ground-muted hover:border-gold/40 hover:text-ground-accent"
+            ? "border-ground-border text-ground hover:border-gold/40"
+            : "border-gold/40 text-ground-accent hover:border-gold"
       }`}
     >
       {isPending
@@ -102,8 +102,8 @@ export default function StockistPublishToggle({
             ? "Confirm hide"
             : "Confirm show"
           : isPublished
-            ? "Live"
-            : "Hidden"}
+            ? "Hide"
+            : "Show"}
     </button>
   );
 }

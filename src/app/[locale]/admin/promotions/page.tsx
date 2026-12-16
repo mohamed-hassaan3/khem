@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { Plus } from "lucide-react";
 
 import {
@@ -70,7 +70,7 @@ export default async function AdminPromotionsPage({
     <>
       <AdminPageHeader
         title="Sale prices"
-        description="Seasonal pricing — Black Friday, Ramadan, a mid-season cut. Nothing to type at checkout: the price on the card is the price. Codes and the welcome offer live under Discounts."
+        description="Seasonal pricing — Black Friday, Ramadan, a mid-season cut. Nothing to type at checkout: the price on the card is the price. Codes live under Benefits → Codes."
         action={
           <AdminLinkButton href={`${basePath}/new`}>
             <Plus size={13} strokeWidth={1.25} />

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 import { AdminPageHeader, AdminTable, AdminRow, AdminCell, AdminEmpty } from "@/src/components/admin/AdminTable";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";

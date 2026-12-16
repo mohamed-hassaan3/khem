@@ -127,7 +127,7 @@ export async function createOrder(input: unknown): Promise<AdminActionResult> {
       customerName: parsed.data.customerName,
       customerEmail: parsed.data.customerEmail,
       customerPhone: parsed.data.customerPhone,
-      channel: parsed.data.channel,
+      channel: "ONLINE",
       note: parsed.data.note,
       shipInCents: parsed.data.shipInCents,
       items: parsed.data.items,

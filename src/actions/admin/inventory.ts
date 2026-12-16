@@ -7,14 +7,14 @@
  * An order consumes units and must do so under a lock, inside the same
  * transaction that records the sale — that is why it goes through
  * `place_order()`. Everything here is a human telling the database what
- * happened away from the website: a sale at the counter, a delivery arriving, a
- * shelf recounted, units moved between the two.
+ * happened away from the website: a delivery arriving, or stock recounted.
  *
- * ## Two counters, and a ledger
+ * ## One count, and a ledger
  *
- * Since `supabase/sql/0042_inventory_channels.sql` stock is two independent
- * numbers. The website sells from `"inventoryOnline"`; the desk sells from
- * `"inventoryOffline"`; neither borrows from the other. Every function below
+ * Online only since 2026-12-15 (prompts/admin-people-benefits-stage-2.md).
+ * `supabase/sql/0042_inventory_channels.sql` split stock into online and
+ * offline; the shop now sells from `"inventoryOnline"` alone and the offline
+ * sale and transfer actions were removed. Every function below
  * goes through a database function that writes an `"InventoryMovement"` row in
  * the same transaction as the change, so no path in this file can alter a count
  * without leaving a record of why.
@@ -24,14 +24,14 @@
  * the editor.
  */
 
+import { z } from "zod";
+
 import { requireAdmin } from "@/src/lib/admin/auth";
 import { addStockMovement } from "@/src/lib/admin/stock-movement";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import {
   adjustInventorySchema,
-  offlineSaleSchema,
   receiveStockSchema,
-  transferStockSchema,
   type AdminActionResult,
 } from "@/src/schemas/orders";
 
@@ -87,65 +87,11 @@ export async function adjustInventory(input: unknown): Promise<AdminActionResult
   return {
     ok: true,
     slug: parsed.data.slug,
-    message: `${label(parsed.data.channel)} stock set to ${parsed.data.inventory}.`,
+    message: `Stock set to ${parsed.data.inventory}.`,
   };
 }
 
-/** "Online" / "Offline", for a sentence an editor reads. */
-function label(channel: "ONLINE" | "OFFLINE"): string {
-  return channel === "ONLINE" ? "Online" : "Offline";
-}
-
-/**
- * Units sold at the counter.
- *
- * A **delta**, unlike the correction above, and deliberately: the editor is
- * reporting an event ("we sold three today"), not restating a total. Applying it
- * twice would be wrong, so the form must not resubmit — but the arithmetic is
- * the database's, under the row lock, so two editors filing at once cannot both
- * read the same starting figure.
- */
-export async function recordOfflineSale(input: unknown): Promise<AdminActionResult> {
-  const actor = await requireAdmin();
-
-  const parsed = offlineSaleSchema.safeParse(input);
-  if (!parsed.success) {
-    return {
-      ok: false,
-      message: "Some fields need attention.",
-      fieldErrors: fieldErrorsFrom(parsed.error),
-    };
-  }
-
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return UNCONFIGURED;
-
-  const { error } = await supabase.rpc("record_offline_sale", {
-    p_slug: parsed.data.slug,
-    p_quantity: parsed.data.quantity,
-    p_reason: parsed.data.reason ?? null,
-    p_actor: actor.email,
-  });
-
-  if (error) {
-    console.error(`[admin] recordOfflineSale failed: ${error.message}`);
-    return postgresFailure(error, "product");
-  }
-
-  console.info(
-    `[admin] ${actor.email} recorded an offline sale of ${parsed.data.quantity} for ${parsed.data.slug}`,
-  );
-
-  await revalidateProductsBySlug([parsed.data.slug]);
-
-  return {
-    ok: true,
-    slug: parsed.data.slug,
-    message: `Offline sale of ${parsed.data.quantity} recorded.`,
-  };
-}
-
-/** New stock arriving into one counter. */
+/** New stock arriving. */
 export async function receiveStock(input: unknown): Promise<AdminActionResult> {
   const actor = await requireAdmin();
 
@@ -177,55 +123,75 @@ export async function receiveStock(input: unknown): Promise<AdminActionResult> {
   return {
     ok: true,
     slug: parsed.data.slug,
-    message: `${parsed.data.quantity} added to ${label(parsed.data.channel).toLowerCase()} stock.`,
+    message: `${parsed.data.quantity} added to stock.`,
   };
 }
 
+const deliverySchema = z.object({
+  note: z.string().trim().max(120, "Please keep the note under 120 characters.").default(""),
+  lines: z
+    .array(
+      z.object({
+        slug: z.string().trim().regex(/^[a-z0-9-]{1,80}$/, "That is not a product."),
+        quantity: z.coerce.number().int("Whole bottles only.").min(1).max(100_000, "That quantity looks like a typing mistake."),
+      }),
+    )
+    .min(1, "Enter how many arrived for at least one product.")
+    .max(200, "At most 200 products in one delivery."),
+});
+
 /**
- * Move units from one counter to the other.
+ * Receive a delivery — many products in one save (Stage 8.5,
+ * prompts/admin-catalogue-redesign.md).
  *
- * Two ledger rows, one transaction — the audit trail shows where they went as
- * well as that they left. The giving side is debited first, so a shortfall
- * aborts before anything has moved.
+ * Each line goes through the same `add_stock_movement()` as "Add stock" on a
+ * single product, so every product gets its own Stock history line, with the
+ * note as its reason ("Delivery — Grasse, December") and the admin as its
+ * actor. Lines are written one by one; if one fails, the others still land
+ * and the result names the one to retry — nothing is half-written within a
+ * product.
  */
-export async function transferStock(input: unknown): Promise<AdminActionResult> {
+export async function receiveDelivery(input: unknown): Promise<AdminActionResult> {
   const actor = await requireAdmin();
 
-  const parsed = transferStockSchema.safeParse(input);
+  const parsed = deliverySchema.safeParse(input);
   if (!parsed.success) {
+    return { ok: false, message: "Some fields need attention.", fieldErrors: fieldErrorsFrom(parsed.error) };
+  }
+
+  const reason = parsed.data.note ? `Delivery — ${parsed.data.note}` : "Delivery received";
+  const done: string[] = [];
+  const failed: string[] = [];
+  let bottles = 0;
+
+  for (const line of parsed.data.lines) {
+    const movement = await addStockMovement({
+      slug: line.slug,
+      channel: "ONLINE",
+      quantity: line.quantity,
+      reason,
+      actor: actor.email,
+    });
+    if (movement.ok) {
+      done.push(line.slug);
+      bottles += line.quantity;
+    } else {
+      failed.push(line.slug);
+    }
+  }
+
+  if (done.length > 0) await revalidateProductsBySlug(done);
+  console.info(`[admin] ${actor.email} received a delivery: ${done.length} products, ${bottles} bottles, ${failed.length} failed`);
+
+  if (failed.length > 0) {
     return {
       ok: false,
-      message: "Some fields need attention.",
-      fieldErrors: fieldErrorsFrom(parsed.error),
+      message: `${bottles} bottles added to ${done.length} products. Not added: ${failed.join(", ")} — try those again.`,
     };
   }
-
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return UNCONFIGURED;
-
-  const { error } = await supabase.rpc("transfer_stock", {
-    p_slug: parsed.data.slug,
-    p_from: parsed.data.from,
-    p_to: parsed.data.to,
-    p_quantity: parsed.data.quantity,
-    p_reason: parsed.data.reason ?? null,
-    p_actor: actor.email,
-  });
-
-  if (error) {
-    console.error(`[admin] transferStock failed: ${error.message}`);
-    return postgresFailure(error, "product");
-  }
-
-  console.info(
-    `[admin] ${actor.email} transferred ${parsed.data.quantity} ${parsed.data.from}→${parsed.data.to} for ${parsed.data.slug}`,
-  );
-
-  await revalidateProductsBySlug([parsed.data.slug]);
-
   return {
     ok: true,
-    slug: parsed.data.slug,
-    message: `${parsed.data.quantity} moved to ${label(parsed.data.to).toLowerCase()} stock.`,
+    slug: done[0] ?? "delivery",
+    message: `${bottles} ${bottles === 1 ? "bottle" : "bottles"} added to ${done.length} ${done.length === 1 ? "product" : "products"}.`,
   };
 }

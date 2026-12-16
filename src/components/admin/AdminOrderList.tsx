@@ -83,7 +83,6 @@ export default function AdminOrderList({
                     {/* `bdi`: an Arabic name must not reorder the date after it. */}
                     <bdi>{order.customerName}</bdi> · {placedOn(order.placedAt)} · {order.itemCount}{" "}
                     {order.itemCount === 1 ? "item" : "items"}
-                    {order.channel === "OFFLINE" ? " · in store" : ""}
                   </span>
                 </span>
               </span>
