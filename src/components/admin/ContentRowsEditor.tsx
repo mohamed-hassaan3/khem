@@ -34,6 +34,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 
 import { AdminButton, AdminInput, AdminResultNotice, AdminTextarea, AdminToggle } from "@/src/components/admin/fields";
+import { needsArabic } from "@/src/lib/admin/arabic-gap";
 import { useInSaveAllFrame } from "@/src/components/admin/SaveAllFrame";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
@@ -184,8 +185,8 @@ function RowItem({
 
   const pairs = pairFields(fields);
   const arabicMissing = pairs.filter(
-    // "300+", "100%", "2025" read the same in both scripts — only words need Arabic.
-    ({ main, twin }) => twin && /\p{L}/u.test(values[main.name] ?? "") && !values[twin.name]?.trim(),
+    // Figures, emails and links read the same in both scripts — see needsArabic().
+    ({ main, twin }) => twin && needsArabic(values[main.name]) && !values[twin.name]?.trim(),
   ).length;
   const hasArabic = pairs.some(({ twin }) => twin);
   const toggle = fields.find((field) => field.kind === "toggle");

@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import AdminLink from "@/src/components/admin/AdminLink";
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
 import { requireAdmin } from "@/src/lib/admin/auth";
+import { needsArabic } from "@/src/lib/admin/arabic-gap";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import {
   listAdminBrandValues,
@@ -42,7 +43,7 @@ function arabicGaps(rows: readonly Row[]): number {
       if (!key.endsWith("_ar")) continue;
       const english = row[key.slice(0, -3)];
       const arabic = row[key];
-      if (typeof english !== "string" || !/\p{L}/u.test(english)) continue;
+      if (!needsArabic(english)) continue;
       if (typeof arabic === "string" && arabic.trim() !== "") continue;
       if (Array.isArray(arabic) && arabic.length > 0) continue;
       gaps += 1;

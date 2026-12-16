@@ -51,3 +51,25 @@ Design page (owner-facing, dark): https://claude.ai/artifact/NubXM3ndPL5PSGWULDy
   title saved and restored (DB checked), refused save (empty title) reopens
   the row with its error and writes nothing, add draft → Cancel, Home page
   pillars keep their own Save.
+
+## 9.2 done — Settings
+
+- One page in a `SaveAllFrame`, four always-open cards with a sticky index
+  (desktop): **Delivery & gifts — what customers pay**, **Store emails**,
+  **Contact page**, **Social links**. One "Save all changes".
+- Delivery: a live sentence of what a customer pays ("A customer with EGP 950
+  in the bag pays EGP 80…"), and while edited, what is saved now. Display only;
+  checkout still reads the saved row. "Save delivery terms terms" fixed (the
+  button only shows outside a frame now anyway).
+- Gift switches still apply on flip (said on the page) — a switch that waits
+  for Save reads as broken.
+- Contact lines and social links moved onto `ContentRowsEditor` (same actions,
+  same payload `id`/fields/`sortOrder`); `ContactChannelsEditor.tsx` and
+  `SocialProfilesEditor.tsx` removed (no other users).
+- `src/lib/admin/arabic-gap.ts` `needsArabic()`: emails, links, phone-like and
+  figure values don't count as missing Arabic — shared by the row editor and
+  the Story pages overview.
+- Tested: fee 80→90 shows the sentence + "Now: EGP 80"; Discard restores;
+  bad wholesale email refused and marked, nothing written; social order saved
+  and restored (DB checked); phone layout. **Delivery fee was not saved** — it
+  is live money.

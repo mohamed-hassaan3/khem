@@ -35,6 +35,7 @@ import {
   AdminNotice,
   AdminResultNotice,
 } from "@/src/components/admin/fields";
+import { useInSaveAllFrame } from "@/src/components/admin/SaveAllFrame";
 import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 import { useAdminToast } from "@/src/providers/admin-toast-provider";
 import type { AdminActionResult } from "@/src/schemas/admin";
@@ -64,6 +65,54 @@ function toEgpString(cents: number): string {
   return (cents / 100).toFixed(2);
 }
 
+
+const EGP = new Intl.NumberFormat("en-EG", { maximumFractionDigits: 2 });
+
+function egpText(value: number): string {
+  return `EGP ${EGP.format(value)}`;
+}
+
+/**
+ * What a customer will actually pay, in one sentence, from the figures as
+ * typed — and what they were, while they differ (Stage 9.2). Display only: the
+ * checkout reads the saved row, never this.
+ */
+function DeliveryExample({
+  fee,
+  threshold,
+  savedFee,
+  savedThreshold,
+}: {
+  fee: string;
+  threshold: string;
+  savedFee: number;
+  savedThreshold: number;
+}) {
+  const feeValue = Number(fee);
+  const thresholdValue = Number(threshold);
+  if (!Number.isFinite(feeValue) || !Number.isFinite(thresholdValue) || feeValue < 0 || thresholdValue < 0) return null;
+
+  const changed = Math.round(feeValue * 100) !== savedFee || Math.round(thresholdValue * 100) !== savedThreshold;
+  const below = thresholdValue > 0 ? Math.max(thresholdValue - 50, 0) : 0;
+
+  let sentence: string;
+  if (feeValue === 0) sentence = "Delivery is free on every order.";
+  else if (thresholdValue === 0) sentence = "Every order qualifies for free delivery, so the fee is never charged.";
+  else
+    sentence = `A customer with ${egpText(below)} in the bag pays ${egpText(feeValue)} for delivery; from ${egpText(thresholdValue)}, delivery is free.`;
+
+  return (
+    <div className={`rounded-lg border px-4 py-3 text-[13px] leading-relaxed ${changed ? "border-gold/50 bg-gold/10" : "border-ground-border bg-ivory/40"}`} aria-live="polite">
+      <p className="text-ground">{sentence}</p>
+      {changed ? (
+        <p className="mt-1 text-[12px] text-ground-muted">
+          Now: {egpText(savedFee / 100)} fee, free from {egpText(savedThreshold / 100)}. Nothing changes for customers until you save; orders already placed never change.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function ChannelForm({ setting }: { setting: DeliverySetting }) {
   const router = useRouter();
   const copy = CHANNEL_COPY[setting.channel];
@@ -90,6 +139,7 @@ function ChannelForm({ setting }: { setting: DeliverySetting }) {
   };
 
   const { toast } = useAdminToast();
+  const inFrame = useInSaveAllFrame();
 
   const { markSaved } = useUnsavedGuard({
     payload,
@@ -134,17 +184,8 @@ function ChannelForm({ setting }: { setting: DeliverySetting }) {
         event.preventDefault();
         submit();
       }}
-      className="max-w-3xl space-y-5 border-t border-ground-border pt-6 first:border-t-0 first:pt-0"
+      className="max-w-3xl space-y-5"
     >
-      <div>
-        <h3 className="font-heading text-[11px] uppercase tracking-[0.2em] text-ground">
-          {copy.title}
-        </h3>
-        <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-          {copy.description}
-        </p>
-      </div>
-
       <AdminResultNotice result={result} />
 
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
@@ -173,9 +214,18 @@ function ChannelForm({ setting }: { setting: DeliverySetting }) {
         />
       </div>
 
-      <AdminButton type="submit" disabled={isPending}>
-        {isPending ? "Saving" : `Save ${copy.title.toLowerCase()} terms`}
-      </AdminButton>
+      <DeliveryExample
+        fee={feeInCents}
+        threshold={freeThresholdInCents}
+        savedFee={setting.feeInCents}
+        savedThreshold={setting.freeThresholdInCents}
+      />
+
+      {!inFrame ? (
+        <AdminButton type="submit" disabled={isPending}>
+          {isPending ? "Saving" : `Save ${copy.title.toLowerCase()}`}
+        </AdminButton>
+      ) : null}
     </form>
   );
 }
