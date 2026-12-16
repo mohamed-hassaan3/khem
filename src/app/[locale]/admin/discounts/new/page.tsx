@@ -1,7 +1,5 @@
-import Link from "@/src/components/admin/AdminLink";
-import { ArrowLeft } from "lucide-react";
 
-import { AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
 import DiscountForm from "@/src/components/admin/DiscountForm";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import {
@@ -31,13 +29,7 @@ export default async function NewDiscountPage({
 
   return (
     <>
-      <Link
-        href={localizePath(activeLocale, "/admin/discounts")}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        All codes
-      </Link>
+      <AdminBackLink href={localizePath(activeLocale, "/admin/discounts")}>All codes</AdminBackLink>
 
       <AdminPageHeader
         title="New code"

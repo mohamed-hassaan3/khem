@@ -1,7 +1,5 @@
-import Link from "@/src/components/admin/AdminLink";
-import { ArrowLeft } from "lucide-react";
 
-import { AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
 import StockistForm from "@/src/components/admin/StockistForm";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import { requireAdmin } from "@/src/lib/admin/auth";
@@ -23,13 +21,7 @@ export default async function NewStockistPage({
 
   return (
     <>
-      <Link
-        href={listPath}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        All stockists
-      </Link>
+      <AdminBackLink href={listPath}>All stockists</AdminBackLink>
 
       <AdminPageHeader
         title="Add a location"

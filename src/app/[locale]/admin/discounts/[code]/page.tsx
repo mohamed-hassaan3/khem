@@ -1,13 +1,11 @@
 import Link from "@/src/components/admin/AdminLink";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import {
   AdminCell,
   AdminPageHeader,
   AdminRow,
-  AdminTable,
-} from "@/src/components/admin/AdminTable";
+  AdminTable, AdminBackLink } from "@/src/components/admin/AdminTable";
 import DiscountForm from "@/src/components/admin/DiscountForm";
 import { DiscountGrantRevokeButton } from "@/src/components/admin/DiscountGrantForm";
 import GiveCodeForm from "@/src/components/admin/GiveCodeForm";
@@ -64,13 +62,7 @@ export default async function EditDiscountPage({
 
   return (
     <>
-      <Link
-        href={localizePath(activeLocale, "/admin/discounts")}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        All codes
-      </Link>
+      <AdminBackLink href={localizePath(activeLocale, "/admin/discounts")}>All codes</AdminBackLink>
 
       <AdminPageHeader
         title={discount.code}

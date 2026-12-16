@@ -1,8 +1,6 @@
-import Link from "@/src/components/admin/AdminLink";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
-import { AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
 import IngredientForm from "@/src/components/admin/IngredientForm";
 import IngredientProductsPanel from "@/src/components/admin/IngredientProductsPanel";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
@@ -67,13 +65,7 @@ export default async function EditIngredientPage({
 
   return (
     <>
-      <Link
-        href={localizePath(activeLocale, "/admin/content/ingredients")}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        All ingredients
-      </Link>
+      <AdminBackLink href={localizePath(activeLocale, "/admin/content/ingredients")}>All ingredients</AdminBackLink>
 
       <AdminPageHeader
         title={ingredient.name}

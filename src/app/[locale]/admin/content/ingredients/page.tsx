@@ -1,5 +1,5 @@
 import Link from "@/src/components/admin/AdminLink";
-import { ArrowLeft, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import AdminSearch from "@/src/components/admin/AdminSearch";
 import {
@@ -8,8 +8,7 @@ import {
   AdminLinkButton,
   AdminPageHeader,
   AdminRow,
-  AdminTable,
-} from "@/src/components/admin/AdminTable";
+  AdminTable, AdminBackLink } from "@/src/components/admin/AdminTable";
 import { matchesTerm, searchTerm } from "@/src/lib/admin/filter";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import { listAdminIngredients } from "@/src/services/admin/content";
@@ -60,13 +59,7 @@ export default async function AdminIngredientsPage({
 
   return (
     <>
-      <Link
-        href={localizePath(activeLocale, "/admin/content/world")}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        World of KHEM
-      </Link>
+      <AdminBackLink href={localizePath(activeLocale, "/admin/content/world")}>World of KHEM</AdminBackLink>
 
       <AdminPageHeader
         title="Ingredients"

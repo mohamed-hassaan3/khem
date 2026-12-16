@@ -1,8 +1,6 @@
-import Link from "@/src/components/admin/AdminLink";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
-import { AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
 import ExpenseForm from "@/src/components/admin/ExpenseForm";
 import { dayLabel } from "@/src/lib/admin/finance";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";
@@ -39,13 +37,7 @@ export default async function EditExpensePage({
 
   return (
     <>
-      <Link
-        href={localizePath(activeLocale, "/admin/finance/expenses")}
-        className="mb-8 inline-flex items-center gap-2 font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted transition-colors duration-300 hover:text-ground-accent"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        All expenses
-      </Link>
+      <AdminBackLink href={localizePath(activeLocale, "/admin/finance/expenses")}>All expenses</AdminBackLink>
 
       <AdminPageHeader
         title={expense.name}
