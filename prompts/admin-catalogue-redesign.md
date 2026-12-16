@@ -90,3 +90,24 @@ jumps to the tab with the error and writes nothing.
   collections (same editors/URLs), New arrivals (tagged products).
 - Menu: Catalogue = Products · Collections · Categories · Scent families ·
   Stock.
+
+## 8.5 done — Stock → Receive a delivery
+
+- New tab **Stock → Receive a delivery** (`/admin/inventory/receive`) and a
+  "Receive a delivery" button on Quantities. One sheet of every live product,
+  grouped by collection (filter chips): Now · Arrived · After. Empty boxes are
+  skipped; anything but a whole number ≥ 1 is highlighted and blocks the save.
+- Optional note (≤ 120) becomes the reason on every line: "Delivery — <note>",
+  or "Delivery received".
+- `receiveDelivery()` (`src/actions/admin/inventory.ts`): `requireAdmin()`
+  first, Zod (1–200 lines, 1–100 000 each), then the same `add_stock_movement()`
+  as "Add stock" per line (ONLINE), so each product gets its own Stock history
+  row. A failing line doesn't stop the others; the message names it. Logs counts
+  only. `addStockMovement`'s reason widened from two literals to text (the DB
+  column was always free text). No migration.
+- Archived products are not listed (still receivable from their own page).
+- Unsaved-changes guard on the sheet; sticky bar "N products · M bottles
+  arriving" [Clear] [Add to stock].
+- Tested in the browser (desktop + phone): sums, invalid input, guard dialog,
+  Clear. **The save itself was not run against live stock** — first real use
+  is the owner's next delivery (or a 1-bottle test they approve).

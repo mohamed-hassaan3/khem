@@ -243,14 +243,15 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
       {
         key: "stock",
         label: "Stock",
-        description: "Quantities and stock history",
+        description: "Quantities, deliveries and stock history",
         href: "/admin/inventory",
         icon: Boxes,
         tabs: [
           { label: "Quantities", href: "/admin/inventory" },
+          { label: "Receive a delivery", href: "/admin/inventory/receive" },
           { label: "History", href: "/admin/inventory/history" },
         ],
-        keywords: "inventory quantity low stock movement",
+        keywords: "inventory quantity low stock movement delivery shipment receive restock",
       },
     ],
   },

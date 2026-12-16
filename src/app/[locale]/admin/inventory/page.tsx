@@ -1,8 +1,8 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, PackagePlus } from "lucide-react";
 
 import AdminLink from "@/src/components/admin/AdminLink";
 
-import { AdminEmpty, AdminPageHeader } from "@/src/components/admin/AdminTable";
+import { AdminEmpty, AdminLinkButton, AdminPageHeader } from "@/src/components/admin/AdminTable";
 import AdminSearch from "@/src/components/admin/AdminSearch";
 import FilterChips from "@/src/components/admin/FilterChips";
 import InventoryEditor from "@/src/components/admin/InventoryEditor";
@@ -74,6 +74,12 @@ export default async function AdminInventoryPage({
       <AdminPageHeader
         title="Stock"
         description={`One count per product, the number the website sells from. Below ${LOW_STOCK_THRESHOLD} the shop shows how many are left; at zero it says sold out. Every change is kept in the history.`}
+        action={
+          <AdminLinkButton href={hrefFor("/admin/inventory/receive")}>
+            <PackagePlus size={13} strokeWidth={1.25} />
+            Receive a delivery
+          </AdminLinkButton>
+        }
       />
 
       <AdminSearch
