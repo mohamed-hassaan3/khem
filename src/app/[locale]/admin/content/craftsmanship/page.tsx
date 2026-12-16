@@ -1,7 +1,7 @@
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
-import ContentBackLink from "@/src/components/admin/ContentBackLink";
+import AdminCard from "@/src/components/admin/AdminCard";
 import ContentRowsEditor from "@/src/components/admin/ContentRowsEditor";
-import { isLocale, localizePath } from "@/src/lib/i18n/config";
+import SaveAllFrame from "@/src/components/admin/SaveAllFrame";
 import {
   createCraftQuote,
   createCraftStat,
@@ -31,16 +31,10 @@ import { requireAdmin } from "@/src/lib/admin/auth";
  */
 export const dynamic = "force-dynamic";
 
-export default async function AdminCraftsmanshipContentPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function AdminCraftsmanshipContentPage() {
   // The layout's gate does not cover a page on client navigation — see requireAdmin().
   await requireAdmin();
 
-  const { locale } = await params;
-  const activeLocale = isLocale(locale) ? locale : "en";
 
   const [steps, stats, quotes] = await Promise.all([
     listAdminCraftSteps(),
@@ -50,30 +44,21 @@ export default async function AdminCraftsmanshipContentPage({
 
   return (
     <>
-      <ContentBackLink
-        href={localizePath(activeLocale, "/admin/content/world")}
-        label="World of KHEM"
-      />
 
       <AdminPageHeader
         title="Craftsmanship"
-        description="The editorial sections on /craftsmanship. Arabic fields left empty fall back to the English text — they do not render blank."
+        description="The atelier stages, the figures and the perfumer's quote on /craftsmanship. Open a row to edit it, move it with the arrows, then save once."
       />
 
-      <section className="space-y-5">
-        <div>
-          <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Atelier stages
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The numbered process on /craftsmanship. One photograph serves both
-            languages — only its description changes.
-          </p>
-        </div>
+      <SaveAllFrame noun="item">
+      <div className="max-w-4xl space-y-6">
+
+      <AdminCard title={<>Atelier stages</>} hint={<>The numbered process on /craftsmanship. One photograph serves both languages — only its description changes.</>}>
 
         <ContentRowsEditor
           rows={steps}
           headingField="title"
+          leadField="number"
           entityLabel="stage"
           emptyMessage="No atelier stages. The craftsmanship page renders its process empty until one is added."
           onCreate={createCraftStep}
@@ -92,23 +77,14 @@ export default async function AdminCraftsmanshipContentPage({
             { name: "imageAlt_ar", label: "Alt text — Arabic", isTranslation: true },
           ]}
         />
-      </section>
+      </AdminCard>
 
-      <section className="mt-12 space-y-5">
-        <div>
-          <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Craft figures
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The stat band on /craftsmanship. Leave the Arabic figure empty for
-            anything like &ldquo;300+&rdquo; or &ldquo;100%&rdquo;, which reads
-            the same in both scripts.
-          </p>
-        </div>
+      <AdminCard title={<>Craft figures</>} hint={<>The stat band on /craftsmanship. Leave the Arabic figure empty for anything like &ldquo;300+&rdquo; or &ldquo;100%&rdquo;, which reads the same in both scripts.</>}>
 
         <ContentRowsEditor
           rows={stats}
           headingField="label"
+          leadField="value"
           entityLabel="figure"
           emptyMessage="No figures. The stat band is hidden until one is added."
           onCreate={createCraftStat}
@@ -121,19 +97,9 @@ export default async function AdminCraftsmanshipContentPage({
             { name: "label_ar", label: "Label — Arabic", isTranslation: true },
           ]}
         />
-      </section>
+      </AdminCard>
 
-      <section className="mt-12 space-y-5">
-        <div>
-          <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Perfumer&rsquo;s quote
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            /craftsmanship prints the first published quote by sort order.
-            Unpublishing one hides it from the site entirely — the row stays
-            here, and only this screen can still see it.
-          </p>
-        </div>
+      <AdminCard title={<>Perfumer&rsquo;s quote</>} hint={<>/craftsmanship prints the first published quote by sort order. Unpublishing one hides it from the site entirely — the row stays here, and only this screen can still see it.</>}>
 
         <ContentRowsEditor
           rows={quotes}
@@ -158,7 +124,9 @@ export default async function AdminCraftsmanshipContentPage({
             },
           ]}
         />
-      </section>
+      </AdminCard>
+      </div>
+      </SaveAllFrame>
     </>
   );
 }

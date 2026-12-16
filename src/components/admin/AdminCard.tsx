@@ -11,8 +11,8 @@ export default function AdminCard({
   tab,
   children,
 }: {
-  title: string;
-  hint?: string;
+  title: React.ReactNode;
+  hint?: React.ReactNode;
   tab?: string;
   children: React.ReactNode;
 }) {

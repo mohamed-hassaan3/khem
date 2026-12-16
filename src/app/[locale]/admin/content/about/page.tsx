@@ -1,7 +1,7 @@
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
-import ContentBackLink from "@/src/components/admin/ContentBackLink";
+import AdminCard from "@/src/components/admin/AdminCard";
 import ContentRowsEditor from "@/src/components/admin/ContentRowsEditor";
-import { isLocale, localizePath } from "@/src/lib/i18n/config";
+import SaveAllFrame from "@/src/components/admin/SaveAllFrame";
 import {
   createMissionStatement,
   deleteMissionStatement,
@@ -19,44 +19,30 @@ import { requireAdmin } from "@/src/lib/admin/auth";
  */
 export const dynamic = "force-dynamic";
 
-export default async function AdminAboutContentPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function AdminAboutContentPage() {
   // The layout's gate does not cover a page on client navigation — see requireAdmin().
   await requireAdmin();
 
-  const { locale } = await params;
-  const activeLocale = isLocale(locale) ? locale : "en";
 
   const statements = await listAdminMissionStatements();
 
   return (
     <>
-      <ContentBackLink
-        href={localizePath(activeLocale, "/admin/content/world")}
-        label="World of KHEM"
-      />
 
       <AdminPageHeader
         title="About KHEM"
-        description="The editorial sections on /about. Arabic fields left empty fall back to the English text — they do not render blank."
+        description="The labelled statements on /about. Open one to edit it, move it with the arrows, then save once."
       />
 
-      <section className="space-y-5">
-        <div>
-          <h2 className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
-            Mission statements
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-ground-muted">
-            The labelled sections on /about.
-          </p>
-        </div>
+      <SaveAllFrame noun="statement">
+      <div className="max-w-4xl space-y-6">
+
+      <AdminCard title={<>Mission statements</>} hint={<>The labelled sections on /about.</>}>
 
         <ContentRowsEditor
           rows={statements}
           headingField="title"
+          leadField="label"
           entityLabel="statement"
           emptyMessage="No mission statements. The about page hides the section until one is added."
           onCreate={createMissionStatement}
@@ -71,7 +57,9 @@ export default async function AdminAboutContentPage({
             { name: "text_ar", label: "Text — Arabic", kind: "textarea", isTranslation: true },
           ]}
         />
-      </section>
+      </AdminCard>
+      </div>
+      </SaveAllFrame>
     </>
   );
 }

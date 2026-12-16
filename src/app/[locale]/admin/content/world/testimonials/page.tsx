@@ -1,39 +1,31 @@
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
-import ContentBackLink from "@/src/components/admin/ContentBackLink";
 import ContentRowsEditor from "@/src/components/admin/ContentRowsEditor";
+import SaveAllFrame from "@/src/components/admin/SaveAllFrame";
 import {
   createTestimonial,
   deleteTestimonial,
   updateTestimonial,
 } from "@/src/actions/admin/content";
-import { isLocale, localizePath } from "@/src/lib/i18n/config";
 import { listAdminTestimonials } from "@/src/services/admin/content";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminTestimonialsPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function AdminTestimonialsPage() {
   // The layout's gate does not cover a page on client navigation — see requireAdmin().
   await requireAdmin();
 
-  const { locale } = await params;
-  const activeLocale = isLocale(locale) ? locale : "en";
   const testimonials = await listAdminTestimonials();
 
   return (
     <>
-      <ContentBackLink
-        href={localizePath(activeLocale, "/admin/content/world")}
-        label="World of KHEM"
-      />
       <AdminPageHeader
         title="Testimonials"
-        description="The customer voices shown on the home page."
+        description="Customer words for the home page band. The band stays hidden until at least one is published — add real customers only."
       />
+
+      <SaveAllFrame noun="testimonial">
+      <div className="max-w-4xl space-y-6">
       <ContentRowsEditor
         rows={testimonials}
         headingField="author"
@@ -52,6 +44,8 @@ export default async function AdminTestimonialsPage({
           { name: "isPublished", label: "Published", kind: "toggle", hint: "Published testimonials appear on the home page." },
         ]}
       />
+      </div>
+      </SaveAllFrame>
     </>
   );
 }
