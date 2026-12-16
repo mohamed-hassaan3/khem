@@ -95,7 +95,8 @@ export function toAdminNavLink(row: unknown): AdminNavLink | null {
 }
 
 export const ADMIN_CATEGORY_COLUMNS =
-  "id, name, slug, description, bannerUrl, bannerAlt, kind, isEnabled, sortOrder";
+  "id, name, slug, description, bannerUrl, bannerAlt, kind, isEnabled, sortOrder, " +
+  "name_ar, description_ar, bannerAlt_ar";
 
 /**
  * A category as the dashboard reads it — `0045_category.sql`.
@@ -114,6 +115,9 @@ const adminCategoryRowSchema = z.object({
   kind: collectionKindSchema,
   isEnabled: z.boolean(),
   sortOrder: z.number(),
+  name_ar: z.string().nullable().default(null),
+  description_ar: z.string().nullable().default(null),
+  bannerAlt_ar: z.string().nullable().default(null),
 });
 
 export type AdminCategory = z.infer<typeof adminCategoryRowSchema>;
@@ -126,7 +130,8 @@ export function toAdminCategory(row: unknown): AdminCategory | null {
 export const ADMIN_COLLECTION_COLUMNS =
   "id, name, slug, description, subdescription, bannerUrl, bannerAlt, " +
   "cardUrl, cardAlt, " +
-  "isFeatured, kind, categorySlug, sortOrder";
+  "isFeatured, kind, categorySlug, sortOrder, " +
+  "name_ar, description_ar, subdescription_ar, bannerAlt_ar, cardAlt_ar";
 
 /**
  * Note `cardUrl` / `cardAlt` stay **raw** here, null and all — unlike
@@ -154,6 +159,11 @@ const adminCollectionRowSchema = z.object({
   kind: collectionKindSchema,
   categorySlug: z.string(),
   sortOrder: z.number(),
+  name_ar: z.string().nullable().default(null),
+  description_ar: z.string().nullable().default(null),
+  subdescription_ar: z.string().nullable().default(null),
+  bannerAlt_ar: z.string().nullable().default(null),
+  cardAlt_ar: z.string().nullable().default(null),
 });
 
 export type AdminCollection = z.infer<typeof adminCollectionRowSchema>;
@@ -170,13 +180,8 @@ export const ADMIN_MERCH_PAGE_COLUMNS =
   "name_ar, description_ar, bannerAlt_ar, updatedAt";
 
 /**
- * The `_ar` columns are carried but never edited.
- *
- * No dashboard screen has ever written Arabic — the translations are seeded and
- * revised in SQL — so the form edits the English columns only. They are read
- * here so a page whose translation is present cannot be dropped by the parser,
- * and so the list can eventually say which pages are translated without another
- * projection.
+ * The `_ar` columns are read and, since Stage 8.4, edited beside the English
+ * (prompts/admin-catalogue-redesign.md).
  */
 const adminMerchPageRowSchema = z.object({
   slug: z.enum(MERCH_PAGE_SLUGS),

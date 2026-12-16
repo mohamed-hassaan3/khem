@@ -285,6 +285,20 @@ const optionalText = (max: number) =>
     .nullable()
     .default(null);
 
+/**
+ * An Arabic twin (Stage 8.4): optional and **not** defaulted, so a caller that
+ * does not send it leaves the stored Arabic alone. Empty = null = "show the
+ * English", which is what the storefront's resolvers already do.
+ */
+const arabicTwin = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Capped at ${max} characters.`)
+    .transform((value) => (value.length === 0 ? null : value))
+    .nullable()
+    .optional();
+
 // ── Navigation ────────────────────────────────────────────────
 
 /**
@@ -397,7 +411,11 @@ const categoryFields = {
     .trim()
     .min(10, "Write at least a sentence of description.")
     .max(LONG_TEXT_MAX, "That description is too long."),
-    subdescription: optionalText(240),
+  // (A `subdescription` used to sit here; Category has no such column, so every
+  // category save failed with PGRST204. Removed 2026-12-16, Stage 8.4.)
+  name_ar: arabicTwin(120),
+  description_ar: arabicTwin(LONG_TEXT_MAX),
+  bannerAlt_ar: arabicTwin(200),
   bannerUrl: imageUrlField,
   bannerAlt: z
     .string()
@@ -437,6 +455,11 @@ const collectionFields = {
     .min(10, "Write at least a sentence of description.")
     .max(LONG_TEXT_MAX, "That description is too long."),
   subdescription: optionalText(240),
+  name_ar: arabicTwin(120),
+  description_ar: arabicTwin(LONG_TEXT_MAX),
+  subdescription_ar: arabicTwin(240),
+  bannerAlt_ar: arabicTwin(200),
+  cardAlt_ar: arabicTwin(200),
   bannerUrl: imageUrlField,
   bannerAlt: z
     .string()
@@ -548,6 +571,9 @@ export const updateMerchPageSchema = z.object({
     .trim()
     .min(3, "Describe the banner for screen readers.")
     .max(200, "That alt text is too long."),
+  name_ar: arabicTwin(120),
+  description_ar: arabicTwin(LONG_TEXT_MAX),
+  bannerAlt_ar: arabicTwin(200),
 });
 
 export const updateScentProfileSchema = z.object({

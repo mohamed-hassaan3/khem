@@ -74,3 +74,19 @@ jumps to the tab with the error and writes nothing.
   endpoint only). Ships with the next deploy; VPS keys already set.
 - Tested: real upload on archived Sphinx → row added → Discarded (Sphinx
   identical) → test asset destroyed via API (`ok`).
+
+## 8.4 done — collections, categories, shop pages
+
+- Collections list → cards (photo, shelf, live bottle count, Arabic status,
+  home page, order); shop pages removed from it.
+- Arabic editable beside English: collections (name, description, card
+  subdescription, banner/card alt), categories (name, description, banner alt),
+  shop pages (name, description, banner alt). `arabicTwin` = optional, absent
+  leaves stored Arabic alone. Photo upload buttons on all three forms.
+- **Bug fixed:** `categoryFields` carried `subdescription`, a column Category
+  doesn't have → every category save failed (PGRST204). Removed; verified by
+  saving Fragrances unchanged (no column changed).
+- New Website → Shop pages (`/admin/shop-pages`): Best Sellers, All
+  collections (same editors/URLs), New arrivals (tagged products).
+- Menu: Catalogue = Products · Collections · Categories · Scent families ·
+  Stock.

@@ -114,6 +114,7 @@ async function renderMerchPage(locale: Locale, slug: string) {
 
   return (
     <>
+      <AdminBackLink href={localizePath(locale, "/admin/shop-pages")}>Shop pages</AdminBackLink>
       <AdminPageHeader
         title={page.name}
         description={

@@ -14,7 +14,7 @@ const categories: AdminCategory[] = [
     bannerAlt: "Fragrance display",
     kind: "FRAGRANCE",
     isEnabled: true,
-    sortOrder: 0,
+    sortOrder: 0, name_ar: null, description_ar: null, bannerAlt_ar: null,
   },
   {
     id: "body-care",
@@ -25,7 +25,7 @@ const categories: AdminCategory[] = [
     bannerAlt: "Body care display",
     kind: "BODY",
     isEnabled: true,
-    sortOrder: 1,
+    sortOrder: 1, name_ar: null, description_ar: null, bannerAlt_ar: null,
   },
 ];
 

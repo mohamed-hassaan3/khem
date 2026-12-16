@@ -19,6 +19,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import MediaUpload from "@/src/components/admin/MediaUpload";
+
 import { updateMerchPage } from "@/src/actions/admin/catalog";
 import {
   AdminButton,
@@ -46,6 +48,10 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
   const [description, setDescription] = useState(page.description);
   const [bannerUrl, setBannerUrl] = useState(page.bannerUrl);
   const [bannerAlt, setBannerAlt] = useState(page.bannerAlt);
+  // Arabic twins (Stage 8.4) — edited here since; held in the same row.
+  const [nameAr, setNameAr] = useState(page.name_ar ?? "");
+  const [descriptionAr, setDescriptionAr] = useState(page.description_ar ?? "");
+  const [bannerAltAr, setBannerAltAr] = useState(page.bannerAlt_ar ?? "");
 
   const [result, setResult] = useState<AdminActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -63,6 +69,9 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
     description,
     bannerUrl,
     bannerAlt,
+    name_ar: nameAr,
+    description_ar: descriptionAr,
+    bannerAlt_ar: bannerAltAr,
   };
 
   const { toast } = useAdminToast();
@@ -118,8 +127,7 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
 
       <p className="max-w-xl text-[11px] leading-relaxed text-ground-muted">
         {MEMBERSHIP_HINT[page.slug]} This screen sets the page&rsquo;s heading,
-        its opening paragraph and its hero photograph. The Arabic wording is held
-        separately and is not edited here.
+        its opening paragraph and its hero photograph, in English and Arabic.
       </p>
 
       <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
@@ -145,16 +153,25 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
         />
       </div>
 
-      <AdminTextarea
-        id="description"
-        label="Description"
-        required
-        rows={4}
-        value={description}
-        error={fieldErrors.description}
-        hint="The paragraph under the hero."
-        onChange={setDescription}
-      />
+      <div dir="rtl">
+        <AdminInput id="name_ar" label="Name — Arabic" value={nameAr} error={fieldErrors.name_ar} onChange={setNameAr} />
+      </div>
+
+      <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+        <AdminTextarea
+          id="description"
+          label="Description — English"
+          required
+          rows={4}
+          value={description}
+          error={fieldErrors.description}
+          hint="The paragraph under the hero."
+          onChange={setDescription}
+        />
+        <div dir="rtl">
+          <AdminTextarea id="description_ar" label="Description — Arabic" rows={4} value={descriptionAr} error={fieldErrors.description_ar} onChange={setDescriptionAr} />
+        </div>
+      </div>
 
       <fieldset className="space-y-6 border-t border-ground-border pt-8">
         <legend className="sr-only">Banner image</legend>
@@ -184,6 +201,12 @@ export default function MerchPageForm({ page }: { page: AdminMerchPage }) {
             hint="Read aloud by screen readers. Describe the photograph, not the brand."
             onChange={setBannerAlt}
           />
+        </div>
+        <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+          <MediaUpload kind="image" purpose="cutout" compact folder={`khem/pages/${page.slug}`} onUploaded={(media) => setBannerUrl(media.url)} />
+          <div dir="rtl">
+            <AdminInput id="bannerAlt_ar" label="Banner alt text — Arabic" value={bannerAltAr} error={fieldErrors.bannerAlt_ar} onChange={setBannerAltAr} />
+          </div>
         </div>
       </fieldset>
 
