@@ -3,6 +3,7 @@ import Link from "@/src/components/admin/AdminLink";
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
 import FinancePeriodTabs from "@/src/components/admin/FinancePeriodTabs";
 import MovementDateRange from "@/src/components/admin/MovementDateRange";
+import ReportStartControl from "@/src/components/admin/ReportStartControl";
 import SalesFigure from "@/src/components/admin/SalesFigure";
 import TargetMeter from "@/src/components/admin/TargetMeter";
 import BreakdownBars from "@/src/components/admin/charts/BreakdownBars";
@@ -32,6 +33,7 @@ import {
   getMonthlyActuals,
 } from "@/src/services/admin/finance";
 import { requireAdmin } from "@/src/lib/admin/auth";
+import { getReportStart, listReportStartCandidates } from "@/src/services/admin/report-start";
 
 /**
  * Finance — what came in, what it cost, what we spent, and what is left.
@@ -101,11 +103,13 @@ export default async function AdminFinancePage({
   const monthWindow = monthBounds(targetMonth);
   const granularity = resolveGranularity("daily", window);
 
-  const [summary, series, breakdown, months] = await Promise.all([
+  const [summary, series, breakdown, months, reportStart, startCandidates] = await Promise.all([
     getFinanceSummary(window),
     getFinanceSeries(window, granularity),
     getExpenseBreakdown(window),
     getMonthlyActuals(monthWindow.from ?? targetMonth, monthWindow.to ?? targetMonth),
+    getReportStart(),
+    listReportStartCandidates(),
   ]);
 
   const base = localizePath(activeLocale, "/admin/finance");
@@ -188,7 +192,7 @@ export default async function AdminFinancePage({
     <>
       <AdminPageHeader
         title="Finance"
-        description="Revenue and product cost come from the Sales & Profit ledger; operating expenses come from the expense ledger below. Net profit is what is left after both. Cancelled and refunded orders are excluded from every figure."
+        description="Revenue and product cost come from the Sales & Profit ledger; operating expenses come from the expense ledger below. Net profit is what is left after both. Cancelled and refunded orders, and Paymob test payments, are excluded from every figure."
         action={
           <FinancePeriodTabs
             basePath={base}
@@ -200,6 +204,8 @@ export default async function AdminFinancePage({
       />
 
       <MovementDateRange basePath={base} from={from ?? ""} to={to ?? ""} />
+
+      <ReportStartControl current={reportStart} candidates={startCandidates} />
 
       <div className="mb-8 flex flex-wrap items-center gap-4">
         <Link

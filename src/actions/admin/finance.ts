@@ -829,3 +829,51 @@ export async function deleteExpenseCategory(id: string): Promise<AdminActionResu
 
   return { ok: true, slug: id, message: "Category deleted." };
 }
+
+const reportStartSchema = z.object({
+  orderId: z.string().trim().min(1).max(64).nullable(),
+});
+
+/**
+ * Set — or clear — the first real order that money reports count from
+ * (`"BoutiqueSetting"."reportsFromOrderId"`, 0109). Clearing makes every order
+ * count again. The owner may move it after more testing; nothing else changes.
+ */
+export async function setReportStart(input: unknown): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const parsed = reportStartSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Choose an order from the list." };
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return { ok: false, message: "The database is not connected on this server." };
+
+  const { orderId } = parsed.data;
+
+  let orderNumber: string | null = null;
+  if (orderId) {
+    const { data: order, error } = await supabase.from("Order").select("orderNumber").eq("id", orderId).maybeSingle();
+    if (error || !order) return { ok: false, message: "That order could not be found. Reload and choose again." };
+    orderNumber = order.orderNumber as string;
+  }
+
+  const { data: setting, error: readError } = await supabase.from("BoutiqueSetting").select("id").limit(1).maybeSingle();
+  if (readError || !setting) return { ok: false, message: "The house settings could not be read. Nothing was changed." };
+
+  const { error } = await supabase
+    .from("BoutiqueSetting")
+    .update({ reportsFromOrderId: orderId, updatedAt: new Date().toISOString() })
+    .eq("id", setting.id);
+
+  if (error) {
+    console.error(`[admin] setReportStart rejected (${actor.email}): ${error.message}`);
+    return { ok: false, message: "The starting order could not be saved. Nothing was changed." };
+  }
+
+  console.info(`[admin] ${actor.email} set reports to count from ${orderNumber ?? "every order"}`);
+  return {
+    ok: true,
+    slug: orderId ?? "all",
+    message: orderNumber ? `Reports now count from ${orderNumber}.` : "Reports count every order again.",
+  };
+}
