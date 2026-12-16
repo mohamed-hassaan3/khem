@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
+import ProductEditor from "@/src/components/admin/ProductEditor";
 import ProductForm from "@/src/components/admin/ProductForm";
+import { productReadiness } from "@/src/lib/admin/product-readiness";
 import ProductImageEditor from "@/src/components/admin/ProductImageEditor";
 import ProductStoryEditor from "@/src/components/admin/ProductStoryEditor";
 import { getAdminProductStory, listIngredientOptions } from "@/src/services/admin/story";
@@ -76,9 +78,35 @@ export default async function EditProductPage({
         </div>
       ) : null}
 
-      <ProductForm product={product} collections={collections} locale={activeLocale} scentProfileSlugs={scentProfileSlugs} />
+      {/*
+        Tabs and one Save bar (Stage 8.2, prompts/admin-catalogue-redesign.md).
+        Each block below is tagged with its tab; see ProductEditor.
+      */}
+      <ProductEditor
+        photoCount={product.images.length}
+        showScent={product.productType !== "BOX" && product.productType !== "GIFT"}
+        checks={productReadiness({
+          costInCents: product.costInCents,
+          inventoryOnline: product.inventoryOnline,
+          imageCount: product.images.length,
+          textPairs: [
+            { label: "subtitle", en: product.subtitle, ar: product.subtitle_ar },
+            { label: "description", en: product.description, ar: product.description_ar },
+            { label: "story", en: product.story, ar: product.story_ar },
+            { label: "format line", en: product.format, ar: product.format_ar },
+            { label: "badge", en: product.badge, ar: product.badge_ar },
+          ],
+          listPairs: [
+            { label: "top notes", en: product.topNotes, ar: product.topNotes_ar },
+            { label: "heart notes", en: product.heartNotes, ar: product.heartNotes_ar },
+            { label: "base notes", en: product.baseNotes, ar: product.baseNotes_ar },
+            { label: "set contents", en: product.includes, ar: product.includes_ar },
+          ],
+        })}
+      >
+      <ProductForm product={product} collections={collections} locale={activeLocale} scentProfileSlugs={scentProfileSlugs} embedded />
 
-      <section className="mt-10 md:mt-16 max-w-3xl border-t border-ground-border pt-10">
+      <section data-tab="photos" className="mt-10 max-w-3xl">
         <h2 className="mb-2 font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
           Gallery
         </h2>
@@ -87,36 +115,37 @@ export default async function EditProductPage({
           the detail page displays them in.
         </p>
 
-        <ProductImageEditor productSlug={product.slug} images={product.images} />
+        <ProductImageEditor productSlug={product.slug} images={product.images} embedded />
       </section>
 
       {/* Perfumes and mists share one page shape (`<ProductDetail>`), so both
           carry the story: materials, film, and the bottle in the bottom bar. */}
       {collection?.kind === "FRAGRANCE" || collection?.kind === "BODY" ? (
-        <section className="mt-10 md:mt-16 max-w-3xl border-t border-ground-border pt-10">
-          <h2 className="mb-2 font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
+        <section className="mt-10 max-w-3xl border-t border-ground-border pt-10">
+          <h2 data-tab="untabbed" className="mb-2 font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
             Story &amp; media
           </h2>
-          <p className="mb-6 max-w-xl text-[11px] leading-relaxed text-ground-muted">
-            The three materials, the film and the bottle cut-out (bottom bar)
-            on this product&apos;s page. Anything left empty is simply not shown.
+          <p data-tab="scent photos" className="mb-6 max-w-xl text-[11px] leading-relaxed text-ground-muted">
+            The three materials (Scent), the film and the bottle cut-out (Photos &amp; film) on this product&apos;s
+            page. Anything left empty is simply not shown.
           </p>
           <ProductStoryEditor
             productSlug={product.slug}
             initial={await getAdminProductStory(product.slug)}
             ingredients={await listIngredientOptions()}
+            embedded
           />
         </section>
       ) : null}
 
-      <section className="mt-10 md:mt-16 max-w-3xl border-t border-ground-border pt-8">
+      <section data-tab="visibility" className="mt-10 max-w-3xl border-t border-ground-border pt-8">
         <h2 className="font-heading text-[10px] uppercase tracking-[0.25em] text-danger/70">
           Availability
         </h2>
         <p className="mt-3 mb-5 max-w-xl text-[11px] leading-relaxed text-ground-muted">
           Archiving removes this product from every grid and 404s its detail
-          page. Nothing is deleted, and it can be restored from here or from the
-          list.
+          page. Nothing is deleted, and it can be restored from here (Products →
+          Archived). Takes effect at once — it is not part of Save.
         </p>
 
         <StatusToggle
@@ -128,6 +157,7 @@ export default async function EditProductPage({
           confirmLabel="Click again to confirm"
         />
       </section>
+      </ProductEditor>
     </>
   );
 }

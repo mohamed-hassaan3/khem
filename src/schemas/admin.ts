@@ -570,7 +570,50 @@ export type UpdateMerchPageInput = z.input<typeof updateMerchPageSchema>;
 
 // ── Product ───────────────────────────────────────────────────
 
+/*
+ * The Arabic twins the shop already reads (subtitle, format, badge, notes, set
+ * contents) — editable from the Desk since Stage 8.2
+ * (prompts/admin-catalogue-redesign.md). **Optional, not defaulted**: a caller
+ * that does not send one leaves the stored Arabic alone instead of wiping it.
+ * Empty means "no Arabic yet", stored as null, and the shop shows the English.
+ */
+const arabicText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Capped at ${max} characters.`)
+    .transform((value) => (value.length === 0 ? null : value))
+    .nullable()
+    .optional();
+
+const arabicList = (max: number, label: string) =>
+  z
+    .array(z.string().trim().max(120, `Each ${label} entry is capped at 120 characters.`))
+    .max(max, `At most ${max} ${label} entries.`)
+    .transform((entries) => {
+      const kept = entries.filter((entry) => entry.length > 0);
+      return kept.length > 0 ? kept : null;
+    })
+    .optional();
+
+export const PRODUCT_ARABIC_KEYS = [
+  "subtitle_ar",
+  "format_ar",
+  "badge_ar",
+  "includes_ar",
+  "topNotes_ar",
+  "heartNotes_ar",
+  "baseNotes_ar",
+] as const;
+
 const productFields = {
+  subtitle_ar: arabicText(200),
+  format_ar: arabicText(120),
+  badge_ar: arabicText(60),
+  includes_ar: arabicList(12, "contents"),
+  topNotes_ar: arabicList(12, "note"),
+  heartNotes_ar: arabicList(12, "note"),
+  baseNotes_ar: arabicList(12, "note"),
   name: z.string().trim().min(2, "A product needs a name.").max(160, "That name is too long."),
   subtitle: optionalText(200),
   description: z

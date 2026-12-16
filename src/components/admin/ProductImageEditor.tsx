@@ -22,6 +22,8 @@
 
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
+
+import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
 import { useRouter } from "next/navigation";
 
 import { saveProductImages } from "@/src/actions/admin/catalog";
@@ -59,7 +61,10 @@ export default function ProductImageEditor({
   onChange,
   validationErrors,
   validationMessage,
+  embedded = false,
 }: {
+  /** On the tabbed product page the page-wide Save bar saves the gallery (Stage 8.2). */
+  embedded?: boolean;
   productSlug?: string;
   images: readonly AdminProductImage[];
   draft?: boolean;
@@ -103,15 +108,30 @@ export default function ProductImageEditor({
     );
   }
 
-  function submit() {
+  /** Saves the gallery; true when it worked. The Save bar and the leave dialog call this. */
+  async function persist(): Promise<boolean> {
     setResult(null);
+    if (draft || !productSlug) return true;
+    const outcome = await saveProductImages({ productSlug, images: rows });
+    setResult(outcome);
+    if (outcome.ok) {
+      markSaved();
+      router.refresh();
+    }
+    return outcome.ok;
+  }
 
-    if (draft || !productSlug) return;
+  // Until Stage 8.2 a reordered gallery could be left without a word; it now
+  // guards like every other editor. A draft gallery is guarded by its parent.
+  const { markSaved } = useUnsavedGuard({
+    payload: draft ? [] : rows,
+    save: () => persist(),
+    pending: isPending,
+  });
 
+  function submit() {
     startTransition(async () => {
-      const outcome = await saveProductImages({ productSlug, images: rows });
-      setResult(outcome);
-      if (outcome.ok) router.refresh();
+      await persist();
     });
   }
 
@@ -256,7 +276,7 @@ export default function ProductImageEditor({
           Add image
         </AdminButton>
 
-        {!draft ? (
+        {!draft && !embedded ? (
           <AdminButton onClick={submit} disabled={isPending}>
             {isPending ? "Saving…" : "Save gallery"}
           </AdminButton>

@@ -86,6 +86,10 @@ interface UnsavedChangesValue {
    * nothing to protect and the navigation should carry on untouched.
    */
   requestNavigation: (proceed: () => void) => boolean;
+  /** How many editors on the screen hold unsaved changes (Stage 8.2 Save bar). */
+  dirtyCount: number;
+  /** Saves every dirty editor in order, stopping at the first refusal. */
+  saveAll: () => Promise<boolean>;
 }
 
 const UnsavedChangesContext = createContext<UnsavedChangesValue | null>(null);
@@ -117,10 +121,23 @@ export function UnsavedChangesProvider({
 }) {
   const guardsRef = useRef(new Map<string, UnsavedGuard>());
   const [pending, setPending] = useState<PendingNavigation | null>(null);
+  // Mirrors how many guards are dirty, for the page-wide Save bar. Updated only
+  // when the number changes, so re-registering on every render costs nothing.
+  const [dirtyCount, setDirtyCount] = useState(0);
 
   const setGuard = useCallback((key: string, guard: UnsavedGuard | null) => {
     if (guard === null) guardsRef.current.delete(key);
     else guardsRef.current.set(key, guard);
+    const count = [...guardsRef.current.values()].filter((entry) => entry.dirty).length;
+    setDirtyCount((current) => (current === count ? current : count));
+  }, []);
+
+  const saveAll = useCallback(async () => {
+    const dirty = [...guardsRef.current.values()].filter((guard) => guard.dirty);
+    for (const guard of dirty) {
+      if (!(await guard.save())) return false;
+    }
+    return true;
   }, []);
 
   const requestNavigation = useCallback((proceed: () => void) => {
@@ -161,8 +178,8 @@ export function UnsavedChangesProvider({
   }, []);
 
   const value = useMemo<UnsavedChangesValue>(
-    () => ({ setGuard, requestNavigation }),
-    [setGuard, requestNavigation],
+    () => ({ setGuard, requestNavigation, dirtyCount, saveAll }),
+    [setGuard, requestNavigation, dirtyCount, saveAll],
   );
 
   return (
@@ -186,6 +203,8 @@ export function useUnsavedChanges(): UnsavedChangesValue {
     useContext(UnsavedChangesContext) ?? {
       setGuard: () => {},
       requestNavigation: () => false,
+      dirtyCount: 0,
+      saveAll: async () => true,
     }
   );
 }

@@ -14,6 +14,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { useUnsavedGuard } from "@/src/hooks/useUnsavedGuard";
+
 import { saveProductStory } from "@/src/actions/admin/story";
 import {
   AdminButton,
@@ -33,7 +35,10 @@ export default function ProductStoryEditor({
   productSlug,
   initial,
   ingredients,
+  embedded = false,
 }: {
+  /** On the tabbed product page the page-wide Save bar saves this (Stage 8.2). */
+  embedded?: boolean;
   productSlug: string;
   initial: AdminProductStory;
   ingredients: { value: string; label: string }[];
@@ -54,15 +59,25 @@ export default function ProductStoryEditor({
     }));
   }
 
+  /** Saves the materials, film and cut-out; true when it worked. */
+  async function persist(): Promise<boolean> {
+    setResult(null);
+    const outcome = await saveProductStory({ slug: productSlug, ...draft });
+    if (outcome.ok) {
+      toast(outcome.message);
+      markSaved();
+      router.refresh();
+    }
+    setResult(outcome.ok ? null : outcome);
+    return outcome.ok;
+  }
+
+  // Guarded since Stage 8.2, like every other editor on the product page.
+  const { markSaved } = useUnsavedGuard({ payload: draft, save: () => persist(), pending: isPending });
+
   function save() {
     startTransition(async () => {
-      setResult(null);
-      const outcome = await saveProductStory({ slug: productSlug, ...draft });
-      if (outcome.ok) {
-        toast(outcome.message);
-        router.refresh();
-      }
-      setResult(outcome.ok ? null : outcome);
+      await persist();
     });
   }
 
@@ -70,7 +85,7 @@ export default function ProductStoryEditor({
     <div className="space-y-8">
       <AdminResultNotice result={result?.ok === false ? result : null} />
 
-      <fieldset className="space-y-6">
+      <fieldset data-tab="scent" className="space-y-6">
         <legend className="label mb-2">The materials</legend>
         <p className="field-hint -mt-1">
           One per stage. Missing an ingredient? Add it first in Content → World of KHEM → Ingredients — its photograph,
@@ -112,7 +127,7 @@ export default function ProductStoryEditor({
         {errors.materials ? <p className="field-error">{errors.materials}</p> : null}
       </fieldset>
 
-      <fieldset className="space-y-3">
+      <fieldset data-tab="photos" className="space-y-3">
         <legend className="label mb-2">The film</legend>
         <AdminInput
           id="filmUrl"
@@ -126,7 +141,7 @@ export default function ProductStoryEditor({
         <VideoUrlCheck url={draft.filmUrl} />
       </fieldset>
 
-      <fieldset className="space-y-3">
+      <fieldset data-tab="photos" className="space-y-3">
         <legend className="label mb-2">Bottle cut-out (bottom bar)</legend>
         <AdminInput
           id="bottleCutoutUrl"
@@ -163,9 +178,11 @@ export default function ProductStoryEditor({
         </div>
       </fieldset>
 
+{embedded ? null : (
       <AdminButton disabled={isPending} onClick={save}>
         {isPending ? "Saving…" : "Save story & media"}
       </AdminButton>
+      )}
     </div>
   );
 }

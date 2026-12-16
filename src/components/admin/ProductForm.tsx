@@ -114,12 +114,18 @@ export default function ProductForm({
   collections,
   locale,
   scentProfileSlugs = [],
+  embedded = false,
 }: {
   /** `null` when creating. */
   product: AdminProduct | null;
   collections: readonly AdminCollection[];
   locale: Locale;
   scentProfileSlugs?: readonly string[];
+  /**
+   * On the tabbed product page (Stage 8.2) the page-wide Save bar saves this
+   * form with the gallery and the story editor, so its own button is hidden.
+   */
+  embedded?: boolean;
 }) {
   const router = useRouter();
   const dictionary = useDictionary();
@@ -129,6 +135,14 @@ export default function ProductForm({
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [subtitle, setSubtitle] = useState(product?.subtitle ?? "");
+  // Arabic twins (Stage 8.2, prompts/admin-catalogue-redesign.md).
+  const [subtitleAr, setSubtitleAr] = useState(product?.subtitle_ar ?? "");
+  const [formatAr, setFormatAr] = useState(product?.format_ar ?? "");
+  const [badgeAr, setBadgeAr] = useState(product?.badge_ar ?? "");
+  const [includesAr, setIncludesAr] = useState<string[]>(product?.includes_ar ?? []);
+  const [topNotesAr, setTopNotesAr] = useState<string[]>(withSpare(product?.topNotes_ar ?? []));
+  const [heartNotesAr, setHeartNotesAr] = useState<string[]>(withSpare(product?.heartNotes_ar ?? []));
+  const [baseNotesAr, setBaseNotesAr] = useState<string[]>(withSpare(product?.baseNotes_ar ?? []));
   const [description, setDescription] = useState(product?.description ?? "");
   const [descriptionAr, setDescriptionAr] = useState(product?.description_ar ?? "");
   const [story, setStory] = useState(product?.story ?? "");
@@ -260,9 +274,14 @@ export default function ProductForm({
       setTopNotes([""]);
       setHeartNotes([""]);
       setBaseNotes([""]);
+      setTopNotesAr([""]);
+      setHeartNotesAr([""]);
+      setBaseNotesAr([""]);
     }
-
-    if (!typeHasContents(nextType)) setIncludes([]);
+    if (!typeHasContents(nextType)) {
+      setIncludes([]);
+      setIncludesAr([]);
+    }
     if (!isScentItem({ productType: nextType, collectionKind: selectedCollection?.kind ?? null })) setSelectedScentProfiles([]);
   }
 
@@ -282,6 +301,13 @@ export default function ProductForm({
     slug,
     name,
     subtitle,
+    subtitle_ar: subtitleAr,
+    format_ar: formatAr,
+    badge_ar: badgeAr,
+    includes_ar: includesAr,
+    topNotes_ar: topNotesAr,
+    heartNotes_ar: heartNotesAr,
+    baseNotes_ar: baseNotesAr,
     description,
     description_ar: descriptionAr,
     story,
@@ -438,12 +464,17 @@ export default function ProductForm({
       ) : null}
 
       {/* ── Identity ─────────────────────────────────────── */}
+      {/*
+        Stage 8.2: blocks carry `data-tab`. On the product page the tab bar hides
+        the other tabs' blocks (they stay mounted, so nothing typed is lost); on
+        New product every block shows, as before.
+      */}
       <section className="space-y-6">
-        <h2 className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
+        <h2 data-tab="untabbed" className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
           Identity
         </h2>
 
-        <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+        <div data-tab="essentials" className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
             id="name"
             label="Name"
@@ -476,6 +507,7 @@ export default function ProductForm({
           />
         </div>
 
+        <div data-tab="essentials">
         <AdminSelect
           id="collectionSlug"
           label="Collection"
@@ -491,66 +523,57 @@ export default function ProductForm({
             rebuildSkuIfUntouched({ collectionSlug: value });
           }}
         />
+        </div>
 
-        <AdminInput
-          id="subtitle"
-          label="Subtitle"
-          value={subtitle}
-          error={fieldErrors.subtitle}
-          hint="The gold line under the name. Optional."
-          onChange={setSubtitle}
-        />
+        <div data-tab="words" className="grid gap-4 md:gap-6 sm:grid-cols-2">
+          <AdminInput
+            id="subtitle"
+            label="Subtitle — English"
+            value={subtitle}
+            error={fieldErrors.subtitle}
+            hint="The gold line under the name. Optional."
+            onChange={setSubtitle}
+          />
+          <ArabicInput id="subtitle_ar" label="Subtitle — Arabic" value={subtitleAr} english={subtitle} error={fieldErrors.subtitle_ar} onChange={setSubtitleAr} />
+        </div>
       </section>
 
       {/* ── Copy ─────────────────────────────────────────── */}
-      <section className="space-y-6 border-t border-ground-border pt-10">
-        <h2 className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
+      <section data-tab="words" className="space-y-6 border-t border-ground-border pt-10">
+        <h2 data-tab="untabbed" className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
           Copy
         </h2>
 
-        <AdminTextarea
-          id="description"
-          label="Description"
-          required
-          rows={4}
-          value={description}
-          error={fieldErrors.description}
-          onChange={setDescription}
-        />
+        <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+          <AdminTextarea
+            id="description"
+            label="Description — English"
+            required
+            rows={4}
+            value={description}
+            error={fieldErrors.description}
+            onChange={setDescription}
+          />
+          <ArabicTextarea id="description_ar" label="Description — Arabic" rows={4} value={descriptionAr} english={description} error={fieldErrors.description_ar} onChange={setDescriptionAr} />
+        </div>
 
-        <AdminTextarea
-          id="description_ar"
-          label="Description — Arabic"
-          rows={4}
-          value={descriptionAr}
-          error={fieldErrors.description_ar}
-          onChange={setDescriptionAr}
-        />
-
-        <AdminTextarea
-          id="story"
-          label="Story"
-          rows={6}
-          value={story}
-          error={fieldErrors.story}
-          hint="The editorial passage on the detail page. Optional; leave empty for goods with no detail page."
-          onChange={setStory}
-        />
-
-        <AdminTextarea
-          id="story_ar"
-          label="Story — Arabic"
-          rows={6}
-          value={storyAr}
-          error={fieldErrors.story_ar}
-          hint="The Arabic editorial passage on the detail page. Optional; blank falls back to English."
-          onChange={setStoryAr}
-        />
+        <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+          <AdminTextarea
+            id="story"
+            label="Story — English"
+            rows={6}
+            value={story}
+            error={fieldErrors.story}
+            hint="The editorial passage on the detail page. Optional; leave empty for goods with no detail page."
+            onChange={setStory}
+          />
+          <ArabicTextarea id="story_ar" label="Story — Arabic" rows={6} value={storyAr} english={story} error={fieldErrors.story_ar} onChange={setStoryAr} />
+        </div>
       </section>
 
       {/* ── Character ────────────────────────────────────── */}
       <section className="space-y-6 border-t border-ground-border pt-10">
-        <h2 className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
+        <h2 data-tab="untabbed" className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
           Character
         </h2>
 
@@ -560,6 +583,7 @@ export default function ProductForm({
           the fields for those disappear rather than sitting there inviting a
           figure somebody has to invent.
         */}
+        <div data-tab="essentials">
         <AdminSelect
           id="productType"
           label="Type"
@@ -569,9 +593,9 @@ export default function ProductForm({
           hint="What the object is. A Perfume, Body Mist or Hair Mist states a volume; a Gift, Box, Antique or Decorative item does not. Body Mist and Hair Mist are sold from Body Care."
           onChange={setProductType}
         />
-
+        </div>
         {scentEligible ? (
-          <fieldset className="space-y-3 border-t border-ground-border pt-5">
+          <fieldset data-tab="scent" className="space-y-3 border-t border-ground-border pt-5">
             <legend className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-accent">Scent profiles</legend>
             <div className="flex flex-wrap gap-2">
               {SCENT_PROFILE_SLUGS.map((profile) => {
@@ -592,7 +616,7 @@ export default function ProductForm({
           </fieldset>
         ) : null}
 
-        <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+        <div data-tab="scent" className="grid gap-4 md:gap-6 sm:grid-cols-2">
           {isScented ? (
             <AdminSelect
               id="concentration"
@@ -604,10 +628,11 @@ export default function ProductForm({
               onChange={setConcentration}
             />
           ) : null}
-
+        </div>
+        <div data-tab="words" className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
             id="format"
-            label="Format line"
+            label="Format line — English"
             required={!isScented}
             value={format}
             error={fieldErrors.format}
@@ -618,60 +643,77 @@ export default function ProductForm({
             }
             onChange={setFormat}
           />
+          <ArabicInput id="format_ar" label="Format line — Arabic" value={formatAr} english={format} error={fieldErrors.format_ar} onChange={setFormatAr} />
         </div>
 
         {isScented ? (
-          <>
-            <AdminStringList
-              label="Top notes"
-              values={topNotes}
-              onChange={setTopNotes}
-              error={fieldErrors.topNotes}
-              placeholder="Bergamot"
-              addLabel="Add note"
-              hint="Order matters — the grid cards print the second entry."
-            />
-
-            <AdminStringList
-              label="Heart notes"
-              values={heartNotes}
-              onChange={setHeartNotes}
-              error={fieldErrors.heartNotes}
-              placeholder="Damask Rose"
-              addLabel="Add note"
-            />
-
-            <AdminStringList
-              label="Base notes"
-              values={baseNotes}
-              onChange={setBaseNotes}
-              error={fieldErrors.baseNotes}
-              placeholder="Oud"
-              addLabel="Add note"
-            />
-          </>
+          <div data-tab="scent" className="space-y-6">
+            <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+              <AdminStringList
+                label="Top notes — English"
+                values={topNotes}
+                onChange={setTopNotes}
+                error={fieldErrors.topNotes}
+                placeholder="Bergamot"
+                addLabel="Add note"
+                hint="Order matters — the grid cards print the second entry."
+              />
+              <div dir="rtl">
+                <AdminStringList label="Top notes — Arabic" values={topNotesAr} onChange={setTopNotesAr} error={fieldErrors.topNotes_ar} placeholder="البرغموت" addLabel="Add note" hint="Same order as English. Empty shows the English notes." />
+              </div>
+            </div>
+            <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+              <AdminStringList
+                label="Heart notes — English"
+                values={heartNotes}
+                onChange={setHeartNotes}
+                error={fieldErrors.heartNotes}
+                placeholder="Damask Rose"
+                addLabel="Add note"
+              />
+              <div dir="rtl">
+                <AdminStringList label="Heart notes — Arabic" values={heartNotesAr} onChange={setHeartNotesAr} error={fieldErrors.heartNotes_ar} placeholder="الورد الدمشقي" addLabel="Add note" />
+              </div>
+            </div>
+            <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+              <AdminStringList
+                label="Base notes — English"
+                values={baseNotes}
+                onChange={setBaseNotes}
+                error={fieldErrors.baseNotes}
+                placeholder="Oud"
+                addLabel="Add note"
+              />
+              <div dir="rtl">
+                <AdminStringList label="Base notes — Arabic" values={baseNotesAr} onChange={setBaseNotesAr} error={fieldErrors.baseNotes_ar} placeholder="العود" addLabel="Add note" />
+              </div>
+            </div>
+          </div>
         ) : null}
-
         {hasContents ? (
-          <AdminStringList
-            label="Set contents"
-            values={includes}
-            onChange={setIncludes}
-            error={fieldErrors.includes}
-            placeholder="Onyx Night — 3 ML"
-            addLabel="Add item"
-            hint="One line per item in a discovery or gift set. Leave empty for a single product."
-          />
+          <div data-tab="words" className="grid gap-4 md:gap-6 sm:grid-cols-2">
+            <AdminStringList
+              label="Set contents — English"
+              values={includes}
+              onChange={setIncludes}
+              error={fieldErrors.includes}
+              placeholder="Onyx Night — 3 ML"
+              addLabel="Add item"
+              hint="One line per item in a discovery or gift set. Leave empty for a single product."
+            />
+            <div dir="rtl">
+              <AdminStringList label="Set contents — Arabic" values={includesAr} onChange={setIncludesAr} error={fieldErrors.includes_ar} placeholder="نور — ٣ مل" addLabel="Add item" hint="Same order as English." />
+            </div>
+          </div>
         ) : null}
       </section>
 
       {/* ── Commerce ─────────────────────────────────────── */}
       <section className="space-y-6 border-t border-ground-border pt-10">
-        <h2 className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
+        <h2 data-tab="essentials" className="font-heading text-[10px] uppercase tracking-[0.25em] text-ground-accent">
           Commerce
         </h2>
-
-        <div className="grid gap-4 md:gap-6 sm:grid-cols-2">
+        <div data-tab="essentials" className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
             id="priceEgp"
             label="Price (EGP)"
@@ -804,15 +846,19 @@ export default function ProductForm({
             )}
           </div>
 
+        </div>
+        <div data-tab="words" className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
             id="badge"
-            label="Badge"
+            label="Badge — English"
             value={badge}
             error={fieldErrors.badge}
             hint='Free editorial text on the card — "Most Popular". Not a filter.'
             onChange={setBadge}
           />
-
+          <ArabicInput id="badge_ar" label="Badge — Arabic" value={badgeAr} english={badge} error={fieldErrors.badge_ar} onChange={setBadgeAr} />
+        </div>
+        <div data-tab="visibility" className="grid gap-4 md:gap-6 sm:grid-cols-2">
           <AdminInput
             id="sortOrder"
             label="Sort order"
@@ -825,7 +871,7 @@ export default function ProductForm({
           />
         </div>
 
-        <div className="space-y-3">
+        <div data-tab="visibility" className="space-y-3">
           <p className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-muted">
             Merchandising tags
           </p>
@@ -877,11 +923,78 @@ export default function ProductForm({
         </section>
       ) : null}
 
-      <div className="flex gap-3 border-t border-ground-border pt-8">
+      <div className={embedded ? "hidden" : "flex gap-3 border-t border-ground-border pt-8"}>
         <AdminButton type="submit" disabled={isPending || collections.length === 0}>
           {isPending ? "Saving…" : isEdit ? "Save product" : "Create product"}
         </AdminButton>
       </div>
     </form>
+  );
+}
+
+/**
+ * An Arabic twin field: right-to-left, and flagged when the English beside it
+ * has words but the Arabic is still empty (the shop then shows the English).
+ */
+function ArabicInput({
+  id,
+  label,
+  value,
+  english,
+  error,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  english: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  const missing = english.trim() !== "" && value.trim() === "";
+  return (
+    <div dir="rtl">
+      <AdminInput
+        id={id}
+        label={label}
+        value={value}
+        error={error}
+        hint={missing ? "Missing — the Arabic shop shows the English until this is written." : undefined}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
+function ArabicTextarea({
+  id,
+  label,
+  value,
+  english,
+  error,
+  rows,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  english: string;
+  error?: string;
+  rows: number;
+  onChange: (value: string) => void;
+}) {
+  const missing = english.trim() !== "" && value.trim() === "";
+  return (
+    <div dir="rtl">
+      <AdminTextarea
+        id={id}
+        label={label}
+        rows={rows}
+        value={value}
+        error={error}
+        hint={missing ? "Missing — the Arabic shop shows the English until this is written." : undefined}
+        onChange={onChange}
+      />
+    </div>
   );
 }

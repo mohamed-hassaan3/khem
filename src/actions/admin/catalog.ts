@@ -48,6 +48,7 @@ import {
   createCategorySchema,
   createCollectionSchema,
   createProductSchema,
+  PRODUCT_ARABIC_KEYS,
   saveProductImagesSchema,
   setProductArchivedSchema,
   updateCollectionSchema,
@@ -639,6 +640,19 @@ export async function createProduct(input: unknown): Promise<AdminActionResult> 
    * here, after the row exists. A failure is reported rather than swallowed: a
    * product the desk meant to hide would otherwise appear in the next feed.
    */
+  // `create_product_with_initial_stock()` inserts a fixed column list that
+  // predates the Desk's Arabic fields (Stage 8.2); write them straight after,
+  // the same way the Google Shopping flag below is written.
+  const arabic = Object.fromEntries(
+    PRODUCT_ARABIC_KEYS.flatMap((key) => (parsed.data[key] !== undefined && parsed.data[key] !== null ? [[key, parsed.data[key]]] : [])),
+  );
+  if (Object.keys(arabic).length > 0) {
+    const { error: arabicError } = await supabase.from("Product").update(arabic).eq("slug", slug);
+    if (arabicError) {
+      console.error(`[admin] createProduct could not save Arabic for ${slug} (${actor.email}): ${arabicError.message}`);
+    }
+  }
+
   let exclusionSaved = true;
   if (parsed.data.excludeFromShopping) {
     const { error: exclusionError } = await supabase

@@ -3675,3 +3675,17 @@ form.acct-details-body {
 [dir="rtl"] .gift-script {
   font-family: var(--font-heading), Georgia, serif;
 }
+
+/*
+ * Tabbed product page (Stage 8.2, prompts/admin-catalogue-redesign.md).
+ * `ProductEditor` sets `data-active-tab`; every block tagged with another tab is
+ * hidden, never unmounted, so switching tabs keeps what was typed. Blocks with
+ * no tag (notices) show on every tab; `untabbed` headings hide in tab mode.
+ */
+[data-active-tab="essentials"] [data-tab]:not([data-tab~="essentials"]),
+[data-active-tab="words"] [data-tab]:not([data-tab~="words"]),
+[data-active-tab="scent"] [data-tab]:not([data-tab~="scent"]),
+[data-active-tab="photos"] [data-tab]:not([data-tab~="photos"]),
+[data-active-tab="visibility"] [data-tab]:not([data-tab~="visibility"]) {
+  display: none !important;
+}

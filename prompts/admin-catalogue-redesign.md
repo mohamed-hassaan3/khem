@@ -34,3 +34,28 @@ receive a delivery.
 3. Move Best Sellers / All collections / New arrivals to Website → Shop pages
    (recommended).
 4. List the 7 products without cost for the owner.
+
+## Owner answers (2026-12-16)
+
+1. Cloudinary connected: CLOUD_NAME / API_KEY / API_SECRET in `.env.local` and
+   `/srv/khem/shared/.env.production` (600), values match, API ping 200
+   (Free plan). Server-side signed upload only; the secret never reaches the
+   browser.
+2. "Ready to sell" **warns**, never blocks.
+3. Move Best Sellers / All collections / New arrivals to Website → Shop pages.
+4. Set costs: owner fills them in later (show "no cost" warnings meanwhile).
+
+## 8.1 done (b0c7138) · 8.2 done
+
+8.2: `ProductEditor` (tabs Essentials / Words EN-AR / Scent / Photos & film /
+Visibility, ready-to-sell checklist, one sticky Save bar + Discard). Blocks
+tagged `data-tab`, hidden by CSS in `globals.css` (never unmounted). Provider
+gained `dirtyCount` + `saveAll`; gallery and story editors now guard unsaved
+work (they did not before). New Arabic fields: subtitle, format, badge, set
+contents, top/heart/base notes (`PRODUCT_ARABIC_KEYS`, optional so absent =
+untouched; written after create because `create_product_with_initial_stock`
+predates them). Archive stays immediate (not part of Save).
+
+Tested on archived Sphinx: Arabic subtitle saved → only that column changed →
+reverted → row identical to before; Discard leaves nothing; a refused save
+jumps to the tab with the error and writes nothing.

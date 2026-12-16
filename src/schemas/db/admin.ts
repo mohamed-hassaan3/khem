@@ -205,7 +205,8 @@ export function toAdminMerchPage(row: unknown): AdminMerchPage | null {
  * of which would ride into the page payload.
  */
 export const ADMIN_PRODUCT_COLUMNS =
-  "id, name, slug, subtitle, description, description_ar, story, story_ar, " +
+  "id, name, slug, subtitle, subtitle_ar, description, description_ar, story, story_ar, " +
+  "format_ar, badge_ar, includes_ar, topNotes_ar, heartNotes_ar, baseNotes_ar, " +
   "concentration, format, includes, " +
   "badge, tags, topNotes, heartNotes, baseNotes, volumeMl, priceInCents, " +
   /*
@@ -269,6 +270,14 @@ const adminProductRowSchema = z.object({
   topNotes: z.array(z.string()),
   heartNotes: z.array(z.string()),
   baseNotes: z.array(z.string()),
+  // Arabic twins (Stage 8.2). Null = no Arabic yet; the shop shows English.
+  subtitle_ar: z.string().nullable().default(null),
+  format_ar: z.string().nullable().default(null),
+  badge_ar: z.string().nullable().default(null),
+  includes_ar: z.array(z.string()).nullable().default(null),
+  topNotes_ar: z.array(z.string()).nullable().default(null),
+  heartNotes_ar: z.array(z.string()).nullable().default(null),
+  baseNotes_ar: z.array(z.string()).nullable().default(null),
   productType: productTypeSchema.nullable(),
   volumeMl: z.number().nullable(),
   priceInCents: z.number(),
