@@ -19,8 +19,11 @@ import {
   listAdminContactChannels,
   listAdminSocialProfiles,
   listDeliverySettings,
+  countTestOrders,
 } from "@/src/services/admin/settings";
-import { getGiftSettings } from "@/src/services/settings";
+import { getGiftSettings, getTestMode } from "@/src/services/settings";
+import TestModeSettings from "@/src/components/admin/TestModeSettings";
+import { canPayTestOrderOnline } from "@/src/lib/paymob/server";
 import { requireAdmin } from "@/src/lib/admin/auth";
 
 /**
@@ -67,12 +70,14 @@ export default async function AdminSettingsPage({
    * is where the band it controls is configured. The column it writes is
    * unchanged; only its editor moved, so there is still exactly one of it.
    */
-  const [settings, delivery, channels, profiles, gifting] = await Promise.all([
+  const [settings, delivery, channels, profiles, gifting, testMode, testOrderCount] = await Promise.all([
     getAdminSettings(),
     listDeliverySettings(),
     listAdminContactChannels(),
     listAdminSocialProfiles(),
     getGiftSettings(),
+    getTestMode(),
+    countTestOrders(),
   ]);
 
   const sections = [
@@ -80,6 +85,7 @@ export default async function AdminSettingsPage({
     { id: "emails", label: "Store emails" },
     { id: "contact", label: "Contact page" },
     { id: "social", label: "Social links" },
+    { id: "test-mode", label: "Test mode" },
   ];
 
   return (
@@ -177,6 +183,15 @@ export default async function AdminSettingsPage({
                     { name: "url", label: "Address", hint: "The full link, starting with https://" },
                   ]}
                 />
+              </AdminCard>
+            </div>
+
+            <div id="test-mode" className="scroll-mt-24">
+              <AdminCard
+                title="Test mode"
+                hint="Test the shop end to end without touching real order numbers or real figures. Only you, signed in, are affected."
+              >
+                <TestModeSettings enabled={testMode} testOrderCount={testOrderCount} cardTesting={canPayTestOrderOnline()} />
               </AdminCard>
             </div>
           </div>

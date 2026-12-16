@@ -69,10 +69,13 @@ export default function AdminShell({
   locale,
   actorEmail,
   bell,
+  testMode = false,
   children,
 }: {
   locale: Locale;
   actorEmail: string;
+  /** Desk test mode is on (0110): a reminder in the top bar, linking to the switch. */
+  testMode?: boolean;
   /**
    * The notification bell, rendered on the server by the layout and streamed
    * (`<AdminBell>` inside `<Suspense>`). A slot rather than data props: the
@@ -89,7 +92,7 @@ export default function AdminShell({
           <UnsavedChangesDialog pending={pending} onClose={close} />
         )}
       >
-        <Desk locale={locale} actorEmail={actorEmail} bell={bell}>
+        <Desk locale={locale} actorEmail={actorEmail} bell={bell} testMode={testMode}>
           {children}
         </Desk>
         <AdminToaster />
@@ -102,11 +105,13 @@ function Desk({
   locale,
   actorEmail,
   bell,
+  testMode,
   children,
 }: {
   locale: Locale;
   actorEmail: string;
   bell: ReactNode;
+  testMode: boolean;
   children: ReactNode;
 }) {
   const { path } = stripLocale(usePublicPathname());
@@ -161,9 +166,18 @@ function Desk({
           </kbd>
         </button>
 
+        {testMode ? (
+          <AdminLink
+            href={href("/admin/settings#test-mode")}
+            className="ms-auto inline-flex h-7 shrink-0 items-center rounded-full border border-warning/50 bg-warning/10 px-3 text-[12px] text-warning no-underline"
+          >
+            Test mode on
+          </AdminLink>
+        ) : null}
+
         <a
           href={href("/")}
-          className="ms-auto hidden items-center gap-1.5 text-[13px] text-ground-muted no-underline transition-colors duration-300 hover:text-ground-accent lg:inline-flex"
+          className={`${testMode ? "" : "ms-auto "}hidden items-center gap-1.5 text-[13px] text-ground-muted no-underline transition-colors duration-300 hover:text-ground-accent lg:inline-flex`}
         >
           View the shop
           <ExternalLink size={12} strokeWidth={1.5} aria-hidden="true" />

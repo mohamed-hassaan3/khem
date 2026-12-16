@@ -132,3 +132,33 @@ Design page (owner-facing, dark): https://claude.ai/artifact/NubXM3ndPL5PSGWULDy
   (A symlinked node_modules makes Turbopack panic; an APFS clone `cp -cR` works.)
 - Not run: a Paymob sandbox payment — it writes a real order row to the live
   database; payment code is unchanged since the owner's 2026-12-13 sandbox pass.
+
+## Orders: launch mark and real-money reports (2026-12-16, 0109)
+
+- Found: `"Order"."paymentTest"` (Paymob test keys, 0088) was never read by a
+  report, so sandbox payments would have counted as revenue after launch.
+- `0109_reports_real_orders.sql` (APPLIED to prod 2026-12-16):
+  `"BoutiqueSetting"."reportsFromOrderId"` + `reports_start_at()` +
+  `order_counts_in_reports(paymentTest, placedAt)`, applied in
+  `"SalesLedgerRow"` (Finance, Sales, Items sold), `"DailySales"` (Today),
+  `product_sales()`, `channel_split()`. Unset mark = every order counts (as
+  before). Orders, customer history, stock and loyalty untouched.
+- Counter: `order_number_seq` set to 1002 → next order …-1003 (year comes from
+  the order date: `KHEM-2027-1003` in 2027). The 3 real cancelled orders keep
+  1142/1152/1209. Paymob is sent the order id, never the number.
+- Desk: Finance → "Counting from" (choose the first real order, confirm; move
+  or remove later); Sales shows the same line; Orders list marks
+  "Test payment".
+- Trial in a rolled-back transaction first (no mark: 4 ledger rows; mark on
+  1209: 1 row; 1209 as test: 0 of it). In the browser: set mark on 1209 →
+  chip + toast → removed again (left empty for the owner).
+- ⚠ `npm run db:test:finance` / `db:test:sales` run against PROD and place an
+  order inside a rolled-back transaction — **the order-number counter is not
+  rolled back** (it consumed 1003; reset to 1002 by hand, no order had it). Both
+  suites also fail at setup since the online-only stage (offline stock retired,
+  test stock assumptions). Don't run them before launch without resetting the
+  counter after; fixing them is a separate task.
+
+**Superseded the same day:** the owner chose test mode instead of a mark — see
+`prompts/admin-test-mode.md`. 0110 removed `reportsFromOrderId` /
+`reports_start_at()` and set the next real order to …-1000.

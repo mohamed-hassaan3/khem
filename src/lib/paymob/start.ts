@@ -8,7 +8,7 @@ import { SITE_URL } from "@/src/lib/i18n/metadata";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 
 import { PaymobApiError, createIntention, unifiedCheckoutUrl } from "./api";
-import { canPayOnline, getPaymobConfig, paymentRail } from "./server";
+import { canPayOnline, canPayTestOrderOnline, isPaymobPaymentEnabled, paymentRail, paymobConfigForOrder } from "./server";
 
 /**
  * Start an online payment for an order: `{ orderId }` → Paymob's hosted checkout
@@ -89,20 +89,18 @@ function field(value: string | null | undefined, max = 100): string {
 export async function startPaymobCheckout(input: unknown): Promise<StartPaymentResult> {
   // Before the body is even read: the house not taking online payments is a
   // complete answer, and nothing in the request could change it.
-  const rail = paymentRail();
-  if (rail === "off") return refuse("unconfigured");
+  // The kill switch, and nothing configured to pay with at all: a complete
+  // answer, before the body is read.
+  if (!isPaymobPaymentEnabled() || (paymentRail() === "off" && !canPayTestOrderOnline())) {
+    return refuse("unconfigured");
+  }
 
   if (isRateLimited("checkout-intent", await clientKey(), LIMIT)) {
     return refuse("rateLimited");
   }
 
-  // Test keys: admins only, decided on the server (decision 4).
-  const isAdmin = rail === "test" ? Boolean(await getAdminActor()) : false;
-  if (!canPayOnline(isAdmin)) return refuse("notAvailable");
-
-  const config = getPaymobConfig();
   const supabase = getSupabaseAdmin();
-  if (!config || !supabase) return refuse("unconfigured");
+  if (!supabase) return refuse("unconfigured");
 
   const parsed = bodySchema.safeParse(input);
   if (!parsed.success) return refuse("badRequest");
@@ -124,6 +122,16 @@ export async function startPaymobCheckout(input: unknown): Promise<StartPaymentR
   const order = orderRowSchema.safeParse(data);
   if (!order.success) return refuse("notFound");
   const row = order.data;
+
+  /*
+   * The keys this order may use (0110). A TEST order: test keys only, and only
+   * a signed-in admin may pay it — decided here on the server, as the
+   * admin-only sandbox always was (decision 4). A real order: live keys only.
+   */
+  if (row.paymentTest && !(await getAdminActor())) return refuse("notAvailable");
+  if (!row.paymentTest && !canPayOnline(false)) return refuse("notAvailable");
+  const config = paymobConfigForOrder(row.paymentTest);
+  if (!config) return refuse("unconfigured");
 
   const ageMs = Date.now() - Date.parse(row.placedAt);
   const remainingSeconds = Math.floor((PAYMENT_WINDOW_MINUTES * 60_000 - ageMs) / 1000);

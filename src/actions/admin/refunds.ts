@@ -26,7 +26,7 @@ import {
   refundTransaction,
   voidTransaction,
 } from "@/src/lib/paymob/api";
-import { getPaymobConfig } from "@/src/lib/paymob/server";
+import { paymobConfigForOrder } from "@/src/lib/paymob/server";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import type { AdminActionResult } from "@/src/schemas/admin";
 import { getAdminOrderById } from "@/src/services/admin/orders";
@@ -43,11 +43,6 @@ export async function refundPaymobOrder(input: unknown): Promise<AdminActionResu
   const supabase = getSupabaseAdmin();
   if (!supabase) return UNCONFIGURED;
 
-  const config = getPaymobConfig();
-  if (!config) {
-    return { ok: false, message: "Paymob is not configured on this server, so nothing can be refunded through it." };
-  }
-
   // Read server-side: the page may be stale, and the row is the authority.
   const order = await getAdminOrderById(parsed.data.orderId);
   if (!order) return { ok: false, message: "That order no longer exists." };
@@ -58,12 +53,14 @@ export async function refundPaymobOrder(input: unknown): Promise<AdminActionResu
   if (order.paymentProvider !== "PAYMOB" || !order.paymobTransactionId || order.paymentStatus !== "PAID") {
     return { ok: false, message: "Only an order paid through Paymob can be refunded here." };
   }
-  if (order.paymentTest !== (config.mode === "test")) {
+  // The order's own keys (0110): test keys for a TEST order, live for a real one.
+  const config = paymobConfigForOrder(order.paymentTest);
+  if (!config) {
     return {
       ok: false,
       message: order.paymentTest
-        ? "This is a test-mode order, and the server now holds live Paymob keys. Refund it from Paymob's test dashboard."
-        : "This order was paid with live keys, and the server holds test keys. It cannot be refunded from here right now.",
+        ? "This is a test order and no Paymob test keys are on this server. Refund it from Paymob's test dashboard."
+        : "This order was paid with live keys, which are not on this server right now. It cannot be refunded from here.",
     };
   }
 

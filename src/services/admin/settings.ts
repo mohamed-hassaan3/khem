@@ -128,3 +128,19 @@ export async function listAdminSocialProfiles(): Promise<AdminSocialProfile[]> {
 
   return parseList(data as unknown[] | null, toAdminSocialProfile);
 }
+
+/** How many TEST orders exist (0110). Zero when they cannot be counted. */
+export async function countTestOrders(): Promise<number> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return 0;
+  const { count, error } = await supabase
+    .from("Order")
+    .select("id", { count: "exact", head: true })
+    .eq("paymentTest", true)
+    .like("orderNumber", "TEST-%");
+  if (error) {
+    console.error(`[admin] countTestOrders failed: ${error.message}`);
+    return 0;
+  }
+  return count ?? 0;
+}

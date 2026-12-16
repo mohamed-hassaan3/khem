@@ -79,6 +79,14 @@ export default function AdminOrderList({
                 </span>
                 <span className="mt-1.5 flex min-w-0 items-center gap-2">
                   <AdminOrderStatus status={order.status} />
+                  {order.paymentTest ? (
+                    <span
+                      title="A test order — left out of Sales, Finance and Today; removed with Settings → Test mode → Delete test orders"
+                      className="shrink-0 rounded-full border border-warning/40 px-2 text-[11px] text-warning"
+                    >
+                      Test order
+                    </span>
+                  ) : null}
                   <span className="truncate text-[12px] text-ground-muted">
                     {/* `bdi`: an Arabic name must not reorder the date after it. */}
                     <bdi>{order.customerName}</bdi> · {placedOn(order.placedAt)} · {order.itemCount}{" "}

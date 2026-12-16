@@ -143,6 +143,32 @@ No code changes at any point.
 
 ---
 
+## Part 3 — Testing after launch (Desk test mode)
+
+Desk → Settings → **Test mode** makes the orders *you* place at checkout,
+signed in as an admin, into TEST orders (`TEST-2027-0001`…): their own numbers,
+never in Sales/Finance/Today, removed with **Delete test orders** (stock, codes
+and points come back). Customers are never affected.
+
+Before launch, TEST orders pay by card with the test keys you already have.
+After launch, to keep card testing, keep your **test** keys too, under new names
+in `/srv/khem/shared/.env.production`:
+
+```
+PAYMOB_SANDBOX_SECRET_KEY=<test secret key>
+PAYMOB_SANDBOX_PUBLIC_KEY=<test public key>
+PAYMOB_SANDBOX_HMAC_SECRET=<test HMAC secret>
+PAYMOB_SANDBOX_API_KEY=<test API key>
+PAYMOB_SANDBOX_INTEGRATION_ID_CARD=<test card integration id>
+PAYMOB_SANDBOX_INTEGRATION_ID_WALLET=<test wallet integration id>
+```
+
+Then `pm2 reload khem`. Settings → Test mode then says "Card payments on TEST
+orders go to the Paymob sandbox". Without them, TEST orders can still be paid
+in cash. Safety: live keys in these slots are refused, and a payment is only
+applied when its (signed) integration id belongs to the order's own keys — a
+sandbox payment can never mark a real order paid.
+
 ## Operating it
 
 - **Turn online payments off instantly:** set `PAYMOB_PAYMENT_ENABLED=` (empty)

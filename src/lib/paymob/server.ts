@@ -99,6 +99,72 @@ export function getPaymobHmacSecret(): string | null {
   return process.env.PAYMOB_HMAC_SECRET?.trim() || null;
 }
 
+// ── Sandbox keys for TEST orders (0110, prompts/admin-test-mode.md) ──────────
+//
+// After launch the store keys above are **live**. Desk test mode still lets the
+// owner pay a TEST order by card, through a second set of Paymob **test** keys:
+// `PAYMOB_SANDBOX_SECRET_KEY`, `…_PUBLIC_KEY`, `…_HMAC_SECRET`, `…_API_KEY`,
+// `…_INTEGRATION_ID_CARD`, `…_INTEGRATION_ID_WALLET`. Optional: without them,
+// TEST orders can still be paid in cash. They must be test keys; live keys
+// there are refused, so a TEST order can never move real money.
+//
+// Before launch the store keys are themselves test keys, and TEST orders use
+// them, exactly as the admin-only sandbox always has.
+
+let sandboxWarned = false;
+
+export function getSandboxPaymobConfig(): PaymobConfig | null {
+  const secretKey = process.env.PAYMOB_SANDBOX_SECRET_KEY?.trim() ?? "";
+  const publicKey = process.env.PAYMOB_SANDBOX_PUBLIC_KEY?.trim() ?? "";
+  const hmacSecret = process.env.PAYMOB_SANDBOX_HMAC_SECRET?.trim() ?? "";
+  const apiKey = process.env.PAYMOB_SANDBOX_API_KEY?.trim() ?? "";
+  const integrationIds = [
+    integrationId(process.env.PAYMOB_SANDBOX_INTEGRATION_ID_CARD),
+    integrationId(process.env.PAYMOB_SANDBOX_INTEGRATION_ID_WALLET),
+  ].filter((id): id is number => id !== null);
+
+  if (!secretKey || !publicKey || !hmacSecret || !apiKey || integrationIds.length === 0) return null;
+
+  if (modeOf(secretKey) !== "test" || modeOf(publicKey) !== "test") {
+    if (!sandboxWarned) {
+      sandboxWarned = true;
+      console.error("[paymob] PAYMOB_SANDBOX_* must be Paymob test keys. Test-order card payments stay off.");
+    }
+    return null;
+  }
+
+  return { mode: "test", secretKey, publicKey, hmacSecret, apiKey, integrationIds };
+}
+
+/**
+ * The keys that may handle this order, or `null` when none may.
+ *
+ * A TEST order (`paymentTest`) is only ever handled by test keys: the store
+ * keys while they are test keys, otherwise the sandbox set. A real order only
+ * by live store keys. Every path that touches money — starting a payment,
+ * settling a callback, reconciling, refunding — asks this, so a test payment
+ * can never settle a real order nor the reverse.
+ */
+export function paymobConfigForOrder(paymentTest: boolean): PaymobConfig | null {
+  const store = getPaymobConfig();
+  if (paymentTest) return store?.mode === "test" ? store : getSandboxPaymobConfig();
+  return store?.mode === "live" ? store : null;
+}
+
+/** Every HMAC secret a genuine callback may be signed with. */
+export function paymobHmacSecrets(): string[] {
+  const secrets = [getPaymobHmacSecret(), process.env.PAYMOB_SANDBOX_HMAC_SECRET?.trim() || null];
+  return [...new Set(secrets.filter((secret): secret is string => Boolean(secret)))];
+}
+
+/**
+ * Whether a TEST order may be paid by card right now. Only ever asked for a
+ * signed-in admin's TEST order; the kill switch applies to it too.
+ */
+export function canPayTestOrderOnline(): boolean {
+  return isPaymobPaymentEnabled() && paymobConfigForOrder(true) !== null;
+}
+
 /** Whether the house has switched online payments on. Off unless explicit. */
 export function isPaymobPaymentEnabled(): boolean {
   const flag = process.env.PAYMOB_PAYMENT_ENABLED?.trim().toLowerCase();

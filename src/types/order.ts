@@ -69,6 +69,8 @@ export interface AdminOrderSummary {
    * otherwise the same row. See `supabase/sql/0023_order_opened.sql`.
    */
   firstOpenedAt: string | null;
+  /** Paid with Paymob test keys — a sandbox order, left out of every money report (0109). */
+  paymentTest: boolean;
 }
 
 /**

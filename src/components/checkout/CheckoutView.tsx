@@ -106,6 +106,8 @@ export interface CheckoutViewProps {
   viewer: { fullName: string | null; primaryEmail: string | null; phone: string | null } | null;
   /** Whether this visitor may pay online (Paymob). Decided on the server. */
   cardAvailable: boolean;
+  /** A signed-in admin with Desk test mode on: this order will be TEST-… (0110). */
+  testOrder?: boolean;
   /**
    * The customer's Egyptian saved addresses, default first. Empty for a guest.
    *
@@ -174,6 +176,7 @@ export default function CheckoutView({
   catalog,
   viewer,
   cardAvailable,
+  testOrder = false,
   savedAddresses,
   detectedCountry,
   credits,
@@ -907,6 +910,13 @@ export default function CheckoutView({
 
   return (
     <div className="ground-ivory min-h-screen">
+      {testOrder ? (
+        // Admin-only (Desk test mode, 0110). English: it is a note to the house, not to a customer.
+        <div role="status" dir="ltr" className="border-b border-warning/40 bg-warning/10 px-4 py-3 text-center text-[13px] text-ground">
+          <strong className="font-medium">Test mode is on.</strong> This order will be numbered TEST-…, will not count in
+          Sales or Finance, and a card payment goes to the Paymob sandbox. Customers are not affected.
+        </div>
+      ) : null}
       {/* The page heading stays for assistive tech; on a phone the task header and the summary bar are the top of the page. */}
       <div className="sr-only lg:not-sr-only">
         <PageHeader

@@ -112,7 +112,7 @@ export default async function AdminSalesPage({
     <>
       <AdminPageHeader
         title="Sales & profit"
-        description="What was sold, what was given away, and what was left after the goods cost. Every figure is a snapshot taken when the sale happened, so changing a price today never rewrites a closed month. Cancelled and refunded orders are excluded."
+        description="What was sold, what was given away, and what was left after the goods cost. Every figure is a snapshot taken when the sale happened, so changing a price today never rewrites a closed month. Cancelled and refunded orders, and test orders, are excluded."
         action={
           <SalesPeriodTabs
             basePath={base}
@@ -122,6 +122,7 @@ export default async function AdminSalesPage({
           />
         }
       />
+
 
       <MovementDateRange basePath={base} from={from ?? ""} to={to ?? ""} />
 

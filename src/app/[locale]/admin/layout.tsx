@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import AdminBell, { AdminBellPlaceholder } from "@/src/components/admin/AdminBell";
 import AdminShell from "@/src/components/admin/AdminShell";
+import { getTestMode } from "@/src/services/settings";
 import { requireAdmin } from "@/src/lib/admin/auth";
 import { isLocale } from "@/src/lib/i18n/config";
 
@@ -44,6 +45,8 @@ export default async function AdminLayout({
   params: Promise<{ locale: string }>;
 }) {
   const [{ locale }, actor] = await Promise.all([params, requireAdmin()]);
+  // After the gate: test mode is the house's business only (0110).
+  const testMode = await getTestMode();
 
   /*
    * The bell is streamed: `<AdminBell>` reads its feed inside `<Suspense>`, so
@@ -59,6 +62,7 @@ export default async function AdminLayout({
     <AdminShell
       locale={activeLocale}
       actorEmail={actor.email}
+      testMode={testMode}
       bell={
         <Suspense fallback={<AdminBellPlaceholder />}>
           <AdminBell locale={activeLocale} />

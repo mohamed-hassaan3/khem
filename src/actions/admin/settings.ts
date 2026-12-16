@@ -57,6 +57,7 @@ import {
   UNCONFIGURED,
   fieldErrorsFrom,
   postgresFailure,
+  revalidateProductsBySlug,
   type PostgresErrorLike,
 } from "./shared";
 
@@ -471,4 +472,87 @@ export async function deleteSocialProfile(
   console.info(`[admin] social profile deleted by ${actor.email} → ${parsed.data.id}`);
 
   return { ok: true, slug: parsed.data.id, message: "Profile removed." };
+}
+
+// ── Test mode (0110, prompts/admin-test-mode.md) ─────────────────────────────
+
+const testModeSchema = z.object({ enabled: z.boolean() });
+
+/**
+ * Switch Desk test mode. While on, storefront orders placed by a signed-in
+ * admin become TEST-… orders; customers are never affected. Applies at once,
+ * like the gift switches.
+ */
+export async function setTestMode(input: unknown): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const parsed = testModeSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "That request could not be read." };
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return UNCONFIGURED;
+
+  const { data, error } = await supabase
+    .from("BoutiqueSetting")
+    .update({ testMode: parsed.data.enabled, updatedAt: new Date().toISOString() })
+    .eq("id", "default")
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    if (error) console.error(`[admin] setTestMode rejected (${actor.email}): ${error.message}`);
+    return { ok: false, message: "Test mode could not be switched. Nothing was changed." };
+  }
+
+  console.info(`[admin] ${actor.email} switched test mode ${parsed.data.enabled ? "on" : "off"}`);
+  return {
+    ok: true,
+    slug: "test-mode",
+    message: parsed.data.enabled
+      ? "Test mode is on. Your orders at checkout are now TEST orders."
+      : "Test mode is off. Every order is a real order again.",
+  };
+}
+
+/**
+ * Delete every TEST order, giving back what it took (`delete_test_orders()`:
+ * cancel → restock, codes, points and credits reversed → delete). Only rows both
+ * numbered TEST-… and flagged as test qualify, so no real order can be removed.
+ */
+export async function deleteTestOrders(): Promise<AdminActionResult> {
+  const actor = await requireAdmin();
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return UNCONFIGURED;
+
+  // The products to refresh on the shop once their bottles are back.
+  const { data: tests, error: readError } = await supabase
+    .from("Order")
+    .select("id, items:OrderItem(productSlug)")
+    .eq("paymentTest", true)
+    .like("orderNumber", "TEST-%");
+
+  if (readError) {
+    console.error(`[admin] deleteTestOrders read failed (${actor.email}): ${readError.message}`);
+    return { ok: false, message: "The test orders could not be read. Nothing was deleted." };
+  }
+
+  if (!tests || tests.length === 0) return { ok: true, slug: "test-orders", message: "There are no test orders to delete." };
+
+  const slugs = [
+    ...new Set(
+      tests.flatMap((order) => ((order as { items?: { productSlug: string | null }[] }).items ?? []).map((item) => item.productSlug)),
+    ),
+  ].filter((slug): slug is string => Boolean(slug));
+
+  const { data: count, error } = await supabase.rpc("delete_test_orders");
+  if (error) {
+    console.error(`[admin] deleteTestOrders failed (${actor.email}): ${error.message}`);
+    return { ok: false, message: "The test orders could not be deleted. Nothing was changed." };
+  }
+
+  await revalidateProductsBySlug(slugs);
+  console.info(`[admin] ${actor.email} deleted ${count ?? 0} test orders`);
+  const n = Number(count ?? 0);
+  return { ok: true, slug: "test-orders", message: `${n} test ${n === 1 ? "order" : "orders"} deleted. Stock, codes and points are back.` };
 }

@@ -188,7 +188,7 @@ export default async function AdminFinancePage({
     <>
       <AdminPageHeader
         title="Finance"
-        description="Revenue and product cost come from the Sales & Profit ledger; operating expenses come from the expense ledger below. Net profit is what is left after both. Cancelled and refunded orders are excluded from every figure."
+        description="Revenue and product cost come from the Sales & Profit ledger; operating expenses come from the expense ledger below. Net profit is what is left after both. Cancelled and refunded orders, and test orders, are excluded from every figure."
         action={
           <FinancePeriodTabs
             basePath={base}

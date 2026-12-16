@@ -58,7 +58,7 @@ export const paymentMethodSchema = z.enum(["CARD", "CASH"]).catch("CASH");
  */
 export const ORDER_SUMMARY_COLUMNS =
   'id, orderNumber, customerName, status, paymentStatus, channel, ' +
-  'totalInCents, placedAt, firstOpenedAt, items:OrderItem(quantity)';
+  'totalInCents, placedAt, firstOpenedAt, paymentTest, items:OrderItem(quantity)';
 
 export const ORDER_DETAIL_COLUMNS =
   'id, orderNumber, customerName, customerEmail, customerPhone, note, ' +
@@ -128,6 +128,8 @@ const orderSummaryRowSchema = z.object({
    * over-reports work to do instead of hiding an order.
    */
   firstOpenedAt: z.string().nullable().default(null),
+  /** Paid with Paymob test keys (0088) — never money; the list marks it. */
+  paymentTest: z.boolean().default(false),
   items: z.array(z.object({ quantity: z.number() })).default([]),
 });
 

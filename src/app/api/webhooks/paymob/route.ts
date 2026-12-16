@@ -37,7 +37,7 @@ import { NextResponse } from "next/server";
 
 import { transactionSchema } from "@/src/lib/paymob/api";
 import { verifyTransactionHmac } from "@/src/lib/paymob/hmac";
-import { getPaymobHmacSecret } from "@/src/lib/paymob/server";
+import { paymobHmacSecrets } from "@/src/lib/paymob/server";
 import { applyTransaction, classifyTransaction, orderIdFromReference } from "@/src/lib/paymob/settle";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 
@@ -52,8 +52,11 @@ function answer(status: number, body: Record<string, string> = { ok: "true" }): 
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const secret = getPaymobHmacSecret();
-  if (!secret) {
+  // The store secret, and the sandbox one when TEST-order card payments are set
+  // up (0110). Which secret matched decides nothing about the order: settlement
+  // checks the signed integration id against the order's own keys.
+  const secrets = paymobHmacSecrets();
+  if (secrets.length === 0) {
     console.error("[paymob] PAYMOB_HMAC_SECRET is not set; callback refused.");
     return answer(500, { error: "unconfigured" });
   }
@@ -83,7 +86,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const hmac = new URL(request.url).searchParams.get("hmac");
-  const verdict = verifyTransactionHmac(obj, hmac, secret);
+  const verdict =
+    secrets.map((secret) => verifyTransactionHmac(obj, hmac, secret)).find((result) => result.ok) ??
+    verifyTransactionHmac(obj, hmac, secrets[0]);
   if (!verdict.ok) {
     console.warn("[paymob] callback rejected: signature mismatch.");
     return answer(401, { error: "signature" });
