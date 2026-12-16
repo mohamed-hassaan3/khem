@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { useState, useTransition } from "react";
 
 import { setScentProfileOrder, updateScentProfile } from "@/src/actions/admin/catalog";

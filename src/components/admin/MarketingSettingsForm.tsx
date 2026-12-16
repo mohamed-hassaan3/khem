@@ -16,7 +16,7 @@
  * no mechanism to make them.
  */
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { useState, useTransition } from "react";
 
 import { saveMarketingSettings } from "@/src/actions/admin/marketing";

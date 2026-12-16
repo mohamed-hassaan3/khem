@@ -13,7 +13,7 @@
  * survive a reload.
  */
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 import {
   SALES_PERIODS,

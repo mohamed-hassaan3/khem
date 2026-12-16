@@ -162,6 +162,57 @@ export function UnsavedChangesProvider({
     return true;
   }, []);
 
+  /*
+   * The browser's own Back button (2026-12-16, owner report: "changed something,
+   * exited, no alert"). Links already ask through `requestNavigation`; Back is a
+   * `popstate` the page cannot cancel. So while anything is dirty the page keeps
+   * one extra history entry for the same URL (with the router's own state, so
+   * the App Router treats it as the same page). Back then lands on the real
+   * entry — the same page — and the dialog opens; the guard entry is pushed
+   * again so a second Back asks again. Leaving steps back past both entries.
+   * When nothing is dirty any more the extra entry is simply skipped.
+   */
+  const guardEntry = useRef(false);
+  const skipNextPop = useRef(false);
+
+  useEffect(() => {
+    if (dirtyCount > 0 && !guardEntry.current) {
+      window.history.pushState(window.history.state, "", window.location.href);
+      guardEntry.current = true;
+    }
+  }, [dirtyCount]);
+
+  useEffect(() => {
+    function onPopState() {
+      if (skipNextPop.current) {
+        skipNextPop.current = false;
+        return;
+      }
+      if (!guardEntry.current) return;
+
+      // Back was pressed: we are now on the real entry for this same page.
+      guardEntry.current = false;
+      const dirty = [...guardsRef.current.values()].some((guard) => guard.dirty);
+      if (!dirty) {
+        // Nothing to protect any more: carry on to where Back was going.
+        window.history.back();
+        return;
+      }
+
+      window.history.pushState(window.history.state, "", window.location.href);
+      guardEntry.current = true;
+      requestNavigation(() => {
+        guardEntry.current = false;
+        skipNextPop.current = true;
+        // Past the guard entry and this page's own entry.
+        window.history.go(-2);
+      });
+    }
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [requestNavigation]);
+
   useEffect(() => {
     function onBeforeUnload(event: BeforeUnloadEvent) {
       const anyDirty = [...guardsRef.current.values()].some((g) => g.dirty);

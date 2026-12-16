@@ -36,7 +36,7 @@ import {
   AdminTextarea,
   AdminToggle,
 } from "@/src/components/admin/fields";
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import ProductImageEditor, {
   type ProductImageDraftRow,
 } from "@/src/components/admin/ProductImageEditor";

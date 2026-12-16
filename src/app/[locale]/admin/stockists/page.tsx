@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { Plus } from "lucide-react";
 
 import AdminSearch from "@/src/components/admin/AdminSearch";

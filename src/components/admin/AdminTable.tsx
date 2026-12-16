@@ -9,7 +9,7 @@
  * the rail and the header slide off too.
  */
 
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import type { ReactNode } from "react";
 
 export function AdminPageHeader({

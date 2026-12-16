@@ -4,7 +4,7 @@ import {
   AdminPageHeader,
 } from "@/src/components/admin/AdminTable";
 import FilterChips from "@/src/components/admin/FilterChips";
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 
 import { searchTerm } from "@/src/lib/admin/filter";
 import { isLocale, localizePath } from "@/src/lib/i18n/config";

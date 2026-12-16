@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/admin/AdminLink";
 import { ArrowLeft } from "lucide-react";
 
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
