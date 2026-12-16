@@ -95,3 +95,20 @@ Design page (owner-facing, dark): https://claude.ai/artifact/NubXM3ndPL5PSGWULDy
 - Tested: Signature opened with its Arabic shown, edited → leave guard asked →
   reverted → left freely; saved unchanged → DB Arabic intact (updatedAt only);
   Remove → Keep left all 22 links; phone layout.
+
+## 9.4 done — Stockists, Journal, Announcement bar, back links
+
+- Stockists: one "Visitors see" chip — Hidden / Coming soon / Open (hidden
+  wins); the publish button says what it does (Show / Hide, still confirms);
+  bordered Edit; form option "Coming soon — listed as opening, no address or
+  hours yet" (was "Announced").
+- Journal: Languages column (EN + AR / Arabic: n missing, `needsArabic()`),
+  dates as "1 Jul 2026", Featured chip, bordered Edit; `StatusToggle` restyled
+  to the Desk button (also used on product and expense screens — style only).
+- Announcement bar moved from Marketing to Website, after Home page (route
+  unchanged).
+- Last "← Content" back link (Home page) removed; `ContentBackLink.tsx`
+  deleted (no users).
+- Tested: stockists show Cairo "Coming soon" / Dubai "Hidden"; journal shows
+  6 EN + AR; Unpublish → Confirm appears (not pressed, all 6 still published);
+  Announcement bar active under Website. tsc + eslint over all admin clean.

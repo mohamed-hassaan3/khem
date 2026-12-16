@@ -152,8 +152,8 @@ export default async function AdminStockistsPage({
             "Location",
             "Where",
             "Type",
-            "Status",
-            "Public",
+            "Visitors see",
+            { label: "Show or hide", hidden: true },
             "Order",
             { label: "Edit", hidden: true },
           ]}
@@ -187,14 +187,17 @@ export default async function AdminStockistsPage({
               </AdminCell>
 
               <AdminCell>
+                {/* One state in words (Stage 9.4): hidden wins over the trading status. */}
                 <span
-                  className={`inline-block border px-3 py-1 font-heading text-[9px] uppercase tracking-[0.2em] ${
-                    stockist.status === "open"
-                      ? "border-success/40 text-success"
-                      : "border-gold/40 text-ground-accent"
+                  className={`inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2.5 text-[11px] ${
+                    !stockist.isPublished
+                      ? "border-ground-border text-ground-muted"
+                      : stockist.status === "open"
+                        ? "border-success/40 text-success"
+                        : "border-warning/40 text-warning"
                   }`}
                 >
-                  {stockist.status === "open" ? "Open" : "Announced"}
+                  {!stockist.isPublished ? "Hidden" : stockist.status === "open" ? "Open" : "Coming soon"}
                 </span>
               </AdminCell>
 
@@ -210,7 +213,7 @@ export default async function AdminStockistsPage({
               <AdminCell>
                 <Link
                   href={`${basePath}/${stockist.id}`}
-                  className="font-heading text-[10px] uppercase tracking-[0.2em] text-ground-accent transition-colors duration-300 hover:text-ground-accent"
+                  className="inline-flex h-8 items-center rounded-lg border border-ground-border px-3 text-[12px] text-ground no-underline transition-colors duration-300 hover:border-gold/40"
                 >
                   Edit
                 </Link>

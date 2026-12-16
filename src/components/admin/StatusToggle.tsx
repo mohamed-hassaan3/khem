@@ -86,18 +86,18 @@ export default function StatusToggle({
         type="button"
         onClick={run}
         disabled={isPending}
-        className={`rounded-none border px-4 py-2 font-heading text-[9px] uppercase tracking-[0.2em] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none disabled:opacity-40 ${
+        className={`inline-flex h-8 items-center whitespace-nowrap rounded-lg border px-3 text-[12px] transition-colors duration-300 disabled:opacity-40 ${
           armed
             ? "border-danger bg-danger/10 text-danger"
             : destructive
               ? "border-ground-border text-ground-muted hover:border-danger/50 hover:text-danger"
-              : "border-ground-border text-ground-muted hover:border-gold/40 hover:text-ground-accent"
+              : "border-ground-border text-ground hover:border-gold/40"
         }`}
       >
         {isPending ? "Working…" : armed ? confirmLabel : isOn ? onLabel : offLabel}
       </button>
 
-      {error ? <span className="text-[10px] text-danger">{error}</span> : null}
+      {error ? <span className="text-[12px] text-danger">{error}</span> : null}
       <AdminFailureToast message={error} />
     </div>
   );

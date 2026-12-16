@@ -1,5 +1,4 @@
 import { AdminPageHeader } from "@/src/components/admin/AdminTable";
-import ContentBackLink from "@/src/components/admin/ContentBackLink";
 import ContentRowsEditor from "@/src/components/admin/ContentRowsEditor";
 import HeroForm from "@/src/components/admin/HeroForm";
 import NewArrivalForm from "@/src/components/admin/NewArrivalForm";
@@ -275,7 +274,6 @@ export default async function AdminLandingContentPage({
 
   return (
     <>
-      <ContentBackLink href={path("/admin/content")} label="Content" />
 
       <AdminPageHeader
         title="Home page"

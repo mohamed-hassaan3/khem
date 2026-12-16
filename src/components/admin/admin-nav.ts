@@ -193,14 +193,6 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
         icon: Send,
         keywords: "email letter newsletter send",
       },
-      {
-        key: "announcements",
-        label: "Announcement bar",
-        description: "The line at the top of every page, and the pop-up's look",
-        href: "/admin/announcements",
-        icon: Megaphone,
-        keywords: "banner marquee announcement popup",
-      },
     ],
   },
   {
@@ -266,6 +258,14 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
         href: "/admin/content/landing",
         icon: LayoutList,
         keywords: "landing hero",
+      },
+      {
+        key: "announcements",
+        label: "Announcement bar",
+        description: "The line at the top of every page, and the pop-up's look",
+        href: "/admin/announcements",
+        icon: Megaphone,
+        keywords: "banner marquee announcement popup",
       },
       {
         key: "story",
