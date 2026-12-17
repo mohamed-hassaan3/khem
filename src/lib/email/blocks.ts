@@ -447,7 +447,7 @@ export function picks(
   align: Align,
 ): string {
   const cell = (item: (typeof items)[number], first: boolean) => `
-        <td class="k-col" width="50%" valign="top" style="padding:0 ${first ? "8px" : "0"} 0 ${first ? "0" : "8px"};text-align:${align};">
+        <td class="k-col" width="50%" valign="top" style="padding:0;${first ? `padding-${align === "right" ? "left" : "right"}:8px;` : `padding-${align === "right" ? "right" : "left"}:8px;`}text-align:${align};">
           <a href="${escapeHtml(item.href)}" style="text-decoration:none;"><img src="${escapeHtml(item.imageUrl)}" width="268" height="308" alt="${escapeHtml(item.name)}" style="display:block;width:100%;max-width:268px;height:auto;border:0;background-color:${T.ground};" /></a>
           <p dir="ltr" style="margin:12px 0 2px 0;font-family:${DISPLAY};font-size:14px;letter-spacing:0.14em;text-transform:uppercase;color:${T.ivory};text-align:${align};">${escapeHtml(item.name)}</p>
           <p style="margin:0 0 8px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:${T.muted};">${escapeHtml(item.text)}</p>
