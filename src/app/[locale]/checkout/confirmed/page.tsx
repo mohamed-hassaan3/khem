@@ -10,6 +10,7 @@ import { getUserId } from "@/src/lib/auth";
 import { isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
+import { marketingOptInForUser } from "@/src/services/notifications";
 import { getOrderForConfirmation } from "@/src/services/orders";
 
 /**
@@ -105,6 +106,9 @@ export default async function CheckoutConfirmedPage({
    * `en-US` on both trees, matching `formatArticleDate` — the Arabic tree keeps
    * Western digits rather than switching to Arabic-Indic mid-page.
    */
+  // A signed-in customer not yet in the Inner Circle is invited, once, here.
+  const inviteToCircle = userId !== null && !(await marketingOptInForUser(userId));
+
   const placedOnLabel = new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "long",
@@ -120,6 +124,8 @@ export default async function CheckoutConfirmedPage({
             order={order}
             isSignedIn={userId !== null}
             placedOnLabel={placedOnLabel}
+            inviteToCircle={inviteToCircle}
+            locale={activeLocale}
           />
         </PaymentReturn>
       </Suspense>
