@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import { ChapterPlate } from "@/src/components/collections/ChapterBand";
 import ChapterRail from "@/src/components/collections/ChapterRail";
 import FamilyFinder from "@/src/components/collections/FamilyFinder";
+import { toFlowBottles, toFlowHouse } from "@/src/components/collections/flow/build";
+import { HousesDoors, HousesProcession } from "@/src/components/collections/flow/HousesBands";
+import HousesFlow from "@/src/components/collections/flow/HousesFlow";
+import { HOUSE_ORDER, flowOrderOf, orderBySlugs } from "@/src/components/collections/flow/palettes";
 import CollectionView from "@/src/components/ecommerce/CollectionView";
 import OilsJourney from "@/src/components/product/OilsJourney";
 import ProductRitual from "@/src/components/product/ProductRitual";
@@ -113,6 +117,39 @@ export default async function Collections({
     }))
     .map((chapter, index) => ({ ...chapter, number: interpolate(copy.chapters.number, { n: roman(index + 1) }) }));
   const perfumes = products.filter((product) => product.productType === "PERFUME");
+
+  /*
+   * The Houses (`prompts/collections-bottle-flow.md`): every fragrance
+   * collection with a perfume on it, in the mockup's order (Signature,
+   * Gemstone, Noir; any other after, by the admin's sort order), each house's
+   * bottles in the order its own page shows them.
+   */
+  const houseChapters = orderBySlugs(
+    chapters
+      .filter(({ collection }) => collection.kind === "FRAGRANCE")
+      .map((chapter) => ({
+        ...chapter,
+        // Order by the collection's own slug — the chapter's may be its category's.
+        slug: collections.find((row) => row.id === chapter.collection.id)?.slug ?? chapter.collection.slug,
+      })),
+    HOUSE_ORDER,
+  );
+  const houses = (
+    await Promise.all(
+      houseChapters.map(async ({ collection }) => {
+        // The chapter's slug may be its category's; the products carry the collection's own.
+        const own = collections.find((row) => row.id === collection.id) ?? collection;
+        const items = orderBySlugs(
+          perfumes.filter((product) => product.collectionSlug === own.slug),
+          flowOrderOf(own.slug),
+        );
+        if (items.length === 0) return null;
+        const bottles = await toFlowBottles(items, activeLocale);
+        return toFlowHouse(own, `/collections/${collection.slug}`, items, bottles);
+      }),
+    )
+  ).filter((house) => house !== null);
+  const pageTitle = page?.name ?? dict.collections.all.name;
   const groups = ritualGroups(perfumes, mists, dict);
 
   /*
@@ -143,11 +180,21 @@ export default async function Collections({
         products={products}
         overviewPage={page}
         eyebrow={copy.overview}
+        navGround={houses.length > 0 ? "obsidian" : "ivory"}
+        opener={houses.length > 0 ? <HousesFlow houses={houses} title={pageTitle} /> : undefined}
         before={
+          <>
+          {houses.length > 0 ? (
+            <>
+              <HousesProcession houses={houses} locale={activeLocale} />
+              <HousesDoors houses={houses} locale={activeLocale} />
+            </>
+          ) : null}
           <ChapterRail
             label={copy.chapters.label}
             chapters={chapters.map(({ collection, number }) => ({ slug: collection.slug, name: collection.name, number }))}
           />
+          </>
         }
         after={
           <>

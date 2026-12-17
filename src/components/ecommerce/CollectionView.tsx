@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import NavGround from "@/src/components/NavGround";
+import type { GroundName } from "@/src/providers/nav-ground-provider";
 import EditionOpener from "@/src/components/collections/EditionOpener";
 import ServicesStrip from "@/src/components/collections/ServicesStrip";
 import ProductPrice from "@/src/components/ecommerce/ProductPrice";
@@ -65,6 +66,13 @@ export interface CollectionViewProps {
   products: ProductCardData[];
   /** The opener's eyebrow ("Every creation"). */
   eyebrow?: string;
+  /**
+   * Replaces the banner opener (`/collections` opens with The Houses —
+   * `prompts/collections-bottle-flow.md`). It must print the page's one h1.
+   */
+  opener?: ReactNode;
+  /** The ground the header sits on at the top of the page (default ivory). */
+  navGround?: GroundName;
   /** Bands between the opener and the grid (the overview's chapter rail). */
   before?: ReactNode;
   /** Bands after the grid (the overview's chapters, ritual, oils, families). */
@@ -91,6 +99,8 @@ export default async function CollectionView({
   eyebrow,
   before = null,
   after = null,
+  opener = null,
+  navGround = "ivory",
 }: CollectionViewProps) {
   const dict = await getDictionary(locale);
 
@@ -178,12 +188,13 @@ export default async function CollectionView({
         this pass had the header keeping ivory links in that state, which
         painted an invisible header onto a pale limestone photograph.
       */}
-      <NavGround ground="ivory" />
+      <NavGround ground={navGround} />
       {/*
         The shared edition opener (`prompts/collection-pages-journeys.md`):
         banner, the page's one h1, the description as its lede, and the count
         and "from" price derived from the products.
       */}
+      {opener ?? (
       <EditionOpener
         tone="light"
         homeLabel={dict.collections.home}
@@ -216,6 +227,7 @@ export default async function CollectionView({
           </p>
         ) : null}
       </EditionOpener>
+      )}
 
       {before}
 
