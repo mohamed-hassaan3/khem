@@ -1421,6 +1421,7 @@ export const ar: Dictionary = {
     taxNote: "الأسعار شاملة الضريبة",
     restore: {
       done: "عاد اختيارك من الطلب {order} إلى حقيبتك.",
+      bagDone: "حقيبتك كما تركتها.",
       unavailable: "لم تعد {count} قطعة متاحة، فلم نُضِفها.",
       expired: "انتهت صلاحية هذا الرابط. حقيبتك كما تركتها.",
       dismiss: "إغلاق",

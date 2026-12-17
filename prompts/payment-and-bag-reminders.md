@@ -325,3 +325,65 @@ number.
    `.env.production` on the VPS.
 3. After merge and deploy, on the VPS run:
    `crontab /srv/khem/current/deploy/cron/khem.crontab`
+
+## Outcome — Part 2, "You left something behind" (2026-12-17)
+
+Built on the same branch, after part 1. Migration **0115**
+(`supabase/sql/0115_saved_bags.sql`). The banners prompt moves to 0116.
+
+**What changed against the plan**
+
+- **No change to `place_order()`.** The prompt asked `place_order()` to delete
+  the saved bag; that would touch checkout. Instead:
+  - a paid order empties the bag in the browser, and `BagSync` saves the empty bag;
+  - the reminder query skips anyone with an order placed after the bag last
+    changed.
+- **The row is kept, never deleted.** An empty bag is stored as `[]`, so
+  `lastReminderAt` (the 14-day spacing) survives. `reminderSentAt` clears
+  whenever the contents change.
+- **Only changes are saved.** `BagSync` remembers the first bag it sees while
+  signed in and saves only changes after that. Otherwise a laptop with an empty
+  bag would wipe the bag the same customer filled on their phone.
+- **Who is reachable is decided in SQL.** `bag_owner_reachable()` is used by
+  both the proposer and the claim. It requires:
+  - `marketingOptIn`
+  - an Inner Circle row with status SUBSCRIBED (its token is the unsubscribe
+    link, which works at `/unsubscribe` and `/api/unsubscribe`)
+  - not suppressed
+  - not deleted
+- **The email button restores the bag on any device.** It is a signed
+  `/cart?bag=<SavedBag.id>` link (random id; the Clerk id never travels). The
+  signer now takes a kind (`order` | `bag`), so a signature for one can't be
+  replayed as the other.
+- **No prices in the email.** A sale may have started or ended; the bag page
+  shows today's price. Products that can't be bought are left out. If nothing
+  is left, the claim stands and no email goes out.
+- **Restore action renamed.** One action, `restoreToBag({ kind, ref, t, sig })`,
+  replaces `restoreOrderToBag`.
+
+**Files**
+
+- `supabase/sql/0115_saved_bags.sql`
+- `src/services/saved-bags.ts`
+- `src/actions/bag.ts`: `saveBag`, `restoreToBag`
+- `src/components/ecommerce/BagSync.tsx`, mounted in `app/[locale]/layout.tsx`
+- `src/components/ecommerce/BagRestore.tsx`: now also handles `bag`
+- `src/lib/orders/restore-link.ts`: kinds
+- `src/lib/email/bag-reminder-mail.ts`
+- `src/app/api/cron/bag-reminders/route.ts`
+- crontab hourly at :15; wrapper; runbook
+- dictionaries: `cart.restore.bagDone`
+
+**Checked**
+
+- `tsc`, ESLint on the changed files and `next build` pass.
+- One build printed transient Supabase "fetch failed" lines during static
+  generation. The re-run was clean.
+- Rendered EN and AR emails with a real Cloudinary thumbnail.
+
+**Open — owner**
+
+1. Approve applying 0114 and 0115 to production.
+2. Privacy policy: add one sentence (EN and AR) before deploy. The proposed
+   text is in the chat.
+3. Set `ORDER_RESTORE_SECRET`, deploy, then reload the crontab.

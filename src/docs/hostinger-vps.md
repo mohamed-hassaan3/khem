@@ -69,7 +69,8 @@ The last five releases are kept fully built, so a rollback takes seconds.
 `deploy/cron/khem.crontab` (UTC): `send-campaigns` every minute,
 `sweep-unpaid-orders` every 15 minutes, `payment-reminders` at :05/:20/:35/:50
 (the "Payment not completed" letter; needs `ORDER_RESTORE_SECRET` in
-`.env.production` for its "Complete your order" link), `expire-credits` 03:30, `purge-search-events` 04:00
+`.env.production` for its "Complete your order" link), `bag-reminders` hourly at
+:15 (the "You left something behind" letter, same secret), `expire-credits` 03:30, `purge-search-events` 04:00
 (the 90-day retention of search tracking), `order-feedback` 09:00, and
 `promotion-boundaries` every 5 minutes (revalidates the shop when a scheduled
 sale or offer starts or ends). **After pulling this job, re-run the `crontab`

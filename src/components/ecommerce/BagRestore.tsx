@@ -4,15 +4,16 @@ import { X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { restoreOrderToBag } from "@/src/actions/bag";
+import { restoreToBag } from "@/src/actions/bag";
 import { usePublicPathname } from "@/src/hooks/use-public-pathname";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 import { useCart } from "@/src/providers/cart-provider";
 import { useDictionary } from "@/src/providers/i18n-provider";
 
 /**
- * `/cart?restore=KHEM-…&t=…&sig=…` — the "Complete your order" link from the
- * payment-not-completed letter (prompts/payment-and-bag-reminders.md).
+ * `/cart?restore=KHEM-…&t=…&sig=…` — "Complete your order" in the
+ * payment-not-completed letter — and `/cart?bag=…&t=…&sig=…` — "Return to your
+ * bag" in the bag reminder (prompts/payment-and-bag-reminders.md).
  *
  * Asks the server for the order's bottles (the signature is checked there),
  * then **merges** them into this browser's bag. A product already in the bag is
@@ -37,18 +38,23 @@ export default function BagRestore() {
   const [notice, setNotice] = useState<Notice>(null);
   const started = useRef(false);
 
-  const orderNumber = searchParams.get("restore");
+  // `restore` — an unpaid order (payment-not-completed letter);
+  // `bag` — a saved bag (bag-reminder letter).
+  const orderRef = searchParams.get("restore");
+  const bagRef = searchParams.get("bag");
+  const ref = orderRef ?? bagRef;
+  const kind = orderRef ? "order" : "bag";
   const issuedAt = searchParams.get("t");
   const sig = searchParams.get("sig");
 
   useEffect(() => {
     // The bag must be read before merging into it, and this runs once.
-    if (!isHydrated || started.current || !orderNumber) return;
+    if (!isHydrated || started.current || !ref) return;
     started.current = true;
 
     const present = new Set(lines.map((line) => line.productId));
 
-    void restoreOrderToBag({ orderNumber, issuedAt, sig }).then((result) => {
+    void restoreToBag({ kind, ref, issuedAt, sig }).then((result) => {
       router.replace(pathname, { scroll: false });
 
       if (!result.ok) {
@@ -76,7 +82,10 @@ export default function BagRestore() {
 
       // An LTR island: an order number dropped into an Arabic sentence otherwise
       // reorders around its hyphens.
-      const text = interpolate(copy.done, { order: `\u2068${result.orderNumber}\u2069` });
+      const text =
+        result.orderNumber === null
+          ? copy.bagDone
+          : interpolate(copy.done, { order: `\u2068${result.orderNumber}\u2069` });
       setNotice({
         tone: "done",
         text:
@@ -87,7 +96,7 @@ export default function BagRestore() {
     });
     // `lines` is read once, at the moment of restoring — not a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHydrated, orderNumber]);
+  }, [isHydrated, ref]);
 
   if (notice === null) return null;
 

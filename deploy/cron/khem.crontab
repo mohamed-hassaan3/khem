@@ -11,7 +11,9 @@
 # save happens then (prompts/admin-audit-and-performance-stage-7.md, F4).
 # sweep-unpaid-orders runs every 15 minutes (was daily) and payment-reminders
 # five minutes after each sweep: the "Payment not completed" letter arrives
-# 30–50 minutes after an unpaid card order (prompts/payment-and-bag-reminders.md).
+# 30–50 minutes after an unpaid card order. bag-reminders runs hourly at :15: one
+# letter 24–25 hours after a signed-in, opted-in customer last changed their bag
+# (prompts/payment-and-bag-reminders.md).
 # flock -n additionally stops a slow run queueing another behind it.
 
 SHELL=/bin/bash
@@ -22,6 +24,7 @@ LOG=/srv/khem/logs/cron.log
 *  *  * * *  flock -n /tmp/khem-send-campaigns.lock  $CRON send-campaigns      >> $LOG 2>&1
 */15 * * * * flock -n /tmp/khem-sweep.lock           $CRON sweep-unpaid-orders >> $LOG 2>&1
 5,20,35,50 * * * * flock -n /tmp/khem-payment-reminders.lock $CRON payment-reminders >> $LOG 2>&1
+15 * * * *   flock -n /tmp/khem-bag-reminders.lock    $CRON bag-reminders      >> $LOG 2>&1
 30 3  * * *  flock -n /tmp/khem-credits.lock         $CRON expire-credits      >> $LOG 2>&1
 0  9  * * *  flock -n /tmp/khem-feedback.lock        $CRON order-feedback      >> $LOG 2>&1
 0  4  * * *  flock -n /tmp/khem-search-purge.lock    $CRON purge-search-events >> $LOG 2>&1

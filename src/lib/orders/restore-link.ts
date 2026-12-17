@@ -30,37 +30,62 @@ function secret(): string | null {
   return value && value.length >= 32 ? value : null;
 }
 
-function signature(key: string, orderNumber: string, issuedAt: number): string {
+/**
+ * What a link restores. Part of the signed message, so a signature made for an
+ * order can never be replayed as a bag link or the other way round.
+ *
+ *  - `order` — an unpaid order, by order number (payment-not-completed letter);
+ *  - `bag`   — a signed-in customer's saved bag, by its random `"SavedBag".id`
+ *              (bag-reminder letter). The Clerk id never travels in a link.
+ */
+export type RestoreKind = "order" | "bag";
+
+const PARAM: Record<RestoreKind, string> = { order: "restore", bag: "bag" };
+
+function signature(key: string, kind: RestoreKind, ref: string, issuedAt: number): string {
   return createHmac("sha256", key)
-    .update(`restore:${orderNumber}:${issuedAt}`)
+    .update(`restore-${kind}:${ref}:${issuedAt}`)
     .digest("base64url");
 }
 
-/** `true` when restore links can be issued and checked. */
-export function canRestoreOrders(): boolean {
-  return secret() !== null;
-}
-
-/**
- * The absolute link for the letter, or `null` when no secret is configured.
- * `now` is injectable for tests; callers pass nothing.
- */
-export function restoreOrderHref(
-  orderNumber: string,
+function restoreHref(
+  kind: RestoreKind,
+  ref: string,
   locale: Locale,
-  now: number = Date.now(),
+  now: number,
 ): string | null {
   const key = secret();
   if (!key) return null;
 
   const issuedAt = Math.floor(now / 1000);
   const params = new URLSearchParams({
-    restore: orderNumber,
+    [PARAM[kind]]: ref,
     t: String(issuedAt),
-    sig: signature(key, orderNumber, issuedAt),
+    sig: signature(key, kind, ref, issuedAt),
   });
 
   return `${SITE_URL}${localizePath(locale, "/cart")}?${params.toString()}`;
+}
+
+/**
+ * The absolute link for the payment-not-completed letter, or `null` when no
+ * secret is configured. `now` is injectable for tests; callers pass nothing.
+ */
+export function restoreOrderHref(
+  orderNumber: string,
+  locale: Locale,
+  now: number = Date.now(),
+): string | null {
+  return restoreHref("order", orderNumber, locale, now);
+}
+
+/** The same, for a saved bag (the bag-reminder letter). */
+export function restoreBagHref(
+  bagId: string,
+  locale: Locale,
+  now: number = Date.now(),
+): string | null {
+  return restoreHref("bag", bagId, locale, now);
 }
 
 /**
@@ -68,7 +93,8 @@ export function restoreOrderHref(
  * the future as firmly as one that has expired.
  */
 export function verifyRestoreLink(
-  orderNumber: string,
+  kind: RestoreKind,
+  ref: string,
   issuedAt: number,
   sig: string,
   now: number = Date.now(),
@@ -81,7 +107,7 @@ export function verifyRestoreLink(
     return false;
   }
 
-  const expected = Buffer.from(signature(key, orderNumber, issuedAt));
+  const expected = Buffer.from(signature(key, kind, ref, issuedAt));
   const provided = Buffer.from(sig);
 
   return expected.length === provided.length && timingSafeEqual(expected, provided);

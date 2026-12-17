@@ -44,6 +44,7 @@ import {
 } from "@/src/services/marketing";
 import { CartDrawerProvider } from "@/src/providers/cart-drawer-provider";
 import { CartProvider } from "@/src/providers/cart-provider";
+import BagSync from "@/src/components/ecommerce/BagSync";
 import { ConsentProvider } from "@/src/providers/consent-provider";
 import { CurrencyProvider } from "@/src/providers/currency-provider";
 import { DeliveryProvider } from "@/src/providers/delivery-provider";
@@ -509,6 +510,8 @@ export default async function RootLayout({
                 <DeliveryProvider terms={deliveryTerms}>
                 <GiftSettingsProvider settings={giftSettings}>
                 <CartProvider>
+                  {/* Signed-in bags only, for the bag reminder (0115). */}
+                  <BagSync locale={locale} />
                   {/*
                    * Panel visibility, nested inside the cart rather than
                    * merged into it: one is persisted domain state, the other a

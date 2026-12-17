@@ -1692,6 +1692,7 @@ export const en = {
      */
     restore: {
       done: "Your selection from order {order} is back in your bag.",
+      bagDone: "Your bag is as you left it.",
       unavailable: "{count} piece(s) are no longer available and were left out.",
       expired: "This link has expired. Your bag is as you left it.",
       dismiss: "Dismiss",
