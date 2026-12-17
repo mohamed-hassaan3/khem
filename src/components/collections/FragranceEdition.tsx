@@ -9,6 +9,14 @@ import Manifesto from "@/src/components/collections/Manifesto";
 import NotesTicker from "@/src/components/collections/NotesTicker";
 import PosterWall from "@/src/components/collections/PosterWall";
 import ServicesStrip from "@/src/components/collections/ServicesStrip";
+import { orderHouseProducts, toFlowBottles } from "@/src/components/collections/flow/build";
+import Rotunda from "@/src/components/collections/flow/Rotunda";
+import { rotundaAtmosphere } from "@/src/lib/collections/flow-style";
+import Eclipse from "@/src/components/collections/flow/Eclipse";
+import { GemCabinet, NoirLedger, SignatureScenes } from "@/src/components/collections/flow/EditionBands";
+import { getFlowOverrides } from "@/src/services/collection-flow";
+import SunPath from "@/src/components/collections/flow/SunPath";
+import Vitrine from "@/src/components/collections/flow/Vitrine";
 import Spotlight from "@/src/components/collections/Spotlight";
 import StoneSelector from "@/src/components/collections/StoneSelector";
 import { GUTTER, groundClass, type EditionTone } from "@/src/components/collections/tone";
@@ -232,12 +240,52 @@ export default async function FragranceEdition({
     </EditionOpener>
   );
 
+  /*
+   * The flow (`prompts/collections-bottle-flow.md`): Signature, Gemstone and
+   * Noir open with their animated stage and the band under it instead of the
+   * banner opener. Everything after it is unchanged. Any other fragrance
+   * collection — or an edition with nothing to show — keeps the opener.
+   */
+  /*
+   * Any other fragrance collection opens with the Rotunda
+   * (`prompts/collections-rotunda.md`), its room in the house's atmosphere.
+   */
+  const flowOverrides = await getFlowOverrides([collection.slug], products.map((product) => product.slug));
+  const flowBottles =
+    products.length > 0
+      ? await toFlowBottles(orderHouseProducts(collection.slug, products, flowOverrides), locale, flowOverrides)
+      : [];
+  const flowHero =
+    flowBottles.length === 0 ? null : edition === "signature" ? (
+      <>
+        <SunPath bottles={flowBottles} collectionName={collection.name} />
+        <SignatureScenes bottles={flowBottles} collectionName={collection.name} locale={locale} />
+      </>
+    ) : edition === "gemstone" ? (
+      <>
+        <Vitrine bottles={flowBottles} collectionName={collection.name} />
+        <GemCabinet bottles={flowBottles} locale={locale} />
+      </>
+    ) : edition === "noir" ? (
+      <>
+        <Eclipse bottles={flowBottles} collectionName={collection.name} />
+        <NoirLedger bottles={flowBottles} locale={locale} />
+      </>
+    ) : (
+      <Rotunda
+        bottles={flowBottles}
+        collectionName={collection.name}
+        atmosphere={rotundaAtmosphere(flowOverrides.houses.get(collection.slug))}
+      />
+    );
+  const top = flowHero ?? opener;
+
   if (edition === "noir") {
     const noirSets = setsNaming([...sets.discovery, ...sets.gift], collection.name);
     return (
       <div className="ground-obsidian min-h-screen bg-ground-bg">
         <NavGround ground="obsidian" />
-        {opener}
+        {top}
         <NotesTicker notes={notes} tone="dark" />
         {spotlights[0] ? spotlight(spotlights[0]) : null}
         <PosterWall posters={posters} tone="dark" copy={posterCopy} />
@@ -268,8 +316,8 @@ export default async function FragranceEdition({
   if (edition === "gemstone") {
     return (
       <div className="ground-ivory min-h-screen bg-ground-bg">
-        <NavGround ground="ivory" />
-        {opener}
+        <NavGround ground={flowHero ? "obsidian" : "ivory"} />
+        {top}
         {products.length > 1 ? (
           <div className={`ground-ivory bg-ground-bg pt-8 md:pt-12 ${GUTTER}`}>
             <div className="mx-auto max-w-350">
@@ -296,8 +344,9 @@ export default async function FragranceEdition({
   /* Signature, and any fragrance collection without an edition of its own. */
   return (
     <div className="ground-ivory min-h-screen bg-ground-bg">
-      <NavGround ground="ivory" />
-      {opener}
+      {/* The Rotunda is a dark stage, like Noir's: the header sits on obsidian over it. */}
+      <NavGround ground={flowHero && edition === "default" ? "obsidian" : "ivory"} />
+      {top}
       <NotesTicker notes={notes} tone="light" />
       {edition === "signature" ? <Manifesto text={copy.manifestos.signature} tone="light" eyebrow={copy.manifestoEyebrow} /> : null}
       {grid}

@@ -2,6 +2,7 @@ import Link from "@/src/components/admin/AdminLink";
 import { notFound } from "next/navigation";
 
 import { AdminPageHeader, AdminBackLink } from "@/src/components/admin/AdminTable";
+import CollectionFlowPanel from "@/src/components/admin/CollectionFlowPanel";
 import CollectionForm from "@/src/components/admin/CollectionForm";
 import DeleteCollectionButton from "@/src/components/admin/DeleteCollectionButton";
 import MerchPageForm from "@/src/components/admin/MerchPageForm";
@@ -15,6 +16,8 @@ import {
   listAdminCategories,
 } from "@/src/services/admin/catalog";
 import { requireAdmin } from "@/src/lib/admin/auth";
+import { getDictionary } from "@/src/lib/i18n/get-dictionary";
+import { getAdminCollectionFlow } from "@/src/services/admin/collection-flow";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +72,16 @@ export default async function EditCollectionPage({
         categories={categories}
         locale={activeLocale}
       />
+
+      {/* The animated pages' art direction (prompts/collections-flow-admin.md). */}
+      {collection.kind === "FRAGRANCE" ? (
+        <CollectionFlowPanel
+          slug={collection.slug}
+          flow={await getAdminCollectionFlow(collection.slug)}
+          hourLabels={(await getDictionary("en")).collectionsFlow.signature.hours}
+          locale={activeLocale}
+        />
+      ) : null}
 
       <section className="mt-10 md:mt-16 max-w-3xl border-t border-ground-border pt-8">
         <h2 className="font-heading text-[10px] uppercase tracking-[0.25em] text-danger/70">

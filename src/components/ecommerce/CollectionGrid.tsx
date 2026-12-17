@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   FACET_PARAM,
@@ -147,9 +147,33 @@ export default function CollectionGrid({
    * keep every product link. A new filter or sort starts again at one page.
    */
   const [limit, setLimit] = useState(PAGE_SIZE);
+
+  /*
+   * Back to the top of the shelf after a chip, a sort or Clear. Once the bar is
+   * stuck, a new filter would otherwise leave the visitor wherever the old,
+   * longer grid had them — mid-results, or past the end of a short one. The
+   * sentinel sits just above the bar in normal flow; if it has scrolled above
+   * the bar (the bar is stuck), the page returns to it, landing under the
+   * header (which reappears on the way up — hence `--header-h`, not
+   * `--chrome-h`). Above the shelf nothing moves.
+   */
+  const shelfTopRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const returnToShelf = () => {
+    requestAnimationFrame(() => {
+      const sentinel = shelfTopRef.current;
+      const toolbar = toolbarRef.current;
+      if (!sentinel || !toolbar) return;
+      if (sentinel.getBoundingClientRect().top >= toolbar.getBoundingClientRect().top - 1) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      sentinel.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    });
+  };
+
   const setSort = (next: SortKey) => {
     setSortState(next);
     setLimit(PAGE_SIZE);
+    returnToShelf();
   };
 
   /**
@@ -186,6 +210,7 @@ export default function CollectionGrid({
   const selectFacet = (next: ProductFacet | null) => {
     setFacet(next);
     setLimit(PAGE_SIZE);
+    returnToShelf();
 
     const url = new URL(window.location.href);
 
@@ -252,7 +277,8 @@ export default function CollectionGrid({
         One sticky toolbar: chips (when this view offers them), then the result
         count and the sort. It sticks under the header while the grid scrolls.
       */}
-      <div className="sticky top-[var(--chrome-h)] z-30 border-b border-ground-border bg-ground-bg transition-[top] duration-500 ease-luxury-bezier motion-reduce:transition-none">
+      <div ref={shelfTopRef} aria-hidden="true" className="scroll-mt-[var(--header-h)]" />
+      <div ref={toolbarRef} className="sticky top-[var(--chrome-h)] z-30 border-b border-ground-border bg-ground-bg transition-[top] duration-500 ease-luxury-bezier motion-reduce:transition-none">
         {available.length > 0 ? (
           <nav aria-label={dict.collections.filterLabel}>
             <div className="khem-scroll-track mx-auto flex max-w-350 items-center gap-2 overflow-x-auto px-4 pt-3 sm:px-6 md:px-10 lg:px-12 xl:px-16">

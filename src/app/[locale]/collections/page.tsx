@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 import { ChapterPlate } from "@/src/components/collections/ChapterBand";
 import ChapterRail from "@/src/components/collections/ChapterRail";
 import FamilyFinder from "@/src/components/collections/FamilyFinder";
+import { orderHouseProducts, toFlowBottles, toFlowHouse } from "@/src/components/collections/flow/build";
+import { HousesDoors, HousesProcession } from "@/src/components/collections/flow/HousesBands";
+import HousesFlow from "@/src/components/collections/flow/HousesFlow";
+import { HOUSE_ORDER, orderByPosition } from "@/src/components/collections/flow/palettes";
+import { getFlowOverrides } from "@/src/services/collection-flow";
 import CollectionView from "@/src/components/ecommerce/CollectionView";
 import OilsJourney from "@/src/components/product/OilsJourney";
 import ProductRitual from "@/src/components/product/ProductRitual";
@@ -113,6 +118,52 @@ export default async function Collections({
     }))
     .map((chapter, index) => ({ ...chapter, number: interpolate(copy.chapters.number, { n: roman(index + 1) }) }));
   const perfumes = products.filter((product) => product.productType === "PERFUME");
+
+  /*
+   * The Houses (`prompts/collections-bottle-flow.md`): every fragrance
+   * collection with a perfume on it, in the admin's flow order
+   * (`prompts/collections-flow-admin.md`) — else the mockup's (Signature,
+   * Gemstone, Noir), else the collection sort order — leaving out any house
+   * the admin hid, each house's bottles in the order its own page shows them.
+   */
+  const fragranceChapters = chapters
+    .filter(({ collection }) => collection.kind === "FRAGRANCE")
+    .map((chapter) => ({
+      ...chapter,
+      // Order by the collection's own slug — the chapter's may be its category's.
+      slug: collections.find((row) => row.id === chapter.collection.id)?.slug ?? chapter.collection.slug,
+    }));
+  const flowOverrides = await getFlowOverrides(
+    fragranceChapters.map(({ slug }) => slug),
+    perfumes.map((product) => product.slug),
+  );
+  const housePositions = new Map<string, number>();
+  for (const { slug } of fragranceChapters) {
+    const at = flowOverrides.houses.get(slug)?.position;
+    if (at !== undefined) housePositions.set(slug, at);
+  }
+  const houseChapters = orderByPosition(
+    fragranceChapters.filter(({ slug }) => !flowOverrides.houses.get(slug)?.hidden),
+    HOUSE_ORDER,
+    housePositions,
+  );
+  const houses = (
+    await Promise.all(
+      houseChapters.map(async ({ collection }) => {
+        // The chapter's slug may be its category's; the products carry the collection's own.
+        const own = collections.find((row) => row.id === collection.id) ?? collection;
+        const items = orderHouseProducts(
+          own.slug,
+          perfumes.filter((product) => product.collectionSlug === own.slug),
+          flowOverrides,
+        );
+        if (items.length === 0) return null;
+        const bottles = await toFlowBottles(items, activeLocale, flowOverrides);
+        return toFlowHouse(own, `/collections/${collection.slug}`, items, bottles, flowOverrides);
+      }),
+    )
+  ).filter((house) => house !== null);
+  const pageTitle = page?.name ?? dict.collections.all.name;
   const groups = ritualGroups(perfumes, mists, dict);
 
   /*
@@ -143,11 +194,21 @@ export default async function Collections({
         products={products}
         overviewPage={page}
         eyebrow={copy.overview}
+        navGround={houses.length > 0 ? "obsidian" : "ivory"}
+        opener={houses.length > 0 ? <HousesFlow houses={houses} title={pageTitle} /> : undefined}
         before={
+          <>
+          {houses.length > 0 ? (
+            <>
+              <HousesProcession houses={houses} locale={activeLocale} />
+              <HousesDoors houses={houses} locale={activeLocale} />
+            </>
+          ) : null}
           <ChapterRail
             label={copy.chapters.label}
             chapters={chapters.map(({ collection, number }) => ({ slug: collection.slug, name: collection.name, number }))}
           />
+          </>
         }
         after={
           <>

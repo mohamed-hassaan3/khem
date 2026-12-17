@@ -1,0 +1,959 @@
+<title>KHEM Collections Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Inter:wght@300;400;500&display=swap">
+<style>
+/* Layout: one stage per house — each collection moves the way its glass behaves.
+   Signature walks the sun's path, Gemstone lights a vitrine, Noir eclipses. */
+:root {
+  --bg: #0d0d0d;
+  --surface: #1a1a1a;
+  --card: #242424;
+  --gold: #c8a96a;
+  --gold-dark: #a67c2d;
+  --champagne: #e6d6a8;
+  --ivory: #f7f4ec;
+  --muted: #a1a1aa;
+  --line: rgba(255,255,255,0.08);
+  --line-gold: color-mix(in srgb, var(--gold) 35%, transparent);
+  --ink-dark: #1b150d;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --serif: "Cinzel", "Trajan Pro", Georgia, serif;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ivory); font-family: var(--sans); font-size: 14px; line-height: 1.6; overflow-x: hidden; }
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.wrap { max-width: 1400px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 768px) { .wrap { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); } }
+.eyebrow { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+.serif { font-family: var(--serif); font-weight: 400; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 24px; font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; border: 1px solid var(--line-gold); transition: background .5s var(--ease), border-color .5s var(--ease), color .5s var(--ease); white-space: nowrap; }
+.btn-gold { background: var(--gold); color: #0d0d0d; border-color: var(--gold); }
+.btn-gold:hover { background: var(--champagne); }
+.btn-line:hover { border-color: var(--gold); color: var(--gold); }
+.hollow { color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--champagne) 28%, transparent); font-family: var(--serif); line-height: .85; white-space: nowrap; user-select: none; pointer-events: none; }
+
+/* ── Mockup chrome ───────────────────────────────── */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: #050505; }
+.chrome { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: #050505; border-bottom: 1px solid var(--line); }
+.chrome .wrap { display: flex; align-items: center; gap: 16px; min-height: 50px; flex-wrap: wrap; padding-block: 6px; }
+.chrome .tag { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-inline-start: auto; }
+.tabs a { padding: 8px 14px; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; white-space: nowrap; }
+.tabs a[aria-current="page"] { color: var(--ivory); border-color: var(--gold); }
+.tabs a small { font-size: 9px; letter-spacing: .1em; text-transform: none; color: #6b6b72; margin-inline-start: 6px; }
+@media (max-width: 640px) { .chrome .tag { display: none; } .tabs { margin: 0; width: 100%; } .tabs a small { display: none; } }
+
+.sitenav { position: relative; z-index: 5; border-bottom: 1px solid var(--line); background: rgba(13,13,13,.85); }
+.sitenav .wrap { display: flex; align-items: center; height: 56px; gap: 28px; }
+.sitenav .mark { font-family: var(--serif); letter-spacing: .4em; font-size: 17px; color: var(--ivory); }
+.sitenav nav { display: flex; gap: 26px; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.sitenav nav b { color: var(--ivory); font-weight: 400; }
+.sitenav .bag { margin-inline-start: auto; font-size: 10.5px; letter-spacing: .2em; color: var(--muted); }
+@media (max-width: 860px) { .sitenav nav { display: none; } }
+
+.page[hidden] { display: none !important; }
+
+/* ── Shared hero furniture ──────────────────────────── */
+.hero-ctrl { display: flex; align-items: center; gap: 10px; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 30%, transparent); transition: border-color .4s var(--ease); }
+.icon-btn:hover { border-color: currentColor; }
+.icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.25; }
+.meta-line { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; }
+.pyramid { margin: 0; display: grid; }
+.pyramid div { display: grid; grid-template-columns: 4.8rem 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.pyramid dt { font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; opacity: .7; }
+.pyramid dd { margin: 0; font-size: 13px; }
+.price { font-family: var(--serif); font-size: 24px; letter-spacing: .04em; }
+.swap { transition: opacity .7s var(--ease), transform .9s var(--ease); }
+.swap.out { opacity: 0; transform: translateY(10px); }
+
+/* ════════════ I. THE HOUSES (/collections) ════════════ */
+.houses-hero { position: relative; overflow: hidden; min-height: 640px; isolation: isolate; }
+.houses-hero .ground { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s var(--ease); z-index: -2; }
+.houses-hero .ground.on { opacity: 1; }
+.houses-hero .ground[data-h="signature"] { background: radial-gradient(ellipse 60% 70% at 66% 62%, #5a4426 0%, #2a2014 45%, #0d0d0d 85%); }
+.houses-hero .ground[data-h="gemstone"] { background: radial-gradient(ellipse 30% 50% at 50% 60%, rgba(43,79,168,.45), transparent 70%), radial-gradient(ellipse 30% 50% at 75% 55%, rgba(31,138,91,.35), transparent 70%), radial-gradient(ellipse 30% 50% at 92% 65%, rgba(199,119,42,.35), transparent 70%), #0b0d10; }
+.houses-hero .ground[data-h="noir"] { background: radial-gradient(circle at 66% 48%, rgba(200,169,106,.20) 0, rgba(200,169,106,.06) 18%, transparent 34%), #050505; }
+.houses-word { position: absolute; inset-inline: 0; top: 7%; text-align: center; font-size: clamp(90px, 19vw, 300px); z-index: -1; }
+.houses-word span { position: absolute; inset-inline: 0; opacity: 0; transition: opacity 1.2s var(--ease), letter-spacing 2.4s var(--ease); letter-spacing: .02em; }
+.houses-word span.on { opacity: 1; letter-spacing: .08em; }
+.houses-grid { display: grid; grid-template-columns: 4fr 8fr; gap: 24px; align-items: end; min-height: 640px; padding-block: 56px 44px; }
+.houses-copy { position: relative; min-height: 330px; }
+.houses-copy article { position: absolute; inset: auto 0 0 0; }
+.houses-copy article:not(.on) { opacity: 0; transform: translateY(14px); pointer-events: none; }
+.houses-copy article { transition: opacity .8s var(--ease), transform 1s var(--ease); }
+.houses-copy h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6vw, 84px); line-height: .95; letter-spacing: .03em; margin: 14px 0 18px; }
+.houses-copy p.lede { max-width: 30rem; color: var(--muted); font-size: 14.5px; line-height: 1.85; margin: 0 0 24px; }
+.houses-copy .facts { display: flex; gap: 28px; margin-bottom: 26px; }
+.houses-copy .facts div { border-top: 1px solid var(--line-gold); padding-top: 10px; }
+.houses-copy .facts b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--champagne); }
+.houses-copy .facts span { font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.fan-stage { position: relative; height: 480px; container-type: size; }
+.fan { position: absolute; inset: 0; pointer-events: none; }
+.fan.on { pointer-events: auto; }
+/* The arc the bottles stand on — the same dashed path as Signature's sun. */
+.fan .arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity 1s var(--ease); }
+.fan.on .arc { opacity: 1; transition-delay: .2s; }
+.fan .arc path { fill: none; stroke: color-mix(in srgb, var(--champagne) 30%, transparent); stroke-width: 1; stroke-dasharray: 2 6; vector-effect: non-scaling-stroke; }
+.fan .arc circle { fill: none; stroke: color-mix(in srgb, var(--champagne) 45%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fan .halo { position: absolute; left: 50%; bottom: 10%; width: 70cqh; height: 70cqh; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); opacity: 0; transition: opacity 1.4s var(--ease); }
+.fan.on .halo { opacity: 1; }
+/* Bottles near an edge must keep their own width: an absolutely placed box
+   shrinks to the space left of it, and `img { max-width: 100% }` would then
+   squeeze the glass. */
+.fan .b, .sb, .gb { width: max-content; }
+.fan .b img, .sb img, .gb img, .nb img, .belt a img, .door .trio img { max-width: none; }
+.fan .b { position: absolute; left: var(--x); bottom: var(--y); translate: -50% 0; opacity: 0; transform: translateX(80px) translateY(30px); transition: opacity .9s var(--ease), transform 1.3s var(--ease); transition-delay: calc(var(--k) * 70ms); }
+.fan.on .b { opacity: 1; transform: none; transition-delay: calc(300ms + var(--k) * 90ms); }
+.fan.gone .b { opacity: 0; transform: translateX(-90px); transition-duration: .6s, .8s; transition-delay: calc(var(--k) * 45ms); }
+.fan .b img { height: var(--h); width: auto; filter: drop-shadow(0 22px 22px rgba(0,0,0,.55)); }
+.fan .b::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 120%; height: 18px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); z-index: -1; }
+.fan .b:hover img { transform: translateY(-8px); }
+.fan .b img { transition: transform .7s var(--ease); }
+.house-index { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 30px; }
+.house-index button { text-align: start; padding: 14px 0 0; color: var(--muted); position: relative; }
+.house-index button::before { content: ""; position: absolute; top: 0; left: 0; right: 8px; height: 1px; background: var(--line); }
+.house-index .bar { position: absolute; top: 0; left: 0; height: 1px; background: var(--gold); width: 0; }
+.house-index button[aria-selected="true"] { color: var(--ivory); }
+.house-index .n { font-family: var(--serif); font-size: 12px; color: var(--gold); margin-inline-end: 10px; }
+.house-index .l { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; }
+.houses-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); }
+@media (max-width: 900px) {
+  .houses-grid { grid-template-columns: 1fr; min-height: 0; padding-block: 28px 28px; }
+  .fan-stage { height: 320px; order: -1; }
+  .houses-copy { min-height: 360px; }
+  .houses-word { top: 4%; }
+}
+
+/* Procession */
+.procession { padding-block: 88px 72px; border-top: 1px solid var(--line); background: linear-gradient(#0d0d0d, #121215); }
+.procession-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 44px; }
+.procession-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.6vw, 46px); margin: 10px 0 0; line-height: 1.05; }
+.procession-head p { max-width: 26rem; color: var(--muted); margin: 0; }
+.belt { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.belt-track { display: flex; width: max-content; animation: belt 70s linear infinite; }
+.belt:hover .belt-track, .belt:focus-within .belt-track { animation-play-state: paused; }
+@keyframes belt { to { transform: translateX(-50%); } }
+.belt-group { display: flex; align-items: flex-end; gap: 30px; padding-inline: 34px; border-inline-end: 1px solid var(--line); }
+.belt-group .gl { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); padding-bottom: 8px; align-self: stretch; text-align: end; }
+.belt a { display: flex; flex-direction: column; align-items: center; gap: 14px; text-decoration: none; color: var(--ivory); width: 116px; }
+.belt a img { height: 190px; width: auto; transition: transform .7s var(--ease); filter: drop-shadow(0 16px 18px rgba(0,0,0,.6)); }
+.belt a:hover img { transform: translateY(-10px); }
+.belt a span { font-family: var(--serif); font-size: 13px; letter-spacing: .06em; text-align: center; }
+.belt a em { font-style: normal; font-size: 9.5px; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; margin-top: -10px; }
+
+/* Doors */
+.doors { padding-block: 40px 96px; }
+.doors ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.door { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 520px; border: 1px solid var(--line-gold); border-radius: 999px 999px 0 0; overflow: hidden; text-decoration: none; color: var(--ivory); padding: 0 28px 30px; isolation: isolate; }
+.door::before { content: ""; position: absolute; inset: 8px; border: 1px solid color-mix(in srgb, var(--champagne) 18%, transparent); border-radius: inherit; border-bottom: 0; z-index: 2; pointer-events: none; }
+.door .room { position: absolute; inset: 0; z-index: -1; transition: transform 1.4s var(--ease); }
+.door[data-h="signature"] .room { background: radial-gradient(ellipse 80% 60% at 50% 40%, #6b5130, #2b2115 60%, #121215); }
+.door[data-h="gemstone"] .room { background: conic-gradient(from 200deg at 50% 38%, #2b4fa8, #2fb5ad, #1f8a5b, #c7772a, #8e7fb7, #2b4fa8); filter: saturate(.7) brightness(.55); }
+.door[data-h="noir"] .room { background: radial-gradient(circle at 50% 34%, rgba(200,169,106,.25), #0a0a0a 46%); }
+.door .trio { position: absolute; left: 0; right: 0; top: 20%; display: flex; justify-content: center; align-items: flex-end; }
+.door .trio img { height: 200px; width: auto; transition: transform 1s var(--ease), opacity .8s var(--ease); filter: drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
+.door .trio img:nth-child(1) { transform: translateX(46px) scale(.8); opacity: 0; }
+.door .trio img:nth-child(3) { transform: translateX(-46px) scale(.8); opacity: 0; }
+.door .trio img:nth-child(2) { position: relative; z-index: 1; }
+.door:hover .trio img:nth-child(1), .door:focus-visible .trio img:nth-child(1) { transform: translateX(-6px) scale(.84) rotate(-6deg); opacity: 1; }
+.door:hover .trio img:nth-child(3), .door:focus-visible .trio img:nth-child(3) { transform: translateX(6px) scale(.84) rotate(6deg); opacity: 1; }
+.door:hover .room { transform: scale(1.06); }
+.door .shade { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.85)); z-index: -1; }
+.door h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; margin: 6px 0 4px; letter-spacing: .06em; }
+.door p { margin: 0; font-size: 12.5px; color: #cfcbc2; }
+.door .enter { margin-top: 16px; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+@media (max-width: 900px) { .doors ul { grid-template-columns: 1fr; } .door { height: 440px; } }
+
+.existing { border: 1px dashed var(--line-gold); padding: 26px; color: var(--muted); display: grid; gap: 6px; }
+.existing b { color: var(--champagne); font-weight: 400; font-family: var(--serif); letter-spacing: .08em; }
+
+/* ════════════ II. SIGNATURE — the sun's path ════════════ */
+.sig-hero { position: relative; overflow: hidden; isolation: isolate; color: var(--ink); --ink: var(--ink-dark); transition: color 1.2s var(--ease); }
+.sig-hero.night { --ink: var(--ivory); }
+.sky { position: absolute; inset: 0; z-index: -3; opacity: 0; transition: opacity 1.6s var(--ease); }
+.sky.on { opacity: 1; }
+.sig-word { position: absolute; inset-inline: 0; top: 4%; text-align: center; font-size: clamp(72px, 15vw, 240px); z-index: -2; }
+.sig-word span { position: absolute; inset-inline: 0; opacity: 0; transition: opacity 1.2s var(--ease); -webkit-text-stroke-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.sig-word span.on { opacity: 1; }
+.arc-stage { position: relative; height: 560px; }
+.arc-stage svg.path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.arc-stage svg.path ellipse { fill: none; stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 1; stroke-dasharray: 2 6; transition: stroke 1.2s var(--ease); }
+.arc-stage .tick { position: absolute; left: 0; top: 0; width: 7px; height: 7px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent); transform: translate(-50%, -50%); transition: transform 1.3s var(--ease); }
+.sun { position: absolute; left: 0; top: 0; width: 460px; height: 460px; border-radius: 50%; transform: translate(-50%, -50%); transition: background 1.4s var(--ease); z-index: 0; pointer-events: none; }
+.sb { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; transition: transform 1.3s var(--ease), opacity 1s var(--ease), filter 1s var(--ease); will-change: transform; }
+.sb.jump { transition: none; }
+.sb button { display: block; }
+.sb img { height: 340px; width: auto; filter: drop-shadow(0 24px 22px rgba(0,0,0,.45)); }
+.sb::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 140%; height: 22px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); z-index: -1; }
+.sig-info { display: grid; grid-template-columns: 4fr 4fr 4fr; gap: 32px; align-items: end; padding-block: 8px 40px; position: relative; z-index: 2; }
+.sig-info h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 70px); line-height: .96; letter-spacing: .03em; margin: 10px 0 10px; }
+.sig-info .sub { margin: 0; font-size: 15px; opacity: .78; }
+.sig-info .eyebrow { color: inherit; opacity: .75; }
+.sig-info .gold-ink { color: color-mix(in srgb, var(--gold-dark) 85%, var(--ink)); }
+.sig-hero.night .gold-ink { color: var(--gold); }
+.sig-buy { display: grid; gap: 14px; }
+.sig-buy .row { display: flex; gap: 10px; }
+.sig-buy .row .btn { flex: 1; }
+.sig-hero .btn-line { border-color: color-mix(in srgb, var(--ink) 35%, transparent); }
+.sig-hero:not(.night) .btn-gold { background: var(--ink-dark); color: var(--ivory); border-color: var(--ink-dark); }
+.hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.hours button { text-align: start; padding-top: 10px; position: relative; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; opacity: .55; transition: opacity .5s var(--ease); }
+.hours button::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+.hours button .bar { position: absolute; top: 0; left: 0; height: 1px; width: 0; background: currentColor; }
+.hours button[aria-selected="true"] { opacity: 1; }
+.hours button span { display: block; font-family: var(--serif); font-size: 11px; letter-spacing: .06em; text-transform: none; margin-top: 2px; }
+.sig-ctrl { display: flex; justify-content: center; margin-top: 14px; }
+@media (max-width: 900px) {
+  .arc-stage { height: 400px; }
+  .sb img { height: 230px; }
+  .sun { width: 300px; height: 300px; }
+  .sig-info { grid-template-columns: 1fr; gap: 22px; padding-bottom: 28px; }
+  .sig-info .center { order: 3; }
+  .hours button span { display: none; }
+}
+
+.shelf-band { padding-block: 88px; }
+.band-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+.band-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3.2vw, 42px); line-height: 1.06; margin: 10px 0 0; }
+.band-head p { max-width: 28rem; margin: 0; color: var(--muted); }
+.scenes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.scene { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; height: 380px; padding: 0 12px 20px; border: 1px solid var(--line); background: var(--tone); overflow: hidden; color: var(--ivory); text-decoration: none; }
+.scene img { height: 200px; width: auto; margin-bottom: 22px; transition: transform .8s var(--ease); filter: drop-shadow(0 16px 16px rgba(0,0,0,.45)); }
+.scene:hover img { transform: translateY(-10px); }
+.scene .hr { position: absolute; top: 14px; left: 14px; font-size: 9px; letter-spacing: .24em; text-transform: uppercase; opacity: .75; }
+.scene b { font-family: var(--serif); font-weight: 400; font-size: 15px; letter-spacing: .06em; }
+.scene small { font-size: 11px; opacity: .75; margin-top: 4px; }
+.scene .notes { position: absolute; inset: auto 0 0; padding: 16px; background: rgba(10,10,10,.88); font-size: 11.5px; transform: translateY(100%); transition: transform .7s var(--ease); text-align: start; }
+.scene:hover .notes, .scene:focus-visible .notes { transform: none; }
+@media (max-width: 1000px) { .scenes { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .scenes { grid-template-columns: repeat(2, 1fr); } .scene { height: 300px; } .scene img { height: 150px; } }
+
+/* ════════════ III. GEMSTONE — the vitrine ════════════ */
+.gem-hero { position: relative; overflow: hidden; isolation: isolate; background: #08090b; --hue: #2b4fa8; }
+.gem-flood { position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse 55% 65% at 68% 42%, color-mix(in srgb, var(--hue) 55%, transparent), transparent 70%); transition: background 1.4s var(--ease); }
+.gem-hero .grain { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 70%, rgba(0,0,0,.7)); }
+.gem-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; align-items: center; padding-block: 48px 10px; min-height: 560px; }
+.specimen { border: 1px solid color-mix(in srgb, var(--hue) 50%, var(--line-gold)); padding: 30px 30px 26px; background: rgba(8,9,11,.72); backdrop-filter: blur(6px); position: relative; transition: border-color 1.2s var(--ease); max-width: 470px; }
+.specimen::before, .specimen::after { content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid var(--gold); }
+.specimen::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.specimen::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.specimen .top { display: flex; justify-content: space-between; font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.specimen h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(42px, 5vw, 72px); line-height: 1; margin: 20px 0 6px; letter-spacing: .05em; }
+.specimen .origin { color: var(--champagne); font-size: 14px; margin: 0 0 20px; }
+.specimen .row { display: flex; gap: 10px; margin-top: 18px; align-items: center; flex-wrap: wrap; }
+.specimen .row .price { margin-inline-end: auto; color: var(--champagne); }
+.vitrine { position: relative; height: 520px; display: grid; place-items: end center; }
+.facet { position: absolute; left: 50%; top: 46%; width: 430px; height: 430px; transform: translate(-50%, -50%); animation: turn 60s linear infinite; }
+.facet svg { width: 100%; height: 100%; }
+.facet polygon { fill: none; stroke: color-mix(in srgb, var(--hue) 80%, white 20%); stroke-width: .5; transition: stroke 1.2s var(--ease); }
+@keyframes turn { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.glow { position: absolute; left: 50%; top: 48%; width: 340px; height: 340px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--hue) 80%, white 10%), transparent); opacity: .75; filter: blur(8px); transition: background 1.2s var(--ease); }
+.gb { position: absolute; bottom: 36px; left: 50%; transform: translate(-50%, 24px) scale(.94); opacity: 0; transition: opacity .9s var(--ease), transform 1.2s var(--ease); }
+.gb.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.gb img { height: 400px; width: auto; filter: drop-shadow(0 28px 26px rgba(0,0,0,.6)); }
+.opal-sheen { position: absolute; inset: 0; border-radius: 50%; }
+.shelf { position: relative; margin-top: 6px; padding-top: 70px; }
+.shelf-glass { position: absolute; left: 0; right: 0; bottom: 34px; height: 10px; background: linear-gradient(rgba(255,255,255,.14), rgba(255,255,255,.02)); border-top: 1px solid rgba(255,255,255,.22); }
+.beam { position: absolute; top: -40px; bottom: 34px; width: 150px; transform: translateX(-50%); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--hue) 35%, transparent) 40%, color-mix(in srgb, var(--hue) 55%, white 10%)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); opacity: .55; transition: left 1.3s var(--ease), background 1.2s var(--ease); pointer-events: none; }
+.slots { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); padding-bottom: 44px; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.slot img { height: 118px; width: auto; filter: brightness(.38) saturate(.3); transition: filter 1s var(--ease), transform 1s var(--ease); }
+.slot[aria-selected="true"] img { filter: none; transform: translateY(-8px); }
+.slot:hover img { filter: brightness(.75); }
+.slot .lab { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.slot[aria-selected="true"] .lab { color: var(--ivory); }
+.slot .dot { width: 9px; height: 9px; transform: rotate(45deg); background: var(--c); }
+.gem-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+.gem-progress i { position: absolute; left: 0; top: 0; height: 1px; background: var(--gold); width: 0; }
+.gem-ctrl { position: absolute; right: 0; top: 8px; color: var(--muted); }
+@media (max-width: 900px) {
+  .gem-grid { grid-template-columns: 1fr; min-height: 0; padding-block: 20px 0; }
+  .vitrine { height: 360px; order: -1; }
+  .gb img { height: 280px; }
+  .facet { width: 300px; height: 300px; }
+  .glow { width: 240px; height: 240px; }
+  .specimen { padding: 22px 20px; max-width: none; }
+  .slot img { height: 70px; }
+  .slot .lab span { display: none; }
+  .beam { width: 70px; }
+}
+
+.stones-band { padding-block: 88px; }
+.stones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.stone { background: var(--bg); display: grid; grid-template-columns: 96px 1fr; gap: 18px; padding: 24px; align-items: center; }
+.stone img { height: 130px; width: auto; justify-self: center; }
+.stone b { font-family: var(--serif); font-weight: 400; font-size: 20px; letter-spacing: .06em; display: flex; align-items: center; gap: 10px; }
+.stone b i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--c); }
+.stone p { margin: 4px 0 8px; font-size: 12.5px; color: var(--muted); }
+.stone small { font-size: 11px; color: var(--champagne); }
+@media (max-width: 900px) { .stones { grid-template-columns: 1fr; } }
+
+/* ════════════ IV. NOIR — the eclipse ════════════ */
+.noir-hero { position: relative; overflow: hidden; isolation: isolate; background: #030303; min-height: 660px; }
+.noir-hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .9; }
+.corona { position: absolute; top: 40%; width: 520px; height: 520px; border-radius: 50%; transform: translate(-50%, -50%); z-index: 0; transition: left 1.8s var(--ease); background: radial-gradient(circle, transparent 0 38%, rgba(230,214,168,.55) 40%, rgba(200,169,106,.28) 44%, rgba(166,124,45,.10) 54%, transparent 68%); pointer-events: none; }
+.corona::after { content: ""; position: absolute; inset: 21%; border-radius: 50%; background: #030303; box-shadow: 0 0 60px 10px rgba(200,169,106,.25); }
+.noir-word { position: absolute; inset-inline: 0; bottom: -2%; text-align: center; font-size: clamp(80px, 16vw, 250px); z-index: 0; }
+.noir-word span { position: absolute; inset-inline: 0; bottom: 0; opacity: 0; transition: opacity 1.4s var(--ease); }
+.noir-word span.on { opacity: 1; }
+.duo { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; height: 560px; }
+.nb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 54px; }
+.nb button.bottle { display: block; }
+.nb img { height: 380px; width: auto; transition: filter 1.6s var(--ease), transform 1.6s var(--ease); filter: brightness(.16) contrast(1.1); transform: scale(.92); }
+.nb.lit img { filter: drop-shadow(0 0 1px rgba(230,214,168,.6)) drop-shadow(0 30px 30px rgba(0,0,0,.8)); transform: scale(1); }
+.nb .cap { margin-top: 26px; text-align: center; transition: opacity 1s var(--ease); opacity: .35; }
+.nb.lit .cap { opacity: 1; }
+.nb .cap b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; letter-spacing: .28em; }
+.nb .cap span { font-size: 12.5px; color: var(--muted); }
+.divider { position: absolute; left: 50%; top: 12%; bottom: 14%; width: 1px; background: linear-gradient(transparent, var(--line-gold), transparent); z-index: 1; }
+.divider span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #030303; padding: 10px 0; font-family: var(--serif); color: var(--gold); font-size: 12px; letter-spacing: .3em; writing-mode: vertical-rl; }
+.noir-bar { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; padding-block: 0 34px; }
+.noir-bar .lede { color: var(--muted); max-width: 26rem; margin: 0; }
+.noir-bar .buy { justify-self: end; display: flex; align-items: center; gap: 12px; }
+.noir-bar .buy .price { color: var(--champagne); }
+.noir-head { position: absolute; top: 36px; inset-inline: 0; z-index: 2; text-align: center; }
+.noir-head h1 { font-family: var(--serif); font-weight: 400; letter-spacing: .5em; font-size: 15px; margin: 10px 0 0; color: var(--ivory); padding-left: .5em; }
+@media (max-width: 900px) {
+  .noir-hero { min-height: 0; }
+  .duo { height: 430px; }
+  .nb img { height: 230px; }
+  .nb .cap b { font-size: 15px; letter-spacing: .2em; }
+  .nb .cap span { display: none; }
+  .corona { width: 330px; height: 330px; top: 42%; }
+  .noir-bar { grid-template-columns: 1fr; justify-items: start; }
+  .noir-bar .buy { justify-self: stretch; flex-wrap: wrap; }
+}
+
+.ledger-band { padding-block: 88px; background: #08080a; border-top: 1px solid var(--line); }
+.ledger { display: grid; grid-template-columns: 9rem 1fr 1fr; border-top: 1px solid var(--line-gold); }
+.ledger > div { padding: 16px 18px 16px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.ledger .k { font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); padding-top: 19px; }
+.ledger .h { font-family: var(--serif); font-size: 22px; letter-spacing: .2em; padding-block: 20px; }
+@media (max-width: 700px) { .ledger { grid-template-columns: 5.5rem 1fr 1fr; } .ledger .h { font-size: 15px; letter-spacing: .1em; } .ledger > div { font-size: 12.5px; padding-right: 10px; } }
+
+/* ── Design notes (mockup only) ─────────────────── */
+.notes-band { padding-block: 64px 96px; background: #0a0a0b; border-top: 1px solid var(--line); }
+.notes-band h2 { font-family: var(--serif); font-weight: 400; font-size: 24px; margin: 10px 0 28px; letter-spacing: .04em; }
+.notes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.notes-grid section { background: #0a0a0b; padding: 22px 22px 18px; min-width: 0; }
+.notes-grid h3 { margin: 0 0 10px; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+.notes-grid ul { margin: 0; padding-left: 16px; color: #c9c6bf; font-size: 13px; display: grid; gap: 6px; }
+.notes-grid code { font-size: 11.5px; color: var(--champagne); background: rgba(255,255,255,.04); padding: 1px 5px; }
+@media (max-width: 1000px) { .notes-grid { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+  .belt { overflow-x: auto; }
+}
+</style>
+
+<div class="chrome">
+  <div class="wrap">
+    <span class="tag">KHEM · collection pages · mockup v1</span>
+    <nav class="tabs" aria-label="Mockup pages">
+      <a href="#houses">The Houses<small>/collections</small></a>
+      <a href="#signature">Signature<small>/collections/signature</small></a>
+      <a href="#gemstone">Gemstone<small>/collections/gemstone</small></a>
+      <a href="#noir">Noir<small>/collections/noir</small></a>
+    </nav>
+  </div>
+</div>
+
+<div class="sitenav" aria-hidden="true">
+  <div class="wrap">
+    <span class="mark">KHEM</span>
+    <nav><b>Collections</b><span>New Arrival</span><span>Best Sellers</span><span>Heritage</span><span>Journal</span></nav>
+    <span class="bag">BAG (0)</span>
+  </div>
+</div>
+
+<main>
+<!-- ═════════ I. THE HOUSES ═════════ -->
+<div class="page" id="p-houses" data-page="houses">
+  <section class="houses-hero" id="houses-hero" aria-roledescription="carousel" aria-label="The three houses">
+    <div class="ground on" data-h="signature"></div>
+    <div class="ground" data-h="gemstone"></div>
+    <div class="ground" data-h="noir"></div>
+    <div class="houses-word hollow" aria-hidden="true"><span class="on">SIGNATURE</span><span>GEMSTONE</span><span>NOIR</span></div>
+    <div class="wrap">
+      <div class="houses-grid">
+        <div>
+          <div class="houses-copy" id="houses-copy"></div>
+          <div class="house-index" role="tablist" aria-label="Choose a house" id="house-index"></div>
+        </div>
+        <div>
+          <div class="fan-stage" id="fan-stage"></div>
+          <div class="houses-foot">
+            <span class="meta-line">Three houses · fourteen compositions</span>
+            <div class="hero-ctrl">
+              <button class="icon-btn" data-act="prev" aria-label="Previous house"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+              <button class="icon-btn" data-act="pause" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M6 3v10M10 3v10"/></svg></button>
+              <button class="icon-btn" data-act="next" aria-label="Next house"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="procession">
+    <div class="wrap">
+      <div class="procession-head">
+        <div><p class="eyebrow">The procession</p><h2>Every flacon the house makes,<br>in one line.</h2></div>
+        <p>The line keeps walking. Hover or focus to stop it, then choose a bottle to open its page.</p>
+      </div>
+    </div>
+    <div class="belt" id="belt"><div class="belt-track" id="belt-track"></div></div>
+  </section>
+
+  <section class="doors">
+    <div class="wrap">
+      <ul id="doors"></ul>
+      <div style="height:40px"></div>
+      <div class="existing"><b>The full catalogue grid stays here.</b><span>The existing <code>CollectionView</code> with its facet chips (collections, best sellers, new arrivals), then the ritual, oils and family finder bands, unchanged. The new flow sits above it, so search and filters keep working.</span></div>
+    </div>
+  </section>
+  <div class="notes-slot" data-for="houses"></div>
+</div>
+
+<!-- ═════════ II. SIGNATURE ═════════ -->
+<div class="page" id="p-signature" data-page="signature" hidden>
+  <section class="sig-hero" id="sig-hero" aria-roledescription="carousel" aria-label="Signature, six compositions">
+    <div id="skies"></div>
+    <div class="sig-word hollow" aria-hidden="true" id="sig-word"></div>
+    <div class="wrap">
+      <div class="arc-stage" id="arc-stage">
+        <svg class="path" aria-hidden="true"><ellipse id="arc-ellipse"/></svg>
+        <div class="sun" id="sun"></div>
+      </div>
+      <div class="sig-info">
+        <div class="swap" id="sig-name"></div>
+        <div class="center">
+          <div class="hours" role="tablist" aria-label="Choose a composition" id="hours"></div>
+          <div class="sig-ctrl hero-ctrl">
+            <button class="icon-btn" data-act="prev" aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+            <button class="icon-btn" data-act="pause" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M6 3v10M10 3v10"/></svg></button>
+            <button class="icon-btn" data-act="next" aria-label="Next"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+          </div>
+        </div>
+        <div class="sig-buy swap" id="sig-buy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shelf-band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="eyebrow">Signature · six scenes</p><h2>Every bottle carries a painting.<br>Here they are side by side.</h2></div>
+        <p>The house's first collection, made to be worn every day. Hover a scene for its notes; choose one to open its page.</p>
+      </div>
+      <div class="scenes" id="scenes"></div>
+      <div style="height:40px"></div>
+      <div class="existing"><b>Then the existing Signature edition bands.</b><span>Spotlight, notes ticker, ritual (body and hair mists of the same names) and the services strip. The product grid with filters stays for anyone who wants to compare.</span></div>
+    </div>
+  </section>
+  <div class="notes-slot" data-for="signature"></div>
+</div>
+
+<!-- ═════════ III. GEMSTONE ═════════ -->
+<div class="page" id="p-gemstone" data-page="gemstone" hidden>
+  <section class="gem-hero" id="gem-hero" aria-roledescription="carousel" aria-label="Gemstone, six stones">
+    <div class="gem-flood"></div>
+    <div class="grain"></div>
+    <div class="wrap">
+      <div class="gem-grid">
+        <div class="specimen swap" id="specimen"></div>
+        <div class="vitrine" id="vitrine">
+          <div class="glow"></div>
+          <div class="facet" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30"/><polygon points="36,14 64,14 86,36 86,64 64,86 36,86 14,64 14,36"/><polygon points="50,2 98,50 50,98 2,50"/><polygon points="30,2 50,14 70,2"/><polygon points="98,30 86,50 98,70"/><polygon points="70,98 50,86 30,98"/><polygon points="2,70 14,50 2,30"/></svg></div>
+        </div>
+      </div>
+      <div class="shelf">
+        <div class="hero-ctrl gem-ctrl">
+          <button class="icon-btn" data-act="prev" aria-label="Previous stone"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+          <button class="icon-btn" data-act="pause" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M6 3v10M10 3v10"/></svg></button>
+          <button class="icon-btn" data-act="next" aria-label="Next stone"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+        </div>
+        <div class="beam" id="beam"></div>
+        <div class="shelf-glass"></div>
+        <div class="slots" role="tablist" aria-label="Choose a stone" id="slots"></div>
+        <div class="gem-progress"><i id="gem-progress"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stones-band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="eyebrow">The cabinet · six specimens</p><h2>One clear bottle.<br>Six stones of ancient Egypt.</h2></div>
+        <p>The glass is the same for all six. The stone decides the scent. Each card opens its own page.</p>
+      </div>
+      <div class="stones" id="stones"></div>
+      <div style="height:40px"></div>
+      <div class="existing"><b>Then the existing Gemstone edition bands.</b><span>Stone selector, gem posters, discovery split and the product grid with filters, unchanged.</span></div>
+    </div>
+  </section>
+  <div class="notes-slot" data-for="gemstone"></div>
+</div>
+
+<!-- ═════════ IV. NOIR ═════════ -->
+<div class="page" id="p-noir" data-page="noir" hidden>
+  <section class="noir-hero" id="noir-hero" aria-roledescription="carousel" aria-label="Noir, two compositions">
+    <canvas id="smoke" aria-hidden="true"></canvas>
+    <div class="corona" id="corona" aria-hidden="true"></div>
+    <div class="noir-word hollow" aria-hidden="true" id="noir-word"></div>
+    <div class="noir-head"><p class="eyebrow">The house at its darkest</p><h1>NOIR</h1></div>
+    <div class="wrap">
+      <div class="duo" id="duo" role="tablist" aria-label="Choose a composition">
+        <div class="divider"><span>I · II</span></div>
+      </div>
+      <div class="noir-bar">
+        <p class="lede swap" id="noir-lede"></p>
+        <div class="hero-ctrl">
+          <button class="icon-btn" data-act="prev" aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+          <button class="icon-btn" data-act="pause" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M6 3v10M10 3v10"/></svg></button>
+          <button class="icon-btn" data-act="next" aria-label="Next"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+        </div>
+        <div class="buy swap" id="noir-buy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ledger-band">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="eyebrow">Side by side</p><h2>Two concentrated fragrances.<br>Read them across.</h2></div>
+        <p>Incense, resin and rare woods, made for the evening. With only two, the clearest help is a straight comparison.</p>
+      </div>
+      <div class="ledger" id="ledger"></div>
+      <div style="height:40px"></div>
+      <div class="existing"><b>Then the existing Noir edition bands.</b><span>Manifesto, ingredient posters, oils journey and services. No grid is needed for two bottles; the ledger above replaces it.</span></div>
+    </div>
+  </section>
+  <div class="notes-slot" data-for="noir"></div>
+</div>
+</main>
+
+<script>
+const IMG = __IMGDATA__;
+
+/* Real catalogue rows, read from the KHEM database 2026-12-16 (notes trimmed to two per tier for the mockup). */
+const HOUSES = {
+  signature: {
+    name: "Signature", roman: "I", price: "EGP 1,470",
+    desc: "The house's first collection. Six fragrances shaped by temple warmth, sacred ritual and Egyptian heritage, made to be worn every day.",
+    items: [
+      { slug: "ivory-temple",   name: "Ivory Temple",   sub: "The golden radiance of dawn",       top: "Solar Musk · Bergamot",     heart: "Saffron · Neroli",            base: "White Amber · Sandalwood", hour: "Dawn",      ink: "dark",  sky: "linear-gradient(180deg,#f3e7d2 0%,#ecd6b0 46%,#d9b98a 100%)", sun: "radial-gradient(closest-side,rgba(255,248,230,.95),rgba(255,236,200,.45) 45%,transparent)", tone: "#3a2f22" },
+      { slug: "sunlit-citrine", name: "Sunlit Citrine", sub: "The season's first light on resin", top: "Golden Amber · Pink Pepper", heart: "Immortelle · Saffron",        base: "Labdanum · Tonka Bean",    hour: "Morning",   ink: "dark",  sky: "linear-gradient(180deg,#f6dd9a 0%,#ebbf5c 50%,#c98f2e 100%)", sun: "radial-gradient(closest-side,rgba(255,246,214,.95),rgba(255,220,130,.5) 45%,transparent)", tone: "#3d2e14" },
+      { slug: "silk-serenity",  name: "Silk Serenity",  sub: "Sacred purity from dark waters",    top: "White Lotus · Bergamot",    heart: "Aquatic Musk · Water Lily",   base: "Cedar · White Musk",       hour: "Noon",      ink: "dark",  sky: "linear-gradient(180deg,#e8ecea 0%,#cfdcd9 50%,#a9bfbd 100%)", sun: "radial-gradient(closest-side,rgba(255,255,255,.95),rgba(230,244,242,.5) 45%,transparent)", tone: "#22302f" },
+      { slug: "desert-lily",    name: "Desert Lily",    sub: "The eternal feminine",              top: "Rose Absolute · Pink Pepper", heart: "Neroli · Jasmine",          base: "Sandalwood · White Musk",  hour: "Afternoon", ink: "dark",  sky: "linear-gradient(180deg,#f1dcd2 0%,#e2b4a2 52%,#c88b78 100%)", sun: "radial-gradient(closest-side,rgba(255,240,232,.95),rgba(246,200,184,.5) 45%,transparent)", tone: "#3b2620" },
+      { slug: "crimson-sun",    name: "Crimson Sun",    sub: "Forged of sunlight and kingship",   top: "Saffron · Bergamot",        heart: "Gold Accord · Jasmine Sambac", base: "Amber Resin · Sandalwood", hour: "Sunset",    ink: "light", sky: "linear-gradient(180deg,#3a0f0c 0%,#8e2f1f 45%,#d26a2a 100%)", sun: "radial-gradient(closest-side,rgba(255,190,110,.9),rgba(226,92,40,.45) 45%,transparent)", tone: "#3a1410" },
+      { slug: "onyx-night",     name: "Onyx Night",     sub: "Sacred temple incense reimagined",  top: "Frankincense · Smoked Incense", heart: "Black Oud · Labdanum",    base: "Amber · Myrrh",            hour: "Night",     ink: "light", sky: "linear-gradient(180deg,#05070f 0%,#0d1428 55%,#1b2236 100%)", sun: "radial-gradient(closest-side,rgba(230,226,210,.55),rgba(140,150,180,.18) 45%,transparent)", tone: "#10141f" },
+    ],
+  },
+  gemstone: {
+    name: "Gemstone", roman: "II", price: "EGP 840",
+    desc: "Six fragrances inspired by the precious stones of ancient Egypt: lapis, turquoise, amber, emerald, sapphire and opal, each with its own character.",
+    items: [
+      { slug: "lapis",     name: "Lapis",     sub: "The blue of the burial mask",       top: "Blue Iris · Bergamot",      heart: "Violet Leaf · Orris",        base: "Ambergris · Cashmere Wood", hue: "#2b4fa8" },
+      { slug: "turquoise", name: "Turquoise", sub: "Mined from the Sinai",              top: "Neroli · Bergamot",         heart: "Sea Salt · Orange Blossom",  base: "White Musk · Driftwood",    hue: "#2fb5ad" },
+      { slug: "amber",     name: "Amber",     sub: "Warm stone, warmer skin",           top: "Pink Pepper · Blood Orange", heart: "Red Amber · Rose",          base: "Cedarwood · Benzoin",       hue: "#c7772a" },
+      { slug: "emerald",   name: "Emerald",   sub: "Cut from the mines at Sikait",      top: "Galbanum · Fig Leaf",       heart: "Green Cardamom · Orris",     base: "Vetiver · Oakmoss",         hue: "#1f8a5b" },
+      { slug: "sapphire",  name: "Sapphire",  sub: "The hour before the sun returns",   top: "Night Iris · Cold Bergamot", heart: "Smoked Oud · Black Leather", base: "Ash Wood · Grey Ambrette", hue: "#30449a" },
+      { slug: "opal",      name: "Opal",      sub: "One stone, several colours",        top: "Aldehydes · White Pepper",  heart: "Silver Iris · Heliotrope",   base: "White Amber · Mineral Musk", hue: "#9a8fc4", opal: true },
+    ],
+  },
+  noir: {
+    name: "Noir", roman: "III", price: "EGP 2,880",
+    desc: "The house at its darkest. Two concentrated fragrances built on incense, resin and rare woods, made for the evening and for those drawn to depth.",
+    items: [
+      { slug: "kyphi",     name: "Kyphi",     sub: "The compound burned at sunset", top: "Black Iris · Incense Smoke", heart: "Patchouli · Dark Rose",  base: "Burnt Wood · Benzoin" },
+      { slug: "mendesian", name: "Mendesian", sub: "The oil of the Delta",          top: "Papyrus · Aquatic Accord",   heart: "Vetiver · Lotus Flower", base: "Dark Musk · Driftwood" },
+    ],
+  },
+};
+const ORDER = ["signature", "gemstone", "noir"];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs = {}, html = "") => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (html) n.innerHTML = html; return n; };
+const img = (slug, alt) => `<img src="${IMG[slug]}" alt="${alt ?? ""}" decoding="async">`;
+
+/* ── One auto-flow engine for every hero ──────────────────
+   Advances on a timer, shows progress, holds while hovered or focused,
+   stops while off-screen or the tab is hidden, never runs under reduced
+   motion, and always has a visible pause (WCAG 2.2.2). */
+class Flow {
+  constructor({ root, count, ms, onChange, onProgress }) {
+    Object.assign(this, { root, count, ms, onChange, onProgress, i: 0, t: 0, held: false, paused: reduced, seen: true });
+    this.last = performance.now();
+    root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") this.held = true; });
+    root.addEventListener("pointerleave", () => (this.held = false));
+    root.addEventListener("focusin", () => (this.held = true));
+    root.addEventListener("focusout", () => (this.held = false));
+    new IntersectionObserver(([e]) => (this.seen = e.isIntersecting), { threshold: 0.35 }).observe(root);
+    root.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") this.go(this.i + 1, true); if (e.key === "ArrowLeft") this.go(this.i - 1, true); });
+    let x0 = null;
+    root.addEventListener("pointerdown", (e) => (x0 = e.clientX));
+    root.addEventListener("pointerup", (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) this.go(this.i + (dx < 0 ? 1 : -1), true); });
+    root.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
+      const a = b.dataset.act;
+      if (a === "next") this.go(this.i + 1, true);
+      if (a === "prev") this.go(this.i - 1, true);
+      if (a === "pause") this.setPaused(!this.paused);
+    }));
+    this.pauseBtns = root.querySelectorAll('[data-act="pause"]');
+    this.setPaused(this.paused);
+    const tick = (now) => {
+      const dt = now - this.last; this.last = now;
+      const running = !this.paused && !this.held && this.seen && !document.hidden && root.offsetParent !== null;
+      if (running) { this.t += dt; if (this.t >= this.ms) this.go(this.i + 1); }
+      this.onProgress?.(this.i, Math.min(this.t / this.ms, 1));
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    this.onChange(0, true);
+  }
+  go(n, byUser = false) {
+    const prev = this.i;
+    this.i = ((n % this.count) + this.count) % this.count;
+    this.t = 0;
+    if (this.i !== prev) this.onChange(this.i, false, prev);
+  }
+  setPaused(p) {
+    this.paused = p;
+    this.pauseBtns.forEach((b) => {
+      b.setAttribute("aria-label", p ? "Play" : "Pause");
+      b.innerHTML = p ? '<svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M6 3v10M10 3v10"/></svg>';
+    });
+  }
+}
+function swapText(node, html) {
+  if (reduced) { node.innerHTML = html; return; }
+  node.classList.add("out");
+  setTimeout(() => { node.innerHTML = html; node.classList.remove("out"); }, 380);
+}
+const pyramid = (p) => `<dl class="pyramid"><div><dt>Top</dt><dd>${p.top}</dd></div><div><dt>Heart</dt><dd>${p.heart}</dd></div><div><dt>Base</dt><dd>${p.base}</dd></div></dl>`;
+
+/* ════════════ I. THE HOUSES ════════════ */
+(function houses() {
+  const copy = $("#houses-copy"), stage = $("#fan-stage"), index = $("#house-index");
+  const counts = { signature: "Six", gemstone: "Six", noir: "Two" };
+  ORDER.forEach((key, k) => {
+    const h = HOUSES[key];
+    copy.append(el("article", { "data-h": key, class: k === 0 ? "on" : "" }, `
+      <p class="eyebrow">House ${h.roman} of III</p>
+      <h1 class="sr-only">${h.name}</h1>
+      <p class="lede" style="margin-top:18px">${h.desc}</p>
+      <div class="facts"><div><b>${counts[key]}</b><span>Compositions</span></div><div><b>${h.price}</b><span>Each, 50 ml</span></div></div>
+      <a class="btn btn-gold" href="#${key}">Enter ${h.name}</a>`));
+    /*
+     * Spaced, not stacked: each bottle owns an equal slot on a shallow arc and
+     * is capped to two thirds of that slot's width (by the bottle's real
+     * width/height ratio), so neighbours never touch at any screen width.
+     * Outer bottles stand lower and smaller, as on Signature's sun path.
+     */
+    const fan = el("div", { class: "fan" + (k === 0 ? " on" : ""), "data-h": key });
+    const n = h.items.length, mid = (n - 1) / 2;
+    const ratio = { signature: 0.36, gemstone: 0.47, noir: 0.52 }[key];
+    const glow = { signature: "rgba(230,196,130,.30)", gemstone: "rgba(120,150,220,.22)", noir: "rgba(200,169,106,.22)" }[key];
+    const span = n <= 2 ? 0.46 : 0.9;                       // share of the stage width the line covers
+    const slotW = (span * 100) / Math.max(n - 1, 1);         // cqw between neighbours
+    const at = (t) => ({ x: 50 + t * span * 50, y: n <= 2 ? 10 : 8 + 11 * (1 - t * t) }); // % of stage
+    const end = at(-1), top = at(0);
+    fan.style.setProperty("--glow", glow);
+    fan.innerHTML = `<span class="halo"></span><svg class="arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${
+      n > 2 ? `<path d="M${end.x - 3} ${100 - end.y + 1.5} Q50 ${2 * (100 - top.y) - (100 - end.y)} ${100 - end.x + 3} ${100 - end.y + 1.5}"/>` : `<path d="M${at(-1).x - 12} 90 L${at(1).x + 12} 90"/>`
+    }</svg>`;
+    h.items.forEach((p, j) => {
+      const t = n === 1 ? 0 : (j - mid) / mid;               // -1 … 1 across the line
+      const f = n <= 2 ? 1 : 1 - 0.34 * t * t;               // outer bottles smaller
+      const pos = at(t);
+      const hgt = `min(${(f * (n <= 2 ? 78 : 70)).toFixed(1)}cqh, ${(f * (0.66 * slotW) / ratio).toFixed(1)}cqw)`;
+      const b = el("a", { class: "b", href: "#" + key, style: `--k:${j};--h:${hgt};--x:${pos.x}%;--y:${pos.y}%;z-index:${10 - Math.round(Math.abs(t) * 4)}`, title: p.name }, img(p.slug, p.name));
+      fan.append(b);
+    });
+    stage.append(fan);
+    const t = el("button", { role: "tab", "aria-selected": k === 0 ? "true" : "false" }, `<i class="bar"></i><span class="n">${h.roman}</span><span class="l">${h.name}</span>`);
+    t.addEventListener("click", () => flow.go(k, true));
+    index.append(t);
+  });
+  const words = document.querySelectorAll(".houses-word span"), grounds = document.querySelectorAll(".houses-hero .ground");
+  const fans = stage.querySelectorAll(".fan"), arts = copy.querySelectorAll("article"), tabs = index.querySelectorAll("button"), bars = index.querySelectorAll(".bar");
+  const flow = new Flow({
+    root: $("#houses-hero"), count: 3, ms: 6500,
+    onChange(i, first, prev) {
+      fans.forEach((f, k) => { f.classList.toggle("on", k === i); f.classList.toggle("gone", k === prev); });
+      if (prev !== undefined) setTimeout(() => fans[prev].classList.remove("gone"), 900);
+      arts.forEach((a, k) => a.classList.toggle("on", k === i));
+      words.forEach((w, k) => w.classList.toggle("on", k === i));
+      grounds.forEach((g, k) => g.classList.toggle("on", k === i));
+      tabs.forEach((t, k) => t.setAttribute("aria-selected", k === i ? "true" : "false"));
+    },
+    onProgress(i, p) { bars.forEach((b, k) => (b.style.width = k === i ? `calc(${p * 100}% - ${p * 8}px)` : k < i ? "calc(100% - 8px)" : "0")); },
+  });
+
+  // Procession: every bottle, grouped by house, looped twice for a seamless belt.
+  const track = $("#belt-track");
+  const group = () => ORDER.map((key) => `<div class="belt-group"><span class="gl">${HOUSES[key].name}</span>${HOUSES[key].items.map((p) => `<a href="#${key}">${img(p.slug, "")}<span>${p.name}</span><em>${HOUSES[key].price}</em></a>`).join("")}</div>`).join("");
+  track.innerHTML = group() + `<div aria-hidden="true" style="display:flex">${group()}</div>`;
+  track.lastElementChild.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", "-1"));
+
+  // Doors: the house's middle bottle, with its neighbours fanning out on hover.
+  const doors = $("#doors");
+  const trio = { signature: ["sunlit-citrine", "onyx-night", "crimson-sun"], gemstone: ["lapis", "emerald", "amber"], noir: ["kyphi", "mendesian", "kyphi"] };
+  ORDER.forEach((key) => {
+    const h = HOUSES[key];
+    const li = el("li");
+    const t = key === "noir" ? [trio.noir[1], trio.noir[0], ""] : trio[key];
+    li.innerHTML = `<a class="door" data-h="${key}" href="#${key}"><span class="room"></span><span class="trio">${t[0] ? img(t[0]) : "<span></span>"}${img(t[1], "")}${t[2] ? img(t[2]) : "<span></span>"}</span><span class="shade"></span>
+      <span class="eyebrow">House ${h.roman}</span><h3>${h.name}</h3><p>${counts[key]} compositions · ${h.price} each</p><span class="enter">Enter the house →</span></a>`;
+    doors.append(li);
+  });
+})();
+
+/* ════════════ II. SIGNATURE — the sun's path ════════════ */
+(function signature() {
+  const H = HOUSES.signature, items = H.items, n = items.length;
+  const hero = $("#sig-hero"), stage = $("#arc-stage"), sun = $("#sun"), ellipse = $("#arc-ellipse");
+  $("#skies").innerHTML = items.map((p, k) => `<div class="sky${k === 0 ? " on" : ""}" style="background:${p.sky}"></div>`).join("");
+  $("#sig-word").innerHTML = items.map((p, k) => `<span class="${k === 0 ? "on" : ""}">${p.name.toUpperCase()}</span>`).join("");
+  const bottles = items.map((p, k) => {
+    const b = el("div", { class: "sb" }, `<button tabindex="-1" aria-label="Show ${p.name}">${img(p.slug, p.name + " flacon")}</button>`);
+    b.querySelector("button").addEventListener("click", () => flow.go(k, true));
+    stage.append(b); return b;
+  });
+  const ticks = items.map(() => { const t = el("span", { class: "tick", "aria-hidden": "true" }); stage.append(t); return t; });
+  const hours = $("#hours");
+  items.forEach((p, k) => {
+    const t = el("button", { role: "tab", "aria-selected": k === 0 ? "true" : "false" }, `<i class="bar"></i>${p.hour}<span>${p.name}</span>`);
+    t.addEventListener("click", () => flow.go(k, true));
+    hours.append(t);
+  });
+  const bars = hours.querySelectorAll(".bar"), tabs = hours.querySelectorAll("button");
+  const lastOff = new Array(n).fill(0);
+  let geo;
+  function measure() {
+    const W = stage.clientWidth, Hh = stage.clientHeight, small = W < 700;
+    geo = { cx: W / 2, apex: Hh * (small ? 0.86 : 0.8), rx: W * (small ? 0.62 : 0.44), ry: small ? 70 : 150, step: small ? 34 : 30 };
+    const svg = stage.querySelector("svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+    ellipse.setAttribute("cx", geo.cx); ellipse.setAttribute("cy", geo.apex + geo.ry);
+    ellipse.setAttribute("rx", geo.rx); ellipse.setAttribute("ry", geo.ry);
+  }
+  function place(active) {
+    const { cx, apex, rx, ry, step } = geo;
+    bottles.forEach((b, k) => {
+      let off = ((k - active) % n + n) % n; if (off > n / 2) off -= n;      // circular: -3..2
+      const phi = (off * step * Math.PI) / 180;
+      const x = cx + rx * Math.sin(phi), y = apex + ry * (1 - Math.cos(phi));
+      const s = off === 0 ? 1 : Math.abs(off) === 1 ? 0.5 : 0.34;
+      const visible = Math.abs(off) <= 2;
+      if (Math.abs(off - lastOff[k]) > 2) { b.classList.add("jump"); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("jump"))); }
+      lastOff[k] = off;
+      b.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%) scale(${s})`;
+      b.style.opacity = visible ? (off === 0 ? 1 : Math.abs(off) === 1 ? 0.9 : 0.55) : 0;
+      b.style.zIndex = 10 - Math.abs(off);
+      b.style.filter = off === 0 ? "none" : "saturate(.75)";
+      const tx = cx + rx * Math.sin(phi), ty = apex + ry * (1 - Math.cos(phi));
+      ticks[k].style.transform = `translate(${tx}px, ${ty}px) translate(-50%, -50%)`;
+      ticks[k].style.opacity = visible ? 1 : 0;
+    });
+    const bh = bottles[active].querySelector("img").getBoundingClientRect().height || (stage.clientWidth < 700 ? 230 : 340);
+    sun.style.transform = `translate(${cx}px, ${apex - bh * 0.55}px) translate(-50%, -50%)`;
+  }
+  measure();
+  const flow = new Flow({
+    root: hero, count: n, ms: 5200,
+    onChange(i, first) {
+      const p = items[i];
+      hero.classList.toggle("night", p.ink === "light");
+      hero.querySelectorAll(".sky").forEach((s, k) => s.classList.toggle("on", k === i));
+      hero.querySelectorAll("#sig-word span").forEach((s, k) => s.classList.toggle("on", k === i));
+      sun.style.background = p.sun;
+      tabs.forEach((t, k) => t.setAttribute("aria-selected", k === i ? "true" : "false"));
+      place(i);
+      const name = `<p class="eyebrow gold-ink">Signature · ${p.hour} · ${String(i + 1).padStart(2, "0")} / 06</p><h1>${p.name}</h1><p class="sub">${p.sub}</p>`;
+      const buy = `${pyramid(p)}<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="price">${H.price}</span><span class="meta-line" style="opacity:.7">Eau de Parfum · 50 ml</span></div><div class="row"><button class="btn btn-gold">Add to bag</button><a class="btn btn-line" href="#signature">Discover</a></div>`;
+      if (first) { $("#sig-name").innerHTML = name; $("#sig-buy").innerHTML = buy; }
+      else { swapText($("#sig-name"), name); swapText($("#sig-buy"), buy); }
+    },
+    onProgress(i, p) { bars.forEach((b, k) => (b.style.width = k === i ? p * 100 + "%" : k < i ? "100%" : "0")); },
+  });
+  measure(); place(0);
+  new ResizeObserver(() => { measure(); place(flow.i); }).observe(stage);
+
+  $("#scenes").innerHTML = items.map((p) => `<a class="scene" href="#signature" style="--tone:${p.tone}"><span class="hr">${p.hour}</span>${img(p.slug, "")}<b>${p.name}</b><small>${p.sub}</small><span class="notes">${pyramid(p)}</span></a>`).join("");
+})();
+
+/* ════════════ III. GEMSTONE — the vitrine ════════════ */
+(function gemstone() {
+  const H = HOUSES.gemstone, items = H.items, n = items.length;
+  const hero = $("#gem-hero"), vit = $("#vitrine"), slots = $("#slots"), beam = $("#beam");
+  const bigs = items.map((p, k) => { const b = el("div", { class: "gb" + (k === 0 ? " on" : "") }, img(p.slug, p.name + " flacon")); vit.append(b); return b; });
+  items.forEach((p, k) => {
+    const s = el("button", { class: "slot", role: "tab", "aria-selected": k === 0 ? "true" : "false", style: `--c:${p.opal ? "conic-gradient(#f5d0e6,#c9e7f5,#f7efc4,#d4c7f2,#f5d0e6)" : p.hue}` }, `${img(p.slug, "")}<span class="lab"><i class="dot"></i><span>${p.name}</span></span>`);
+    s.addEventListener("click", () => flow.go(k, true));
+    slots.append(s);
+  });
+  const slotEls = slots.querySelectorAll(".slot");
+  function aimBeam(i) { const s = slotEls[i]; beam.style.left = s.offsetLeft + s.offsetWidth / 2 + "px"; }
+  const flow = new Flow({
+    root: hero, count: n, ms: 5000,
+    onChange(i, first) {
+      const p = items[i];
+      hero.style.setProperty("--hue", p.hue);
+      bigs.forEach((b, k) => b.classList.toggle("on", k === i));
+      slotEls.forEach((s, k) => s.setAttribute("aria-selected", k === i ? "true" : "false"));
+      aimBeam(i);
+      const html = `<div class="top"><span>Specimen No. ${String(i + 1).padStart(2, "0")} / 06</span><span>Gemstone · EdP 50 ml</span></div>
+        <h1>${p.name}</h1><p class="origin">${p.sub}</p>${pyramid(p)}
+        <div class="row"><span class="price">${H.price}</span><button class="btn btn-gold">Add to bag</button><a class="btn btn-line" href="#gemstone">Discover</a></div>`;
+      first ? ($("#specimen").innerHTML = html) : swapText($("#specimen"), html);
+    },
+    onProgress(i, p) { $("#gem-progress").style.width = ((i + p) / n) * 100 + "%"; },
+  });
+  new ResizeObserver(() => aimBeam(flow.i)).observe(slots);
+  $("#stones").innerHTML = items.map((p) => `<a class="stone" href="#gemstone" style="--c:${p.opal ? "linear-gradient(135deg,#f5d0e6,#c9e7f5,#f7efc4)" : p.hue};text-decoration:none;color:inherit">${img(p.slug, "")}<div><b><i></i>${p.name}</b><p>${p.sub}</p><small>${p.top.split(" · ")[0]} · ${p.heart.split(" · ")[0]} · ${p.base.split(" · ")[0]}</small></div></a>`).join("");
+})();
+
+/* ════════════ IV. NOIR — the eclipse ════════════ */
+(function noir() {
+  const H = HOUSES.noir, items = H.items;
+  const hero = $("#noir-hero"), duo = $("#duo"), corona = $("#corona");
+  $("#noir-word").innerHTML = items.map((p, k) => `<span class="${k === 0 ? "on" : ""}">${p.name.toUpperCase()}</span>`).join("");
+  const sides = items.map((p, k) => {
+    const s = el("div", { class: "nb" + (k === 0 ? " lit" : "") }, `<button class="bottle" role="tab" aria-selected="${k === 0}" aria-label="${p.name}">${img(p.slug, p.name + " flacon")}</button><div class="cap"><b>${p.name.toUpperCase()}</b><span>${p.sub}</span></div>`);
+    s.querySelector("button").addEventListener("click", () => flow.go(k, true));
+    s.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && flow.i !== k) flow.go(k, true); });
+    duo.append(s); return s;
+  });
+  function aim(i) { const r = duo.getBoundingClientRect(), hr = hero.getBoundingClientRect(); corona.style.left = (r.left - hr.left) + r.width * (i === 0 ? 0.25 : 0.75) + "px"; }
+  const flow = new Flow({
+    root: hero, count: 2, ms: 7000,
+    onChange(i, first) {
+      const p = items[i];
+      sides.forEach((s, k) => { s.classList.toggle("lit", k === i); s.querySelector("button").setAttribute("aria-selected", k === i); });
+      hero.querySelectorAll("#noir-word span").forEach((s, k) => s.classList.toggle("on", k === i));
+      aim(i);
+      const lede = `<span class="eyebrow">${["I", "II"][i]} · ${p.name}</span><br>${p.top.split(" · ")[1] ?? p.top}, ${p.heart.split(" · ")[1]}, ${p.base.split(" · ")[0]}. ${p.sub}.`;
+      const buy = `<span class="price">${H.price}</span><button class="btn btn-gold">Add ${p.name}</button><a class="btn btn-line" href="#noir">Discover</a>`;
+      if (first) { $("#noir-lede").innerHTML = lede; $("#noir-buy").innerHTML = buy; }
+      else { swapText($("#noir-lede"), lede); swapText($("#noir-buy"), buy); }
+    },
+  });
+  new ResizeObserver(() => aim(flow.i)).observe(hero);
+
+  const [a, b] = items;
+  $("#ledger").innerHTML = `<div></div><div class="h">KYPHI</div><div class="h">MENDESIAN</div>
+    <div class="k">Story</div><div>${a.sub}</div><div>${b.sub}</div>
+    <div class="k">Top</div><div>${a.top}</div><div>${b.top}</div>
+    <div class="k">Heart</div><div>${a.heart}</div><div>${b.heart}</div>
+    <div class="k">Base</div><div>${a.base}</div><div>${b.base}</div>
+    <div class="k">Price</div><div>${H.price}</div><div>${H.price}</div>
+    <div></div><div><button class="btn btn-gold">Add Kyphi</button></div><div><button class="btn btn-gold">Add Mendesian</button></div>`;
+
+  // Smoke: a few slow, soft plumes. Stops when the page is hidden or motion is reduced.
+  const cv = $("#smoke"), ctx = cv.getContext("2d");
+  let W = 0, Hh = 0, plumes = [];
+  function size() { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; Hh = cv.clientHeight; cv.width = W * d; cv.height = Hh * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  function seed() { plumes = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: Hh * (0.5 + Math.random() * 0.6), r: 60 + Math.random() * 140, v: 0.08 + Math.random() * 0.18, d: Math.random() * Math.PI * 2 })); }
+  size(); seed();
+  new ResizeObserver(() => { size(); seed(); }).observe(cv);
+  function draw() {
+    if (!reduced && hero.offsetParent !== null && !document.hidden) {
+      ctx.clearRect(0, 0, W, Hh);
+      for (const p of plumes) {
+        p.y -= p.v; p.d += 0.003; p.x += Math.sin(p.d) * 0.25;
+        if (p.y + p.r < 0) { p.y = Hh + p.r; p.x = Math.random() * W; }
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, "rgba(200,180,140,0.045)"); g.addColorStop(1, "rgba(200,180,140,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── Design notes per page (the engineer's half of the mockup) ── */
+const NOTES = {
+  houses: [
+    ["The idea", ["Three houses take turns on one stage. Each house's bottles slide in as a fan, the previous fan leaves to the left, and the ground changes: warm gold for Signature, stone colours for Gemstone, black for Noir.", "Below it, the procession belt shows all fourteen bottles in a slow line. Hover or focus stops it.", "The doors are the calm way in, one arch per house; on hover the neighbouring bottles fan out."]],
+    ["Data (nothing invented)", ["Names, descriptions, counts and prices come from <code>getCollections()</code> and <code>getCatalogProductCards()</code>.", "The bottles are the stored <code>bottleCutoutUrl</code> values through <code>trimmedCutoutUrl()</code>. All 14 perfumes have one today.", "A house with no cut-outs falls back to <code>BottleStage</code>'s arched photo frame, the same rule New Arrival uses."]],
+    ["Build", ["New client island <code>HouseFlow</code> (timer, swipe, keys). The copy, images and links render on the server, so the first frame is complete without JavaScript.", "The belt and doors are server components with CSS-only motion.", "The existing grid, chips and JSON-LD stay below. The URL and the canonical don't change."]],
+  ],
+  signature: [
+    ["The idea", ["Six bottles walk the sun's path, dawn to night. The active one stands at the top of the arc, the sky behind it changes, and its name sits behind it as a hollow word.", "The order follows each perfume's own line: Ivory Temple is the dawn and Onyx Night is the night. <b>The hour words are new copy and need your approval.</b>", "Every scene card below shows the bottle's label painting, the thing only this house has."]],
+    ["Behaviour", ["Moves every 5.2 s. Hover, focus, swipe, arrow keys, the hour tabs or a click on a side bottle all take over. Pause is always visible.", "It stops when off-screen, when the tab is hidden, and never runs under reduced motion. Then it becomes a still page you step through.", "Text turns dark on bright skies and ivory at sunset and night, so contrast stays AA."]],
+    ["Build", ["<code>SunPath</code> client island: positions are pure transforms on an ellipse, so nothing reflows. Only the active bottle is <code>priority</code>; the other five load lazily.", "Sky colours are a code map per slug, with a neutral gold fallback for any bottle the admin adds later.", "Add to bag uses the existing <code>BagButton</code>; prices use <code>ProductPrice</code>, so promotions show here too."]],
+  ],
+  gemstone: [
+    ["The idea", ["The Gemstone bottle is clear glass, so the stone is the light. A beam travels along a vitrine shelf, lights one bottle, and the room fills with that stone's colour.", "The lit bottle stands large in front of a slowly turning octagon, the same shape as the cap.", "A specimen label (No. 01 / 06) carries the name, origin line, notes and price."]],
+    ["Behaviour", ["Moves every 5 s with one progress line across the whole shelf. The shelf is the menu: tap any bottle.", "On a phone the big bottle comes first, the label below, and the shelf of six still fits in one row.", "Same pause, swipe, keys and reduced-motion rules as every hero."]],
+    ["Build", ["<code>Vitrine</code> client island. The stone colours already exist in <code>gemHue()</code> (<code>src/lib/collections/gems.ts</code>); no new data.", "The octagon is a 1 KB inline SVG and the beam is a CSS gradient. No video, no WebGL.", "The edition's stone selector and posters stay below, unchanged."]],
+  ],
+  noir: [
+    ["The idea", ["Two black faceted bottles in the dark. An eclipse ring of gold light moves behind one, then the other. The unlit bottle stays as a silhouette.", "Slow smoke rises across the stage. With only two bottles the motion can be slow: 7 s each, 1.8 s to move.", "On a computer, hovering a bottle moves the light to it."]],
+    ["Behaviour", ["Under the hero, a side-by-side ledger replaces the grid. With two products, a comparison helps more than cards.", "Each side has its own Add to bag, so nobody has to guess which one the hero button means.", "The smoke canvas stops when hidden and is off under reduced motion."]],
+    ["Build", ["<code>Eclipse</code> client island plus a small canvas effect (about 40 lines, no library).", "The ledger is a server component reading the same notes the product page shows.", "Manifesto, ingredient posters and oils keep their places below."]],
+  ],
+};
+document.querySelectorAll(".notes-slot").forEach((slot) => {
+  const cols = NOTES[slot.dataset.for];
+  slot.innerHTML = `<section class="notes-band"><div class="wrap"><p class="eyebrow">Mockup notes · not part of the page</p><h2>How it works, and how it gets built</h2><div class="notes-grid">${cols.map(([h, li]) => `<section><h3>${h}</h3><ul>${li.map((x) => `<li>${x}</li>`).join("")}</ul></section>`).join("")}</div></div></section>`;
+});
+
+/* ── The hollow words fit the screen ──
+   Each word is measured at its final letter-spacing and sized so it spans the
+   width inside the gutters, never past it; a short word (NOIR) is capped by
+   height so it does not swallow the stage. Re-fitted on resize, on page
+   switch and once the display font has loaded. */
+const probe = Object.assign(document.createElement("span"), { ariaHidden: "true" });
+probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-family:var(--serif);font-size:100px;left:-9999px;top:0";
+document.body.append(probe);
+const WORDS = [
+  { sel: ".houses-word", spacing: "0.08em", cap: 0.5 },
+  { sel: "#sig-word", spacing: "0.02em", cap: 0.42 },
+  { sel: "#noir-word", spacing: "0.02em", cap: 0.42 },
+];
+function fitWords() {
+  for (const { sel, spacing, cap } of WORDS) {
+    const box = $(sel); if (!box || !box.offsetParent) continue;
+    const hero = box.parentElement, W = hero.clientWidth, gutter = W < 768 ? 32 : 80;
+    box.querySelectorAll("span").forEach((s) => {
+      probe.style.letterSpacing = spacing;
+      probe.textContent = s.textContent;
+      const w100 = probe.getBoundingClientRect().width;      // includes the trailing letter-space
+      const size = Math.min((100 * (W - gutter)) / w100, hero.clientHeight * cap);
+      s.style.fontSize = size.toFixed(1) + "px";
+      if (sel !== ".houses-word") s.style.letterSpacing = spacing; // houses keeps its .02 → .08em opening
+      s.style.paddingInlineStart = spacing;                // re-centre: balance the trailing space
+    });
+  }
+}
+addEventListener("resize", fitWords);
+document.fonts?.ready.then(fitWords);
+new ResizeObserver(fitWords).observe(document.body);
+
+/* ── Hash routing between the four pages ── */
+function route() {
+  const key = (location.hash || "#houses").slice(1);
+  const page = ["houses", "signature", "gemstone", "noir"].includes(key) ? key : "houses";
+  document.querySelectorAll(".page").forEach((p) => (p.hidden = p.dataset.page !== page));
+  document.querySelectorAll(".tabs a").forEach((a) => (a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  window.scrollTo({ top: 0, behavior: "instant" });
+  window.dispatchEvent(new Event("resize"));
+}
+addEventListener("hashchange", route);
+route();
+</script>
