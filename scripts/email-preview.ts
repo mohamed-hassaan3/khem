@@ -25,6 +25,7 @@ import {
   newOrderNotificationEmail,
 } from "../src/lib/email/order-templates";
 import { privateCodeEmail } from "../src/lib/email/private-code-mail";
+import { privilegeReminderEmail } from "../src/lib/email/privilege-reminder-mail";
 import {
   enquiryAcknowledgementEmail,
   enquiryEmail,
@@ -177,6 +178,26 @@ const letters: Letter[] = [
           items: [{ name: "Ivory Temple", volumeMl: 100, quantity: 1, imageUrl: `${CLOUD}/v1797147134/bottle-box-ivory-temple-body.webp` }],
         },
         bagHref: "https://khemperfumes.com/cart?bag=sample&t=1&sig=sample",
+        socials,
+      }),
+  },
+  {
+    key: "privilege-ending",
+    name: "Your privilege ends soon",
+    build: (l) =>
+      privilegeReminderEmail({
+        recipient: {
+          email: "laila@example.com",
+          firstName: l === "ar" ? "ليلى" : "Laila",
+          locale: l,
+          code: "WELCOME20",
+          kind: "PERCENTAGE",
+          value: 20,
+          minimumOrderInCents: 0,
+          appliesToAll: true,
+          endsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+          unsubscribeToken: "sample-token-sample-token",
+        },
         socials,
       }),
   },

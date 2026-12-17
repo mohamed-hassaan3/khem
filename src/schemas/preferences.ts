@@ -13,6 +13,12 @@ export const CUSTOMER_NOTIFICATION_LIMIT = 50;
 
 export const marketingPreferenceSchema = z.object({
   marketingOptIn: z.boolean(),
+  /**
+   * The language of the site the customer joined from, so the Inner Circle
+   * writes to them in it. Optional: the Preferences switch predates it, and an
+   * absent value keeps the old default (English).
+   */
+  locale: z.enum(["en", "ar"]).optional(),
 });
 
 export const markCustomerReadSchema = z.object({

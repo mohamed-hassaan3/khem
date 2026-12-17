@@ -28,6 +28,9 @@ export const T = {
   ground: "#0d0d0d",
   card: "#141416",
   panel: "#0f0f11",
+  /** The address/payment cells: one step lighter than a panel, as in the mockup. */
+  cell: "#101012",
+  cellText: "#e2ded5",
   gold: "#c8a96a",
   champagne: "#e6d6a8",
   ivory: "#f3efe6",
@@ -46,6 +49,16 @@ export const DISPLAY = "'Cinzel', Georgia, 'Times New Roman', serif";
 /** Reading serif for italics (Cinzel has no italic). */
 export const SERIF = "Georgia, 'Times New Roman', serif";
 export const SANS = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+
+/**
+ * Stop mail apps turning a date or a time into a blue calendar link: a
+ * zero-width non-joiner after every space and between digits and letters
+ * breaks the pattern they match, and is invisible. `html` must already be
+ * escaped.
+ */
+export function noDetect(html: string): string {
+  return html.replace(/ /g, " &zwnj;").replace(/(\d)(?=\d)/g, "$1&zwnj;");
+}
 
 /** An LTR island inside a line that may be Arabic. */
 export function ltr(text: string): string {
@@ -95,7 +108,7 @@ export function masthead(tagline: string): string {
 export function hero(src: string, alt: string, caption?: string): string {
   return `
     <tr>
-      <td bgcolor="${T.ground}" style="background-color:${T.ground};font-size:0;line-height:0;">
+      <td bgcolor="${T.ground}" class="k-bg" style="background-color:${T.ground};font-size:0;line-height:0;">
         <img src="${escapeHtml(src)}" width="600" height="330" alt="${escapeHtml(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;font-family:${SANS};font-size:12px;line-height:1.5;color:${T.muted};" />
       </td>
     </tr>${
@@ -156,7 +169,7 @@ export function progress(labels: readonly [string, string, string, string], now:
     const done = index < now;
     const current = index === now;
     const glyph = done ? "&#9670;" : current ? "&#9672;" : "&#9671;";
-    const colour = done || current ? T.gold : T.muted;
+    const colour = done || current ? T.gold : T.line;
     const text = done || current ? T.champagne : T.muted;
     return `
         <td width="19%" align="center" valign="top" style="padding:0;">
@@ -166,7 +179,7 @@ export function progress(labels: readonly [string, string, string, string], now:
   };
   const rule = (index: number) => `
         <td width="8%" valign="top" style="padding:8px 0 0 0;">
-          <div style="height:1px;line-height:1px;font-size:0;background-color:${index < now ? T.gold : "#3a3a3e"};">&nbsp;</div>
+          <div style="height:1px;line-height:1px;font-size:0;background-color:${index < now ? T.gold : T.line};">&nbsp;</div>
         </td>`;
 
   return `
@@ -183,7 +196,7 @@ export function callout(key: string, valueHtml: string, subHtml: string | null, 
   return `
     ${tableOpen(`border:1px solid rgba(200,169,106,0.35);background-color:${T.panel};margin:0 0 26px 0;`)}
       <tr>
-        <td style="padding:20px 24px;text-align:${align};">
+        <td class="k-panel" bgcolor="${T.panel}" style="padding:20px 24px;text-align:${align};">
           <p style="margin:0 0 4px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${T.muted};">${escapeHtml(key)}</p>
           <p style="margin:0;font-family:${DISPLAY};font-size:20px;line-height:1.35;color:${T.champagne};">${valueHtml}</p>
           ${subHtml ? `<p style="margin:6px 0 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:${T.soft};">${subHtml}</p>` : ""}
@@ -256,16 +269,25 @@ export function totals(rows: readonly [string, string][], align: Align): string 
   return `${tableOpen(`margin:14px 0 6px 0;`)}${body}</table>`;
 }
 
-/** Two framed cells side by side (stacked on a phone): address and payment. */
+/**
+ * Two cells side by side (stacked on a phone): address and payment.
+ *
+ * One frame around both and a single divider between them, rather than a
+ * border on each cell: with collapsed cell borders some clients (Outlook,
+ * Gmail's app) drop a cell's bottom edge, which left the frame open on one
+ * side. The divider sits on the second cell's leading edge — left in English,
+ * right in Arabic — and becomes a top rule when the cells stack.
+ */
 export function twoCols(cells: readonly { key: string; valueHtml: string }[], align: Align): string {
-  const cell = (c: { key: string; valueHtml: string }) => `
-        <td class="k-col" width="50%" valign="top" style="padding:18px 20px;background-color:${T.panel};border:1px solid ${T.line};text-align:${align};">
+  const divider = align === "right" ? "border-right" : "border-left";
+  const cell = (c: { key: string; valueHtml: string }, index: number) => `
+        <td class="${index === 0 ? "k-col k-cell" : "k-col k-col-2 k-cell"}" width="50%" valign="top" bgcolor="${T.cell}" style="padding:18px 20px;background-color:${T.cell};${index === 0 ? "" : `${divider}:1px solid ${T.line};`}text-align:${align};">
           <p style="margin:0 0 8px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${T.gold};">${escapeHtml(c.key)}</p>
-          <p style="margin:0;font-family:${SANS};font-size:13.5px;line-height:1.75;color:${T.body};">${c.valueHtml}</p>
+          <p style="margin:0;font-family:${SANS};font-size:13.5px;line-height:1.75;color:${T.cellText};">${c.valueHtml}</p>
         </td>`;
 
   return `
-    ${tableOpen(`margin:26px 0;border-collapse:collapse;`)}
+    ${tableOpen(`margin:26px 0;border:1px solid ${T.line};`)}
       <tr>${cells.map(cell).join("")}
       </tr>
     </table>`;
@@ -280,12 +302,12 @@ export function giftCard(to: string, messageHtml: string, align: Align): string 
   return `
     ${tableOpen(`margin:20px 0 6px 0;`)}
       <tr>
-        <td dir="auto" style="padding:24px 26px;background-color:${T.paper};text-align:${align};">
+        <td dir="auto" class="k-paper" bgcolor="${T.paper}" style="padding:24px 26px;background-color:${T.paper};text-align:${align};">
           ${tableOpen()}
             <tr>
               <td style="text-align:${align};">
-                <p style="margin:0 0 10px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#7a6a4c;">${escapeHtml(to)}</p>
-                <p style="margin:0;font-family:${SERIF};font-style:italic;font-size:17px;line-height:1.6;color:${T.ink};">${messageHtml}</p>
+                <p class="k-ink-soft" style="margin:0 0 10px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#7a6a4c;">${escapeHtml(to)}</p>
+                <p class="k-ink" style="margin:0;font-family:${SERIF};font-style:italic;font-size:17px;line-height:1.6;color:${T.ink};">${messageHtml}</p>
               </td>
               <td width="34" valign="top" style="text-align:${opposite(align)};font-size:26px;line-height:26px;color:${T.seal};">&#9679;</td>
             </tr>
@@ -295,10 +317,14 @@ export function giftCard(to: string, messageHtml: string, align: Align): string 
     </table>`;
 }
 
-/** Three short promises between hairlines. Stacked on a phone. */
-export function promises(items: readonly [string, string, string]): string {
+/**
+ * Three short promises between hairlines. Stacked on a phone.
+ * Dividers on each later cell's leading edge — left in English, right in Arabic.
+ */
+export function promises(items: readonly [string, string, string], align: Align): string {
+  const divider = align === "right" ? "border-right" : "border-left";
   const cell = (text: string, first: boolean) => `
-        <td class="k-col" width="33%" align="center" valign="top" style="padding:16px 10px;${first ? "" : `border-left:1px solid ${T.line};`}">
+        <td class="${first ? "k-col" : "k-col k-col-2"}" width="33%" align="center" valign="top" style="padding:16px 10px;${first ? "" : `${divider}:1px solid ${T.line};`}">
           <p style="margin:0 0 4px 0;font-family:${SANS};font-size:9px;color:${T.gold};">&#9670;</p>
           <p style="margin:0;font-family:${SANS};font-size:11.5px;line-height:1.55;color:${T.soft};">${escapeHtml(text)}</p>
         </td>`;
@@ -346,7 +372,7 @@ export function framedNote(key: string, sub: string | null, bodyHtml: string, al
   return `
     ${tableOpen(`border:1px solid ${T.line};background-color:${T.panel};margin:4px 0 26px 0;`)}
       <tr>
-        <td dir="auto" style="padding:20px 24px;text-align:${align};">
+        <td dir="auto" class="k-panel" bgcolor="${T.panel}" style="padding:20px 24px;text-align:${align};">
           <p style="margin:0 0 4px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${T.gold};">${escapeHtml(key)}</p>
           ${sub ? `<p style="margin:0 0 12px 0;font-family:${SANS};font-size:12px;color:${T.muted};">${sub}</p>` : ""}
           <p style="margin:0;font-family:${SANS};font-size:14px;line-height:1.8;color:${T.body};">${bodyHtml}</p>
@@ -392,8 +418,8 @@ export function cta(text: string, href: string, solid: boolean, altHtml?: string
         <td align="center">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
             <tr>
-              <td class="k-btn" align="center" bgcolor="${fill}" style="background-color:${fill};border:1px solid ${T.gold};padding:15px 38px;">
-                <a href="${escapeHtml(href)}" style="font-family:${DISPLAY};font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:${colour};text-decoration:none;display:inline-block;">${escapeHtml(text)}</a>
+              <td class="k-btn ${solid ? "k-gold" : "k-bg"}" align="center" bgcolor="${fill}" style="background-color:${fill};border:1px solid ${T.gold};padding:15px 38px;">
+                <a href="${escapeHtml(href)}" class="${solid ? "k-ongold" : "k-gold-text"}" style="font-family:${DISPLAY};font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:${colour};text-decoration:none;display:inline-block;">${escapeHtml(text)}</a>
               </td>
             </tr>
           </table>
@@ -421,7 +447,7 @@ export function picks(
   align: Align,
 ): string {
   const cell = (item: (typeof items)[number], first: boolean) => `
-        <td class="k-col" width="50%" valign="top" style="padding:0 ${first ? "8px" : "0"} 0 ${first ? "0" : "8px"};text-align:${align};">
+        <td class="k-col" width="50%" valign="top" style="padding:0;${first ? `padding-${align === "right" ? "left" : "right"}:8px;` : `padding-${align === "right" ? "right" : "left"}:8px;`}text-align:${align};">
           <a href="${escapeHtml(item.href)}" style="text-decoration:none;"><img src="${escapeHtml(item.imageUrl)}" width="268" height="308" alt="${escapeHtml(item.name)}" style="display:block;width:100%;max-width:268px;height:auto;border:0;background-color:${T.ground};" /></a>
           <p dir="ltr" style="margin:12px 0 2px 0;font-family:${DISPLAY};font-size:14px;letter-spacing:0.14em;text-transform:uppercase;color:${T.ivory};text-align:${align};">${escapeHtml(item.name)}</p>
           <p style="margin:0 0 8px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:${T.muted};">${escapeHtml(item.text)}</p>

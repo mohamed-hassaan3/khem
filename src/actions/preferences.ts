@@ -107,9 +107,9 @@ export async function setMarketingPreference(
     if (viewer.primaryEmail) {
       await subscribe({
         email: viewer.primaryEmail,
-        // Clerk carries no locale here; the account's own language preference
-        // is not yet a stored field. English, as the webhook also defaults to.
-        locale: "en",
+        // The site the customer joined from, when the caller says (the Inner
+        // Circle invitations do); otherwise English, as the webhook defaults to.
+        locale: parsed.data.locale ?? "en",
         source: "SIGN_UP",
         clerkUserId: viewer.id,
       });

@@ -5,6 +5,7 @@ import AccountBell from "@/src/components/account/AccountBell";
 import AccountPageHeader from "@/src/components/account/AccountPageHeader";
 import ActivityFeed from "@/src/components/account/ActivityFeed";
 import GlanceRows from "@/src/components/account/GlanceRows";
+import InnerCircleInvite from "@/src/components/account/InnerCircleInvite";
 import MemberCard from "@/src/components/account/MemberCard";
 import { formatOrderDate, StatusChip } from "@/src/components/account/OrderCard";
 import { isActiveOrder } from "@/src/components/account/OrderRail";
@@ -240,7 +241,14 @@ export default async function AccountPage({
           </div>
         </section>
 
-        <section className="acct-rise lg:col-span-12" style={rise(4)}>
+        {/* Only until they join: the Inner Circle, one tap (prompts/inner-circle-invitations.md). */}
+        {!marketingOptIn ? (
+          <div className="acct-rise lg:col-span-12" style={rise(4)}>
+            <InnerCircleInvite locale={activeLocale} />
+          </div>
+        ) : null}
+
+        <section className="acct-rise lg:col-span-12" style={rise(5)}>
           <h2 className="mb-1 font-heading text-[15px] font-medium tracking-[0.06em] text-ground lg:mb-3 rtl:text-[19px] rtl:tracking-normal">
             {hub.glance}
           </h2>

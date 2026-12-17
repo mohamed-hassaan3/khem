@@ -37,6 +37,7 @@ import {
   headline as blockHeadline,
   hero as blockHero,
   masthead as blockMasthead,
+  noDetect,
   topline as blockTopline,
 } from "./blocks";
 import { escapeHtml } from "./escape";
@@ -50,7 +51,7 @@ const BACKGROUND = "#0d0d0d";
 const SURFACE = "#141416";
 const GOLD = "#c8a96a";
 const CHAMPAGNE = "#e6d6a8";
-const IVORY = "#f7f4ec";
+const IVORY = "#f3efe6";
 const MUTED = "#8f8f92";
 const BORDER = "#2a2a2d";
 
@@ -265,12 +266,48 @@ export interface LuxuryShellInput {
   footerNotes?: readonly string[];
 }
 
-/** Phone-width rules, for the clients that honour a `<style>` block. */
+/**
+ * Colour lock and phone-width rules, for the clients that honour a `<style>`.
+ *
+ * ── Dark mode ────────────────────────────────────────────────
+ *
+ * The letter is dark by design. A mail app in dark mode that believes an email
+ * does not handle dark mode repaints it with its own palette — the Outlook app
+ * turned #141416 into a flat grey. Declaring `light dark` above, and restating
+ * every background here inside `prefers-color-scheme: dark`, tells Apple Mail
+ * and the Outlook apps the letter already is dark, so they leave it alone.
+ * `[data-ogsb]` is the attribute Outlook.com adds to the elements it repaints;
+ * the same rules put our colours back there.
+ *
+ * ── Data detectors ──────────────────────────────────────────
+ *
+ * iOS and Outlook turn dates and times into blue calendar links. Dates carry
+ * invisible joiners (`noDetect()` in blocks.ts); a link the app still makes
+ * keeps the surrounding colour.
+ */
+const LOCKED_BACKGROUNDS = `
+    .k-bg { background-color: ${BACKGROUND} !important; }
+    .k-card { background-color: ${SURFACE} !important; }
+    .k-foot, .k-panel { background-color: #0f0f11 !important; }
+    .k-cell { background-color: #101012 !important; }
+    .k-paper { background-color: #efe7d6 !important; }
+    .k-gold { background-color: ${GOLD} !important; }
+`;
+
 const RESPONSIVE_CSS = `
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {${LOCKED_BACKGROUNDS}  }
+  ${LOCKED_BACKGROUNDS.replace(/\.k-/g, "[data-ogsb] .k-")}
+  [data-ogsc] .k-ink { color: #2b241a !important; }
+  [data-ogsc] .k-ink-soft { color: #7a6a4c !important; }
+  [data-ogsc] .k-ongold { color: ${BACKGROUND} !important; }
+  [data-ogsc] .k-gold-text { color: ${GOLD} !important; }
+  a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; }
   @media only screen and (max-width: 480px) {
     .k-pad { padding-left: 22px !important; padding-right: 22px !important; }
     .k-h1 { font-size: 25px !important; }
-    .k-col { display: block !important; width: 100% !important; box-sizing: border-box; border-left: 0 !important; }
+    .k-col { display: block !important; width: 100% !important; box-sizing: border-box; border-left: 0 !important; border-right: 0 !important; }
+    .k-col-2 { border-top: 1px solid #2a2a2d !important; }
     .k-btn { display: block !important; padding: 16px 10px !important; }
     .k-step { font-size: 8px !important; letter-spacing: 0.06em !important; }
   }
@@ -307,23 +344,24 @@ export function luxuryShell({
   const align = dir === "rtl" ? "right" : "left";
   const copy = SIGNATURE_COPY[locale];
 
-  return `<!doctype html>
+  return lockBackgrounds(`<!doctype html>
 <html lang="${LOCALE_HTML_TAG[locale]}" dir="${dir}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="supported-color-schemes" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
     <title>${escapeHtml(headline)}</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&display=swap" rel="stylesheet" />
     <style>${RESPONSIVE_CSS}</style>
   </head>
-  <body dir="${dir}" style="margin:0;padding:0;background-color:${BACKGROUND};-webkit-text-size-adjust:100%;">
+  <body dir="${dir}" class="k-bg" style="margin:0;padding:0;background-color:${BACKGROUND};-webkit-text-size-adjust:100%;">
     ${preheader(preheaderText)}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${BACKGROUND}" style="background-color:${BACKGROUND};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${BACKGROUND}" class="k-bg" style="background-color:${BACKGROUND};">
       <tr>
         <td align="center" style="padding:28px 10px;">
-          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${SURFACE}" style="width:100%;max-width:600px;background-color:${SURFACE};border:1px solid ${BORDER};">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${SURFACE}" class="k-card" style="width:100%;max-width:600px;background-color:${SURFACE};border:1px solid ${BORDER};">
             ${topline ? blockTopline(topline, align) : ""}
             ${blockMasthead(copy.tagline)}
             ${banner ? blockHero(banner.src, banner.alt, banner.caption) : ""}
@@ -344,7 +382,42 @@ export function luxuryShell({
       </tr>
     </table>
   </body>
-</html>`;
+</html>`);
+}
+
+/**
+ * The strong colour lock (prompts/email-redesign.md, Outlook iPhone reports).
+ *
+ * The Outlook iPhone app's dark mode remaps every background *colour* — and
+ * strips `linear-gradient`, so a gradient of the same colour did not survive
+ * either. What no mail app's dark mode recolours is a real image. So every
+ * inline background colour is also given an 8×8 image of exactly that colour,
+ * as a CSS `background-image` and, on cells that carry `bgcolor`, as the old
+ * `background` attribute the Outlook apps also honour.
+ *
+ * The swatches are generated by Cloudinary from an existing house asset
+ * (`e_colorize:100` to the exact colour, as PNG) — nothing is uploaded, and the
+ * URL is the whole definition. With images blocked, the colour underneath is
+ * what shows, exactly as before.
+ *
+ * Applied once to the finished document, so no block can forget it. Only
+ * inline declarations written without a space (`background-color:#141416;`)
+ * are touched; the `<style>` rules use `: … !important` and are left alone.
+ */
+function swatch(hex: string): string {
+  return `https://res.cloudinary.com/co1xzkhf/image/upload/w_8,h_8,c_scale,e_colorize:100,co_rgb:${hex.slice(1).toLowerCase()},f_png/hero-onyx_night.webp`;
+}
+
+function lockBackgrounds(html: string): string {
+  return html
+    .replace(
+      /background-color:(#[0-9a-fA-F]{6});/g,
+      (_m, hex: string) => `background-color:${hex};background-image:url('${swatch(hex)}');background-repeat:repeat;`,
+    )
+    .replace(
+      /bgcolor="(#[0-9a-fA-F]{6})"/g,
+      (_m, hex: string) => `bgcolor="${hex}" background="${swatch(hex)}"`,
+    );
 }
 
 /** "Questions? Write to info@… A person in Cairo replies within 24 hours, Sunday to Thursday." */
@@ -357,7 +430,7 @@ function helpLine(locale: Locale): string {
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${BORDER};">
                   <tr>
                     <td align="center" style="padding:20px 0 24px 0;">
-                      <p style="margin:0;font-family:${SANS};font-size:12.5px;line-height:1.8;color:${MUTED};">${escapeHtml(copy.helpLead)} ${mail}<br />${escapeHtml(copy.helpWho)}</p>
+                      <p style="margin:0;font-family:${SANS};font-size:12.5px;line-height:1.8;color:${MUTED};">${escapeHtml(copy.helpLead)} ${mail}<br />${noDetect(escapeHtml(copy.helpWho))}</p>
                     </td>
                   </tr>
                 </table>
@@ -402,7 +475,7 @@ function footer(
 
   return `
             <tr>
-              <td align="center" class="k-pad" bgcolor="#0f0f11" style="background-color:#0f0f11;border-top:1px solid ${BORDER};padding:30px 40px 34px 40px;">
+              <td align="center" class="k-pad k-foot" bgcolor="#0f0f11" style="background-color:#0f0f11;border-top:1px solid ${BORDER};padding:30px 40px 34px 40px;">
                 <img src="${escapeHtml(seal)}" width="64" height="64" alt="${escapeHtml(copy.logoAlt)}" style="display:block;width:64px;height:64px;border:0;margin:0 auto 12px auto;" />
                 <p style="margin:0;font-family:${DISPLAY_FONT};font-size:13px;letter-spacing:0.3em;text-indent:0.3em;text-transform:uppercase;color:${IVORY};">${escapeHtml(copy.house)}</p>
                 <p style="margin:4px 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:12px;color:${GOLD};">${escapeHtml(copy.tagline)}</p>

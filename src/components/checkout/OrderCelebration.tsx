@@ -50,8 +50,10 @@
 import Image from "next/image";
 import { Gift } from "lucide-react";
 
+import InnerCircleInvite from "@/src/components/account/InnerCircleInvite";
 import LocaleLink from "@/src/components/i18n/LocaleLink";
 import { formatPrice } from "@/src/lib/format";
+import type { Locale } from "@/src/lib/i18n/config";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 import { ACCOUNT_PATHS, AUTH_PATHS } from "@/src/lib/routes";
 import { useDictionary } from "@/src/providers/i18n-provider";
@@ -63,12 +65,17 @@ export interface OrderCelebrationProps {
   isSignedIn: boolean;
   /** `en-US` formatted date string, built on the server. */
   placedOnLabel: string;
+  /** Signed in and not yet in the Inner Circle (prompts/inner-circle-invitations.md). */
+  inviteToCircle?: boolean;
+  locale?: Locale;
 }
 
 export default function OrderCelebration({
   order,
   isSignedIn,
   placedOnLabel,
+  inviteToCircle = false,
+  locale,
 }: OrderCelebrationProps) {
   const dict = useDictionary();
   const copy = dict.checkout.confirmed;
@@ -205,6 +212,13 @@ export default function OrderCelebration({
             </p>
           )}
         </div>
+
+        {/* The Inner Circle, for a signed-in customer who has not joined. */}
+        {inviteToCircle && locale ? (
+          <div className="khem-rise mt-6 w-full" style={{ animationDelay: "1900ms" }}>
+            <InnerCircleInvite locale={locale} compact />
+          </div>
+        ) : null}
 
         {/* 5. The way onward. */}
         <div

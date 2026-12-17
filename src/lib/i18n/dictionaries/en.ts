@@ -2091,8 +2091,8 @@ export const en = {
       body: "Early access to new releases and invitations to private events.",
     },
     marketing: {
-      label: "Email me with news and offers",
-      note: "New releases, private events, and seasonal editions. You may unsubscribe at any time.",
+      label: "Join the Inner Circle",
+      note: "First word on new fragrances and private offers. You can leave at any time.",
     },
     /** Guest routes offered beneath the form — neither needs a session. */
     guestLead: "Just browsing? No account needed.",
@@ -2633,6 +2633,22 @@ export const en = {
 
   testimonials: {
     showFrom: "Show testimonial from {author}",
+  },
+
+  /**
+   * The invitation shown to a signed-in customer who has not joined the Inner
+   * Circle (prompts/inner-circle-invitations.md): order confirmed, account.
+   * One tap, never pre-ticked; joining is the Preferences switch turned on.
+   */
+  innerCircle: {
+    eyebrow: "The Inner Circle",
+    heading: "Hear from the house first.",
+    body: "New fragrances before anyone else, private offers, and notes from the atelier. You can leave at any time.",
+    join: "Join the Inner Circle",
+    joining: "Joining",
+    joined: "You are in the Inner Circle.",
+    joinedNote: "You can change this any time in your account.",
+    failed: "That did not work. Please try again.",
   },
 
   newsletter: {
