@@ -387,3 +387,17 @@ Built on the same branch, after part 1. Migration **0115**
 2. Privacy policy: add one sentence (EN and AR) before deploy. The proposed
    text is in the chat.
 3. Set `ORDER_RESTORE_SECRET`, deploy, then reload the crontab.
+
+## Applied to production (2026-12-17, owner approved)
+
+- 0114, 0115 and 0116 applied with `npm run db:migrate`; PostgREST reload
+  signalled. Both proposer functions answer (0 due), `"SavedBag"` exists, and
+  the privacy policy carries the new item and row in EN + AR exactly once.
+- 0115 gained a trigger before it was applied: closing an account
+  (`"User"."deletedAt"` set) deletes the saved bag. This keeps the privacy
+  line "until you empty it or close your account" true.
+- 0116: privacy policy, "What We Collect" plus one item, "How Long We Keep It"
+  plus one row, EN + AR. Additive and guarded.
+- `/account/preferences` switch text now mentions the bag reminder. In
+  Arabic the owner chose «أخبار العطور الجديدة» over «أخبار التركيبات الجديدة».
+- The banners prompt moves to 0117.

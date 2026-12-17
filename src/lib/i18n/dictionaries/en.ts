@@ -2615,7 +2615,7 @@ export const en = {
       heading: "Preferences",
       marketing: {
         heading: "The Inner Circle",
-        body: "News of new compositions, private offers and early access to what the house releases next.",
+        body: "News of new compositions, private offers, early access to what the house releases next, and one gentle reminder if you leave something in your bag.",
         label: "Write to me with news and private offers",
         /* The line that stops a customer fearing they will lose their receipts. */
         transactional:

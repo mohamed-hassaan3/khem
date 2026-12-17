@@ -208,6 +208,30 @@ as $$
    limit 1;
 $$;
 
+-- ── Account closed → bag gone ───────────────────────────────
+--
+-- The privacy policy (0116) says a saved bag is kept until the customer empties
+-- it or closes their account. `soft_delete_clerk_user()` closes an account by
+-- stamping "User"."deletedAt"; this removes the bag in the same statement.
+create or replace function public.saved_bag_forget_deleted_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public."SavedBag" where "clerkUserId" = new."clerkId";
+  return new;
+end;
+$$;
+
+drop trigger if exists saved_bag_forget_deleted_user on public."User";
+create trigger saved_bag_forget_deleted_user
+  after update of "deletedAt" on public."User"
+  for each row
+  when (new."deletedAt" is not null and old."deletedAt" is null)
+  execute function public.saved_bag_forget_deleted_user();
+
 -- ── Privileges ──────────────────────────────────────────────
 
 revoke all on function public.save_bag(text, jsonb, jsonb, text)
@@ -219,6 +243,8 @@ revoke all on function public.bags_awaiting_reminder(int, int, int)
 revoke all on function public.mark_bag_reminded(text)
   from public, anon, authenticated;
 revoke all on function public.bag_reminder_recipient(text)
+  from public, anon, authenticated;
+revoke all on function public.saved_bag_forget_deleted_user()
   from public, anon, authenticated;
 
 notify pgrst, 'reload schema';

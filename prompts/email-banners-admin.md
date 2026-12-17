@@ -80,7 +80,7 @@ redesign puts it, so the redesign can be built on top later without moving it.
    this list.
 2. **Storage.** A new table `"EmailBanner"`, one row per key above: `key`
    (primary key, checked against the list), `imageUrl`, `alt`, `alt_ar`,
-   `enabled`, `updatedAt`, `updatedBy`. Migration `0116_email_banners.sql`
+   `enabled`, `updatedAt`, `updatedBy`. Migration `0117_email_banners.sql`
    seeds the eight rows with the defaults above, **enabled**, with written alt
    text in both languages. RLS on, no policies: read and written only through
    the service-role client on the server, like the other admin content tables.
@@ -108,7 +108,7 @@ redesign puts it, so the redesign can be built on top later without moving it.
 
 ## Files likely to change
 
-- `supabase/sql/0116_email_banners.sql`: new table, seed, RLS, `notify pgrst`.
+- `supabase/sql/0117_email_banners.sql`: new table, seed, RLS, `notify pgrst`.
 - `src/schemas/db/email-banner.ts`: row and input Zod schemas, `EMAIL_BANNER_KEYS`.
 - `src/services/email-banners.ts`: `getEmailBanner(key)` for senders (never
   throws, returns `null`); `listEmailBanners()` for the admin.
@@ -172,7 +172,7 @@ redesign puts it, so the redesign can be built on top later without moving it.
 
 ## Acceptance criteria
 
-- With migration 0116 applied, every letter in the table carries its default
+- With migration 0117 applied, every letter in the table carries its default
   banner, in both languages, and the three plain letters carry none.
 - Replacing an image and saving changes the next letter sent. No deploy and no
   restart are needed.
