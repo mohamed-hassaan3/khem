@@ -47,16 +47,16 @@ export default function HollowWord({
       const height = stage.clientHeight;
       if (!width) return;
       const gutter = width < 768 ? 32 : 80;
-      setSizes(
-        words.map((word) => {
-          probe.style.letterSpacing = isArabicScript(word)
-            ? "0"
-            : `${spacing}em`;
-          probe.textContent = displayCaps(word);
-          const at100 = probe.getBoundingClientRect().width || 1;
-          return Math.min((100 * (width - gutter)) / at100, height * cap);
-        }),
-      );
+      const next = words.map((word) => {
+        probe.style.letterSpacing = isArabicScript(word) ? "0" : `${spacing}em`;
+        probe.textContent = displayCaps(word);
+        const at100 = probe.getBoundingClientRect().width || 1;
+        return Math.min((100 * (width - gutter)) / at100, height * cap);
+      });
+      setSizes(next);
+      // The largest fitted size, for the stage's own layout: Noir's phone layout
+      // keeps its buy row clear of the word with it (`.kf-noir-bar`).
+      stage.style.setProperty("--kf-word-size", `${Math.max(...next).toFixed(1)}px`);
     };
 
     fit();
