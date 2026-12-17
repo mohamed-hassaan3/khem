@@ -28,6 +28,9 @@ export const T = {
   ground: "#0d0d0d",
   card: "#141416",
   panel: "#0f0f11",
+  /** The address/payment cells: one step lighter than a panel, as in the mockup. */
+  cell: "#101012",
+  cellText: "#e2ded5",
   gold: "#c8a96a",
   champagne: "#e6d6a8",
   ivory: "#f3efe6",
@@ -156,7 +159,7 @@ export function progress(labels: readonly [string, string, string, string], now:
     const done = index < now;
     const current = index === now;
     const glyph = done ? "&#9670;" : current ? "&#9672;" : "&#9671;";
-    const colour = done || current ? T.gold : T.muted;
+    const colour = done || current ? T.gold : T.line;
     const text = done || current ? T.champagne : T.muted;
     return `
         <td width="19%" align="center" valign="top" style="padding:0;">
@@ -166,7 +169,7 @@ export function progress(labels: readonly [string, string, string, string], now:
   };
   const rule = (index: number) => `
         <td width="8%" valign="top" style="padding:8px 0 0 0;">
-          <div style="height:1px;line-height:1px;font-size:0;background-color:${index < now ? T.gold : "#3a3a3e"};">&nbsp;</div>
+          <div style="height:1px;line-height:1px;font-size:0;background-color:${index < now ? T.gold : T.line};">&nbsp;</div>
         </td>`;
 
   return `
@@ -256,16 +259,25 @@ export function totals(rows: readonly [string, string][], align: Align): string 
   return `${tableOpen(`margin:14px 0 6px 0;`)}${body}</table>`;
 }
 
-/** Two framed cells side by side (stacked on a phone): address and payment. */
+/**
+ * Two cells side by side (stacked on a phone): address and payment.
+ *
+ * One frame around both and a single divider between them, rather than a
+ * border on each cell: with collapsed cell borders some clients (Outlook,
+ * Gmail's app) drop a cell's bottom edge, which left the frame open on one
+ * side. The divider sits on the second cell's leading edge — left in English,
+ * right in Arabic — and becomes a top rule when the cells stack.
+ */
 export function twoCols(cells: readonly { key: string; valueHtml: string }[], align: Align): string {
-  const cell = (c: { key: string; valueHtml: string }) => `
-        <td class="k-col" width="50%" valign="top" style="padding:18px 20px;background-color:${T.panel};border:1px solid ${T.line};text-align:${align};">
+  const divider = align === "right" ? "border-right" : "border-left";
+  const cell = (c: { key: string; valueHtml: string }, index: number) => `
+        <td class="${index === 0 ? "k-col" : "k-col k-col-2"}" width="50%" valign="top" bgcolor="${T.cell}" style="padding:18px 20px;background-color:${T.cell};${index === 0 ? "" : `${divider}:1px solid ${T.line};`}text-align:${align};">
           <p style="margin:0 0 8px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${T.gold};">${escapeHtml(c.key)}</p>
-          <p style="margin:0;font-family:${SANS};font-size:13.5px;line-height:1.75;color:${T.body};">${c.valueHtml}</p>
+          <p style="margin:0;font-family:${SANS};font-size:13.5px;line-height:1.75;color:${T.cellText};">${c.valueHtml}</p>
         </td>`;
 
   return `
-    ${tableOpen(`margin:26px 0;border-collapse:collapse;`)}
+    ${tableOpen(`margin:26px 0;border:1px solid ${T.line};`)}
       <tr>${cells.map(cell).join("")}
       </tr>
     </table>`;
@@ -295,10 +307,14 @@ export function giftCard(to: string, messageHtml: string, align: Align): string 
     </table>`;
 }
 
-/** Three short promises between hairlines. Stacked on a phone. */
-export function promises(items: readonly [string, string, string]): string {
+/**
+ * Three short promises between hairlines. Stacked on a phone.
+ * Dividers on each later cell's leading edge — left in English, right in Arabic.
+ */
+export function promises(items: readonly [string, string, string], align: Align): string {
+  const divider = align === "right" ? "border-right" : "border-left";
   const cell = (text: string, first: boolean) => `
-        <td class="k-col" width="33%" align="center" valign="top" style="padding:16px 10px;${first ? "" : `border-left:1px solid ${T.line};`}">
+        <td class="${first ? "k-col" : "k-col k-col-2"}" width="33%" align="center" valign="top" style="padding:16px 10px;${first ? "" : `${divider}:1px solid ${T.line};`}">
           <p style="margin:0 0 4px 0;font-family:${SANS};font-size:9px;color:${T.gold};">&#9670;</p>
           <p style="margin:0;font-family:${SANS};font-size:11.5px;line-height:1.55;color:${T.soft};">${escapeHtml(text)}</p>
         </td>`;

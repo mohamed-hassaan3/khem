@@ -298,7 +298,7 @@ export function customerOrderEmail({
           ],
           align,
         ),
-        promises(letter.promises),
+        promises(letter.promises, align),
         cta(copy.cta, orderHref(order), true),
         signoff(copy.signoff, letter.houseName, align),
       ];

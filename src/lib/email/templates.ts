@@ -47,11 +47,11 @@ export interface EmailPayload {
 }
 
 const BACKGROUND = "#0d0d0d";
-const SURFACE = "#1a1a1a";
+const SURFACE = "#141416";
 const GOLD = "#c8a96a";
-const IVORY = "#f7f4ec";
-const MUTED = "#8a8a8a";
-const BORDER = "rgba(255,255,255,0.08)";
+const IVORY = "#f3efe6";
+const MUTED = "#8f8f92";
+const BORDER = "#2a2a2d";
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";

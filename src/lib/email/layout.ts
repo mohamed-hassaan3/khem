@@ -50,7 +50,7 @@ const BACKGROUND = "#0d0d0d";
 const SURFACE = "#141416";
 const GOLD = "#c8a96a";
 const CHAMPAGNE = "#e6d6a8";
-const IVORY = "#f7f4ec";
+const IVORY = "#f3efe6";
 const MUTED = "#8f8f92";
 const BORDER = "#2a2a2d";
 
@@ -270,7 +270,8 @@ const RESPONSIVE_CSS = `
   @media only screen and (max-width: 480px) {
     .k-pad { padding-left: 22px !important; padding-right: 22px !important; }
     .k-h1 { font-size: 25px !important; }
-    .k-col { display: block !important; width: 100% !important; box-sizing: border-box; border-left: 0 !important; }
+    .k-col { display: block !important; width: 100% !important; box-sizing: border-box; border-left: 0 !important; border-right: 0 !important; }
+    .k-col-2 { border-top: 1px solid #2a2a2d !important; }
     .k-btn { display: block !important; padding: 16px 10px !important; }
     .k-step { font-size: 8px !important; letter-spacing: 0.06em !important; }
   }
