@@ -1255,6 +1255,84 @@ export const en = {
    * database; only the frame around them lives here.
    */
   /*
+   * The collection flows (`prompts/collections-bottle-flow.md`): the animated
+   * openings of `/collections`, Signature, Gemstone and Noir. Names, notes and
+   * prices are the database's; these are only the words around them.
+   */
+  collectionsFlow: {
+    controls: { previous: "Previous", next: "Next", pause: "Pause", play: "Play" },
+    tiers: { top: "Top", heart: "Heart", base: "Base" },
+    /** 0–20 as words, for "Six compositions"; larger counts print as digits. */
+    numbers: [
+      "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+      "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty",
+    ],
+    /** A count of fragrances, by grammatical form (Arabic has a dual). */
+    counts: { one: "One composition", two: "Two compositions", few: "{count} compositions", many: "{count} compositions" },
+    addToBag: "Add to bag",
+    addNamed: "Add {name}",
+    discover: "Discover",
+    houses: {
+      label: "The houses",
+      choose: "Choose a house",
+      houseOf: "House {n} of {total}",
+      compositions: "Compositions",
+      each: "Each",
+      eachVolume: "Each, {volume}",
+      from: "From",
+      enter: "Enter {name}",
+      summary: "{houses} houses · {count} compositions",
+      procession: {
+        eyebrow: "The procession",
+        title: "Every flacon the house makes,\nin one line.",
+        body: "The line keeps walking. Hover over it to stop it, then choose a bottle to open its page.",
+      },
+      door: {
+        house: "House {n}",
+        each: "each",
+        from: "from",
+        enter: "Enter the house",
+      },
+    },
+    signature: {
+      label: "{name}, {count} compositions",
+      choose: "Choose a composition",
+      eyebrow: "{name} · {hour} · {n} / {total}",
+      eyebrowNoHour: "{name} · {n} / {total}",
+      hours: {
+        dawn: "Dawn",
+        morning: "Morning",
+        noon: "Noon",
+        afternoon: "Afternoon",
+        sunset: "Sunset",
+        night: "Night",
+      },
+      show: "Show {name}",
+      scenesEyebrow: "{name} · {count} scenes",
+      scenesTitle: "Every bottle carries a painting.\nHere they are side by side.",
+      scenesBody: "The house's first collection, made to be worn every day. Hover over a scene for its notes; choose one to open its page.",
+    },
+    gemstone: {
+      label: "{name}, {count} stones",
+      choose: "Choose a stone",
+      specimen: "Specimen No. {n} / {total}",
+      cabinetEyebrow: "The cabinet · {count} specimens",
+      cabinetTitle: "One clear bottle.\n{count} stones of ancient Egypt.",
+      cabinetBody: "The glass is the same for every stone. The stone decides the scent. Each card opens its own page.",
+    },
+    noir: {
+      label: "{name}, {count} compositions",
+      choose: "Choose a composition",
+      eyebrow: "The house at its darkest",
+      ledgerEyebrow: "Side by side",
+      ledgerTitle: "{count} concentrated fragrances.\nRead them across.",
+      ledgerBody: "Incense, resin and rare woods, made for the evening. With so few, the clearest help is a straight comparison.",
+      story: "Story",
+      price: "Price",
+    },
+  },
+
+  /*
    * The collection editions (`prompts/collection-pages-journeys.md`). Bands
    * reuse `productStory` for the ritual and `product.trust` for the services;
    * these are the lines only the collection pages print.
