@@ -218,3 +218,71 @@ returns eight rows.
    confirmation letter carries the saved banner.
 9. Open the same letter on a phone. The banner fills the width, and the text
    below it is unchanged.
+
+---
+
+## Outcome (2026-12-17)
+
+Built on `feat/email-banners-admin`, on top of `feat/email-redesign` (ff65004).
+Migration **0118** (`0118_email_banners.sql`). **Not applied yet.**
+
+**What changed against the plan**
+
+- **The banner slot already existed.** The redesign added it to `luxuryShell`.
+  This task swaps the fixed photographs for the saved ones.
+- **How letters read the saved banners.** Letters are built synchronously, so
+  each sender calls `await primeEmailBanners()` just before building. It reads
+  `"EmailBanner"` once, caches it for 60 s, and hands the rows to
+  `emailBanner()` in `src/lib/email/banners.ts`. If the read fails, the code
+  defaults are used. A save in the admin clears the cache, so the next letter
+  uses the new photograph. The site runs as one Next process.
+- **Senders primed:**
+  - order status
+  - feedback
+  - account welcome
+  - invitation
+  - private code (send and preview route)
+  - Inner Circle welcome (newsletter and marketing actions)
+- **Captions** ("The atelier, Cairo", "Wrapped and sealed in Cairo") stay in
+  code. They show only while the default photograph is in use, because a
+  replaced photograph would make them untrue.
+- **Each card saves on its own**, rather than through `SaveAllFrame`. Each
+  letter is a separate decision.
+- **Two test buttons:** "Send me a test" (EN) and "Test in Arabic". Both are
+  disabled while the card has unsaved changes.
+- **Test letters link the seal from the site** instead of attaching it. That
+  is the footer's own fallback, and the campaign test does the same.
+- **Sample data** moved to `src/lib/email/samples.ts`, which the test send
+  uses.
+- **Validation:**
+  - The URL must be on our Cloudinary host, `co1xzkhf`.
+  - Both descriptions are required, even while hidden.
+  - Each description is at most 160 characters.
+  - The table re-checks the same rules.
+
+**Files**
+
+- `supabase/sql/0118_email_banners.sql`
+- `src/services/email-banners.ts`
+- `src/lib/email/banners.ts`: saved rows, `emailBannerSrc`, defaults
+- `src/lib/email/samples.ts`
+- `src/actions/admin/email-banners.ts`
+- `src/components/admin/EmailBannerEditor.tsx`
+- `src/app/[locale]/admin/content/emails/page.tsx`, plus the hub card on
+  `/admin/content`
+- The eight sender call sites
+
+**Checked**
+
+- `tsc`, ESLint on the changed files, `email:preview` (33 files) and
+  `next build` pass. The build shows `/admin/content/emails` as dynamic.
+
+**Owner steps**
+
+1. Apply 0118:
+
+   ```
+   KHEM_MIGRATE_CONFIRM=aws-0-eu-central-1.pooler.supabase.com npm run db:migrate
+   ```
+
+2. Open `/admin/content/emails`, replace a photograph, save, and send a test.

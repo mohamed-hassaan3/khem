@@ -36,6 +36,7 @@ import { logoAttachment, logoSrc } from "./logo";
 import type { EmailPayload } from "./templates";
 import { accountWelcomeEmail, invitationEmail } from "./welcome-templates";
 import { privateCodeEmail, type PrivateCodeTerms } from "./private-code-mail";
+import { primeEmailBanners } from "@/src/services/email-banners";
 
 function logFailure(context: string, cause: unknown): void {
   const message =
@@ -130,6 +131,8 @@ export async function sendWelcomeMail(
     logoAttachment(),
   ]);
 
+  // The house's chosen photograph (Admin → Content → Emails).
+  await primeEmailBanners();
   const payload = accountWelcomeEmail({
     locale: input.locale,
     firstName: input.firstName,
@@ -165,6 +168,8 @@ export async function sendInvitationMail(
     logoAttachment(),
   ]);
 
+  // The house's chosen photograph (Admin → Content → Emails).
+  await primeEmailBanners();
   const payload = invitationEmail({
     locale: input.locale,
     url: input.url,
@@ -193,6 +198,8 @@ export interface PrivateCodeMailInput {
 export async function sendPrivateCodeMail(input: PrivateCodeMailInput): Promise<boolean> {
   const [socials, attachment] = await Promise.all([getSocialProfiles(), logoAttachment()]);
 
+  // The house's chosen photograph (Admin → Content → Emails).
+  await primeEmailBanners();
   const payload = privateCodeEmail({
     locale: input.locale,
     firstName: input.firstName,
