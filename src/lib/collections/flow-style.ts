@@ -11,6 +11,7 @@ import {
   sunStopCss,
   swatchCss,
   HOUSE_ORDER,
+  ROTUNDA_DEFAULT,
   type HouseDoor,
   type HourKey,
   type SunDesignStop,
@@ -67,6 +68,8 @@ export const bottleFlowStyleSchema = z
     tone: hexColour.optional(),
     stone: hexColour.optional(),
     iridescent: z.boolean().optional(),
+    /** The Rotunda's beam and pool for this perfume. */
+    light: hexColour.optional(),
   })
   .strict();
 
@@ -147,6 +150,8 @@ export interface BottleLook extends SunStop {
   hue: string;
   swatchDot: string;
   swatchCard: string;
+  /** The Rotunda's light (beam, pool, front glow). */
+  light: string;
 }
 
 export function resolveBottleLook(productSlug: string, override: BottleFlowStyle = {}): BottleLook {
@@ -159,7 +164,13 @@ export function resolveBottleLook(productSlug: string, override: BottleFlowStyle
     hue: stone.hue,
     swatchDot: swatchCss(stone, "dot"),
     swatchCard: swatchCss(stone, "card"),
+    light: override.light ?? ROTUNDA_DEFAULT.light,
   };
+}
+
+/** The Rotunda's room colour: the house's atmosphere, else the designed bronze. */
+export function rotundaAtmosphere(override: HouseFlowStyle = {}): string {
+  return override.atmosphere ?? ROTUNDA_DEFAULT.atmosphere;
 }
 
 /* ── Order ──────────────────────────────────────────────────────────── */
@@ -205,6 +216,7 @@ export function stripBottleStyle(houseSlug: string, productSlug: string, input: 
   if (input.tone !== undefined && input.tone !== sun.tone) out.tone = input.tone;
   if (input.stone !== undefined && input.stone !== stone.hue) out.stone = input.stone;
   if (input.iridescent !== undefined && input.iridescent !== stone.iridescent) out.iridescent = input.iridescent;
+  if (input.light !== undefined && input.light !== ROTUNDA_DEFAULT.light) out.light = input.light;
   return out;
 }
 

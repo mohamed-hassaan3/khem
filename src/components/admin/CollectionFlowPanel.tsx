@@ -32,6 +32,7 @@ import {
 import { updateCollectionFlow } from "@/src/actions/admin/collection-flow";
 import {
   HOUR_KEYS,
+  ROTUNDA_DEFAULT,
   atmosphereStyle,
   houseStyle,
   skyCss,
@@ -71,6 +72,8 @@ interface BottleState {
   tone: string;
   stone: string;
   iridescent: boolean;
+  /** The Rotunda's light (collections without an opening of their own). */
+  light: string;
 }
 
 /** The fields as the storefront draws them now: override, else design. */
@@ -92,6 +95,7 @@ function bottleState(house: string, b: AdminCollectionFlow["bottles"][number]): 
     tone: merged.tone,
     stone: b.style.stone ?? stone.hue,
     iridescent: b.style.iridescent ?? stone.iridescent,
+    light: b.style.light ?? ROTUNDA_DEFAULT.light,
   };
 }
 
@@ -155,6 +159,7 @@ export default function CollectionFlowPanel({
         Object.assign(style, { hour: b.hour, ink: b.ink, skyTop: b.skyTop, skyMid: b.skyMid, skyBottom: b.skyBottom, sun: b.sun, tone: b.tone });
       }
       if (edition === "gemstone") Object.assign(style, { stone: b.stone, iridescent: b.iridescent });
+      if (edition === "other") style.light = b.light;
       return { slug: b.slug, style };
     }),
   };
@@ -244,7 +249,7 @@ export default function CollectionFlowPanel({
             emptyLabel="Design"
             fallback="#6b5130"
             error={fieldErrors["house.atmosphere"]}
-            hint="Lights the background, the glow behind the bottles and the door."
+            hint={edition === "other" ? "Tints the room and floor of this collection's turning ring, and its glow and door on /collections." : "Lights the background, the glow behind the bottles and the door."}
             onChange={setAtmosphere}
             onReset={() => setAtmosphere("")}
           />
@@ -386,6 +391,38 @@ export default function CollectionFlowPanel({
                   visible={(Object.keys(sig) as (keyof typeof sig)[]).some((key) => b[key] !== sig[key])}
                   onReset={() => patch(k, sig)}
                 />
+              </>
+            ) : null}
+
+            {edition === "other" ? (
+              <>
+                <div className="grid items-end gap-4 sm:grid-cols-[1fr_6rem]">
+                  <ColourField
+                    id={`bottles.${k}.light`}
+                    label="Light colour"
+                    value={b.light}
+                    design={ROTUNDA_DEFAULT.light}
+                    error={err("light")}
+                    hint="The beam and the pool of light when this perfume stands at the front of the turning ring."
+                    onChange={(light) => patch(k, { light })}
+                  />
+                  {/* The beam over the room, as the Rotunda draws them. */}
+                  <span
+                    aria-hidden="true"
+                    className="relative mb-1 block h-20 w-24 overflow-hidden border border-ground-border"
+                    style={{ background: `radial-gradient(ellipse at 50% 100%, ${HEX.test(atmosphere) ? atmosphere : ROTUNDA_DEFAULT.atmosphere}, #070707 80%)` }}
+                  >
+                    <span
+                      className="absolute inset-x-0 top-0 bottom-0"
+                      style={{
+                        clipPath: "polygon(42% 0, 58% 0, 100% 100%, 0 100%)",
+                        background: HEX.test(b.light) ? `linear-gradient(180deg, transparent, ${b.light})` : undefined,
+                        opacity: 0.75,
+                      }}
+                    />
+                  </span>
+                </div>
+                <ResetRow visible={b.light !== ROTUNDA_DEFAULT.light} onReset={() => patch(k, { light: ROTUNDA_DEFAULT.light })} />
               </>
             ) : null}
 

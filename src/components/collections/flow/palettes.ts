@@ -258,6 +258,11 @@ export function swatchCss(stone: StoneDesign, shape: "dot" | "card"): string {
   return stone.hue;
 }
 
+/* ── The Rotunda: any collection without an opening of its own ─────── */
+
+/** `prompts/collections-rotunda.md`: a warm bronze room, KHEM-gold light, until the admin chooses. */
+export const ROTUNDA_DEFAULT = { atmosphere: "#3a3226", light: "#c8a96a" } as const;
+
 /* ── Order ──────────────────────────────────────────────────────────── */
 
 /** Noir: Kyphi is chapter I, Mendesian II — as the mockup numbers them. */

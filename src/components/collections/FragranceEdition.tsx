@@ -10,6 +10,8 @@ import NotesTicker from "@/src/components/collections/NotesTicker";
 import PosterWall from "@/src/components/collections/PosterWall";
 import ServicesStrip from "@/src/components/collections/ServicesStrip";
 import { orderHouseProducts, toFlowBottles } from "@/src/components/collections/flow/build";
+import Rotunda from "@/src/components/collections/flow/Rotunda";
+import { rotundaAtmosphere } from "@/src/lib/collections/flow-style";
 import Eclipse from "@/src/components/collections/flow/Eclipse";
 import { GemCabinet, NoirLedger, SignatureScenes } from "@/src/components/collections/flow/EditionBands";
 import { getFlowOverrides } from "@/src/services/collection-flow";
@@ -244,11 +246,15 @@ export default async function FragranceEdition({
    * banner opener. Everything after it is unchanged. Any other fragrance
    * collection — or an edition with nothing to show — keeps the opener.
    */
-  const flowOverrides =
-    edition === "default" ? null : await getFlowOverrides([], products.map((product) => product.slug));
-  const flowBottles = flowOverrides
-    ? await toFlowBottles(orderHouseProducts(edition, products, flowOverrides), locale, flowOverrides)
-    : [];
+  /*
+   * Any other fragrance collection opens with the Rotunda
+   * (`prompts/collections-rotunda.md`), its room in the house's atmosphere.
+   */
+  const flowOverrides = await getFlowOverrides([collection.slug], products.map((product) => product.slug));
+  const flowBottles =
+    products.length > 0
+      ? await toFlowBottles(orderHouseProducts(collection.slug, products, flowOverrides), locale, flowOverrides)
+      : [];
   const flowHero =
     flowBottles.length === 0 ? null : edition === "signature" ? (
       <>
@@ -265,7 +271,13 @@ export default async function FragranceEdition({
         <Eclipse bottles={flowBottles} collectionName={collection.name} />
         <NoirLedger bottles={flowBottles} locale={locale} />
       </>
-    ) : null;
+    ) : (
+      <Rotunda
+        bottles={flowBottles}
+        collectionName={collection.name}
+        atmosphere={rotundaAtmosphere(flowOverrides.houses.get(collection.slug))}
+      />
+    );
   const top = flowHero ?? opener;
 
   if (edition === "noir") {
@@ -332,7 +344,8 @@ export default async function FragranceEdition({
   /* Signature, and any fragrance collection without an edition of its own. */
   return (
     <div className="ground-ivory min-h-screen bg-ground-bg">
-      <NavGround ground="ivory" />
+      {/* The Rotunda is a dark stage, like Noir's: the header sits on obsidian over it. */}
+      <NavGround ground={flowHero && edition === "default" ? "obsidian" : "ivory"} />
       {top}
       <NotesTicker notes={notes} tone="light" />
       {edition === "signature" ? <Manifesto text={copy.manifestos.signature} tone="light" eyebrow={copy.manifestoEyebrow} /> : null}

@@ -1330,6 +1330,13 @@ export const en = {
       story: "Story",
       price: "Price",
     },
+    /** The Rotunda — any collection without an opening of its own (prompts/collections-rotunda.md). */
+    rotunda: {
+      label: "{name}, {count} compositions",
+      choose: "Choose a composition",
+      eyebrow: "The collection",
+      counter: "{n} of {total} · {name}",
+    },
   },
 
   /*

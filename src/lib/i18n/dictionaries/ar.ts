@@ -1097,6 +1097,12 @@ export const ar: Dictionary = {
       story: "الحكاية",
       price: "السعر",
     },
+    rotunda: {
+      label: "{name}، {count} عطور",
+      choose: "اختر عطرًا",
+      eyebrow: "المجموعة",
+      counter: "{n} من {total} · {name}",
+    },
   },
 
   editions: {
