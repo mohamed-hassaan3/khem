@@ -45,9 +45,9 @@ Do not code before creating the prompt unless the user explicitly says to skip p
 KHEM is not an ordinary ecommerce platform—it is a **digital museum and flagship boutique** celebrating five millennia of Egyptian perfumery traditions merged with modern high-craftsmanship. Visual benchmarks include **Xerjoff, Louis Vuitton, Tom Ford Beauty, Dior, and Apple**.
 
 ### 2.2 Visual & Spatial Language
-* **Atmosphere:** Editorial, cinematic, dark-mode biased, museum-quality presentation, dramatic lighting highlights on glass/obsidian textures.
+* **Atmosphere:** Editorial, cinematic, museum-quality presentation in **one light environment** — ivory is the room, gold is jewellery. Dark grounds (`ground-obsidian`) are used only where an edition asks for them (Noir). The full rules: `src/docs/khem-ui-design-system.md`.
 * **Layouts:** Expansive margins, generous vertical whitespace (`py-24`, `py-32`), editorial asymmetrical grids, full-width high-resolution video/imagery heroes.
-* **Colors:** Warm Obsidian (`#0A0A0B`), Deep Onyx (`#121215`), Soft Pale Gold (`#D4AF37`), Antique Champagne (`#F3E5AB`), Creamy Ivory (`#FDFBF7`), Pale Slate Muted Text (`#A1A1AA`).
+* **Colors (live, `src/app/globals.css`):** Ivory `#F7F5F0` (page), Stone `#EFEBE4` (cards), Sand `#E8E1D5` (warm bands), Ink `#242321` (text, primary buttons), Ink muted `#625F58`, Gold deep `#8A6A3F` (accents), Gold `#B08D57` / Gold soft `#D4B77A` (hairlines). Write `ground-*` classes, never raw backgrounds.
 * **Typography:** 
   * Primary Serif (Headings, Display): **Cinzel** or **Cinzel Decorative** (`font-serif`, tracking wide/widest).
   * Secondary Sans (Body, Micro-copy, UI): **Inter** or **Geist Sans** (`font-sans`, tracking-normal or wide for caps).
@@ -56,6 +56,8 @@ KHEM is not an ordinary ecommerce platform—it is a **digital museum and flagsh
 ---
 
 ## 3. DESIGN SYSTEM & TYPOGRAPHY SPECIFICATIONS
+
+> **The block below is the original brief and is out of date** (radius is 2–4 px, the site is light-first). `src/app/globals.css` `@theme` is the source of truth.
 
 ### 3.1 Color Palette Tokens (Tailwind CSS v4)
 ```css

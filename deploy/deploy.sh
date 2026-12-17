@@ -115,6 +115,17 @@ fi
 pm2 save --force >/dev/null
 log "live: ${SHORT}"
 
+# The release's schedule becomes the schedule (launch audit, D1). Installing it
+# by hand after a deploy was a step that could be forgotten — a new job then
+# silently never ran. This replaces only the `khem` user's crontab; root's
+# Cloudflare-IP job lives in root's own crontab and is untouched. A crontab that
+# fails to parse leaves the previous one in place and says so.
+if crontab "${ROOT}/current/deploy/cron/khem.crontab"; then
+  log "crontab installed ($(grep -c '\$CRON ' "${ROOT}/current/deploy/cron/khem.crontab") jobs)"
+else
+  log "crontab NOT installed — previous schedule kept; check deploy/cron/khem.crontab"
+fi
+
 # Keep the newest ${KEEP} releases, never the live one.
 LIVE="$(readlink -f "${ROOT}/current")"
 ls -1dt "${ROOT}"/releases/*/ 2>/dev/null | sed 's:/$::' | tail -n +$((KEEP + 1)) | while read -r old; do

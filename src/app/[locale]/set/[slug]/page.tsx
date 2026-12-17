@@ -14,6 +14,7 @@ import RelatedProducts from "@/src/components/ecommerce/RelatedProducts";
 import { LOCALES, isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
+import { primaryImageOf } from "@/src/lib/product-images";
 import { jsonLdHtml } from "@/src/lib/json-ld";
 import { productGraph } from "@/src/lib/structured-data";
 import { getProductRatingSummary, getProductReviewsForMarkup } from "@/src/services/comments";
@@ -67,6 +68,8 @@ export async function generateMetadata({
     });
   }
 
+  const photo = primaryImageOf(product.images);
+
   return localeMetadata({
     locale: activeLocale,
     path: `/set/${product.slug}`,
@@ -74,6 +77,8 @@ export async function generateMetadata({
     description: product.description,
     ogTitle: `${product.name} | KHEM`,
     ogDescription: product.description,
+    // The box, not the house card, when the link is shared.
+    ...(photo ? { image: { url: photo.url, alt: photo.alt || product.name } } : {}),
   });
 }
 

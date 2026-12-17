@@ -48,6 +48,7 @@ import {
   NOTE_MATCH_WINDOW,
 } from "@/src/lib/search/config";
 import { rankLexical } from "@/src/lib/search/lexical";
+import { expandSynonyms } from "@/src/lib/search/synonyms";
 import { embedQuery } from "@/src/lib/search/semantic";
 import { fold, isSearchable, normalizeQuery, queryTerms } from "@/src/lib/search/text";
 import { PRODUCT_CARD_COLUMNS, parseList, toProductCard } from "@/src/schemas/db/catalog";
@@ -131,7 +132,14 @@ async function fallbackSearch(
   limit: number,
 ): Promise<SearchResult> {
   const products = await getCatalogProductCards(locale);
-  const ranked = rankLexical(products, queryTerms(normalized));
+  /*
+   * All words first; when that finds nothing, the relaxed pass drops filler
+   * words and ranks on any match (launch audit, B1) — "perfume for a rainy
+   * evening" with the semantic pass down still answers with evening scents.
+   */
+  const terms = queryTerms(normalized);
+  const strict = rankLexical(products, terms);
+  const ranked = strict.length > 0 ? strict : rankLexical(products, terms, { relaxed: true });
 
   return {
     products: ranked.slice(0, limit).map((entry) => entry.product),
@@ -160,6 +168,14 @@ export async function searchCatalog(
 
   // Short-circuit before touching the metered provider.
   if (!isSearchable(normalized)) return { products: [], mode: "lexical" };
+
+  /*
+   * A category word — "hair perfume", "room spray", "عينات" — is answered from
+   * the catalogue's own ranges, at once and without the metered provider
+   * (launch audit, B1). See `expandSynonyms()` for why the text index cannot.
+   */
+  const synonyms = expandSynonyms(normalized);
+  if (synonyms.isCategory) return fallbackSearch(locale, synonyms.text, limit);
 
   const supabase = getSupabasePublic();
   if (!supabase) return { products: [], mode: "lexical" };

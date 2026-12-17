@@ -5,6 +5,7 @@ import ProductDetail from "@/src/components/product/ProductDetail";
 import { LOCALES, isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
+import { primaryImageOf } from "@/src/lib/product-images";
 import { getProductBySlug, getProductSlugs } from "@/src/services/products";
 
 /**
@@ -61,13 +62,26 @@ export async function generateMetadata({
     });
   }
 
+  /*
+   * What the bottle is, in the title (launch audit, A1): "Kyphi Eau de Parfum
+   * 100 ml" matches what people type into Google and what the Merchant feed
+   * calls the same product. The layout's template adds " | KHEM Perfumes".
+   */
+  const kind = product.concentration ? dict.product.concentrations[product.concentration] : null;
+  const volume =
+    product.volumeMl !== null ? `${product.volumeMl} ${activeLocale === "ar" ? "مل" : "ml"}` : null;
+  const title = [product.name, kind, volume].filter(Boolean).join(" ");
+  const photo = primaryImageOf(product.images);
+
   return localeMetadata({
     locale: activeLocale,
     path: `/perfume/${product.slug}`,
-    title: product.name,
+    title,
     description: product.description,
-    ogTitle: `${product.name} | KHEM`,
+    ogTitle: `${title} | KHEM`,
     ogDescription: product.description,
+    // The bottle, not the house card, when the link is shared.
+    ...(photo ? { image: { url: photo.url, alt: photo.alt || product.name } } : {}),
   });
 }
 
