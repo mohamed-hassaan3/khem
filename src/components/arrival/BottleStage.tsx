@@ -119,8 +119,5 @@ export default function BottleStage({
   );
 }
 
-/** The primary photograph of a product, by the same rule every surface uses. */
-export function primaryImageOf(images: readonly ProductImage[]): ProductImage | null {
-  const sorted = [...images].sort((a, b) => a.sortOrder - b.sortOrder);
-  return sorted.find((image) => image.isPrimary) ?? sorted[0] ?? null;
-}
+/** Moved to `src/lib/product-images.ts` so pages' metadata can share it. */
+export { primaryImageOf } from "@/src/lib/product-images";

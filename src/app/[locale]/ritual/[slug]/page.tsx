@@ -5,6 +5,7 @@ import ProductDetail from "@/src/components/product/ProductDetail";
 import { LOCALES, isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
 import { localeMetadata } from "@/src/lib/i18n/metadata";
+import { primaryImageOf } from "@/src/lib/product-images";
 import {
   getCollectionBySlug,
   getRitualProductBySlug,
@@ -59,6 +60,7 @@ export async function generateMetadata({
    */
   const collection = await getCollectionBySlug(activeLocale, product.collectionSlug);
   const title = collection ? `${product.name} ${collection.name}` : product.name;
+  const photo = primaryImageOf(product.images);
 
   return localeMetadata({
     locale: activeLocale,
@@ -67,6 +69,8 @@ export async function generateMetadata({
     description: product.description,
     ogTitle: `${title} | KHEM`,
     ogDescription: product.description,
+    // The bottle, not the house card, when the link is shared.
+    ...(photo ? { image: { url: photo.url, alt: photo.alt || title } } : {}),
   });
 }
 

@@ -20,6 +20,35 @@ const OG_IMAGE = {
   alt: "KHEM Perfumes",
 };
 
+/** Google shows about 155–160 characters of a description. */
+const MAX_SNIPPET = 160;
+
+/**
+ * A description short enough to be shown whole (launch audit, A4).
+ *
+ * Collection and product descriptions are written for the page, and ten of them
+ * ran past 160 characters, so search results cut them mid-word. This keeps the
+ * stored text and trims only the meta copy: at the last full sentence that
+ * fits, else at the last word with an ellipsis. Short text passes through.
+ */
+export function snippet(text: string): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= MAX_SNIPPET) return clean;
+
+  const window = clean.slice(0, MAX_SNIPPET);
+  const sentenceEnd = Math.max(
+    window.lastIndexOf(". "),
+    window.lastIndexOf("。"),
+    window.lastIndexOf("؟ "),
+    window.lastIndexOf("! "),
+  );
+  if (sentenceEnd >= 80) return clean.slice(0, sentenceEnd + 1);
+
+  const wordEnd = clean.slice(0, MAX_SNIPPET - 1).lastIndexOf(" ");
+  const cut = wordEnd > 0 ? clean.slice(0, wordEnd) : clean.slice(0, MAX_SNIPPET - 1);
+  return `${cut.replace(/[\s,;:—–-]+$/u, "")}…`;
+}
+
 /**
  * Page metadata for a localized route.
  *
@@ -66,7 +95,7 @@ export function localeMetadata({
 }): Metadata {
   return {
     title,
-    description,
+    description: snippet(description),
     alternates: localeAlternates(locale, path),
     openGraph: {
       ...(article
@@ -80,7 +109,7 @@ export function localeMetadata({
       url: `${SITE_URL}${localizePath(locale, path)}`,
       siteName: "KHEM Perfumes",
       title: ogTitle ?? title,
-      description: ogDescription ?? description,
+      description: snippet(ogDescription ?? description),
       images: [image ? { url: image.url, alt: image.alt } : OG_IMAGE],
     },
   };

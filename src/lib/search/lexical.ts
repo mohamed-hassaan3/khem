@@ -15,6 +15,7 @@
  */
 
 import { fold } from "./text";
+import { FILLER_WORDS } from "./synonyms";
 import type { ProductCardData } from "@/src/types/catalog";
 
 /**
@@ -80,8 +81,15 @@ function scoreTerm(fields: FoldedProduct, term: string): number {
  */
 export function rankLexical(
   products: readonly ProductCardData[],
-  terms: readonly string[],
+  allTerms: readonly string[],
+  { relaxed = false }: { relaxed?: boolean } = {},
 ): { product: ProductCardData; score: number }[] {
+  /*
+   * Relaxed: filler words out, and a product scores on any term it matches
+   * rather than needing every one. Used only after the strict pass found
+   * nothing, so precise queries keep their precise answers.
+   */
+  const terms = relaxed ? allTerms.filter((term) => !FILLER_WORDS.has(term)) : allTerms;
   if (terms.length === 0) return [];
 
   const scored: { product: ProductCardData; score: number }[] = [];
@@ -93,7 +101,7 @@ export function rankLexical(
     for (const term of terms) {
       const termScore = scoreTerm(fields, term);
       // AND across terms: one miss disqualifies the product entirely.
-      if (termScore === 0) {
+      if (termScore === 0 && !relaxed) {
         total = 0;
         break;
       }

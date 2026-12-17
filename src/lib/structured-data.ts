@@ -266,6 +266,15 @@ export interface ProductForMarkup {
   inventory: number;
   images: readonly { url: string; alt: string }[];
   volumeMl: number | null;
+  /**
+   * The pyramid, as the page shows it. Stated as `additionalProperty` with the
+   * same names the Merchant feed uses in `product_detail` ("Top notes" …,
+   * `src/lib/merchant/product.ts`), so a crawler reading either finds one set
+   * of facts. Optional: a set or an object without notes simply has none.
+   */
+  topNotes?: readonly string[];
+  heartNotes?: readonly string[];
+  baseNotes?: readonly string[];
 }
 
 /** One published comment, shown on the page, that may stand as a `Review`. */
@@ -393,6 +402,30 @@ export function productGraph({
   const images = product.images.map((image) => image.url).filter(Boolean);
   const facts = offerFacts(product, delivery);
 
+  /*
+   * Volume only when the object is genuinely measured in millilitres — a gift
+   * box or a decorative piece is not. The notes are what an assistant quotes
+   * when asked "an incense perfume for winter"; they match the feed exactly.
+   */
+  const properties: Record<string, unknown>[] = [];
+  if (product.volumeMl !== null) {
+    properties.push({
+      "@type": "PropertyValue",
+      name: "Volume",
+      value: product.volumeMl,
+      unitCode: "MLT",
+    });
+  }
+  for (const [name, notes] of [
+    ["Top notes", product.topNotes],
+    ["Heart notes", product.heartNotes],
+    ["Base notes", product.baseNotes],
+  ] as const) {
+    if (notes && notes.length > 0) {
+      properties.push({ "@type": "PropertyValue", name, value: notes.join(", ") });
+    }
+  }
+
   const namedReviews = reviews
     .filter(
       (review) =>
@@ -424,17 +457,8 @@ export function productGraph({
         brand: { "@type": "Brand", name: PRODUCT_BRAND },
         // Only when the object is genuinely measured in millilitres — a gift
         // box or a decorative piece is not.
-        ...(product.volumeMl !== null
-          ? {
-              size: `${product.volumeMl} ml`,
-              additionalProperty: {
-                "@type": "PropertyValue",
-                name: "Volume",
-                value: product.volumeMl,
-                unitCode: "MLT",
-              },
-            }
-          : {}),
+        ...(product.volumeMl !== null ? { size: `${product.volumeMl} ml` } : {}),
+        ...(properties.length > 0 ? { additionalProperty: properties } : {}),
         offers: {
           "@type": "Offer",
           url,

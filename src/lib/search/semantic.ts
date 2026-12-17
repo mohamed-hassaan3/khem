@@ -60,6 +60,39 @@ function warnOnce(message: string, error?: unknown): void {
 }
 
 /**
+ * Embedding failures, summarised (launch audit, B2).
+ *
+ * `warnOnce` logs the first failure of a process and nothing after, which hid
+ * the production pattern — about half of uncached queries timing out or being
+ * refused by the gateway — behind a single line from the morning's deploy.
+ * This logs at most one line per window, with how many failed since the last
+ * one and the last error's kind. Never the query, never a header or key.
+ */
+const FAILURE_LOG_WINDOW_MS = 10 * 60 * 1000;
+let failuresSinceLog = 0;
+let lastFailureLogAt = 0;
+
+function noteEmbeddingFailure(error: unknown): void {
+  failuresSinceLog += 1;
+  const now = Date.now();
+  if (now - lastFailureLogAt < FAILURE_LOG_WINDOW_MS) return;
+
+  const name = error instanceof Error ? error.name : typeof error;
+  const status =
+    typeof error === "object" && error !== null && "statusCode" in error
+      ? ` status ${String((error as { statusCode?: unknown }).statusCode)}`
+      : "";
+  const detail = error instanceof Error ? error.message.slice(0, 160) : "";
+  console.warn(
+    `[search] ${failuresSinceLog} query embedding(s) failed in the last ${Math.round(
+      (now - (lastFailureLogAt || now)) / 60000,
+    )} min — last: ${name}${status} ${detail}. Lexical results served.`,
+  );
+  failuresSinceLog = 0;
+  lastFailureLogAt = now;
+}
+
+/**
  * Embed a search query, or return `null` when the semantic layer is unavailable.
  *
  * The abort signal is a product decision as much as a technical one: the lexical
@@ -101,7 +134,7 @@ export async function embedQuery(query: string): Promise<number[] | null> {
 
     return embedding;
   } catch (error) {
-    warnOnce("Query embedding failed.", error);
+    noteEmbeddingFailure(error);
     return null;
   }
 }
