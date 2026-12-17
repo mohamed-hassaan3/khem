@@ -1419,6 +1419,12 @@ export const ar: Dictionary = {
     freeShippingNudge: "أضف {amount} لتحصل على توصيل مجاني.",
     total: "الإجمالي",
     taxNote: "الأسعار شاملة الضريبة",
+    restore: {
+      done: "عاد اختيارك من الطلب {order} إلى حقيبتك.",
+      unavailable: "لم تعد {count} قطعة متاحة، فلم نُضِفها.",
+      expired: "انتهت صلاحية هذا الرابط. حقيبتك كما تركتها.",
+      dismiss: "إغلاق",
+    },
     checkout: "إتمام الطلب",
     continueShopping: "متابعة التسوّق",
     removeLabel: "حذف",

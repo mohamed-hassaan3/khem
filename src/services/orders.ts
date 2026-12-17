@@ -23,7 +23,12 @@ import { hasDetailPage } from "@/src/lib/routes";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import { promotionalPricesBySlug } from "@/src/services/marketing";
 import { toDetailPageTarget } from "@/src/schemas/db/catalog";
-import { orderGiftRowSchema, orderStatusSchema, parseList } from "@/src/schemas/db/orders";
+import {
+  orderGiftRowSchema,
+  orderStatusSchema,
+  parseList,
+  toOrderGiftCards,
+} from "@/src/schemas/db/orders";
 import type { CollectionKind } from "@/src/types/catalog";
 import type { OrderConfirmation } from "@/src/types/checkout";
 import { z } from "zod";
@@ -474,4 +479,171 @@ export async function getOrderForFeedback(
   }
 
   return { ...order, linkable };
+}
+
+// ── Payment not completed (0114) ──────────────────────────────
+
+/**
+ * Card orders the house cancelled because the payment never arrived, not yet
+ * written to. The selection is `orders_awaiting_payment_reminder()`, decided in
+ * Postgres for the reason the feedback list is: a reader that decided here
+ * would leave a gap two runs could walk through together.
+ *
+ * Ids only.
+ */
+export async function listOrdersAwaitingPaymentReminder(
+  withinHours: number,
+  maxRows: number,
+): Promise<string[]> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase.rpc("orders_awaiting_payment_reminder", {
+    within_hours: withinHours,
+    max_rows: maxRows,
+  });
+
+  if (error) {
+    logFailure("listOrdersAwaitingPaymentReminder", error.message);
+    return [];
+  }
+
+  const parsed = z.array(z.string()).safeParse(data);
+  return parsed.success ? parsed.data : [];
+}
+
+/**
+ * Stamp `"paymentReminderSentAt"`, and say whether this call is the one that
+ * did. Claimed **before** the send, as {@link markFeedbackRequested} is.
+ */
+export async function markPaymentReminderSent(orderId: string): Promise<boolean> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return false;
+
+  const { data, error } = await supabase.rpc("mark_payment_reminder_sent", {
+    order_id: orderId,
+  });
+
+  if (error) {
+    logFailure("markPaymentReminderSent", error.message);
+    return false;
+  }
+
+  return data === true;
+}
+
+// ── Restoring an unpaid order to the bag ──────────────────────
+
+export interface RestorableOrder {
+  /** `false` once the order has been paid — there is nothing left to restore. */
+  restorable: boolean;
+  lines: { productId: string; quantity: number; maxQuantity: number }[];
+  gifts: { productId: string; recipient: string; message: string }[];
+  /** Units that could not come back: archived, deleted or sold out. */
+  dropped: number;
+}
+
+const restoreOrderRowSchema = z.object({
+  paymentStatus: z.enum(["UNPAID", "PAID", "FAILED", "REFUNDED"]),
+  items: z.array(z.object({ productSlug: z.string(), quantity: z.number() })).default([]),
+  gifts: z.array(orderGiftRowSchema).default([]).catch([]),
+});
+
+const restoreProductRowSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  inventory: z.number(),
+});
+
+/**
+ * What a signed restore link puts back in the bag.
+ *
+ * The caller has already checked the link's signature; this only reads. Lines
+ * are mapped from the order's slugs to today's product ids, against today's
+ * stock, so a restored bag never holds more than can be sold. A bottle that can
+ * no longer be bought is counted in `dropped` rather than silently vanishing.
+ *
+ * Gift cards come back with the bottle they rode on, unless that bottle did not.
+ * A wrap-only gift (no card text) comes back as a plain bottle: the bag's gift
+ * cards carry text by definition, and the wrapping is offered again at checkout.
+ */
+export async function getRestorableOrder(
+  orderNumber: string,
+): Promise<RestorableOrder | null> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("Order")
+    .select(
+      "paymentStatus, items:OrderItem(productSlug, quantity), " +
+        "gifts:OrderGift(productSlug, recipient, message, wrapped, sortOrder)",
+    )
+    .eq("orderNumber", orderNumber)
+    .maybeSingle();
+
+  if (error) {
+    logFailure("getRestorableOrder", error.message);
+    return null;
+  }
+
+  const order = restoreOrderRowSchema.safeParse(data);
+  if (!order.success) return null;
+
+  if (order.data.paymentStatus !== "UNPAID") {
+    return { restorable: false, lines: [], gifts: [], dropped: 0 };
+  }
+
+  const slugs = [...new Set(order.data.items.map((item) => item.productSlug))];
+  if (slugs.length === 0) return { restorable: true, lines: [], gifts: [], dropped: 0 };
+
+  const { data: products, error: productError } = await supabase
+    .from("Product")
+    .select("id, slug, inventory")
+    .in("slug", slugs)
+    .eq("isArchived", false)
+    .is("deletedAt", null);
+
+  if (productError) {
+    logFailure("getRestorableOrder products", productError.message);
+    return null;
+  }
+
+  const bySlug = new Map(
+    parseList(products, (row) => {
+      const parsed = restoreProductRowSchema.safeParse(row);
+      return parsed.success ? parsed.data : null;
+    }).map((product) => [product.slug, product]),
+  );
+
+  const lines: RestorableOrder["lines"] = [];
+  let dropped = 0;
+
+  for (const item of order.data.items) {
+    const product = bySlug.get(item.productSlug);
+    const available = product ? Math.max(0, product.inventory) : 0;
+    const quantity = Math.min(item.quantity, available);
+
+    dropped += item.quantity - quantity;
+    if (!product || quantity === 0) continue;
+
+    lines.push({ productId: product.id, quantity, maxQuantity: available });
+  }
+
+  const room = new Map(lines.map((line) => [line.productId, line.quantity]));
+  const gifts: RestorableOrder["gifts"] = [];
+
+  for (const gift of toOrderGiftCards(order.data.gifts)) {
+    const product = bySlug.get(gift.productSlug);
+    const message = gift.message?.trim() ?? "";
+    if (!product || message.length === 0) continue;
+
+    const left = room.get(product.id) ?? 0;
+    if (left === 0) continue;
+    room.set(product.id, left - 1);
+
+    gifts.push({ productId: product.id, recipient: gift.recipient ?? "", message });
+  }
+
+  return { restorable: true, lines, gifts, dropped };
 }

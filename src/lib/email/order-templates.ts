@@ -54,6 +54,7 @@ import {
 import {
   FEEDBACK_COPY,
   ORDER_COPY,
+  PAYMENT_REMINDER_COPY,
   ORDER_LABELS,
   type OrderMailKind,
 } from "./order-copy";
@@ -820,4 +821,89 @@ export function customerFeedbackEmail({
     .join("\n");
 
   return { subject, html, text };
+}
+
+// ── Payment not completed (0114) ─────────────────────────────
+
+export interface CustomerPaymentReminderEmailInput {
+  order: OrderMailRecord;
+  /**
+   * The signed `/cart?restore=…` link, or `null` when no
+   * `ORDER_RESTORE_SECRET` is configured — then the button opens the bag.
+   */
+  restoreHref: string | null;
+  socials: readonly SocialProfile[];
+  logoSrc?: string;
+}
+
+/**
+ * The letter to a customer whose card payment never arrived.
+ *
+ * Built from the same receipt as the confirmation, so the reader sees exactly
+ * what they chose and what it costs, and from the same shell and signature, so
+ * it reads as the house writing and not as a dunning notice. No address block
+ * and no payment block: nothing was paid and nothing will be sent.
+ */
+export function customerPaymentReminderEmail({
+  order,
+  restoreHref,
+  socials,
+  logoSrc,
+}: CustomerPaymentReminderEmailInput): EmailPayload {
+  const locale = order.locale;
+  const copy = PAYMENT_REMINDER_COPY[locale];
+  const align = alignFor(locale);
+
+  const firstName = order.customerName.trim().split(/\s+/)[0] ?? "";
+  const headline = interpolate(copy.headline, { name: firstName });
+  const intro = interpolate(copy.intro, { orderNumber: order.orderNumber });
+  const preheader = interpolate(copy.preheader, { orderNumber: order.orderNumber });
+  const href = restoreHref ?? `${SITE_URL}${localizePath(locale, "/cart")}`;
+
+  const body = [
+    paragraph(intro, align),
+    spacer(6),
+    receiptTable(order, locale),
+    paragraph(copy.detail, align),
+    spacer(8),
+    ctaButton(copy.cta, href),
+    spacer(26),
+    mutedParagraph(copy.cash, align),
+    spacer(6),
+    signoff(copy.signoff, align),
+  ].join("");
+
+  const html = luxuryShell({
+    locale,
+    preheaderText: preheader,
+    eyebrow: copy.eyebrow,
+    headline,
+    body,
+    socials,
+    logoSrc,
+  });
+
+  const labels = ORDER_LABELS[locale];
+
+  const text = [
+    headline,
+    "",
+    intro,
+    "",
+    `${labels.items}:`,
+    ...order.items.map((item) => `  ${item.productName} × ${item.quantity}`),
+    `${labels.total}: ${formatPrice(order.totalInCents)}`,
+    "",
+    copy.detail,
+    `${copy.cta}: ${href}`,
+    "",
+    copy.cash,
+    "",
+    copy.signoff,
+    "KHEM Perfumes — Essence of Heritage",
+    "Cairo, Egypt",
+    SITE_URL,
+  ].join("\n");
+
+  return { subject: copy.subject, html, text };
 }

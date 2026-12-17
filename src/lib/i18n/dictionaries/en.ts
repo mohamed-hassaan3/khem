@@ -1685,6 +1685,17 @@ export const en = {
     freeShippingNudge: "Add {amount} more for complimentary delivery.",
     total: "Total",
     taxNote: "Prices include tax",
+    /**
+     * The "Complete your order" link from the payment-not-completed letter
+     * (`BagRestore`). `expired` covers every refusal on purpose: it must not
+     * tell a stranger whether the order number they tried is real.
+     */
+    restore: {
+      done: "Your selection from order {order} is back in your bag.",
+      unavailable: "{count} piece(s) are no longer available and were left out.",
+      expired: "This link has expired. Your bag is as you left it.",
+      dismiss: "Dismiss",
+    },
     checkout: "Proceed to Checkout",
     continueShopping: "Continue Shopping",
     /** Visible label on the button; `remove` is its accessible name. */

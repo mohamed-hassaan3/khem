@@ -315,3 +315,61 @@ export const FEEDBACK_COPY: Record<Locale, OrderMessageCopy> = {
     signoff: "مع أطيب التحيات،",
   },
 };
+
+/**
+ * "Payment not completed" — the letter to a customer whose card payment never
+ * arrived and whose order the house has therefore cancelled
+ * (prompts/payment-and-bag-reminders.md, supabase/sql/0114_payment_reminders.sql).
+ *
+ * Not an {@link OrderMailKind}: no status maps to it. A cancellation the desk
+ * makes by hand still sends the ordinary cancelled letter; this one goes only to
+ * an order `expire_unpaid_orders()` stamped.
+ *
+ * The first thing it says is that nothing was charged, because that is the
+ * first thing the reader worries about. No discount, ever: a letter that pays
+ * people for a failed payment teaches them to fail one.
+ */
+export interface PaymentReminderCopy {
+  subject: string;
+  /** Supports `{orderNumber}`. */
+  preheader: string;
+  eyebrow: string;
+  /** Supports `{name}`. */
+  headline: string;
+  /** Supports `{orderNumber}`. */
+  intro: string;
+  detail: string;
+  cta: string;
+  /** The alternative, in one line. */
+  cash: string;
+  signoff: string;
+}
+
+export const PAYMENT_REMINDER_COPY: Record<Locale, PaymentReminderCopy> = {
+  en: {
+    subject: "Your payment did not go through. Your selection is saved",
+    preheader: "Nothing was charged for order {orderNumber}. Your selection is one step away.",
+    eyebrow: "Payment Not Completed",
+    headline: "Your selection is waiting, {name}.",
+    intro:
+      "The card payment for order {orderNumber} did not go through, so nothing has been charged. This happens most often when a bank asks for a one-time code and the page closes before it is entered.",
+    detail:
+      "Everything you chose is saved. The button below puts it back in your bag, on any device, so you can pick up where you left off.",
+    cta: "Complete Your Order",
+    cash: "Prefer to pay at the door? Cash on delivery is available at checkout.",
+    signoff: "With warm regards,",
+  },
+  ar: {
+    subject: "لم تكتمل عملية الدفع، واختيارك محفوظ",
+    preheader: "لم نخصم أي مبلغ مقابل الطلب {orderNumber}. اختيارك على بُعد خطوة واحدة.",
+    eyebrow: "لم يكتمل الدفع",
+    headline: "اختيارك بانتظارك، {name}.",
+    intro:
+      "لم تكتمل عملية الدفع بالبطاقة للطلب {orderNumber}، لذلك لم نخصم أي مبلغ. يحدث هذا غالبًا حين يطلب البنك رمز تحقق لمرة واحدة وتُغلق الصفحة قبل إدخاله.",
+    detail:
+      "كل ما اخترته محفوظ. يعيده الزر أدناه إلى حقيبتك على أي جهاز، لتكمل من حيث توقفت.",
+    cta: "أكمل طلبك",
+    cash: "تفضّل الدفع عند الباب؟ الدفع عند الاستلام متاح عند إتمام الطلب.",
+    signoff: "مع أطيب التحيات،",
+  },
+};
