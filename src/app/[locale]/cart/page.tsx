@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import BagRestore from "@/src/components/ecommerce/BagRestore";
 import CartView from "@/src/components/ecommerce/CartView";
 import { LOCALES, isLocale } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/get-dictionary";
@@ -73,5 +75,18 @@ export default async function CartPage({
   // Fetched after the locale, which decides which language the cards carry.
   const catalog = await getProductCardsByCollection(activeLocale);
 
-  return <CartView locale={activeLocale} catalog={catalog} />;
+  return (
+    <>
+      <CartView locale={activeLocale} catalog={catalog} />
+      {/*
+        The "Complete your order" link from the payment-not-completed letter.
+        Outside CartView so it survives the bag going from empty to full, and
+        in its own Suspense boundary because it reads the query string on a
+        prerendered page.
+      */}
+      <Suspense fallback={null}>
+        <BagRestore />
+      </Suspense>
+    </>
+  );
 }

@@ -27,6 +27,7 @@ import "server-only";
  * hold, and copying it into a log defeats that.
  */
 
+import { restoreOrderHref } from "@/src/lib/orders/restore-link";
 import { getSocialProfiles } from "@/src/services/contact";
 import type { OrderFeedbackRecord, OrderMailRecord } from "@/src/services/orders";
 
@@ -45,6 +46,7 @@ import type { OrderMailKind } from "./order-copy";
 import {
   customerFeedbackEmail,
   customerOrderEmail,
+  customerPaymentReminderEmail,
   newOrderNotificationEmail,
 } from "./order-templates";
 
@@ -332,5 +334,70 @@ export function mailKindForStatus(
       const unreachable: never = status;
       return unreachable;
     }
+  }
+}
+
+/**
+ * "Payment not completed" — one letter to a customer whose card payment never
+ * arrived (prompts/payment-and-bag-reminders.md).
+ *
+ * Called only by `src/app/api/cron/payment-reminders/route.ts`, after
+ * `mark_payment_reminder_sent()` claimed the order. Never throws, for the
+ * reason the feedback letter gives: the claim is already made, so a throw
+ * would buy no second attempt, only a failed run.
+ *
+ * From the house address with replies to the house inbox, like the status
+ * letters: somebody whose payment failed may well want to write back.
+ */
+export async function notifyCustomerOfIncompletePayment(
+  order: OrderMailRecord,
+): Promise<void> {
+  const resend = getEmailClient();
+
+  if (!resend) {
+    console.warn(
+      `[order-mail] RESEND_API_KEY is not set; ${order.orderNumber} payment reminder not sent.`,
+    );
+    return;
+  }
+
+  if (!order.customerEmail) return;
+
+  try {
+    const [socials, attachment] = await Promise.all([
+      getSocialProfiles(),
+      logoAttachment(),
+    ]);
+
+    const payload = customerPaymentReminderEmail({
+      order,
+      restoreHref: restoreOrderHref(order.orderNumber, order.locale),
+      socials,
+      logoSrc: logoSrc(attachment),
+    });
+
+    const { error } = await resend.emails.send({
+      from: houseFromAddress(),
+      to: order.customerEmail,
+      replyTo: await inboxAddress(),
+      subject: payload.subject,
+      html: payload.html,
+      text: payload.text,
+      headers: AUTO_REPLY_HEADERS,
+      attachments: attachment
+        ? [
+            {
+              filename: attachment.filename,
+              content: attachment.content,
+              contentType: attachment.contentType,
+              contentId: attachment.contentId,
+            },
+          ]
+        : undefined,
+    });
+
+    if (error) logFailure("payment reminder rejected", order.orderNumber, error.message);
+  } catch (cause) {
+    logFailure("payment reminder threw", order.orderNumber, cause);
   }
 }
