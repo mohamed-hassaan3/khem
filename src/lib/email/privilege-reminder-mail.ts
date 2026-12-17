@@ -23,7 +23,7 @@ import { ACCOUNT_LETTER_EXTRAS } from "./welcome-copy";
 
 /**
  * "Your privilege ends soon" — one letter about three days before an unused
- * personal code expires (prompts/privilege-ending-reminder.md, 0119).
+ * personal code expires (prompts/privilege-ending-reminder.md, 0120).
  *
  * Quiet, like every reminder: no banner, no countdown, no "last chance". It
  * names the exact day and time the code closes, shows the code and what it is

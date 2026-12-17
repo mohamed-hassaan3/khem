@@ -1,6 +1,6 @@
 /**
  * "Your privilege ends soon" — one letter per unused personal code, about three
- * days before it expires (prompts/privilege-ending-reminder.md, 0119).
+ * days before it expires (prompts/privilege-ending-reminder.md, 0120).
  *
  * ## When it arrives
  *

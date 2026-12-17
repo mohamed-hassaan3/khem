@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 
 /**
- * "Your privilege ends soon" (prompts/privilege-ending-reminder.md, 0119):
+ * "Your privilege ends soon" (prompts/privilege-ending-reminder.md, 0120):
  * the proposer, the claim, and what the letter needs. Decided in Postgres, as
  * every reminder is, so two runs can never both send.
  */

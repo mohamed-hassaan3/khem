@@ -56,7 +56,7 @@ blocks.
 
 ## Files likely to change
 
-- `supabase/sql/0119_privilege_reminders.sql` — two columns on
+- `supabase/sql/0120_privilege_reminders.sql` — two columns on
   `discount_grants`, `grants_awaiting_expiry_reminder()`,
   `mark_grant_expiry_reminded()`, `grant_expiry_recipient()`,
   `unsubscribe_by_grant_token()`, `notify pgrst`.
@@ -95,7 +95,7 @@ npm run build
 ## Manual test steps
 
 1. `npm run email:preview` → open `privilege-ending-en.html` / `-ar.html`.
-2. After 0119 is applied: in Admin, give yourself a private code expiring in
+2. After 0120 is applied: in Admin, give yourself a private code expiring in
    **3 days** (People → a customer → Give a code, or your own address).
 3. On the server: `/srv/khem/current/deploy/cron/khem-cron.sh privilege-reminders`
    → `"sent":1`; run again → `"sent":0`.
@@ -107,11 +107,11 @@ npm run build
 ## Outcome (2026-12-17)
 
 Built on `feat/privilege-reminder`, which builds on `fix/email-colours-borders`.
-Migration **0119** (`0119_privilege_reminders.sql`). **Not applied yet.**
+Migration **0120** (`0120_privilege_reminders.sql`). **Not applied yet.**
 
 **Files**
 
-- `supabase/sql/0119_privilege_reminders.sql` adds two columns on
+- `supabase/sql/0120_privilege_reminders.sql` adds two columns on
   `discount_grants` and these functions:
   - `grant_expiry_eligible()`, shared by the proposer and the claim. It also
     excludes fully redeemed codes and codes that have not started yet.
@@ -141,3 +141,8 @@ Migration **0119** (`0119_privilege_reminders.sql`). **Not applied yet.**
 - `tsc` and ESLint pass.
 - The preview renders EN and AR at 14–15 KB, and the screenshots match the
   house design.
+
+**Renumbered to 0120 (2026-12-17).** `feat/collections-flow` had already applied
+its own `0119_collection_flow_style.sql` to production. That file is copied
+byte for byte into this branch, so the migration history stays a contiguous
+prefix. The copies are identical, so merging either branch first is clean.

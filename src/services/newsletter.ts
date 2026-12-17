@@ -142,7 +142,7 @@ export async function unsubscribeByToken(
   const bagOutcome = toUnsubscribeOutcome(byBag);
   if (bagOutcome.found) return bagOutcome;
 
-  // Fourth kind (0119): the "privilege ends soon" letter, by the grant's token.
+  // Fourth kind (0120): the "privilege ends soon" letter, by the grant's token.
   const { data: byGrant, error: grantError } = await supabase.rpc(
     "unsubscribe_by_grant_token",
     { token },

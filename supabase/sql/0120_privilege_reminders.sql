@@ -1,4 +1,4 @@
--- 0119 — "Your privilege ends soon": one letter about three days before an
+-- 0120 — "Your privilege ends soon": one letter about three days before an
 -- unused personal code expires (prompts/privilege-ending-reminder.md).
 --
 -- Personal codes are grants (`discount_grants`): the welcome code and the
