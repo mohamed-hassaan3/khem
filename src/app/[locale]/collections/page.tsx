@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { ChapterPlate } from "@/src/components/collections/ChapterBand";
 import ChapterRail from "@/src/components/collections/ChapterRail";
 import FamilyFinder from "@/src/components/collections/FamilyFinder";
-import { toFlowBottles, toFlowHouse } from "@/src/components/collections/flow/build";
+import { orderHouseProducts, toFlowBottles, toFlowHouse } from "@/src/components/collections/flow/build";
 import { HousesDoors, HousesProcession } from "@/src/components/collections/flow/HousesBands";
 import HousesFlow from "@/src/components/collections/flow/HousesFlow";
-import { HOUSE_ORDER, flowOrderOf, orderBySlugs } from "@/src/components/collections/flow/palettes";
+import { HOUSE_ORDER, orderByPosition } from "@/src/components/collections/flow/palettes";
+import { getFlowOverrides } from "@/src/services/collection-flow";
 import CollectionView from "@/src/components/ecommerce/CollectionView";
 import OilsJourney from "@/src/components/product/OilsJourney";
 import ProductRitual from "@/src/components/product/ProductRitual";
@@ -120,32 +121,45 @@ export default async function Collections({
 
   /*
    * The Houses (`prompts/collections-bottle-flow.md`): every fragrance
-   * collection with a perfume on it, in the mockup's order (Signature,
-   * Gemstone, Noir; any other after, by the admin's sort order), each house's
-   * bottles in the order its own page shows them.
+   * collection with a perfume on it, in the admin's flow order
+   * (`prompts/collections-flow-admin.md`) — else the mockup's (Signature,
+   * Gemstone, Noir), else the collection sort order — leaving out any house
+   * the admin hid, each house's bottles in the order its own page shows them.
    */
-  const houseChapters = orderBySlugs(
-    chapters
-      .filter(({ collection }) => collection.kind === "FRAGRANCE")
-      .map((chapter) => ({
-        ...chapter,
-        // Order by the collection's own slug — the chapter's may be its category's.
-        slug: collections.find((row) => row.id === chapter.collection.id)?.slug ?? chapter.collection.slug,
-      })),
+  const fragranceChapters = chapters
+    .filter(({ collection }) => collection.kind === "FRAGRANCE")
+    .map((chapter) => ({
+      ...chapter,
+      // Order by the collection's own slug — the chapter's may be its category's.
+      slug: collections.find((row) => row.id === chapter.collection.id)?.slug ?? chapter.collection.slug,
+    }));
+  const flowOverrides = await getFlowOverrides(
+    fragranceChapters.map(({ slug }) => slug),
+    perfumes.map((product) => product.slug),
+  );
+  const housePositions = new Map<string, number>();
+  for (const { slug } of fragranceChapters) {
+    const at = flowOverrides.houses.get(slug)?.position;
+    if (at !== undefined) housePositions.set(slug, at);
+  }
+  const houseChapters = orderByPosition(
+    fragranceChapters.filter(({ slug }) => !flowOverrides.houses.get(slug)?.hidden),
     HOUSE_ORDER,
+    housePositions,
   );
   const houses = (
     await Promise.all(
       houseChapters.map(async ({ collection }) => {
         // The chapter's slug may be its category's; the products carry the collection's own.
         const own = collections.find((row) => row.id === collection.id) ?? collection;
-        const items = orderBySlugs(
+        const items = orderHouseProducts(
+          own.slug,
           perfumes.filter((product) => product.collectionSlug === own.slug),
-          flowOrderOf(own.slug),
+          flowOverrides,
         );
         if (items.length === 0) return null;
-        const bottles = await toFlowBottles(items, activeLocale);
-        return toFlowHouse(own, `/collections/${collection.slug}`, items, bottles);
+        const bottles = await toFlowBottles(items, activeLocale, flowOverrides);
+        return toFlowHouse(own, `/collections/${collection.slug}`, items, bottles, flowOverrides);
       }),
     )
   ).filter((house) => house !== null);

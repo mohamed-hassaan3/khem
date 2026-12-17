@@ -9,10 +9,10 @@ import Manifesto from "@/src/components/collections/Manifesto";
 import NotesTicker from "@/src/components/collections/NotesTicker";
 import PosterWall from "@/src/components/collections/PosterWall";
 import ServicesStrip from "@/src/components/collections/ServicesStrip";
-import { toFlowBottles } from "@/src/components/collections/flow/build";
+import { orderHouseProducts, toFlowBottles } from "@/src/components/collections/flow/build";
 import Eclipse from "@/src/components/collections/flow/Eclipse";
 import { GemCabinet, NoirLedger, SignatureScenes } from "@/src/components/collections/flow/EditionBands";
-import { flowOrderOf, orderBySlugs } from "@/src/components/collections/flow/palettes";
+import { getFlowOverrides } from "@/src/services/collection-flow";
 import SunPath from "@/src/components/collections/flow/SunPath";
 import Vitrine from "@/src/components/collections/flow/Vitrine";
 import Spotlight from "@/src/components/collections/Spotlight";
@@ -244,8 +244,11 @@ export default async function FragranceEdition({
    * banner opener. Everything after it is unchanged. Any other fragrance
    * collection — or an edition with nothing to show — keeps the opener.
    */
-  const flowBottles =
-    edition === "default" ? [] : await toFlowBottles(orderBySlugs(products, flowOrderOf(edition)), locale);
+  const flowOverrides =
+    edition === "default" ? null : await getFlowOverrides([], products.map((product) => product.slug));
+  const flowBottles = flowOverrides
+    ? await toFlowBottles(orderHouseProducts(edition, products, flowOverrides), locale, flowOverrides)
+    : [];
   const flowHero =
     flowBottles.length === 0 ? null : edition === "signature" ? (
       <>

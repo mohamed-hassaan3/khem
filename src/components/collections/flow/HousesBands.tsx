@@ -7,7 +7,6 @@ import { ltrIsland } from "@/src/lib/i18n/rtl";
 
 import { countPhrase, roman } from "./copy";
 import FlowBottleImage from "./FlowBottleImage";
-import { houseStyle } from "./palettes";
 import type { FlowBottle, FlowHouse } from "./types";
 
 /**
@@ -72,10 +71,10 @@ export async function HousesDoors({ houses, locale }: { houses: FlowHouse[]; loc
 
   const pick = (house: FlowHouse): [FlowBottle | null, FlowBottle | null, FlowBottle | null] => {
     const bySlug = (slug: string | null) => (slug ? (house.bottles.find((b) => b.slug === slug) ?? null) : null);
-    const chosen = houseStyle(house.slug).door;
+    const chosen = house.look.door;
     if (chosen) {
-      const centre = bySlug(chosen[1]) ?? house.bottles[0] ?? null;
-      return [bySlug(chosen[0]), centre, bySlug(chosen[2])];
+      const centre = bySlug(chosen.centre) ?? house.bottles[0] ?? null;
+      return [bySlug(chosen.left), centre, bySlug(chosen.right)];
     }
     return [house.bottles[1] ?? null, house.bottles[0] ?? null, house.bottles[2] ?? null];
   };
@@ -85,7 +84,7 @@ export async function HousesDoors({ houses, locale }: { houses: FlowHouse[]; loc
       <div className="kf-wrap">
         <ul>
           {houses.map((house, k) => {
-            const style = houseStyle(house.slug);
+            const style = house.look;
             const [left, centre, right] = pick(house);
             return (
               <li key={house.slug}>

@@ -236,3 +236,5 @@ Checked: `tsc` (only the pre-existing generated-image types missing in a fresh
 worktree), `eslint` on all touched files, `next build` (277 pages), the four
 routes at 1440 px and 390 px in EN and AR (no horizontal overflow), add to bag
 from Noir opens the bag with the right bottle. Not measured: Lighthouse.
+
+**Admin control (2026-12-17):** the art direction in `flow/palettes.ts` is now the design default. The admin overrides it per house and per perfume (Admin → Collections → *collection* → Collection flow). See `prompts/collections-flow-admin.md`; migration 0119.

@@ -1,3 +1,4 @@
+import type { BottleLook, HouseLook } from "@/src/lib/collections/flow-style";
 import type { Concentration } from "@/src/types/catalog";
 import type { ProductPromotion } from "@/src/types/marketing";
 
@@ -27,6 +28,8 @@ export interface FlowBottle {
   cutout: { url: string; alt: string } | null;
   /** The primary photograph — drawn in an arch when there is no cut-out. */
   image: { url: string; alt: string } | null;
+  /** Sky, sun, ink, hour and stone — the design with the admin's overrides laid over it. */
+  look: BottleLook;
 }
 
 /** A fragrance collection as `/collections` presents it. */
@@ -43,4 +46,6 @@ export interface FlowHouse {
   uniformPrice: boolean;
   /** The flacon size when every bottle shares it, else null. */
   volumeMl: number | null;
+  /** Ground, glow, door — the design with the admin's overrides laid over it. */
+  look: HouseLook;
 }

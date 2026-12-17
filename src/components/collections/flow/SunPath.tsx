@@ -14,7 +14,6 @@ import FlowBottleImage from "./FlowBottleImage";
 import FlowControls from "./FlowControls";
 import HollowWord from "./HollowWord";
 import Pyramid from "./Pyramid";
-import { sunStop } from "./palettes";
 import type { FlowBottle } from "./types";
 import { useAutoFlow } from "./useAutoFlow";
 
@@ -78,9 +77,9 @@ export default function SunPath({ bottles, collectionName }: { bottles: FlowBott
 
   const names = useMemo(() => bottles.map((bottle) => bottle.name), [bottles]);
   const active = bottles[index]!;
-  const stop = sunStop(active.slug);
+  const stop = active.look;
   const current = bottles[shown]!;
-  const currentStop = sunStop(current.slug);
+  const currentStop = current.look;
 
   const ellipse = box
     ? (() => {
@@ -111,7 +110,7 @@ export default function SunPath({ bottles, collectionName }: { bottles: FlowBott
           key={bottle.id}
           aria-hidden="true"
           className={`kf-sky${k === index ? " is-on" : ""}`}
-          style={{ background: sunStop(bottle.slug).sky }}
+          style={{ background: bottle.look.sky }}
         />
       ))}
 
@@ -185,7 +184,7 @@ export default function SunPath({ bottles, collectionName }: { bottles: FlowBott
           <div className="kf-sig-center">
             <div className="kf-hours" role="tablist" aria-label={copy.signature.choose} style={{ "--n": n } as CSSProperties}>
               {bottles.map((bottle, k) => {
-                const hour = sunStop(bottle.slug).hour;
+                const hour = bottle.look.hour;
                 return (
                   <button key={bottle.id} type="button" role="tab" aria-selected={k === index} onClick={() => flow.go(k)}>
                     <i

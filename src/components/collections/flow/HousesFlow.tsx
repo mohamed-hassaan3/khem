@@ -12,7 +12,6 @@ import { numberWord, roman } from "./copy";
 import FlowBottleImage from "./FlowBottleImage";
 import FlowControls from "./FlowControls";
 import HollowWord from "./HollowWord";
-import { houseStyle } from "./palettes";
 import type { FlowHouse } from "./types";
 import { useAutoFlow } from "./useAutoFlow";
 
@@ -62,7 +61,7 @@ export default function HousesFlow({ houses, title }: { houses: FlowHouse[]; tit
           key={house.slug}
           aria-hidden="true"
           className={`kf-ground${k === index ? " is-on" : ""}`}
-          style={{ background: houseStyle(house.slug).ground }}
+          style={{ background: house.look.ground }}
         />
       ))}
 
@@ -162,7 +161,7 @@ export default function HousesFlow({ houses, title }: { houses: FlowHouse[]; tit
  * Signature's sun path.
  */
 function Fan({ house, state, priority }: { house: FlowHouse; state: "on" | "gone" | "off"; priority: boolean }) {
-  const style = houseStyle(house.slug);
+  const style = house.look;
   const n = house.bottles.length;
   const mid = (n - 1) / 2;
   const span = n <= 2 ? 0.46 : 0.9;

@@ -10,7 +10,6 @@ import { ltrIsland } from "@/src/lib/i18n/rtl";
 
 import { displayCaps, numberWord, twoNotes } from "./copy";
 import FlowBottleImage from "./FlowBottleImage";
-import { stoneSwatch, sunStop } from "./palettes";
 import Pyramid from "./Pyramid";
 import type { FlowBottle } from "./types";
 
@@ -54,7 +53,7 @@ export async function SignatureScenes({
         />
         <div className="kf-scenes" style={{ "--n": bottles.length } as CSSProperties}>
           {bottles.map((bottle) => {
-            const stop = sunStop(bottle.slug);
+            const stop = bottle.look;
             return (
               <LocaleLink key={bottle.id} href={bottle.href} className="kf-scene" style={{ "--tone": stop.tone } as CSSProperties}>
                 {stop.hour ? <span className="kf-hr">{copy.signature.hours[stop.hour]}</span> : null}
@@ -88,7 +87,7 @@ export async function GemCabinet({ bottles, locale }: { bottles: FlowBottle[]; l
         />
         <div className="kf-stones">
           {bottles.map((bottle) => (
-            <LocaleLink key={bottle.id} href={bottle.href} className="kf-stone" style={{ "--c": stoneSwatch(bottle.slug, "card") } as CSSProperties}>
+            <LocaleLink key={bottle.id} href={bottle.href} className="kf-stone" style={{ "--c": bottle.look.swatchCard } as CSSProperties}>
               <FlowBottleImage bottle={bottle} sizes="70px" alt="" />
               <div>
                 <b>

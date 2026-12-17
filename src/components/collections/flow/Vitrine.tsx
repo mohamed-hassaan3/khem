@@ -12,7 +12,6 @@ import { useDictionary, useLocale } from "@/src/providers/i18n-provider";
 import { pad2 } from "./copy";
 import FlowBottleImage from "./FlowBottleImage";
 import FlowControls from "./FlowControls";
-import { stoneHue, stoneSwatch } from "./palettes";
 import Pyramid from "./Pyramid";
 import type { FlowBottle } from "./types";
 import { useAutoFlow } from "./useAutoFlow";
@@ -54,7 +53,7 @@ export default function Vitrine({ bottles, collectionName }: { bottles: FlowBott
     <section
       {...flow.rootProps}
       className="kf kf-gem"
-      style={{ "--hue": stoneHue(active.slug), "--n": n, "--i": index } as CSSProperties}
+      style={{ "--hue": active.look.hue, "--n": n, "--i": index } as CSSProperties}
       aria-roledescription="carousel"
       aria-label={interpolate(copy.gemstone.label, { name: collectionName, count: n })}
     >
@@ -126,7 +125,7 @@ export default function Vitrine({ bottles, collectionName }: { bottles: FlowBott
                 role="tab"
                 aria-selected={k === index}
                 className="kf-slot"
-                style={{ "--c": stoneSwatch(bottle.slug, "dot") } as CSSProperties}
+                style={{ "--c": bottle.look.swatchDot } as CSSProperties}
                 onClick={() => flow.go(k)}
               >
                 <FlowBottleImage bottle={bottle} sizes="60px" alt="" />
