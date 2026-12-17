@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Umami 2FA backup codes — local secret, never commit
 umami-backup-codes.txt
+
+# Rendered letters from `npm run email:preview`
+.email-preview/

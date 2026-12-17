@@ -1,7 +1,7 @@
 "use client";
 
 import { useKhemSession } from "@/src/providers/session-provider";
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useId, useState, useTransition, type FormEvent } from "react";
 
 import CommentImageUploader from "@/src/components/ecommerce/CommentImageUploader";
 import CommentRow from "@/src/components/ecommerce/CommentRow";
@@ -79,6 +79,32 @@ export default function CommentForm({
   const [error, setError] = useState<string | null>(null);
   const [isSent, setIsSent] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  /*
+   * Arriving from the day-after feedback email (prompts/email-redesign.md):
+   * `?comment=open` opens the form, brings it into view and puts the cursor in
+   * the field; `&rating=1..5` chooses the stars. Read from `window.location`
+   * once, after mount, rather than `useSearchParams`, so the product page stays
+   * prerendered. Anything else in the query is ignored.
+   */
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("comment") !== "open") return;
+
+    const stars = Number(params.get("rating"));
+    // One render, from data the browser alone holds: the page was
+    // prerendered without the query string.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsOpen(true);
+    if (Number.isInteger(stars) && stars >= 1 && stars <= 5) setRating(stars);
+
+    // After the open form has rendered, not before: a hidden field cannot take focus.
+    const timer = window.setTimeout(() => {
+      document.getElementById("comments")?.scrollIntoView({ block: "start" });
+      document.getElementById("comment-body")?.focus({ preventScroll: true });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   /**
    * Comments posted in this session, newest first.

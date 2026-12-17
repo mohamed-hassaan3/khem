@@ -16,25 +16,28 @@
  * Every interpolated value passes through `escape.ts` first. No exceptions.
  */
 
-import { LOCALE_DIRECTION, type Locale } from "@/src/lib/i18n/config";
+import { LOCALE_DIRECTION, localizePath, type Locale } from "@/src/lib/i18n/config";
 import type { SocialProfile } from "@/src/types/contact";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 
 import { CAMPAIGN_FRAME_COPY } from "./campaign-copy";
-import { ACKNOWLEDGEMENT_COPY, WELCOME_COPY } from "./copy";
-import { escapeHtml, escapeMultiline, stripHeaderBreaks } from "./escape";
+import { emailBanner } from "./banners";
 import {
-  ctaButton,
-  luxuryShell,
-  markedList,
-  mutedLink,
-  mutedParagraph,
-  paragraph,
-  quoteBlock,
+  callout,
+  cta,
+  framedNote,
+  inlineLink,
+  label,
+  list,
+  para,
+  paraHtml,
   signoff,
-  spacer,
-} from "./layout";
+} from "./blocks";
+import { ACKNOWLEDGEMENT_COPY, SIGNATURE_COPY, WELCOME_COPY } from "./copy";
+import { replyBy } from "./dates";
+import { escapeHtml, escapeMultiline, stripHeaderBreaks } from "./escape";
+import { luxuryShell } from "./layout";
 import { privilegeBlock } from "./welcome-templates";
 
 export interface EmailPayload {
@@ -174,11 +177,12 @@ export function enquiryEmail(input: EnquiryInput): EmailPayload {
  */
 
 /**
- * Acknowledgement sent to whoever filled in the contact form.
+ * Acknowledgement sent to whoever filled in the contact form
+ * (prompts/email-redesign.md).
  *
- * Quotes their own message back — the single most reassuring element such an
- * email can carry, and the reason `escapeMultiline` matters as much here as in
- * the internal notification.
+ * Quiet: no photograph and no shop button — the person came with a question.
+ * It names the day a reply can be expected, and quotes their own message back,
+ * escaped, which is the most reassuring thing such a letter can carry.
  */
 export function enquiryAcknowledgementEmail(
   input: EnquiryInput,
@@ -187,37 +191,40 @@ export function enquiryAcknowledgementEmail(
 ): EmailPayload {
   const copy = ACKNOWLEDGEMENT_COPY[locale];
   const align = LOCALE_DIRECTION[locale] === "rtl" ? "right" : "left";
+  const headline = interpolate(copy.headline, { name: input.name });
+  const returns = `${SITE_URL}${localizePath(locale, "/return-exchange")}`;
 
   const body = [
-    paragraph(copy.intro, align),
-    mutedParagraph(copy.timing, align),
-    spacer(6),
-    quoteBlock(
+    para(copy.intro, align),
+    callout(
+      copy.expectLabel,
+      escapeHtml(interpolate(copy.expectBy, { date: replyBy(locale) })),
+      escapeHtml(copy.timing),
+      align,
+    ),
+    framedNote(
       copy.quoteLabel,
-      copy.subjectLabel,
-      input.subject,
+      `${escapeHtml(copy.subjectLabel)}: <span dir="ltr" lang="en">${escapeHtml(input.subject)}</span>`,
       escapeMultiline(input.message),
       align,
     ),
-    spacer(30),
-    ctaButton(copy.cta, `${SITE_URL}/collections`),
-    spacer(30),
-    signoff(copy.signoff, align),
+    paraHtml(`${escapeHtml(copy.whileYouWait)} ${inlineLink(copy.whileYouWaitLink, returns)}.`, align),
+    signoff(copy.signoff, SIGNATURE_COPY[locale].house2, align),
   ].join("");
 
   const html = luxuryShell({
     locale,
     preheaderText: copy.preheader,
     eyebrow: copy.eyebrow,
-    // Raw name, deliberately: `luxuryShell` escapes the headline itself, so
-    // escaping here too would double-encode an apostrophe in "O'Brien".
-    headline: interpolate(copy.headline, { name: input.name }),
+    // Raw name: `luxuryShell` escapes the headline itself.
+    headline,
     body,
     socials,
+    junkNotice: true,
   });
 
   const text = [
-    copy.headline.replace("{name}", input.name),
+    headline,
     "",
     copy.intro,
     copy.timing,
@@ -226,54 +233,48 @@ export function enquiryAcknowledgementEmail(
     "",
     input.message,
     "",
-    "—",
-    "KHEM Perfumes · Essence of Heritage",
-    "Cairo, Egypt",
+    `${copy.whileYouWait} ${copy.whileYouWaitLink}: ${returns}`,
+    "",
+    copy.signoff,
+    SIGNATURE_COPY[locale].house2,
     SITE_URL,
   ].join("\n");
 
   return { subject: stripHeaderBreaks(copy.subject), html, text };
 }
 
-/** Welcome sent to a new Inner Circle subscriber. */
+const INNER_CIRCLE_LABEL: Record<Locale, string> = {
+  en: "What it brings you",
+  ar: "ما تمنحك إياه",
+};
+
 /**
+ * Welcome sent to a new Inner Circle subscriber.
+ *
  * @param unsubscribeUrl Carries the subscriber's own token. Rendered as an
- *   anchor rather than as bare text so the token is not left lying in the
- *   visible body of the letter, and appended to the plain-text part where a
- *   URL has nowhere else to go.
+ *   anchor in the footer, and appended to the plain-text part.
+ * @param offer The welcome entitlement, when this subscription earned one —
+ *   written by `claim_subscriber_offer()` in the same request, so the code
+ *   printed here is one the checkout will honour.
  */
 export function newsletterWelcomeEmail(
   locale: Locale,
   socials: readonly SocialProfile[],
   unsubscribeUrl: string,
-  /**
-   * The welcome entitlement, when this subscription earned one.
-   *
-   * Optional, and `null` for an ordinary home-page signup while no welcome
-   * campaign is running. When it is present, `claim_subscriber_offer()` wrote
-   * the grant in the same request that produced this letter — so the code
-   * printed here is one the checkout will honour, which is the same guarantee
-   * `claim_welcome()` gives the account welcome.
-   */
   offer: { code: string; expiresAt: string | null } | null = null,
 ): EmailPayload {
   const copy = WELCOME_COPY[locale];
   const align = LOCALE_DIRECTION[locale] === "rtl" ? "right" : "left";
   const frame = CAMPAIGN_FRAME_COPY[locale];
+  const house = `${SITE_URL}${localizePath(locale, "/heritage")}`;
 
   const body = [
-    paragraph(copy.intro, align),
-    spacer(6),
-    markedList(copy.benefits, align),
-    ...(offer
-      ? [spacer(20), privilegeBlock(frame.voucherLabel, offer.code, frame.voucherHow), spacer(20)]
-      : []),
-    ctaButton(copy.cta, `${SITE_URL}/heritage`),
-    spacer(30),
-    signoff(copy.signoff, align),
-    spacer(10),
-    mutedParagraph(copy.unsubscribe, align),
-    mutedLink(copy.unsubscribeLink, unsubscribeUrl, align),
+    para(copy.intro, align),
+    label(INNER_CIRCLE_LABEL[locale], align),
+    list(copy.benefits.map((text) => ({ text })), align),
+    offer ? privilegeBlock(frame.voucherLabel, offer.code, frame.voucherHow) : "",
+    cta(copy.cta, house, true),
+    signoff(copy.signoff, SIGNATURE_COPY[locale].house2, align),
   ].join("");
 
   const html = luxuryShell({
@@ -283,6 +284,11 @@ export function newsletterWelcomeEmail(
     headline: copy.headline,
     body,
     socials,
+    banner: emailBanner("inner_circle_welcome", locale),
+    junkNotice: true,
+    footerNotes: [
+      `${escapeHtml(copy.unsubscribe)} ${inlineLink(copy.unsubscribeLink, unsubscribeUrl)}`,
+    ],
   });
 
   const text = [
@@ -293,12 +299,13 @@ export function newsletterWelcomeEmail(
     ...copy.benefits.map((benefit) => `- ${benefit}`),
     "",
     ...(offer ? [`${frame.voucherLabel}: ${offer.code}`, frame.voucherHow, ""] : []),
+    `${copy.cta}: ${house}`,
+    "",
     copy.unsubscribe,
     unsubscribeUrl,
     "",
-    "—",
-    "KHEM Perfumes · Essence of Heritage",
-    "Cairo, Egypt",
+    copy.signoff,
+    SIGNATURE_COPY[locale].house2,
     SITE_URL,
   ].join("\n");
 
