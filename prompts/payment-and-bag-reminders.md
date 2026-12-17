@@ -401,3 +401,27 @@ Built on the same branch, after part 1. Migration **0115**
 - `/account/preferences` switch text now mentions the bag reminder. In
   Arabic the owner chose «أخبار العطور الجديدة» over «أخبار التركيبات الجديدة».
 - The banners prompt moves to 0117.
+
+## Change — bag reminder for every account holder (owner, 2026-12-17)
+
+The owner widened the audience: any signed-in customer with an account, not
+only Inner Circle members. Migration **0117**
+(`0117_bag_reminder_all_accounts.sql`):
+
+- `bag_owner_reachable()` now sends unless the customer has said no:
+  - address suppressed
+  - an UNSUBSCRIBED Inner Circle row (by address or Clerk id)
+  - account closed
+- Each `"SavedBag"` carries its own `unsubscribeToken`.
+  `unsubscribe_by_bag_token()` suppresses the address and leaves the list, like
+  a campaign unsubscribe. `unsubscribeByToken()` tries it third, so
+  `/unsubscribe` and one-click `/api/unsubscribe` both work.
+- `bag_reminder_recipient()` no longer requires a list row.
+- The email footer explains why the customer received it (they have an account
+  and left something in the bag) instead of using the Inner Circle line.
+- The privacy line from 0116 is rewritten so it no longer says "if you have
+  agreed". Guarded exact-match replace, EN + AR.
+- The banners prompt moves to **0118**.
+
+Status: committed. **0117 is not applied yet.** The auto-apply was blocked by
+a permission check; the owner runs it.

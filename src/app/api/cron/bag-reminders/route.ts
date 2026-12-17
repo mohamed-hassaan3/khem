@@ -12,8 +12,9 @@
  * ## Who receives it
  *
  * Decided in Postgres (`bags_awaiting_reminder`, `bag_owner_reachable`):
- * marketing switched on, still on the Inner Circle list, not suppressed, no
- * order since the bag last changed, no bag reminder in the last 14 days. The
+ * any account holder who has not said no (0117) — not suppressed, not off the
+ * Inner Circle, account open — with no order since the bag last changed and no
+ * bag reminder in the last 14 days. The
  * claim (`mark_bag_reminded`) re-checks all of it before the send.
  *
  * ## Authentication

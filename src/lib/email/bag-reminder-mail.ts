@@ -9,7 +9,6 @@ import type { BagReminderItem, BagReminderRecipient } from "@/src/services/saved
 import type { SocialProfile } from "@/src/types/contact";
 
 import { campaignFromAddress, inboxAddress } from "./addresses";
-import { CAMPAIGN_FRAME_COPY } from "./campaign-copy";
 import { getEmailClient } from "./client";
 import { escapeHtml, stripHeaderBreaks } from "./escape";
 import {
@@ -26,12 +25,13 @@ import { unsubscribeHeaders, unsubscribeUrlFor } from "./send-campaign-mail";
 import type { EmailPayload } from "./templates";
 
 /**
- * "You left something behind" — one letter to a signed-in customer who agreed
- * to marketing and left their bag untouched for a day
+ * "You left something behind" — one letter to a signed-in customer who left
+ * their bag untouched for a day and has not said no to our letters (0117)
  * (prompts/payment-and-bag-reminders.md, part 2; supabase/sql/0115_saved_bags.sql).
  *
  * A marketing letter, and treated as one: sent from the campaign sender, with
- * the Inner Circle unsubscribe line and `List-Unsubscribe` headers. No discount
+ * its own unsubscribe link (the saved bag's token, 0117) and `List-Unsubscribe`
+ * headers. No discount
  * and no false urgency — a luxury house waits. What it offers instead answers
  * the real reason somebody hesitates: will it suit me.
  *
@@ -61,6 +61,9 @@ interface BagReminderCopy {
   reassure: string;
   cta: string;
   signoff: string;
+  /** Why this reached them, and how to stop it. Not the Inner Circle line: most readers are not on the list. */
+  why: string;
+  unsubscribe: string;
 }
 
 const COPY: Record<Locale, BagReminderCopy> = {
@@ -78,6 +81,8 @@ const COPY: Record<Locale, BagReminderCopy> = {
       "Not sure yet? Every order carries a sample, and you have 7 days to return a bottle. Or write to us and we will help you choose.",
     cta: "Return To Your Bag",
     signoff: "With warm regards,",
+    why: "You are receiving this because you have a KHEM account and left something in your bag. We send it once, and you can stop these letters at any time.",
+    unsubscribe: "Unsubscribe",
   },
   ar: {
     subjectOne: "{product} ما زال في حقيبتك",
@@ -92,6 +97,8 @@ const COPY: Record<Locale, BagReminderCopy> = {
       "لم تحسم أمرك بعد؟ في كل طلب عيّنة هدية، ويمكنك إرجاع الزجاجة خلال 7 أيام. أو اكتب إلينا لنساعدك في الاختيار.",
     cta: "العودة إلى حقيبتك",
     signoff: "مع أطيب التحيات،",
+    why: "تصلك هذه الرسالة لأن لديك حسابًا لدى كِيم وتركت شيئًا في حقيبتك. نرسلها مرة واحدة، ويمكنك إيقاف هذه الرسائل في أي وقت.",
+    unsubscribe: "إلغاء الاشتراك",
   },
 };
 
@@ -164,7 +171,6 @@ export function bagReminderEmail({
 }: BagReminderEmailInput): EmailPayload {
   const locale = recipient.locale;
   const copy = COPY[locale];
-  const frame = CAMPAIGN_FRAME_COPY[locale];
   const align = LOCALE_DIRECTION[locale] === "rtl" ? "right" : "left";
 
   const firstName = recipient.firstName?.trim().split(/\s+/)[0] ?? "";
@@ -188,8 +194,8 @@ export function bagReminderEmail({
     spacer(30),
     signoff(copy.signoff, align),
     spacer(10),
-    mutedParagraph(frame.unsubscribe, align),
-    mutedLink(frame.unsubscribeLink, unsubscribeUrl, align),
+    mutedParagraph(copy.why, align),
+    mutedLink(copy.unsubscribe, unsubscribeUrl, align),
   ].join("");
 
   const html = luxuryShell({
@@ -219,7 +225,7 @@ export function bagReminderEmail({
     "Cairo, Egypt",
     SITE_URL,
     "",
-    frame.unsubscribe,
+    copy.why,
     unsubscribeUrl,
   ].join("\n");
 

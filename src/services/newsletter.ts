@@ -121,7 +121,25 @@ export async function unsubscribeByToken(
     return NOT_FOUND;
   }
 
-  return toUnsubscribeOutcome(bySend);
+  const sendOutcome = toUnsubscribeOutcome(bySend);
+  if (sendOutcome.found) return sendOutcome;
+
+  /*
+   * Third kind (0117): the bag reminder, which reaches account holders who were
+   * never on the list and so carries the saved bag's own token. Following it
+   * suppresses the address, as a campaign link does.
+   */
+  const { data: byBag, error: bagError } = await supabase.rpc(
+    "unsubscribe_by_bag_token",
+    { token },
+  );
+
+  if (bagError) {
+    console.error(`[newsletter] bag-reminder unsubscribe failed: ${bagError.message}`);
+    return NOT_FOUND;
+  }
+
+  return toUnsubscribeOutcome(byBag);
 }
 
 /**
