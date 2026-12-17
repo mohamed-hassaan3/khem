@@ -293,23 +293,33 @@ export function twoCols(cells: readonly { key: string; valueHtml: string }[], al
     </table>`;
 }
 
+/** The wax seal on the gift card — the mockup's seal, rendered once to a 4× PNG. */
+const WAX_SEAL = "https://res.cloudinary.com/co1xzkhf/image/upload/khem/email/wax-seal.png";
+
 /**
- * The gift card, shown back as it will be written: paper colour, a wax-seal
- * dot, the text in italic. `messageHtml` is the customer's text, escaped by the
- * caller with line breaks as `<br />`.
+ * The gift card, shown back as it will be written: paper colour, the wax seal
+ * in the corner, the text in italic — exactly as the mockup draws it (26 × 28
+ * padding, the seal 18px from the top and 22px from the edge). `messageHtml`
+ * is the customer's text, escaped by the caller with line breaks as `<br />`.
+ *
+ * The seal is an image because email cannot draw the mockup's radial gradient
+ * and inset ring; with images blocked the card simply has no seal.
  */
 export function giftCard(to: string, messageHtml: string, align: Align): string {
+  const edge = opposite(align);
   return `
     ${tableOpen(`margin:20px 0 6px 0;`)}
       <tr>
-        <td dir="auto" class="k-paper" bgcolor="${T.paper}" style="padding:24px 26px;background-color:${T.paper};text-align:${align};">
+        <td dir="auto" class="k-paper" bgcolor="${T.paper}" style="padding:18px 22px 26px 28px;${align === "right" ? "padding:18px 28px 26px 22px;" : ""}background-color:${T.paper};text-align:${align};">
           ${tableOpen()}
             <tr>
-              <td style="text-align:${align};">
-                <p class="k-ink-soft" style="margin:0 0 10px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#7a6a4c;">${escapeHtml(to)}</p>
-                <p class="k-ink" style="margin:0;font-family:${SERIF};font-style:italic;font-size:17px;line-height:1.6;color:${T.ink};">${messageHtml}</p>
+              <td valign="top" style="padding:8px 0 0 0;text-align:${align};">
+                <p class="k-ink-soft" style="margin:0 0 10px 0;font-family:${SANS};font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:#7a6a4c;">${escapeHtml(to)}</p>
+                <p class="k-ink" style="margin:0;max-width:40ch;font-family:${SERIF};font-style:italic;font-size:17px;line-height:1.6;color:${T.ink};">${messageHtml}</p>
               </td>
-              <td width="34" valign="top" style="text-align:${opposite(align)};font-size:26px;line-height:26px;color:${T.seal};">&#9679;</td>
+              <td width="30" valign="top" style="padding:0;padding-${align === "right" ? "right" : "left"}:16px;text-align:${edge};">
+                <img src="${WAX_SEAL}" width="30" height="30" alt="" style="display:block;width:30px;height:30px;border:0;" />
+              </td>
             </tr>
           </table>
         </td>
