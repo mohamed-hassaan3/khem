@@ -9,8 +9,66 @@ import { getBottleCutouts } from "@/src/services/bottle-cutouts";
 import type { FlowOverrides } from "@/src/services/collection-flow";
 import type { ProductCardData } from "@/src/types/catalog";
 
+import { accordKey } from "@/src/lib/product-card";
+
+import { mistLook } from "./mist-palettes";
 import { flowOrderOf, orderByPosition } from "./palettes";
-import type { FlowBottle, FlowHouse } from "./types";
+import type { FlowBottle, FlowHouse, MistBottle, MistPair } from "./types";
+
+const NO_OVERRIDES: FlowOverrides = { houses: new Map(), bottles: new Map() };
+
+interface Pyramid {
+  top: readonly string[];
+  heart: readonly string[];
+  base: readonly string[];
+}
+
+/**
+ * Mists → the bottles the mist openings animate (`prompts/mist-openings.md`),
+ * in the order given: cut-outs as every flow, the notes a mist's card prints
+ * (`cardPyramid()` — its own, else its namesake perfume's), its description,
+ * and its accord's designed colours.
+ */
+export async function toMistBottles(
+  products: readonly ProductCardData[],
+  locale: Locale,
+  pyramidOf: (product: ProductCardData) => Pyramid | null,
+): Promise<MistBottle[]> {
+  const bottles = await toFlowBottles(products, locale, NO_OVERRIDES);
+  return bottles.map((bottle, i) => {
+    const product = products[i]!;
+    const pyramid = pyramidOf(product);
+    const accord = accordKey(product.name);
+    return {
+      ...bottle,
+      top: [...(pyramid?.top ?? bottle.top)],
+      heart: [...(pyramid?.heart ?? bottle.heart)],
+      base: [...(pyramid?.base ?? bottle.base)],
+      description: product.description,
+      accord,
+      mist: mistLook(accord),
+    };
+  });
+}
+
+/**
+ * Hair mist + body mist of the same accord, in the hair mists' order. An
+ * accord with only one of the two is left out: the Threshold shows pairs.
+ */
+export function toMistPairs(bottles: readonly MistBottle[], types: ReadonlyMap<string, string | null>): MistPair[] {
+  const body = new Map<string, MistBottle>();
+  for (const bottle of bottles) {
+    if (types.get(bottle.id) === "BODY_MIST" && !body.has(bottle.accord)) body.set(bottle.accord, bottle);
+  }
+  const seen = new Set<string>();
+  return bottles.flatMap((hair) => {
+    if (types.get(hair.id) !== "HAIR_MIST" || seen.has(hair.accord)) return [];
+    const pair = body.get(hair.accord);
+    if (!pair) return [];
+    seen.add(hair.accord);
+    return [{ accord: hair.accord, name: hair.name, hair, body: pair }];
+  });
+}
 
 /**
  * A house's products in flow order: the admin's position, else the design's,

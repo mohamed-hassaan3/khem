@@ -7,6 +7,11 @@ import NotesTicker from "@/src/components/collections/NotesTicker";
 import ScopedGrid from "@/src/components/collections/ScopedGrid";
 import ServicesStrip from "@/src/components/collections/ServicesStrip";
 import TwoDoors from "@/src/components/collections/TwoDoors";
+import { toMistBottles, toMistPairs } from "@/src/components/collections/flow/build";
+import MistHammam from "@/src/components/collections/flow/MistHammam";
+import MistLedger from "@/src/components/collections/flow/MistLedger";
+import MistThreshold from "@/src/components/collections/flow/MistThreshold";
+import MistTrail from "@/src/components/collections/flow/MistTrail";
 import type { EditionTone } from "@/src/components/collections/tone";
 import CollectionGrid, { type CollectionGridItem } from "@/src/components/ecommerce/CollectionGrid";
 import type { CategoryViewRow } from "@/src/components/ecommerce/CategoryView";
@@ -33,7 +38,8 @@ import type { ProductCardData } from "@/src/types/catalog";
 
 /**
  * Body Care as an edition — Server Component (`prompts/collection-pages-journeys.md`,
- * Stage D2). Three shapes:
+ * Stage D2). The three mist pages open with the mist flows
+ * (`prompts/mist-openings.md`) in place of the banner opener. Three shapes:
  *
  * - **category** (`/collections/body-care`): two doors, then one shelf with
  *   "one ritual or both" chips, the accord tabs, the oils, services.
@@ -133,6 +139,35 @@ export default async function BodyEdition({
     />
   );
 
+  /*
+   * The mist openings (`prompts/mist-openings.md`): The Trail on Hair Mist, The
+   * Hammam on Body Mist, The Threshold (and the accord ledger) on Body Care.
+   * With nothing to show — no mists, or on Body Care no complete hair + body
+   * pair — the page keeps its opener. Any other body range is unchanged.
+   */
+  const mistBottles = shape === "range" || products.length === 0 ? [] : await toMistBottles(products, locale, pyramidOf);
+  const mistPairs =
+    shape === "category"
+      ? toMistPairs(mistBottles, new Map(products.map((product) => [product.id, product.productType ?? null])))
+      : [];
+  const mistHero =
+    shape === "hair" && mistBottles.length > 0 ? (
+      <MistTrail bottles={mistBottles} collectionName={collection.name} />
+    ) : shape === "skin" && mistBottles.length > 0 ? (
+      <MistHammam bottles={mistBottles} collectionName={collection.name} />
+    ) : shape === "category" && mistPairs.length > 0 ? (
+      <MistThreshold pairs={mistPairs} collectionName={collection.name} />
+    ) : null;
+  const top = mistHero ?? opener;
+  const ledger =
+    shape === "category" && mistPairs.length > 0 ? (
+      <MistLedger
+        pairs={mistPairs}
+        copy={dict.collectionsFlow.mists.ledger}
+        kinds={{ hair: dict.product.productTypes.HAIR_MIST, body: dict.product.productTypes.BODY_MIST }}
+      />
+    ) : null;
+
   const ritual = groups.length > 0 ? <ProductRitual id="edition-ritual" groups={groups} /> : null;
   const oilsBand = oils ? <OilsJourney id="edition-oils" story={oils} sealText={dict.productStory.seal} /> : null;
   const card = (product: ProductCardData) => <ProductCard product={product} locale={locale} sizes={CARD_SIZES} />;
@@ -141,7 +176,8 @@ export default async function BodyEdition({
     return (
       <div className="ground-ivory min-h-screen bg-ground-bg">
         <NavGround ground="ivory" />
-        {opener}
+        {top}
+        {ledger}
         <TwoDoors collections={doors} doorLabel={body.door} />
         <ScopedGrid
           items={products.map((product) => ({
@@ -176,7 +212,7 @@ export default async function BodyEdition({
     return (
       <div className={`${hair ? "ground-obsidian" : "ground-ivory"} min-h-screen bg-ground-bg`}>
         <NavGround ground={hair ? "obsidian" : "ivory"} />
-        {opener}
+        {top}
         <NotesTicker notes={notes} tone={rowTone} />
         <Gestures
           tone={rowTone}

@@ -1103,6 +1103,29 @@ export const ar: Dictionary = {
       eyebrow: "المجموعة",
       counter: "{n} من {total} · {name}",
     },
+    mists: {
+      counter: "{kind} · {n} من {total}",
+      label: "{name}، {count} معطّرات",
+      trail: { eyebrow: "يبقى في الشعر", choose: "اختر معطّر الشعر" },
+      hammam: { eyebrow: "لحظة ما بعد الماء", choose: "اختر معطّر الجسم" },
+      threshold: {
+        eyebrow: "الشعر والبشرة، تركيبة واحدة",
+        label: "{name}، {count} تركيبات",
+        choose: "اختر تركيبة",
+        counter: "التركيبة · {n} من {total}",
+        hair: "في الشعر",
+        skin: "على البشرة",
+        seam: "حرّك الفاصل بين الشعر والبشرة",
+        even: "بالتساوي",
+        moreHair: "مساحة أكبر للشعر",
+        moreSkin: "مساحة أكبر للبشرة",
+      },
+      ledger: {
+        eyebrow: "تركيبة واحدة، طقسان",
+        title: "كل تركيبة للشعر وللبشرة",
+        lede: "صُنعت كل تركيبة مرتين: مرة لتبقى في الشعر، ومرة لتستقر بخفة على البشرة. اختر واحدة، أو استخدم الاثنتين معًا.",
+      },
+    },
   },
 
   editions: {
