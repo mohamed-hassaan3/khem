@@ -23,6 +23,7 @@ import {
   Users,
   Wallet,
   type LucideIcon,
+  Mail,
 } from "lucide-react";
 
 /**
@@ -307,6 +308,14 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
         href: "/admin/navigation",
         icon: Compass,
         keywords: "navigation nav menu footer links",
+      },
+      {
+        key: "emails",
+        label: "Emails",
+        description: "The photograph in each letter the house sends",
+        href: "/admin/content/emails",
+        icon: Mail,
+        keywords: "email letter banner photo picture image order confirmation welcome invitation newsletter test",
       },
       {
         key: "stockists",
