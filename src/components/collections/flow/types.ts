@@ -32,6 +32,26 @@ export interface FlowBottle {
   look: BottleLook;
 }
 
+/**
+ * A hair or body mist as the mist openings draw it (`prompts/mist-openings.md`):
+ * a flow bottle whose notes are its card pyramid, with its own description and
+ * the designed colours of its accord.
+ */
+export interface MistBottle extends FlowBottle {
+  description: string;
+  /** `accordKey()` — the name the hair mist, body mist and perfume share. */
+  accord: string;
+  mist: { tint: string; atmos: string; room: string };
+}
+
+/** One accord in both forms, for Body Care's Threshold. */
+export interface MistPair {
+  accord: string;
+  name: string;
+  hair: MistBottle;
+  body: MistBottle;
+}
+
 /** A fragrance collection as `/collections` presents it. */
 export interface FlowHouse {
   slug: string;

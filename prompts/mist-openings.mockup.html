@@ -1,0 +1,802 @@
+<title>KHEM Mist Openings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Inter:ital,wght@0,300;0,400;0,500;1,300&display=swap">
+<style>
+/* Layout: two full-bleed openings stacked. Hair Mist = "The Trail" (dark, wind of gold strands,
+   queue upwind on the left, open air downwind on the right). Body Mist = "The Hammam" (ivory stone,
+   four arched steamed panes; the chosen one wipes clear). Each sits over the shared info row. */
+:root {
+  --bg: #0d0d0d; --ink: #f7f4ec; --muted: #a1a1aa; --gold: #c8a96a; --gold-dark: #a67c2d; --champagne: #e6d6a8;
+  --line: rgba(255,255,255,.08); --line-gold: color-mix(in srgb, #c8a96a 35%, transparent);
+  --stone: #efe8dc; --stone-deep: #e2d8c6; --stone-ink: #2a2219; --stone-muted: #6f6454; --stone-gold: #8a6a2c;
+  --display: "Cinzel", Georgia, serif; --body: "Inter", system-ui, sans-serif;
+  --ease: cubic-bezier(.16,1,.3,1);
+  color-scheme: dark;
+}
+@property --tint { syntax: "<color>"; inherits: true; initial-value: #c8a96a; }
+@property --atmos { syntax: "<color>"; inherits: true; initial-value: #1d1611; }
+@property --room { syntax: "<color>"; inherits: true; initial-value: #cfe4e0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.wrap { max-width: 1400px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 900px) { .wrap { padding-left: max(48px, env(safe-area-inset-left, 0px)); padding-right: max(48px, env(safe-area-inset-right, 0px)); } }
+.eyebrow { margin: 0; font-size: 10px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Mockup chrome (not shipped) */
+.demo { border-bottom: 1px dashed rgba(200,169,106,.35); background: #141414; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; }
+.demo .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding-block: 10px; font-size: 11.5px; color: var(--muted); }
+.demo b { font-weight: 500; color: var(--champagne); letter-spacing: .14em; text-transform: uppercase; font-size: 10px; }
+.demo a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); padding: 6px 12px; font-size: 11px; }
+.demo a:hover { border-color: var(--gold); }
+.nav { height: 64px; display: grid; place-items: center; border-bottom: 1px solid var(--line); background: #0a0a0a; font-family: var(--display); letter-spacing: .5em; font-size: 18px; padding-inline-start: .5em; }
+
+/* Shared info row */
+.info { position: relative; z-index: 4; display: grid; grid-template-columns: 1fr auto 1fr; gap: 28px; align-items: end; padding-block: 0 44px; }
+.who { min-width: 0; }
+.who .eyebrow { margin-bottom: 10px; }
+.who h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; letter-spacing: .08em; text-transform: uppercase; text-wrap: balance; }
+.who p { margin: 10px 0 0; max-width: 46ch; color: var(--muted); font-style: italic; font-weight: 300; line-height: 1.65; }
+.swap { transition: opacity .38s var(--ease), transform .6s var(--ease); }
+.swap.is-out { opacity: 0; transform: translateY(8px); }
+.mid { display: grid; gap: 16px; justify-items: center; }
+.ticks { display: flex; gap: 8px; }
+.ticks button { position: relative; width: 30px; height: 22px; }
+.ticks button::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.ticks button i { position: absolute; left: 0; top: 50%; height: 1px; width: 0; background: var(--tint); }
+.ctrl { display: flex; gap: 8px; }
+.ctrl button { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line-gold); transition: border-color .4s var(--ease); }
+.ctrl button:hover { border-color: var(--gold); }
+.ctrl svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.25; fill: none; }
+.buy { justify-self: end; display: grid; gap: 14px; justify-items: end; }
+.pyr { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 12.5px; }
+.pyr span:nth-child(odd) { font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); padding-top: 2px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.price { font-family: var(--display); font-size: 24px; color: var(--champagne); margin-inline-end: 6px; font-variant-numeric: tabular-nums; }
+.price small { font-family: var(--body); font-size: 10px; letter-spacing: .2em; color: var(--muted); margin-inline-start: 6px; }
+.btn { padding: 13px 22px; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; border: 1px solid var(--line-gold); transition: background .5s var(--ease), border-color .5s var(--ease); }
+.btn:hover { border-color: var(--gold); }
+.btn-gold { background: var(--gold); color: #1b150d; border-color: var(--gold); }
+.btn-gold:hover { background: var(--champagne); }
+
+/* ── HAIR MIST · The Trail ── */
+.tr { position: relative; overflow: hidden; isolation: isolate; transition: --tint 1.6s var(--ease), --atmos 1.6s var(--ease);
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 52%, color-mix(in srgb, var(--atmos) 80%, transparent), transparent 72%),
+    linear-gradient(90deg, #060606, color-mix(in srgb, var(--atmos) 35%, #090909) 55%, #070707);
+}
+.tr::after { content: ""; position: absolute; inset: 0; z-index: 0; opacity: .06; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.tr-wind { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.word { position: absolute; inset-inline: 0; z-index: 0; text-align: center; white-space: nowrap; pointer-events: none;
+  font-family: var(--display); font-weight: 400; letter-spacing: .06em; padding-inline-start: .06em; line-height: 1; color: transparent; font-size: 140px;
+  transition: opacity 1.2s var(--ease), letter-spacing 2.4s var(--ease); }
+.word.is-out { opacity: 0; letter-spacing: .02em; }
+.tr .word { top: 116px; -webkit-text-stroke: 1px color-mix(in srgb, var(--champagne) 30%, transparent); }
+.head { position: absolute; top: 30px; inset-inline: 0; z-index: 4; text-align: center; }
+.head h1 { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .5em; padding-inline-start: .5em; text-transform: uppercase; }
+.tr-stage { position: relative; z-index: 2; height: 620px; }
+.tr-floor { position: absolute; left: 4%; right: 4%; bottom: 96px; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--champagne) 22%, transparent) 20%, color-mix(in srgb, var(--tint) 55%, transparent) 50%, transparent 92%); }
+.tr-halo { position: absolute; left: 50%; bottom: 60px; width: 560px; height: 560px; translate: -50% 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 26%, transparent), color-mix(in srgb, var(--tint) 8%, transparent) 55%, transparent); }
+.tb { position: absolute; left: 0; bottom: 96px; width: max-content; cursor: pointer;
+  transition: transform 1.4s var(--ease), opacity 1s var(--ease); }
+.tb img { display: block; width: auto; max-width: none; height: var(--h, 420px); transition: height 1.4s var(--ease), filter 1.2s var(--ease); }
+.tb::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 140%; height: 18px; translate: -50% 0; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(0,0,0,.85), transparent); }
+.tb.jump, .tb.jump img { transition: none; }
+
+/* Hair band: the gesture */
+.gest { background: #0a0a0a; border-top: 1px solid var(--line); }
+.gest .wrap { padding-block: 72px 80px; }
+.gest h3 { margin: 12px 0 0; font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: .04em; text-wrap: balance; max-width: 26ch; }
+.gest-line { position: relative; margin-top: 44px; }
+.gest-line svg { position: absolute; left: 0; right: 0; top: 14px; width: 100%; height: 30px; overflow: visible; }
+.gest-line path { fill: none; stroke: var(--gold); stroke-width: 1; opacity: .5; stroke-dasharray: 4 6; }
+.steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; margin: 0; padding: 0; list-style: none; }
+.steps li { min-width: 0; }
+.steps .n { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line-gold); background: #0a0a0a; font-family: var(--display); font-size: 12px; color: var(--champagne); }
+.steps b { display: block; margin-top: 18px; font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; }
+.steps p { margin: 8px 0 0; color: var(--muted); line-height: 1.7; max-width: 36ch; }
+.pair { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); }
+.pair a { color: var(--champagne); text-decoration: none; border-bottom: 1px solid var(--line-gold); padding-bottom: 2px; letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+
+/* ── BODY MIST · The Hammam ── */
+.hm { position: relative; overflow: hidden; isolation: isolate; color: var(--stone-ink); transition: --room 1.6s var(--ease), --tint 1.6s var(--ease);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, #fbf8f2, transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 70%, color-mix(in srgb, var(--room) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--stone), var(--stone-deep));
+  --line: rgba(42,34,25,.12); --line-gold: color-mix(in srgb, #8a6a2c 40%, transparent); --muted: var(--stone-muted); --gold: var(--stone-gold); --champagne: var(--stone-ink);
+}
+.hm::after { content: ""; position: absolute; inset: 0; z-index: 0; opacity: .09; pointer-events: none; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hm .word { top: 118px; -webkit-text-stroke: 1px rgba(110,90,60,.42); }
+.hm .head h1 { color: var(--stone-ink); }
+.oculi { position: absolute; top: 0; left: 50%; translate: -50% 0; width: min(900px, 92%); height: 96px; z-index: 1; pointer-events: none; }
+.oculi svg { position: absolute; width: 10px; height: 10px; fill: #fffdf6; filter: drop-shadow(0 0 6px rgba(255,236,190,.9)); animation: twinkle 6s ease-in-out infinite; }
+.shaft { position: absolute; top: -40px; width: 70px; height: 720px; z-index: 1; pointer-events: none; transform-origin: top center;
+  background: linear-gradient(180deg, rgba(255,250,235,.55), rgba(255,250,235,0) 85%); filter: blur(14px); opacity: .5; }
+@keyframes twinkle { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+.hm-stage { position: relative; z-index: 2; height: 640px; }
+.arches { position: absolute; left: 50%; bottom: 74px; translate: -50% 0; width: min(1120px, 94%); height: 440px; display: flex; gap: 14px; align-items: flex-end; }
+.pane { position: relative; flex: 1 1 0; min-width: 0; height: 100%; border-radius: 999px 999px 2px 2px; overflow: hidden; isolation: isolate;
+  transition: flex-grow 1.3s var(--ease), box-shadow 1.2s var(--ease);
+  box-shadow: inset 0 0 0 1px rgba(138,106,44,.28), 0 30px 50px -30px rgba(60,45,25,.35); background: var(--pane); }
+.pane.is-active { flex-grow: 2.3; box-shadow: inset 0 0 0 1px rgba(138,106,44,.55), 0 40px 70px -30px color-mix(in srgb, var(--pane) 80%, #3a2a14); }
+.pane-room { position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 18%, rgba(255,252,242,.75), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 50% 96%, rgba(0,0,0,.18), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pane) 70%, white), var(--pane)); }
+.pane img { position: absolute; left: 50%; bottom: 68px; z-index: 1; width: auto; max-width: none; height: 62%; translate: -50% 0;
+  filter: drop-shadow(0 18px 18px rgba(30,25,15,.35)); transition: height 1.3s var(--ease), filter 1.2s var(--ease); }
+.pane.is-active img { height: 74%; }
+.pane-frost { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, rgba(252,249,243,.62), rgba(246,240,230,.48));
+  -webkit-backdrop-filter: blur(9px) saturate(1.05); backdrop-filter: blur(9px) saturate(1.05);
+  transition: opacity 1.6s var(--ease) .2s, transform 1.8s var(--ease) .2s; transform-origin: 50% 0; }
+.pane-frost.edge { opacity: 0; transform: none;
+  -webkit-mask-image: radial-gradient(ellipse 60% 56% at 50% 56%, transparent 62%, #000 100%);
+          mask-image: radial-gradient(ellipse 60% 56% at 50% 56%, transparent 62%, #000 100%); }
+.pane.is-active .pane-frost { opacity: 0; transform: translateY(6%); }
+.pane.is-active .pane-frost.edge { opacity: 1; transform: none; }
+.pane-label { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 4; text-align: center; font-family: var(--display); font-size: 11px; letter-spacing: .24em; color: rgba(42,34,25,.7); }
+.pane-label { color: var(--stone-ink); text-shadow: 0 0 10px rgba(255,252,245,.95), 0 0 2px rgba(255,252,245,.9); padding-inline: 6px; }
+.pane-label span { display: block; margin-top: 5px; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; line-height: 1.5; }
+.drops { position: absolute; z-index: 3; pointer-events: none; }
+.steam { position: absolute; z-index: 3; bottom: 40px; width: 360px; height: 260px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,255,255,.55), transparent); filter: blur(20px); opacity: 0; animation: rise 14s linear infinite; }
+@keyframes rise { 0% { transform: translateY(40px) scale(.8); opacity: 0; } 20% { opacity: .55; } 100% { transform: translateY(-380px) scale(1.4); opacity: 0; } }
+.hm .info { color: var(--stone-ink); }
+.hm .btn-gold { background: var(--stone-ink); color: #f7f1e6; border-color: var(--stone-ink); }
+.hm .btn-gold:hover { background: #4a3c2a; }
+.hm .ticks button i { background: var(--stone-gold); }
+.hm .price small { color: var(--stone-muted); }
+
+/* Body band: one accord, two mists */
+.twin { background: var(--stone-deep); color: var(--stone-ink); border-top: 1px solid rgba(42,34,25,.1); }
+.twin .wrap { padding-block: 72px 80px; display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: center; }
+.twin .eyebrow { color: var(--stone-gold); }
+.twin h3 { margin: 12px 0 0; font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: .04em; text-wrap: balance; }
+.twin p { color: var(--stone-muted); line-height: 1.75; max-width: 46ch; }
+.twin-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tc { position: relative; display: grid; grid-template-rows: 300px auto; text-decoration: none; color: inherit; border: 1px solid rgba(42,34,25,.12); overflow: hidden; }
+.tc-art { position: relative; display: grid; place-items: end center; padding-bottom: 20px; overflow: hidden; }
+.tc-art img { height: 230px; width: auto; max-width: none; transition: transform .7s var(--ease); filter: drop-shadow(0 14px 14px rgba(0,0,0,.3)); }
+.tc:hover .tc-art img { transform: translateY(-6px) scale(1.04); }
+.tc-skin .tc-art { background: radial-gradient(ellipse 70% 60% at 50% 40%, color-mix(in srgb, var(--room) 70%, white), var(--room)); }
+.tc-hair .tc-art { background: radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in srgb, var(--tint) 30%, #1a1612), #0b0a09); }
+.tc-meta { padding: 16px 18px 18px; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; background: var(--stone); }
+.tc-meta b { font-family: var(--display); font-weight: 400; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.tc-meta span { font-size: 11px; color: var(--stone-muted); letter-spacing: .12em; text-transform: uppercase; }
+.tc-meta em { font-style: normal; font-family: var(--display); font-size: 15px; }
+
+/* Notes */
+.legend { border-top: 1px solid var(--line); padding-block: 56px 72px; }
+.legend h3 { margin: 10px 0 18px; font-family: var(--display); font-weight: 400; font-size: 22px; letter-spacing: .04em; }
+.legend .cols { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 28px 48px; }
+.legend p { margin: 0; color: var(--muted); line-height: 1.75; font-size: 13.5px; }
+.legend b { color: var(--ink); font-weight: 500; }
+
+@media (max-width: 899px) {
+  .word { font-size: 64px; }
+  .tr .word, .hm .word { top: 96px; }
+  .tr-stage { height: 430px; }
+  .tr-floor { bottom: 70px; }
+  .tb { bottom: 70px; }
+  .tr-halo { width: 340px; height: 340px; bottom: 40px; }
+  .hm-stage { height: 470px; }
+  .arches { height: 320px; bottom: 50px; gap: 6px; width: calc(100% - 24px); }
+  .pane-label { font-size: 10px; bottom: 8px; padding-inline: 2px; }
+  .pane-label span { font-size: 7.5px; letter-spacing: .12em; margin-top: 3px; }
+  .pane img { bottom: 54px; }
+  .steam { width: 220px; height: 180px; }
+  .info { grid-template-columns: 1fr; gap: 22px; align-items: start; }
+  .mid { justify-items: start; order: 3; }
+  .buy { justify-self: stretch; justify-items: start; }
+  .row { justify-content: flex-start; }
+  .who h2 { font-size: 26px; }
+  .steps, .legend .cols { grid-template-columns: 1fr; }
+  .gest-line svg { display: none; }
+  .twin .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .tc { grid-template-rows: 220px auto; }
+  .tc-art img { height: 170px; }
+  .tc-meta { flex-direction: column; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap, .tb, .tb img, .tr, .hm, .pane, .pane img, .pane-frost, .word { transition: none !important; }
+  .steam, .oculi svg { animation: none; }
+}
+
+/* ── BODY CARE · The Threshold ── one stage, dark (hair) left of a draggable seam, ivory (skin) right */
+.th { position: relative; overflow: hidden; isolation: isolate; background: #0b0a09; --seam: 50%;
+  transition: --tint 1.6s var(--ease), --atmos 1.6s var(--ease), --room 1.6s var(--ease); }
+.th-stage { position: relative; height: 660px; touch-action: pan-y; }
+.th-side { position: absolute; inset: 0; z-index: 0; }
+.th-dark { clip-path: inset(0 calc(100% - var(--seam)) 0 0);
+  background: radial-gradient(ellipse 45% 60% at calc(var(--seam) - 17%) 58%, color-mix(in srgb, var(--atmos) 90%, transparent), transparent 75%), linear-gradient(90deg, #050505, #0e0b08); }
+.th-light { clip-path: inset(0 0 0 var(--seam));
+  background: radial-gradient(ellipse 60% 45% at 70% 0%, #fbf8f2, transparent 70%),
+    radial-gradient(ellipse 45% 55% at calc(var(--seam) + 17%) 62%, color-mix(in srgb, var(--room) 50%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--stone), var(--stone-deep)); }
+.th-light::after { content: ""; position: absolute; inset: 0; opacity: .09; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.th .word { top: 122px; }
+.th-dark .word { -webkit-text-stroke: 1px color-mix(in srgb, var(--champagne) 30%, transparent); }
+.th-light .word { -webkit-text-stroke: 1px rgba(110,90,60,.42); }
+.th-halo { position: absolute; left: calc(var(--seam) - 17%); bottom: 50px; width: 520px; height: 520px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 24%, transparent), transparent); }
+.th-floor { position: absolute; left: 3%; right: calc(100% - var(--seam)); bottom: 96px; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tint) 55%, transparent)); }
+.th-arch { position: absolute; left: calc(var(--seam) + 17%); bottom: 70px; width: 270px; height: 480px; translate: -50% 0; border-radius: 999px 999px 2px 2px; overflow: hidden;
+  background: radial-gradient(ellipse 60% 40% at 50% 18%, rgba(255,252,242,.8), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--room) 60%, white), var(--room));
+  box-shadow: inset 0 0 0 1px rgba(138,106,44,.45), 0 40px 70px -30px rgba(60,45,25,.4); }
+.th-arch::after { content: ""; position: absolute; inset: 0; background: rgba(250,246,238,.5);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-mask-image: radial-gradient(ellipse 60% 56% at 50% 58%, transparent 62%, #000 100%); mask-image: radial-gradient(ellipse 60% 56% at 50% 58%, transparent 62%, #000 100%); }
+.th-wind { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.th-b { position: absolute; bottom: 96px; z-index: 2; translate: -50% 0; width: max-content; transition: opacity .7s var(--ease), transform 1s var(--ease), filter 1s var(--ease); }
+.th-b img { display: block; height: var(--bh, 400px); width: auto; max-width: none; }
+.th-b.hair { left: calc(var(--seam) - 17%); }
+.th-b.hair img { filter: drop-shadow(0 0 1px var(--tint)) drop-shadow(0 30px 30px rgba(0,0,0,.75)); }
+.th-b.body { left: calc(var(--seam) + 17%); bottom: 100px; }
+.th-b.body img { filter: drop-shadow(0 22px 20px rgba(40,30,15,.35)); }
+.th-b.hair.is-out { opacity: 0; transform: translateX(-60px); }
+.th-b.body.is-out { opacity: 0; filter: blur(10px); transform: scale(.97); }
+.th-seam { position: absolute; top: 0; bottom: 0; left: var(--seam); z-index: 3; width: 1px; translate: -50% 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--champagne) 70%, transparent) 18%, var(--tint) 62%, transparent);
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--tint) 45%, transparent); }
+.th-handle { position: absolute; top: 56%; left: var(--seam); z-index: 4; translate: -50% -50%; width: 46px; height: 46px; border-radius: 50%; cursor: ew-resize; touch-action: none;
+  display: grid; place-items: center; border: 1px solid var(--gold); background: rgba(11,10,9,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--champagne); }
+.th-handle svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.25; fill: none; }
+.th .head { color: #f7f4ec; mix-blend-mode: difference; }
+.th .head .eyebrow { color: inherit; opacity: .8; }
+.th-tag { position: absolute; bottom: 44px; z-index: 3; translate: -50% 0; font-size: 9.5px; letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; }
+.th-tag.hair { left: calc(var(--seam) - 17%); color: var(--champagne); opacity: .75; }
+.th-tag.body { left: calc(var(--seam) + 17%); color: var(--stone-gold); }
+.th-info { background: #0e0c0a; border-top: 1px solid var(--line); }
+.th-info .info { padding-block: 34px 44px; align-items: center; }
+.th-info .pyr { margin-top: 16px; }
+.pairbuy { display: grid; gap: 10px; min-width: min(100%, 380px); }
+.pb { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pb:last-child { border-bottom: 0; padding-bottom: 0; }
+.pb-k { font-family: var(--display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+.pb-k small { display: block; margin-top: 3px; font-family: var(--body); font-size: 10px; letter-spacing: .16em; color: var(--muted); }
+.pb .price { font-size: 19px; margin: 0; }
+.pb .btn { padding: 11px 16px; }
+
+/* Body Care band: the four accords, both ways */
+.ledger { background: linear-gradient(90deg, #0b0a09 50%, var(--stone) 50%); }
+.ledger .wrap { padding-block: 64px 72px; }
+.ledger-head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-bottom: 36px; }
+.ledger-head h3 { margin: 12px 0 0; font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: .04em; }
+.ledger-head p { margin: 0; color: var(--stone-muted); line-height: 1.75; max-width: 42ch; align-self: end; }
+.lrow { width: 100%; display: grid; grid-template-columns: 1fr 280px 1fr; align-items: center; gap: 20px; padding-block: 14px; border-top: 1px solid rgba(128,118,100,.25); text-align: start; }
+.lrow:last-child { border-bottom: 1px solid rgba(128,118,100,.25); }
+.lcell { display: flex; gap: 16px; align-items: center; min-width: 0; }
+.lcell.hair { justify-content: flex-end; color: var(--ink); }
+.lcell.body { color: var(--stone-ink); }
+.lcell img { height: 96px; width: auto; max-width: none; transition: transform .7s var(--ease); }
+.lrow:hover .lcell img, .lrow:focus-visible .lcell img { transform: translateY(-4px) scale(1.05); }
+.lcell span { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; line-height: 1.9; }
+.lcell b { display: block; font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .06em; }
+.lname { text-align: center; color: #f7f4ec; mix-blend-mode: difference; font-family: var(--display); font-size: 20px; letter-spacing: .14em; text-transform: uppercase; }
+.lname small { display: block; margin-top: 6px; font-family: var(--body); font-size: 10px; letter-spacing: .2em; opacity: .7; }
+.lrow[aria-current="true"] .lname { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+
+@media (max-width: 899px) {
+  .th-stage { height: 470px; }
+  .th-b img { --bh: 210px; }
+  .th-b { bottom: 74px; } .th-b.body { bottom: 78px; }
+  .th-floor { bottom: 74px; }
+  .th-arch { width: 140px; height: 270px; bottom: 58px; }
+  .th-halo { width: 280px; height: 280px; }
+  .th-tag { bottom: 30px; font-size: 8.5px; letter-spacing: .22em; }
+  .th-handle { width: 40px; height: 40px; }
+  .ledger-head { grid-template-columns: 1fr; gap: 12px; }
+  .ledger-head > div { color: #f7f4ec; mix-blend-mode: difference; text-align: center; }
+  .ledger-head .eyebrow { color: inherit; }
+  .ledger-head p { display: none; }
+  .lrow { grid-template-columns: 1fr 112px 1fr; gap: 8px; }
+  .lcell { flex-direction: column; gap: 6px; text-align: center; }
+  .lcell.hair { justify-content: center; }
+  .lcell img { height: 70px; }
+  .lcell b { display: none; }
+  .lname { font-size: 13px; letter-spacing: .1em; }
+  .lname small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .th, .th-b { transition: none !important; } }
+</style>
+
+<div class="demo" aria-label="Mockup controls">
+  <div class="wrap">
+    <b>Mockup</b>
+    <a href="#hair">Hair Mist · The Trail</a>
+    <a href="#body">Body Mist · The Hammam</a>
+    <a href="#care">Body Care · The Threshold</a>
+    <span>Real bottles, names, notes, prices and wording from the catalogue.</span>
+  </div>
+</div>
+
+<div class="nav" aria-hidden="true">KHEM</div>
+
+<!-- ═════════ HAIR MIST ═════════ -->
+<section class="tr" id="hair" aria-roledescription="carousel" aria-label="Hair Mist, 4 mists">
+  <canvas class="tr-wind" id="wind" aria-hidden="true"></canvas>
+  <div class="word" id="hWord" aria-hidden="true">IVORY TEMPLE</div>
+  <div class="head"><p class="eyebrow">Carried in the hair</p><h1>Hair Mist</h1></div>
+  <div class="tr-stage" id="hStage">
+    <div class="tr-halo" aria-hidden="true"></div>
+    <div class="tr-floor" aria-hidden="true"></div>
+  </div>
+  <div class="wrap">
+    <div class="info">
+      <div class="who swap" id="hWho" aria-live="polite"></div>
+      <div class="mid">
+        <div class="ticks" id="hTicks" role="tablist" aria-label="Choose a hair mist"></div>
+        <div class="ctrl">
+          <button id="hPrev" aria-label="Previous mist"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button id="hPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+          <button id="hNext" aria-label="Next mist"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="buy swap" id="hBuy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="gest" aria-labelledby="gestTitle">
+  <div class="wrap">
+    <p class="eyebrow">The gesture</p>
+    <h3 id="gestTitle">Hair holds scent longer than skin, and gives it back every time it moves.</h3>
+    <div class="gest-line">
+      <svg viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true"><path d="M15 15 C 180 -5, 300 35, 500 15 S 820 -5, 985 15"/></svg>
+      <ol class="steps">
+        <li><span class="n">1</span><b>Dry and brush</b><p>Mist over dry, brushed hair, after styling or after the shower or the sea.</p></li>
+        <li><span class="n">2</span><b>Arm's length</b><p>Hold the bottle at arm's length so the mist settles lightly across the hair.</p></li>
+        <li><span class="n">3</span><b>The same name beneath</b><p>Wear the perfume of the same name on the skin beneath it.</p></li>
+      </ol>
+    </div>
+    <div class="pair" id="hPair"></div>
+  </div>
+</section>
+
+<!-- ═════════ BODY MIST ═════════ -->
+<section class="hm" id="body" aria-roledescription="carousel" aria-label="Body Mist, 4 mists">
+  <div class="oculi" id="oculi" aria-hidden="true"></div>
+  <span class="shaft" style="left:22%;rotate:18deg" aria-hidden="true"></span>
+  <span class="shaft" style="left:52%;rotate:8deg" aria-hidden="true"></span>
+  <span class="shaft" style="left:76%;rotate:-6deg" aria-hidden="true"></span>
+  <div class="word" id="bWord" aria-hidden="true">ONYX NIGHT</div>
+  <div class="head"><p class="eyebrow">The hour after water</p><h1>Body Mist</h1></div>
+  <div class="hm-stage" id="bStage">
+    <div class="arches" id="arches" role="tablist" aria-label="Choose a body mist"></div>
+    <canvas class="drops" id="drops" aria-hidden="true"></canvas>
+    <span class="steam" style="left:8%;animation-delay:-2s" aria-hidden="true"></span>
+    <span class="steam" style="left:40%;animation-delay:-7s" aria-hidden="true"></span>
+    <span class="steam" style="left:68%;animation-delay:-11s" aria-hidden="true"></span>
+  </div>
+  <div class="wrap">
+    <div class="info">
+      <div class="who swap" id="bWho" aria-live="polite"></div>
+      <div class="mid">
+        <div class="ticks" id="bTicks" aria-hidden="true"></div>
+        <div class="ctrl">
+          <button id="bPrev" aria-label="Previous mist"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+          <button id="bNext" aria-label="Next mist"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="buy swap" id="bBuy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="twin" id="twin" aria-labelledby="twinTitle">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">One accord, two mists</p>
+      <h3 id="twinTitle"></h3>
+      <p id="twinText"></p>
+    </div>
+    <div class="twin-cards" id="twinCards"></div>
+  </div>
+</section>
+
+<!-- ═════════ BODY CARE ═════════ -->
+<section class="th" id="care" aria-roledescription="carousel" aria-label="Body Care, 4 accords">
+  <div class="th-stage" id="cStage">
+    <div class="th-side th-dark" aria-hidden="true">
+      <div class="word" id="cWordD">IVORY TEMPLE</div>
+      <div class="th-halo"></div><div class="th-floor"></div>
+    </div>
+    <div class="th-side th-light" aria-hidden="true">
+      <div class="word" id="cWordL">IVORY TEMPLE</div>
+      <div class="th-arch"></div>
+      <span class="steam" style="left:58%;animation-delay:-3s"></span>
+      <span class="steam" style="left:76%;animation-delay:-9s"></span>
+    </div>
+    <canvas class="th-wind" id="cWind" aria-hidden="true"></canvas>
+    <div class="th-b hair" id="cHair"><img alt=""></div>
+    <div class="th-b body" id="cBody"><img alt=""></div>
+    <div class="th-seam" aria-hidden="true"></div>
+    <button class="th-handle" id="cHandle" role="slider" aria-label="Move between hair and skin" aria-valuemin="22" aria-valuemax="78" aria-valuenow="50" aria-valuetext="Even"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></button>
+    <span class="th-tag hair">In the hair</span>
+    <span class="th-tag body">On the skin</span>
+    <div class="head"><p class="eyebrow">Hair and skin, one accord</p><h1>Body Care</h1></div>
+  </div>
+  <div class="th-info">
+    <div class="wrap">
+      <div class="info">
+        <div class="who swap" id="cWho" aria-live="polite"></div>
+        <div class="mid">
+          <div class="ticks" id="cTicks" role="tablist" aria-label="Choose an accord"></div>
+          <div class="ctrl">
+            <button id="cPrev" aria-label="Previous accord"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button id="cPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+            <button id="cNext" aria-label="Next accord"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="buy swap" id="cBuy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ledger" aria-labelledby="ledgerTitle">
+  <div class="wrap">
+    <div class="ledger-head">
+      <div><p class="eyebrow">Four accords, two rituals</p><h3 id="ledgerTitle">Every accord, for the hair and for the skin</h3></div>
+      <p>Each accord is made twice: once to be carried in the hair, once to sit lightly on the skin. Choose one, or wear both.</p>
+    </div>
+    <div id="ledgerRows"></div>
+  </div>
+</section>
+
+<section class="legend">
+  <div class="wrap">
+    <p class="eyebrow">Mockup notes</p>
+    <h3>Three openings, one family with the collection pages</h3>
+    <div class="cols">
+      <p><b>Body Care, The Threshold.</b> The two worlds share one stage. The Trail's dark room sits on the left and the Hammam's ivory stone on the right, divided by a seam of light that visitors can drag. Each accord stands as a pair, the hair mist in the dark and the body mist in its arched pane. The hair strands blow across and turn into fine mist drops as they cross the seam. You can add either mist to the bag from the row below.</p>
+      <p><b>Hair Mist, The Trail.</b> A wind of fine strands, like hair moving, crosses the room in the mist's own colour. The chosen bottle stands in it and lets off a trail of mist downwind. When the next one is chosen, a gust carries the old bottle out to the right and the next steps forward from the queue on the left.</p>
+      <p><b>Body Mist, The Hammam.</b> Four arched panes of steamed glass, lit from star-shaped skylights in the dome. The chosen pane widens and is wiped clear to show its bottle in its own coloured room. Drops gather on the other panes and now and then one runs down. A soft steam rises.</p>
+      <p><b>Same behaviour as the collection pages.</b> They advance every 6 seconds, hold while you hover or focus, and stop off-screen or in a hidden tab. Pause, arrows, keys and swipe all work. With reduced motion, nothing moves on its own. Everything already below the opening on both pages stays.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+const IMG = __IMGDATA__;
+const HAIR = [
+  { k: "ivory", name: "Ivory Temple", desc: "Bright and warm, it catches the morning light every time the hair moves.", notes: [["Solar Musk","Bergamot"],["Saffron","Neroli"],["White Amber","Sandalwood"]], tint: "#e8d39e", atmos: "#3a2e1b" },
+  { k: "onyx",  name: "Onyx Night",   desc: "Misted over brushed hair, it moves when you move and leaves the incense where you have been.", notes: [["Frankincense","Smoked Incense"],["Black Oud","Labdanum"],["Amber","Myrrh"]], tint: "#c4894a", atmos: "#22180f" },
+  { k: "silk",  name: "Silk Serenity", desc: "Clean and cool, the lightest way to wear the accord, and the one for warm days.", notes: [["White Lotus","Bergamot"],["Aquatic Musk","Water Lily"],["Cedar","White Musk"]], tint: "#a3d4cb", atmos: "#132b2b" },
+  { k: "sun",   name: "Sunlit Citrine", desc: "Warm and luminous, it moves with you through the day.", notes: [["Golden Amber","Pink Pepper"],["Immortelle","Saffron"],["Labdanum","Tonka Bean"]], tint: "#eba73c", atmos: "#3b230b" }
+];
+const BODY = [
+  { k: "onyx",  name: "Onyx Night", desc: "Light enough to wear on its own through the day, and made to be layered beneath the eau de parfum it shares its heart with.", notes: HAIR[1].notes, room: "#8a7258", tint: "#8a6a2c" },
+  { k: "sun",   name: "Sunlit Citrine", desc: "Warm and almost weightless, it settles differently on everyone who wears it.", notes: HAIR[3].notes, room: "#f0c27c", tint: "#b77a1f" },
+  { k: "ivory", name: "Ivory Temple", desc: "Bright and soft on the skin, and the one to reach for when a full eau de parfum would be too much.", notes: HAIR[0].notes, room: "#ead6ab", tint: "#9c7a3a" },
+  { k: "silk",  name: "Silk Serenity", desc: "Misted over skin and hair after sun or shower. The lightest thing the house makes, and the one that disappears fastest in the heat.", notes: HAIR[2].notes, room: "#c9e2dc", tint: "#3f8a80" }
+];
+const MS = 6000;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const roman = (k) => ["I","II","III","IV","V","VI"][k];
+const PLAY = '<path d="M8 5l11 7-11 7z"/>', PAUSE = '<path d="M9 6v12M15 6v12"/>';
+
+/* Shared timer: hold on hover/focus, stop off-screen or hidden, reduced motion starts paused. */
+function Flow({ root, n, onGo, ticks, prev, next, pause, swipeEl }) {
+  let active = 0, paused = reduced, hold = false, visible = true, prog = 0, t0 = performance.now();
+  const bars = () => [...ticks.children].map((b) => b.querySelector("i"));
+  function go(k) { k = (k + n) % n; if (k === active) return; const from = active; active = k; prog = 0; t0 = performance.now(); onGo(k, from); }
+  function setPaused(p) { paused = p; pause.setAttribute("aria-label", p ? "Play" : "Pause"); pause.querySelector("svg").innerHTML = p ? PLAY : PAUSE; }
+  setPaused(paused);
+  prev.onclick = () => go(active - 1); next.onclick = () => go(active + 1); pause.onclick = () => setPaused(!paused);
+  root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold = true; });
+  root.addEventListener("pointerleave", () => hold = false);
+  root.addEventListener("focusin", () => hold = true); root.addEventListener("focusout", () => hold = false);
+  root.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(active + 1); if (e.key === "ArrowLeft") go(active - 1); });
+  new IntersectionObserver(([en]) => visible = en.intersectionRatio >= .35, { threshold: [0, .35, 1] }).observe(root);
+  let sx = null;
+  swipeEl.addEventListener("touchstart", (e) => sx = e.touches[0].clientX, { passive: true });
+  swipeEl.addEventListener("touchend", (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) go(active + (dx < 0 ? 1 : -1)); sx = null; });
+  (function loop(now) {
+    if (!paused && !hold && visible && !document.hidden) { prog = Math.min(1, (now - t0) / MS); if (prog >= 1) go(active + 1); }
+    else t0 = now - prog * MS;
+    bars().forEach((b, k) => b.style.width = (k === active ? prog * 100 : 0) + "%");
+    requestAnimationFrame(loop);
+  })(performance.now());
+  return { go, get active() { return active; } };
+}
+
+function fitWord(word, host, cap) {
+  const pad = host.clientWidth < 768 ? 32 : 96;
+  word.style.fontSize = "100px";
+  const w = word.scrollWidth || 1;
+  word.style.fontSize = Math.min(100 * (host.clientWidth - pad) / w, cap) + "px";
+}
+function swapText(word, text, host, cap) {
+  if (reduced) { word.textContent = text; fitWord(word, host, cap); return; }
+  word.classList.add("is-out");
+  setTimeout(() => { word.textContent = text; fitWord(word, host, cap); word.classList.remove("is-out"); }, 600);
+}
+function writeInfo(whoEl, buyEl, it, k, label, price, vol) {
+  const write = () => {
+    whoEl.innerHTML = `<p class="eyebrow">${label} · ${roman(k)} of IV</p><h2>${it.name}</h2><p>${it.desc}</p>`;
+    buyEl.innerHTML = `<div class="pyr">${["Top","Heart","Base"].map((t, i) => `<span>${t}</span><span>${it.notes[i].join(" · ")}</span>`).join("")}</div>
+      <div class="row"><span class="price">EGP ${price}<small>${vol}</small></span><button class="btn btn-gold">Add to bag</button><button class="btn">Discover</button></div>`;
+    whoEl.classList.remove("is-out"); buyEl.classList.remove("is-out");
+  };
+  if (reduced) return write();
+  whoEl.classList.add("is-out"); buyEl.classList.add("is-out"); setTimeout(write, 380);
+}
+const hex = (h) => [1,3,5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+/* ═════════ HAIR · The Trail ═════════ */
+(() => {
+  const root = $("hair"), stage = $("hStage"), cv = $("wind"), ctx = cv.getContext("2d");
+  const n = HAIR.length;
+  const els = HAIR.map((it, k) => {
+    const b = document.createElement("button");
+    b.className = "tb"; b.type = "button"; b.setAttribute("aria-label", `${it.name} hair mist`);
+    b.innerHTML = `<img src="${IMG["h-" + it.k]}" alt="">`;
+    b.addEventListener("click", () => flow.go(k));
+    stage.append(b); return b;
+  });
+  $("hTicks").innerHTML = HAIR.map((it, k) => `<button role="tab" aria-label="${it.name}"><i></i></button>`).join("");
+  [...$("hTicks").children].forEach((b, k) => b.addEventListener("click", () => flow.go(k)));
+
+  const geo = () => { const W = stage.clientWidth, s = W < 700; return { W, s, H: s ? 250 : 420, q: s ? 92 : 150, slots: s ? [.24, .14, .06] : [.30, .20, .115] }; };
+  function stateFor(d) {
+    const { W, H, q, slots } = geo();
+    if (d === 0) return { x: W * .5, h: H, f: "drop-shadow(0 0 1px var(--tint)) drop-shadow(0 30px 30px rgba(0,0,0,.7))", op: 1 };
+    const depth = 1 - (d - 1) * .16;
+    return { x: W * slots[d - 1], h: q * depth, f: `drop-shadow(0 0 1px color-mix(in srgb, var(--tint) 45%, transparent)) brightness(${.75 - (d - 1) * .15})`, op: 1 };
+  }
+  const apply = (el, s) => { el.style.transform = `translateX(${s.x}px) translateX(-50%)`; el.style.setProperty("--h", s.h + "px"); el.querySelector("img").style.filter = s.f; el.style.opacity = s.op; };
+  function layout(active, leaving) {
+    els.forEach((el, k) => {
+      const d = ((k - active) % n + n) % n;
+      el.setAttribute("aria-current", d === 0); el.style.zIndex = d === 0 ? 5 : 4 - d;
+      if (k === leaving && !reduced) {
+        const { W, H } = geo();
+        apply(el, { x: W * .9, h: H * .9, f: "brightness(.6) blur(2px)", op: 0 });
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.classList.add("jump"); apply(el, { ...stateFor(d), op: 0 }); void el.offsetWidth; el.classList.remove("jump"); el.style.opacity = 1; }, 1150);
+      } else apply(el, stateFor(d));
+    });
+  }
+  let gust = 0;
+  function onGo(k, from) {
+    const it = HAIR[k];
+    root.style.setProperty("--tint", it.tint); root.style.setProperty("--atmos", it.atmos);
+    target = hex(it.tint); gust = 1;
+    layout(k, from);
+    swapText($("hWord"), it.name.toUpperCase(), root, 220);
+    writeInfo($("hWho"), $("hBuy"), it, k, "Hair Mist", "490.00", "100 ml");
+    [...$("hTicks").children].forEach((b, j) => b.setAttribute("aria-selected", j === k));
+    $("hPair").innerHTML = `<span>Wear it with</span><a href="#hair">${it.name} Eau de Parfum</a><span>·</span><a href="#body">${it.name} Body Mist</a>`;
+  }
+
+  /* Wind: strands gathered upwind (left), fanning and waving downwind (right). */
+  let W = 0, Hh = 0, dpr = 1, col = hex(HAIR[0].tint), target = col.slice(), t = 0, last = performance.now();
+  const strands = Array.from({ length: 84 }, (_, i) => ({ o: (i / 83) * 2 - 1, ph: Math.random() * 6.28, a: .5 + Math.random(), w: .4 + Math.random() * .9, al: .08 + Math.random() * .26, sp: .7 + Math.random() * .6 }));
+  const motes = Array.from({ length: 46 }, () => ({ life: Math.random() }));
+  function size() { dpr = Math.min(2, devicePixelRatio || 1); W = root.clientWidth; Hh = root.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr; }
+  function draw(now) {
+    const dt = Math.min(50, now - last) / 1000; last = now;
+    gust *= Math.pow(.25, dt); t += dt * (1 + gust * 2.6) * (reduced ? 0 : 1);
+    col = col.map((c, i) => c + (target[i] - c) * Math.min(1, dt * 1.6));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh);
+    const small = W < 700, cy = stage.offsetTop + stage.clientHeight * (small ? .5 : .46), band = small ? 120 : 210;
+    const [r, g, b] = col.map(Math.round);
+    for (const s of strands) {
+      ctx.beginPath();
+      for (let x = -40; x <= W + 40; x += 18) {
+        const u = Math.max(0, x / W), fan = .08 + .92 * Math.pow(u, 1.15);
+        const y = cy + s.o * band * fan
+          + Math.sin(u * 7.5 - t * 1.4 * s.sp + s.ph) * 26 * s.a * u
+          + Math.sin(u * 15 - t * 2.3 + s.ph * 1.7) * 7 * u;
+        x === -40 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(${r},${g},${b},${s.al * (1 + gust * .6)})`; ctx.lineWidth = s.w; ctx.stroke();
+    }
+    /* mist trail off the active bottle's shoulder, carried downwind */
+    const a = els[flow ? flow.active : 0], img = a.querySelector("img"), rr = img.getBoundingClientRect(), rs = root.getBoundingClientRect();
+    const ox = rr.left - rs.left + rr.width * .62, oy = rr.top - rs.top + rr.height * .1;
+    for (const m of motes) {
+      if (!reduced) m.life += dt * (.18 + gust * .3);
+      if (m.life >= 1 || m.x === undefined) { m.life = m.x === undefined ? m.life : 0; m.x = 0; m.y = 0; m.vy = (Math.random() - .5) * 40; m.r = 1 + Math.random() * 2.6; }
+      const L = m.life, x = ox + L * (W * .45), y = oy + L * m.vy + Math.sin(L * 9 + m.r) * 12 - L * 30;
+      ctx.beginPath(); ctx.arc(x, y, m.r * (1 + L * 1.6), 0, 6.283);
+      ctx.fillStyle = `rgba(${r},${g},${b},${.16 * Math.sin(Math.PI * L)})`; ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  let flow = null;
+  size(); layout(0, -1); requestAnimationFrame(draw);
+  flow = Flow({ root, n, onGo, ticks: $("hTicks"), prev: $("hPrev"), next: $("hNext"), pause: $("hPause"), swipeEl: stage });
+  onGo(0, -1);
+  addEventListener("resize", () => { size(); layout(flow.active, -1); fitWord($("hWord"), root, 220); });
+  document.fonts?.ready.then(() => fitWord($("hWord"), root, 220));
+})();
+
+/* ═════════ BODY · The Hammam ═════════ */
+(() => {
+  const root = $("body"), stage = $("bStage"), arches = $("arches"), cv = $("drops"), ctx = cv.getContext("2d");
+  const n = BODY.length;
+  const panes = BODY.map((it, k) => {
+    const b = document.createElement("button");
+    b.className = "pane"; b.type = "button"; b.setAttribute("role", "tab"); b.style.setProperty("--pane", it.room);
+    b.setAttribute("aria-label", `${it.name} body mist`);
+    b.innerHTML = `<span class="pane-room"></span><img src="${IMG["b-" + it.k]}" alt=""><span class="pane-frost"></span><span class="pane-frost edge"></span><span class="pane-label">${roman(k)}<span>${it.name}</span></span>`;
+    b.addEventListener("click", () => flow.go(k)); arches.append(b); return b;
+  });
+  $("bTicks").innerHTML = BODY.map(() => `<button tabindex="-1"><i></i></button>`).join("");
+  [...$("bTicks").children].forEach((b, k) => b.addEventListener("click", () => flow.go(k)));
+  const oc = $("oculi"), star = '<svg viewBox="0 0 10 10"><path d="M5 0l1.2 3.1L9.5 2 7.4 5l2.1 3-3.3-1.1L5 10 3.8 6.9.5 8l2.1-3L.5 2l3.3 1.1z"/></svg>';
+  [[.1,.5],[.24,.28],[.38,.16],[.5,.12],[.62,.16],[.76,.28],[.9,.5]].forEach(([x, y], i) => { oc.insertAdjacentHTML("beforeend", star); const s = oc.lastChild; s.style.left = x * 100 + "%"; s.style.top = y * 100 + "%"; s.style.animationDelay = -i * .9 + "s"; });
+
+  const clear = BODY.map((_, k) => k === 0 ? 1 : 0);
+  function onGo(k) {
+    const it = BODY[k];
+    root.style.setProperty("--room", it.room); root.style.setProperty("--tint", it.tint);
+    panes.forEach((p, j) => { p.classList.toggle("is-active", j === k); p.setAttribute("aria-selected", j === k); });
+    swapText($("bWord"), it.name.toUpperCase(), root, 200);
+    writeInfo($("bWho"), $("bBuy"), it, k, "Body Mist", "390.00", "100 ml");
+    $("twinTitle").textContent = `${it.name}, on skin and in the hair`;
+    $("twinText").textContent = `The body mist and the hair mist carry the same ${it.name} accord. Mist the skin after the shower, the hair once it is dry, and wear the eau de parfum of the same name beneath both.`;
+    $("twinCards").innerHTML = `
+      <a class="tc tc-skin" href="#body"><span class="tc-art"><img src="${IMG["b-" + it.k]}" alt=""></span><span class="tc-meta"><span><b>${it.name}</b><br><span>Body Mist · 100 ml</span></span><em>EGP 390</em></span></a>
+      <a class="tc tc-hair" href="#hair"><span class="tc-art"><img src="${IMG["h-" + it.k]}" alt=""></span><span class="tc-meta"><span><b>${it.name}</b><br><span>Hair Mist · 100 ml</span></span><em>EGP 490</em></span></a>`;
+  }
+
+  /* Condensation: fixed drops per pane (stored as fractions so they stretch with the pane), runners leave a trail. */
+  const drops = panes.map(() => Array.from({ length: 70 }, () => { const big = Math.random() < .08; return { u: Math.random(), v: .08 + Math.random() * .9, r: big ? 3 + Math.random() * 2.5 : .8 + Math.random() * 2 }; }));
+  let runners = [], nextRun = 0, dpr = 1, last = performance.now();
+  function size() { dpr = Math.min(2, devicePixelRatio || 1); const r = arches.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    cv.style.left = r.left - s.left + "px"; cv.style.top = r.top - s.top + "px"; cv.style.width = r.width + "px"; cv.style.height = r.height + "px";
+    cv.width = r.width * dpr; cv.height = r.height * dpr; }
+  function archPath(x, y, w, h) { const r = w / 2; ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath(); }
+  function drop(x, y, r, a) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fillStyle = `rgba(255,255,255,${.5 * a})`; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r, .2, 2.6); ctx.strokeStyle = `rgba(95,78,52,${.28 * a})`; ctx.lineWidth = Math.max(.6, r * .35); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x - r * .35, y - r * .35, r * .28, 0, 6.283); ctx.fillStyle = `rgba(255,255,255,${.9 * a})`; ctx.fill();
+  }
+  function draw(now) {
+    const dt = Math.min(50, now - last) / 1000; last = now;
+    const ar = arches.getBoundingClientRect();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    const act = flow ? flow.active : 0;
+    panes.forEach((p, k) => {
+      clear[k] += ((k === act ? 1 : 0) - clear[k]) * Math.min(1, dt * (reduced ? 99 : 1.4));
+      const pr = p.getBoundingClientRect(), x = pr.left - ar.left, y = pr.top - ar.top, w = pr.width, h = pr.height;
+      ctx.save(); archPath(x, y, w, h); ctx.clip();
+      for (const d of drops[k]) {
+        const dx = (d.u - .5) / .62, dy = (d.v - .56) / .58, inside = Math.min(1, Math.sqrt(dx * dx + dy * dy));
+        const a = 1 - clear[k] * (1 - Math.pow(inside, 3));
+        if (a > .04) drop(x + d.u * w, y + d.v * h, d.r, a);
+      }
+      ctx.restore();
+    });
+    if (!reduced && now > nextRun) {
+      const ks = panes.map((_, k) => k).filter((k) => k !== act), k = ks[Math.floor(Math.random() * ks.length)];
+      runners.push({ k, u: .15 + Math.random() * .7, v: .25 + Math.random() * .2, sp: .05 + Math.random() * .06, trail: [] });
+      nextRun = now + 1100 + Math.random() * 1400;
+    }
+    runners = runners.filter((rn) => rn.v < 1.02 && rn.k !== act);
+    for (const rn of runners) {
+      rn.v += rn.sp * dt * (.6 + Math.random() * .8); rn.u += (Math.random() - .5) * .002;
+      const pr = panes[rn.k].getBoundingClientRect(), x = pr.left - ar.left + rn.u * pr.width, y = pr.top - ar.top + rn.v * pr.height;
+      rn.trail.push([rn.u, rn.v]); if (rn.trail.length > 90) rn.trail.shift();
+      ctx.save(); archPath(pr.left - ar.left, pr.top - ar.top, pr.width, pr.height); ctx.clip();
+      ctx.beginPath(); rn.trail.forEach(([u, v], i) => { const px = pr.left - ar.left + u * pr.width, py = pr.top - ar.top + v * pr.height; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.stroke();
+      drop(x, y, 3.2, 1); ctx.restore();
+    }
+    requestAnimationFrame(draw);
+  }
+  let flow = null;
+  size(); requestAnimationFrame(draw);
+  flow = Flow({ root, n, onGo, ticks: $("bTicks"), prev: $("bPrev"), next: $("bNext"), pause: $("bPause"), swipeEl: stage });
+  onGo(0);
+  addEventListener("resize", () => { size(); fitWord($("bWord"), root, 200); });
+  document.fonts?.ready.then(() => fitWord($("bWord"), root, 200));
+})();
+
+/* ═════════ BODY CARE · The Threshold ═════════ */
+(() => {
+  const root = $("care"), stage = $("cStage"), cv = $("cWind"), ctx = cv.getContext("2d"), handle = $("cHandle");
+  const ACC = ["ivory", "onyx", "silk", "sun"].map((k) => ({ h: HAIR.find((x) => x.k === k), b: BODY.find((x) => x.k === k) }));
+  const n = ACC.length;
+  $("cTicks").innerHTML = ACC.map((a) => `<button role="tab" aria-label="${a.h.name}"><i></i></button>`).join("");
+  [...$("cTicks").children].forEach((b, k) => b.addEventListener("click", () => flow.go(k)));
+  $("ledgerRows").innerHTML = ACC.map((a, k) => `<button class="lrow" type="button" data-k="${k}">
+      <span class="lcell hair"><span><b>Hair Mist</b>EGP 490</span><img src="${IMG["h-" + a.h.k]}" alt=""></span>
+      <span class="lname">${a.h.name}<small>${a.h.notes[0].join(" · ")}</small></span>
+      <span class="lcell body"><img src="${IMG["b-" + a.b.k]}" alt=""><span><b>Body Mist</b>EGP 390</span></span></button>`).join("");
+  const rows = [...document.querySelectorAll(".lrow")];
+  rows.forEach((r) => r.addEventListener("click", () => { flow.go(+r.dataset.k); root.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); }));
+
+  const hairEl = $("cHair"), bodyEl = $("cBody");
+  const words = [$("cWordD"), $("cWordL")];
+  function fitBoth() { words.forEach((w) => fitWord(w, root, 210)); }
+  function onGo(k, from) {
+    const a = ACC[k];
+    root.style.setProperty("--tint", a.h.tint); root.style.setProperty("--atmos", a.h.atmos); root.style.setProperty("--room", a.b.room);
+    target = hex(a.h.tint); gust = 1;
+    const swapImg = () => { hairEl.querySelector("img").src = IMG["h-" + a.h.k]; bodyEl.querySelector("img").src = IMG["b-" + a.b.k];
+      hairEl.querySelector("img").alt = ""; hairEl.classList.remove("is-out"); bodyEl.classList.remove("is-out"); };
+    if (from < 0 || reduced) swapImg(); else { hairEl.classList.add("is-out"); bodyEl.classList.add("is-out"); setTimeout(swapImg, 700); }
+    words.forEach((w) => swapText(w, a.h.name.toUpperCase(), root, 210));
+    [...$("cTicks").children].forEach((b, j) => b.setAttribute("aria-selected", j === k));
+    rows.forEach((r, j) => r.setAttribute("aria-current", j === k));
+    const who = $("cWho"), buy = $("cBuy");
+    const write = () => {
+      who.innerHTML = `<p class="eyebrow">The accord · ${roman(k)} of IV</p><h2>${a.h.name}</h2>
+        <div class="pyr">${["Top","Heart","Base"].map((t, i) => `<span>${t}</span><span>${a.h.notes[i].join(" · ")}</span>`).join("")}</div>`;
+      buy.innerHTML = `<div class="pairbuy">
+        <div class="pb"><span class="pb-k">Hair Mist<small>100 ml · Carried in the hair</small></span><span class="price">EGP 490.00</span><button class="btn btn-gold">Add</button></div>
+        <div class="pb"><span class="pb-k">Body Mist<small>100 ml · Light on the skin</small></span><span class="price">EGP 390.00</span><button class="btn btn-gold">Add</button></div></div>`;
+      who.classList.remove("is-out"); buy.classList.remove("is-out");
+    };
+    if (reduced || from < 0) write(); else { who.classList.add("is-out"); buy.classList.add("is-out"); setTimeout(write, 380); }
+  }
+
+  /* The seam: drag, keys, and a slow breath while untouched. */
+  let seam = .5, touched = false, dragging = false;
+  const setSeam = (v) => { seam = Math.min(.78, Math.max(.22, v)); root.style.setProperty("--seam", (seam * 100).toFixed(2) + "%");
+    const pct = Math.round(seam * 100); handle.setAttribute("aria-valuenow", pct);
+    handle.setAttribute("aria-valuetext", pct < 45 ? "More skin" : pct > 55 ? "More hair" : "Even"); };
+  handle.addEventListener("pointerdown", (e) => { dragging = touched = true; handle.setPointerCapture(e.pointerId); e.preventDefault(); });
+  handle.addEventListener("pointermove", (e) => { if (!dragging) return; const r = stage.getBoundingClientRect(); setSeam((e.clientX - r.left) / r.width); });
+  handle.addEventListener("pointerup", () => dragging = false);
+  handle.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.stopPropagation(); e.preventDefault(); touched = true; setSeam(seam + (e.key === "ArrowRight" ? .03 : -.03)); }
+  });
+
+  /* Strands cross the dark side; at the seam they break into mist drops that rise over the stone. */
+  let W = 0, H = 0, dpr = 1, col = hex(ACC[0].h.tint), target = col.slice(), t = 0, gust = 0, last = performance.now();
+  const strands = Array.from({ length: 70 }, (_, i) => ({ o: (i / 69) * 2 - 1, ph: Math.random() * 6.28, a: .5 + Math.random(), w: .4 + Math.random() * .9, al: .08 + Math.random() * .26, sp: .7 + Math.random() * .6 }));
+  const motes = Array.from({ length: 120 }, () => ({ life: Math.random(), s: Math.floor(Math.random() * 70), r: .8 + Math.random() * 2.4, vy: (Math.random() - .5) * 70, reach: .5 + Math.random() * .5 }));
+  function size() { dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
+  function sy(s, x, cy, band) { const u = Math.max(0, x / W), fan = .08 + .92 * Math.pow(u, 1.15);
+    return cy + s.o * band * fan + Math.sin(u * 7.5 - t * 1.4 * s.sp + s.ph) * 26 * s.a * u + Math.sin(u * 15 - t * 2.3 + s.ph * 1.7) * 7 * u; }
+  function draw(now) {
+    const dt = Math.min(50, now - last) / 1000; last = now;
+    if (!touched && !reduced) setSeam(.5 + Math.sin(now / 2600) * .018);
+    gust *= Math.pow(.25, dt); t += dt * (1 + gust * 2.6) * (reduced ? 0 : 1);
+    col = col.map((c, i) => c + (target[i] - c) * Math.min(1, dt * 1.6));
+    const [r, g, b] = col.map(Math.round), sx = seam * W, small = W < 700, cy = H * (small ? .5 : .47), band = small ? 110 : 190;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    for (const s of strands) {
+      ctx.beginPath();
+      for (let x = -40; x <= sx; x += 16) { const y = sy(s, x, cy, band); x === -40 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      ctx.lineTo(sx, sy(s, sx, cy, band));
+      ctx.strokeStyle = `rgba(${r},${g},${b},${s.al * (1 + gust * .6)})`; ctx.lineWidth = s.w; ctx.stroke();
+    }
+    for (const m of motes) {
+      if (!reduced) m.life += dt * (.16 + gust * .25);
+      if (m.life >= 1) { m.life = 0; m.s = Math.floor(Math.random() * 70); }
+      const L = m.life, x = sx + 4 + L * (W - sx) * m.reach, y = sy(strands[m.s], sx, cy, band) + L * m.vy - L * 60 + Math.sin(L * 7 + m.r) * 10;
+      const a = Math.sin(Math.PI * Math.min(1, L * 1.15)), rr = m.r * (1 + L * .8);
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.fillStyle = `rgba(255,255,255,${.75 * a})`; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, rr, .2, 2.6); ctx.strokeStyle = `rgba(95,78,52,${.3 * a})`; ctx.lineWidth = Math.max(.5, rr * .35); ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  }
+  let flow = null;
+  size(); setSeam(.5); requestAnimationFrame(draw);
+  flow = Flow({ root, n, onGo, ticks: $("cTicks"), prev: $("cPrev"), next: $("cNext"), pause: $("cPause"), swipeEl: stage });
+  onGo(0, -1);
+  addEventListener("resize", () => { size(); fitBoth(); });
+  document.fonts?.ready.then(fitBoth);
+})();
+</script>

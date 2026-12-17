@@ -1337,6 +1337,30 @@ export const en = {
       eyebrow: "The collection",
       counter: "{n} of {total} · {name}",
     },
+    /** The mist openings (`prompts/mist-openings.md`). */
+    mists: {
+      counter: "{kind} · {n} of {total}",
+      label: "{name}, {count} mists",
+      trail: { eyebrow: "Carried in the hair", choose: "Choose a hair mist" },
+      hammam: { eyebrow: "The hour after water", choose: "Choose a body mist" },
+      threshold: {
+        eyebrow: "Hair and skin, one accord",
+        label: "{name}, {count} accords",
+        choose: "Choose an accord",
+        counter: "The accord · {n} of {total}",
+        hair: "In the hair",
+        skin: "On the skin",
+        seam: "Move between hair and skin",
+        even: "Even",
+        moreHair: "More hair",
+        moreSkin: "More skin",
+      },
+      ledger: {
+        eyebrow: "One accord, two rituals",
+        title: "Every accord, for the hair and for the skin",
+        lede: "Each accord is made twice: once to be carried in the hair, once to sit lightly on the skin. Choose one, or wear both.",
+      },
+    },
   },
 
   /*
