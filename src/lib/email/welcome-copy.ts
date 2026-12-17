@@ -68,10 +68,9 @@ export const ACCOUNT_WELCOME_COPY: Record<Locale, AccountWelcomeCopy> = {
     eyebrow: "Welcome to the House",
     headline: "Welcome, {name}.",
     headlineNoName: "Welcome to KHEM House.",
-    intro:
-      "Your account is open. From here you can follow your orders, keep your addresses, and hold the privileges the house extends to you.",
+    intro: "Your account keeps your orders, your addresses and the privileges we set aside for you.",
     house:
-      "KHEM composes fragrance in Cairo, drawing on five millennia of Egyptian perfumery. Each bottle is finished by hand, and each composition is made in small number.",
+      "KHEM was founded in Cairo in 2025 to bring Egypt's oldest art back into everyday life. Our oils come from a perfumery house in Grasse. Each composition takes around three months and more than a hundred trials before it is bottled, then it is finished by hand, in small numbers.",
     privilegeLead:
       "As a welcome to our House, we are pleased to offer you a private privilege.",
     privilegeLabel: "Your welcome code",
@@ -90,10 +89,9 @@ export const ACCOUNT_WELCOME_COPY: Record<Locale, AccountWelcomeCopy> = {
     eyebrow: "أهلًا بك في الدار",
     headline: "أهلًا بك، {name}.",
     headlineNoName: "أهلًا بك في دار كِيم.",
-    intro:
-      "حسابك جاهز. من هنا تتابع طلباتك، وتحفظ عناوينك، وتحتفظ بالامتيازات التي تمنحها لك الدار.",
+    intro: "يحفظ حسابك طلباتك وعناوينك والامتيازات التي نخصّصها لك.",
     house:
-      "تصنع كِيم عطورها في القاهرة، مستلهمةً خمسة آلاف عام من فنّ العطر المصري. كل زجاجة تُنهى يدويًا، وكل تركيبة تُصنع بأعداد محدودة.",
+      "تأسست كِيم في القاهرة عام 2025 لتعيد أقدم فنون مصر إلى الحياة اليومية. تأتي زيوتنا من دار عطور في غراس، وتستغرق كل تركيبة نحو ثلاثة أشهر وأكثر من مئة تجربة قبل تعبئتها، ثم تُنهى يدويًا وبأعداد محدودة.",
     privilegeLead: "ترحيبًا بك في دارنا، يسعدنا أن نمنحك امتيازًا خاصًا.",
     privilegeLabel: "رمزك الترحيبي",
     privilegeExpiry: "صالح لك حتى {date}.",
@@ -135,5 +133,51 @@ export const INVITATION_COPY: Record<Locale, InvitationCopy> = {
     expiry: "هذه الدعوة صالحة لك لمدة {days} يومًا.",
     linkLabel: "اقبل دعوتك:",
     signoff: "مع أطيب التحيات،",
+  },
+};
+
+/**
+ * The redesign's additions to the two account letters
+ * (prompts/email-redesign.md): "Where to begin", the invitation's quote, and
+ * why an invitation reached somebody who did not ask for it.
+ */
+export interface AccountLetterExtras {
+  picksLabel: string;
+  picks: readonly { slug: string; name: string; text: string; image: string }[];
+  discover: string;
+  quote: string;
+  quoteBy: string;
+  invitationWhy: string;
+  houseName: string;
+}
+
+const BOTTLE = "https://res.cloudinary.com/co1xzkhf/image/upload/c_fill,g_auto,w_536,h_616,q_auto:good,f_jpg";
+
+export const ACCOUNT_LETTER_EXTRAS: Record<Locale, AccountLetterExtras> = {
+  en: {
+    picksLabel: "Where to begin",
+    picks: [
+      { slug: "onyx-night", name: "Onyx Night", text: "Frankincense, smoked incense, black pepper. Evening, and quiet.", image: `${BOTTLE}/hero-onyx_night.webp` },
+      { slug: "ivory-temple", name: "Ivory Temple", text: "Solar musk, bergamot, clean aldehydes. Morning light on stone.", image: `${BOTTLE}/hero-ivory_temple.webp` },
+    ],
+    discover: "Discover",
+    quote: "We make few bottles, and we finish each one by hand.",
+    quoteBy: "The House of KHEM",
+    invitationWhy:
+      "You received this because someone at KHEM House invited this address. If it was not meant for you, simply ignore it.",
+    houseName: "The House of KHEM, Cairo",
+  },
+  ar: {
+    picksLabel: "من أين تبدأ",
+    picks: [
+      { slug: "onyx-night", name: "Onyx Night", text: "لبان، وبخور مدخّن، وفلفل أسود. للمساء والسكينة.", image: `${BOTTLE}/hero-onyx_night.webp` },
+      { slug: "ivory-temple", name: "Ivory Temple", text: "مسك شمسي، وبرغموت، وألدهيدات نقية. ضوء الصباح على الحجر.", image: `${BOTTLE}/hero-ivory_temple.webp` },
+    ],
+    discover: "اكتشف",
+    quote: "نصنع زجاجات قليلة، ونُنهي كل واحدة منها يدويًا.",
+    quoteBy: "دار كِيم",
+    invitationWhy:
+      "وصلتك هذه الرسالة لأن أحدًا في دار كِيم دعا هذا العنوان. إن لم تكن موجّهة إليك، فتجاهلها ببساطة.",
+    houseName: "دار كِيم، القاهرة",
   },
 };

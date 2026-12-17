@@ -143,131 +143,276 @@ export const ORDER_LABELS: Record<Locale, OrderLabelCopy> = {
   },
 };
 
+/*
+ * The five status letters (prompts/email-redesign.md). `{name}` and
+ * `{orderNumber}` are supported in subject, headline and intro; `{amount}` in
+ * the refund preheader. Every promise here must stay true: delivery days come
+ * from `DELIVERY_MAX_DAYS`, the return window from `RETURN_WINDOW_DAYS`.
+ */
 export const ORDER_COPY: Record<Locale, Record<OrderMailKind, OrderMessageCopy>> = {
   en: {
     confirmation: {
-      subject: "Your KHEM order {orderNumber} is confirmed",
-      preheader: "Your order has reached the house and is being prepared.",
+      subject: "Your order is confirmed · {orderNumber}",
+      preheader: "Your order has reached the house and is being prepared by hand in Cairo.",
       eyebrow: "Order Confirmed",
       headline: "Thank you, {name}.",
       intro:
-        "Your order has reached the house in Cairo and is now being prepared by hand. Each bottle is checked, sealed and wrapped before it leaves us.",
-      detail:
-        "Your order will reach you within 3 days. We will write again the moment it is with the courier, and once more when it arrives.",
+        "Your order has reached the house. Over the next day it will be prepared by hand in Cairo: each bottle checked, sealed in wax and wrapped before it leaves us.",
+      detail: "We will write again the moment your parcel is with the courier.",
       cta: "View Your Order",
       signoff: "With warm regards,",
     },
     shipped: {
-      subject: "Your KHEM order {orderNumber} is on its way",
+      subject: "On its way · {orderNumber}",
       preheader: "Your parcel has left the house and is with the courier.",
       eyebrow: "On Its Way",
-      headline: "Your parcel has left us, {name}.",
+      headline: "Your parcel has left the house.",
       intro:
         "Your order has been wrapped, sealed and handed to our courier. It is now making its way to you.",
-      detail:
-        // ⚠ `DELIVERY_MAX_DAYS` in `src/lib/merchant/policy.ts` — the window the
-        // product page and Google are told. Change them together.
-        "Your order reaches you within 3 days of being placed.",
+      detail: "We will write once more when it arrives.",
       cta: "Track Your Order",
       signoff: "With warm regards,",
     },
     delivered: {
-      subject: "Your KHEM order {orderNumber} has arrived",
-      preheader: "Your parcel has been delivered. We hope it finds you well.",
+      subject: "It has arrived, {name}",
+      preheader: "Your KHEM order has been delivered. A few things worth knowing.",
       eyebrow: "Delivered",
       headline: "It has arrived, {name}.",
       intro:
-        "Your order has been delivered. We hope the first impression is everything you hoped for — a fragrance is best met unhurried, in the quiet of your own room.",
-      detail:
-        "If anything is not as it should be, write to us within seven days and we will put it right.",
-      cta: "Explore The Collections",
+        "We hope the first impression is everything you hoped for. A fragrance is best met unhurried, in the quiet of your own room.",
+      detail: "",
+      cta: "View Your Order",
       signoff: "With warm regards,",
     },
     cancelled: {
-      subject: "Your KHEM order {orderNumber} has been cancelled",
-      preheader: "Your order has been cancelled. Nothing further is owed.",
+      subject: "Your order {orderNumber} has been cancelled",
+      preheader: "Nothing further is owed. Here is what happens to your payment.",
       eyebrow: "Order Cancelled",
-      headline: "Your order has been cancelled, {name}.",
-      intro:
-        "This order has been cancelled and will not be dispatched. Nothing further is owed, and any authorisation taken against your card is released.",
-      detail:
-        "If this was not what you expected, write to us and we will look into it personally.",
-      cta: "Return To The House",
+      headline: "Your order has been cancelled.",
+      intro: "{name}, this order has been cancelled and will not be sent. Nothing further is owed.",
+      detail: "If you did not expect this, reply to this letter and we will look into it ourselves.",
+      cta: "Write To Us",
       signoff: "With our apologies,",
     },
     refunded: {
-      subject: "Your KHEM order {orderNumber} has been refunded",
-      preheader: "Your refund is on its way back to you.",
+      subject: "Your refund for {orderNumber} is on its way",
+      preheader: "{amount} is on its way back to you.",
       eyebrow: "Refund Issued",
-      headline: "Your refund is on its way, {name}.",
-      intro:
-        "We have issued a full refund for this order. It returns by the same method you paid with.",
+      headline: "Your refund is on its way.",
+      intro: "{name}, we have refunded this order in full. It returns by the same method you paid with.",
       detail:
-        "Card refunds usually appear within five to ten working days, depending on your bank.",
-      cta: "Return To The House",
-      signoff: "With our thanks for your patience,",
+        "If it has not appeared after ten working days, write to us with your order number and we will send the bank reference.",
+      cta: "View Your Order",
+      signoff: "With thanks for your patience,",
     },
   },
   ar: {
     confirmation: {
-      subject: "تم تأكيد طلبك {orderNumber} من كِيم",
-      preheader: "وصل طلبك إلى الدار ونجهّزه الآن.",
+      subject: "تم تأكيد طلبك · {orderNumber}",
+      preheader: "وصل طلبك إلى الدار، ونجهّزه الآن يدويًا في القاهرة.",
       eyebrow: "تم تأكيد الطلب",
       headline: "شكرًا لك، {name}.",
       intro:
-        "وصل طلبك إلى الدار في القاهرة، ونجهّزه الآن يدويًا. نفحص كل زجاجة ونختمها ونغلّفها قبل أن تغادرنا.",
-      detail:
-        "يصلك طلبك خلال 3 أيام. وسنراسلك مجددًا فور تسليمه لمندوب الشحن، ومرة أخرى عند وصوله.",
+        "وصل طلبك إلى الدار، ونجهّزه الآن يدويًا في القاهرة. نفحص كل زجاجة ونختمها بالشمع ونغلّفها قبل أن تغادرنا.",
+      detail: "سنراسلك فور تسليم طلبك إلى مندوب الشحن.",
       cta: "عرض طلبك",
       signoff: "مع أطيب التحيات،",
     },
     shipped: {
-      subject: "طلبك {orderNumber} من كِيم في طريقه إليك",
+      subject: "في الطريق إليك · {orderNumber}",
       preheader: "غادرت شحنتك الدار وهي الآن مع مندوب الشحن.",
       eyebrow: "في الطريق إليك",
-      headline: "غادرت شحنتك الدار، {name}.",
-      intro:
-        "تم تغليف طلبك وختمه وتسليمه إلى مندوب الشحن، وهو الآن في طريقه إليك.",
-      detail:
-        "يصلك طلبك خلال 3 أيام من تأكيده.",
+      headline: "غادرت شحنتك الدار.",
+      intro: "تم تغليف طلبك وختمه وتسليمه إلى مندوب الشحن، وهو الآن في طريقه إليك.",
+      detail: "سنراسلك مرة أخرى عند وصوله.",
       cta: "تتبع طلبك",
       signoff: "مع أطيب التحيات،",
     },
     delivered: {
-      subject: "وصل طلبك {orderNumber} من كِيم",
-      preheader: "تم تسليم شحنتك. نرجو أن تنال إعجابك.",
+      subject: "لقد وصل، {name}",
+      preheader: "تم تسليم طلبك من كِيم. إليك بعض ما يستحق المعرفة.",
       eyebrow: "تم التسليم",
       headline: "لقد وصل، {name}.",
       intro:
-        "تم تسليم طلبك. نرجو أن يكون الانطباع الأول كما تمنيت — فالعطر يُستقبل على مهل، في هدوء غرفتك.",
-      detail:
-        "إن كان هناك ما لا يرضيك، اكتب إلينا خلال سبعة أيام وسنعالج الأمر.",
-      cta: "استكشف المجموعات",
+        "نرجو أن يكون الانطباع الأول كما تمنيت. فالعطر يُستقبل على مهل، في هدوء غرفتك.",
+      detail: "",
+      cta: "عرض طلبك",
       signoff: "مع أطيب التحيات،",
     },
     cancelled: {
-      subject: "تم إلغاء طلبك {orderNumber} من كِيم",
-      preheader: "تم إلغاء طلبك. لا توجد أي مستحقات عليك.",
+      subject: "تم إلغاء طلبك {orderNumber}",
+      preheader: "لا توجد أي مستحقات عليك. إليك ما يحدث لمبلغ الدفع.",
       eyebrow: "تم إلغاء الطلب",
-      headline: "تم إلغاء طلبك، {name}.",
-      intro:
-        "أُلغي هذا الطلب ولن يُشحن. لا توجد أي مستحقات عليك، وسيُلغى أي مبلغ محجوز على بطاقتك.",
-      detail: "إن لم يكن هذا ما توقعته، اكتب إلينا وسننظر في الأمر بأنفسنا.",
-      cta: "العودة إلى الدار",
+      headline: "تم إلغاء طلبك.",
+      intro: "{name}، أُلغي هذا الطلب ولن يُشحن. لا توجد أي مستحقات عليك.",
+      detail: "إن لم يكن هذا ما توقعته، رُدّ على هذه الرسالة وسننظر في الأمر بأنفسنا.",
+      cta: "اكتب إلينا",
       signoff: "مع اعتذارنا،",
     },
     refunded: {
-      subject: "تم رد قيمة طلبك {orderNumber} من كِيم",
-      preheader: "المبلغ المسترد في طريقه إليك.",
+      subject: "المبلغ المسترد لطلبك {orderNumber} في الطريق إليك",
+      preheader: "مبلغ {amount} في طريقه إليك.",
       eyebrow: "تم رد المبلغ",
-      headline: "المبلغ المسترد في طريقه إليك، {name}.",
-      intro:
-        "قمنا برد كامل قيمة هذا الطلب، ويعود إليك بنفس وسيلة الدفع التي استخدمتها.",
+      headline: "المبلغ المسترد في طريقه إليك.",
+      intro: "{name}، قمنا برد كامل قيمة هذا الطلب، ويعود إليك بنفس وسيلة الدفع التي استخدمتها.",
       detail:
-        "يظهر المبلغ المسترد على البطاقة عادةً خلال خمسة إلى عشرة أيام عمل، حسب البنك.",
-      cta: "العودة إلى الدار",
+        "إن لم يظهر المبلغ بعد عشرة أيام عمل، اكتب إلينا برقم طلبك وسنرسل إليك مرجع البنك.",
+      cta: "عرض طلبك",
       signoff: "مع شكرنا لتفهّمك،",
     },
+  },
+};
+
+/**
+ * Everything the redesigned order letters say that is not a letter's own prose
+ * (prompts/email-redesign.md): the progress line, the panels, the tips.
+ */
+export interface OrderLetterCopy {
+  /** Order number line above the masthead. Supports `{orderNumber}`. */
+  topline: string;
+  progress: readonly [string, string, string, string];
+  expected: string;
+  arrivingShortly: string;
+  /** Supports `{code}`. */
+  courierReference: string;
+  yourSelection: string;
+  inThisParcel: string;
+  /** Supports `{count}`. */
+  qty: string;
+  totalPaid: string;
+  /** Supports `{name}`. On an item line. */
+  giftNoteCard: string;
+  giftNoteWrap: string;
+  /** Supports `{name}`. Over the card preview. */
+  yourCardFor: string;
+  yourCard: string;
+  deliveringTo: string;
+  payment: string;
+  paidCard: string;
+  cashDue: string;
+  cashSettled: string;
+  promises: readonly [string, string, string];
+  firstWear: string;
+  firstWearTips: readonly { lead: string; text: string }[];
+  worthKnowing: string;
+  worthKnowingNotes: readonly { lead: string; text: string }[];
+  yourPayment: string;
+  /** Supports `{amount}`. */
+  released: string;
+  releasedNote: string;
+  refunded: string;
+  refundNote: string;
+  theOrder: string;
+  houseName: string;
+  /** Item facts. */
+  ml: string;
+  concentrations: Readonly<Record<string, string>>;
+  productTypes: Readonly<Record<string, string>>;
+  /** Feedback letter. */
+  writeComment: string;
+  rateIt: string;
+}
+
+export const ORDER_LETTER_COPY: Record<Locale, OrderLetterCopy> = {
+  en: {
+    topline: "Order {orderNumber}",
+    progress: ["Confirmed", "Prepared", "With courier", "Delivered"],
+    expected: "Expected delivery",
+    arrivingShortly: "Arriving shortly",
+    courierReference: "Courier reference {code}",
+    yourSelection: "Your Selection",
+    inThisParcel: "In This Parcel",
+    qty: "Qty {count}",
+    totalPaid: "Total",
+    giftNoteCard: "Gift-wrapped, card for {name}",
+    giftNoteWrap: "Gift-wrapped, no card",
+    yourCardFor: "Your card, for {name}",
+    yourCard: "Your card",
+    deliveringTo: "Delivering To",
+    payment: "Payment",
+    paidCard: "Card · paid in full",
+    cashDue: "Cash on delivery · please have {amount} ready for the courier",
+    cashSettled: "Cash on delivery",
+    promises: ["Wax-sealed by hand", "A sample in every parcel", "7 days to return"],
+    firstWear: "Your First Wear",
+    firstWearTips: [
+      { lead: "Two sprays", text: "on the pulse points: the inside of the wrists, the base of the throat." },
+      { lead: "Give it ten minutes", text: "before you judge it. The first minute is the brightest, not the truest." },
+      { lead: "Do not rub", text: "your wrists together. It warms the top notes away too quickly." },
+    ],
+    worthKnowing: "Worth Knowing",
+    worthKnowingNotes: [
+      { lead: "Keep it from heat and daylight.", text: "A drawer, or the box it came in, keeps it as it was made." },
+      { lead: "The sample in your parcel", text: "is chosen by the house. Try it on another day, on its own." },
+      { lead: "Something not right?", text: "You have 7 days to return it. Write to us and we will arrange it." },
+    ],
+    yourPayment: "Your payment",
+    released: "{amount} released",
+    releasedNote: "Any amount held on your card is released by your bank, usually within 5 to 10 working days.",
+    refunded: "Refunded",
+    refundNote: "Card refunds usually appear within 5 to 10 working days, depending on your bank.",
+    theOrder: "The Order",
+    houseName: "The House of KHEM, Cairo",
+    ml: "ml",
+    concentrations: {
+      PARFUM: "Parfum",
+      EXTRAIT_DE_PARFUM: "Extrait de Parfum",
+      EAU_DE_PARFUM: "Eau de Parfum",
+      ATTAR_OIL: "Attar Oil",
+    },
+    productTypes: { BODY_MIST: "Body Mist", HAIR_MIST: "Hair Mist", ROOM_SPRAY: "Room Spray" },
+    writeComment: "Write your comment →",
+    rateIt: "Rate it",
+  },
+  ar: {
+    topline: "الطلب {orderNumber}",
+    progress: ["تم التأكيد", "قيد التجهيز", "مع المندوب", "تم التسليم"],
+    expected: "الموعد المتوقع للوصول",
+    arrivingShortly: "يصل قريبًا",
+    courierReference: "مرجع الشحن {code}",
+    yourSelection: "اختيارك",
+    inThisParcel: "في هذا الطرد",
+    qty: "الكمية {count}",
+    totalPaid: "الإجمالي",
+    giftNoteCard: "مغلّفة كهدية، مع بطاقة إلى {name}",
+    giftNoteWrap: "مغلّفة كهدية، دون بطاقة",
+    yourCardFor: "بطاقتك إلى {name}",
+    yourCard: "بطاقتك",
+    deliveringTo: "عنوان التوصيل",
+    payment: "الدفع",
+    paidCard: "بطاقة · تم الدفع بالكامل",
+    cashDue: "الدفع عند الاستلام · يرجى تجهيز مبلغ {amount} لمندوب الشحن",
+    cashSettled: "الدفع عند الاستلام",
+    promises: ["مختومة بالشمع يدويًا", "عيّنة هدية في كل طرد", "إرجاع خلال 7 أيام"],
+    firstWear: "أول استخدام",
+    firstWearTips: [
+      { lead: "رشّتان", text: "على مواضع النبض: باطن المعصمين، وأسفل العنق." },
+      { lead: "امنحه عشر دقائق", text: "قبل أن تحكم عليه. الدقيقة الأولى هي الأكثر إشراقًا، لا الأصدق." },
+      { lead: "لا تفرك", text: "معصميك معًا، فذلك يُذهب النفحات الأولى سريعًا." },
+    ],
+    worthKnowing: "ما يستحق المعرفة",
+    worthKnowingNotes: [
+      { lead: "احفظه بعيدًا عن الحرارة وضوء النهار.", text: "درج، أو العلبة التي وصل فيها، يحفظه كما صُنع." },
+      { lead: "العيّنة في طردك", text: "تختارها الدار. جرّبها في يوم آخر، وحدها." },
+      { lead: "هناك ما لا يرضيك؟", text: "لديك 7 أيام لإرجاعه. اكتب إلينا وسنرتّب الأمر." },
+    ],
+    yourPayment: "مبلغ الدفع",
+    released: "تم إلغاء حجز {amount}",
+    releasedNote: "يُلغي البنك أي مبلغ محجوز على بطاقتك، عادةً خلال 5 إلى 10 أيام عمل.",
+    refunded: "المبلغ المسترد",
+    refundNote: "يظهر المبلغ المسترد على البطاقة عادةً خلال 5 إلى 10 أيام عمل، حسب البنك.",
+    theOrder: "الطلب",
+    houseName: "دار كِيم، القاهرة",
+    ml: "مل",
+    concentrations: {
+      PARFUM: "بارفان",
+      EXTRAIT_DE_PARFUM: "إكستريه دو بارفان",
+      EAU_DE_PARFUM: "أو دو بارفان",
+      ATTAR_OIL: "عطر زيتي",
+    },
+    productTypes: { BODY_MIST: "معطّر الجسم", HAIR_MIST: "معطّر الشعر", ROOM_SPRAY: "معطّر الغرفة" },
+    writeComment: "اكتب تعليقك ←",
+    rateIt: "قيّمه",
   },
 };
 
@@ -296,10 +441,10 @@ export const FEEDBACK_COPY: Record<Locale, OrderMessageCopy> = {
     intro:
       "A fragrance tells the truth on the second day, not the first — after it has met your skin, your rooms and your hours. Now that yours has had a day, we would be glad to know what you found.",
     detail:
-      "Choose any piece below to leave a note and a rating on its page. What you write appears publicly beside it, under your name or as a guest, and it helps the next person choose.",
+      "Each link opens the bottle's page with the comment field ready. Tap a star to add a rating. What you write appears publicly beside it, under your first name or as a guest, and helps the next person choose.",
     // Points at the order itself, as the delivered message does — see
     // `customerFeedbackEmail`. The collections are one click further on.
-    cta: "Track Your Order",
+    cta: "View Your Order",
     signoff: "With warm regards,",
   },
   ar: {
@@ -310,10 +455,16 @@ export const FEEDBACK_COPY: Record<Locale, OrderMessageCopy> = {
     intro:
       "العطر يكشف حقيقته في اليوم الثاني لا الأول — بعد أن يلتقي ببشرتك وبيتك وساعات يومك. وقد مضى على عطرك يوم، فيسعدنا أن نعرف رأيك.",
     detail:
-      "اختر أي قطعة أدناه لتترك ملاحظتك وتقييمك على صفحتها. ما تكتبه يظهر علنًا بجوارها، باسمك أو كضيف، ويساعد من يأتي بعدك على الاختيار.",
-    cta: "تتبع طلبك",
+      "يفتح كل رابط صفحة الزجاجة وحقل التعليق جاهز. اضغط نجمة لتضيف تقييمك. ما تكتبه يظهر علنًا بجوارها، باسمك الأول أو كضيف، ويساعد من يأتي بعدك على الاختيار.",
+    cta: "عرض طلبك",
     signoff: "مع أطيب التحيات،",
   },
+};
+
+/** The feedback subject when the letter is about one bottle. Supports `{product}`. */
+export const FEEDBACK_SUBJECT_ONE: Record<Locale, string> = {
+  en: "How does {product} wear on you?",
+  ar: "كيف تجد {product} عليك؟",
 };
 
 /**

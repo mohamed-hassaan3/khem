@@ -21,68 +21,25 @@
  */
 
 import { ARABIC_INTL_LOCALE } from "@/src/lib/format";
-import { LOCALE_DIRECTION, type Locale } from "@/src/lib/i18n/config";
+import { LOCALE_DIRECTION, localizePath, type Locale } from "@/src/lib/i18n/config";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
 import type { SocialProfile } from "@/src/types/contact";
 
+import { emailBanner } from "./banners";
+import { codeBlock, cta, label, para, picks, quote, signoff } from "./blocks";
 import { escapeHtml, stripHeaderBreaks } from "./escape";
-import {
-  ctaButton,
-  luxuryShell,
-  mutedParagraph,
-  paragraph,
-  signoff,
-  spacer,
-} from "./layout";
+import { luxuryShell } from "./layout";
 import type { EmailPayload } from "./templates";
-import { ACCOUNT_WELCOME_COPY, INVITATION_COPY } from "./welcome-copy";
-
-/* §3.1 tokens, mirrored from `./layout.ts` — same values, same reason. */
-const BACKGROUND = "#0d0d0d";
-const GOLD = "#c8a96a";
-const IVORY = "#f7f4ec";
-const MUTED = "#8a8a8a";
-
-const SERIF = "Georgia, 'Times New Roman', serif";
-const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+import { ACCOUNT_LETTER_EXTRAS, ACCOUNT_WELCOME_COPY, INVITATION_COPY } from "./welcome-copy";
 
 /**
- * The privilege frame: a label, the code, and its terms.
- *
- * The code is set large, letter-spaced, and **always `dir="ltr"`** — it is an
- * uppercase Latin string whose character order is the whole of its meaning, and
- * in an Arabic letter the bidi algorithm would otherwise move its punctuation.
- * The same rule `ltrIsland()` applies across the site.
- *
- * It is rendered as selectable text rather than as an image or a link: the
- * reader's next action is to copy it.
- *
- * Centred in both trees, unlike the prose around it: the code is a monument in
- * the middle of the letter rather than a line of running text, and centring is
- * what makes it read as one in either direction.
- *
- * Exported so the Inner Circle welcome can print the same frame when somebody
- * subscribes through the offer popup and earns the same grant. One block, so
- * the two letters cannot drift into two different-looking vouchers for one
- * entitlement. `templates.ts` only imports this function; the type edge back the
- * other way is `import type`, so there is no runtime cycle.
+ * A code, framed — the one voucher design every letter shares
+ * (`blocks.codeBlock`). Kept under this name because the Inner Circle welcome,
+ * the private-code letter and the campaign frame all call it.
  */
-export function privilegeBlock(
-  label: string,
-  code: string,
-  terms: string,
-): string {
-  return `
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${GOLD};background-color:${BACKGROUND};">
-      <tr>
-        <td align="center" style="padding:26px 24px;text-align:center;">
-          <p style="margin:0 0 14px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${MUTED};">${escapeHtml(label)}</p>
-          <p dir="ltr" lang="en" style="margin:0 0 14px 0;font-family:${SERIF};font-size:26px;letter-spacing:0.3em;text-indent:0.3em;color:${GOLD};">${escapeHtml(code)}</p>
-          <p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.8;color:${IVORY};text-align:center;">${escapeHtml(terms)}</p>
-        </td>
-      </tr>
-    </table>`;
+export function privilegeBlock(label: string, code: string, terms: string): string {
+  return codeBlock(label, code, null, terms);
 }
 
 /** What a welcome letter needs to know. Assembled by the webhook. */
@@ -99,11 +56,11 @@ export interface WelcomeEmailInput {
 }
 
 /**
- * Sent once, when an account becomes real.
+ * Sent once, when an account becomes real (prompts/email-redesign.md).
  *
- * Transactional (§9.1): it is about the account the person just created, and it
- * is sent whatever their marketing preference says. The Inner Circle
- * reconciliation in the webhook is a separate matter and stays that way.
+ * The atelier photograph, the house in three true sentences, what the account
+ * is for, the welcome code when one is running, and "Where to begin".
+ * Transactional: it is about the account the person just created.
  */
 export function accountWelcomeEmail({
   locale,
@@ -114,12 +71,11 @@ export function accountWelcomeEmail({
   logoSrc,
 }: WelcomeEmailInput): EmailPayload {
   const copy = ACCOUNT_WELCOME_COPY[locale];
+  const extra = ACCOUNT_LETTER_EXTRAS[locale];
   const align = LOCALE_DIRECTION[locale] === "rtl" ? "right" : "left";
 
   const name = firstName?.trim() ?? "";
-  const headline = name
-    ? interpolate(copy.headline, { name })
-    : copy.headlineNoName;
+  const headline = name ? interpolate(copy.headline, { name }) : copy.headlineNoName;
 
   const expiryLine = expiresAt
     ? interpolate(copy.privilegeExpiry, {
@@ -132,30 +88,34 @@ export function accountWelcomeEmail({
       })
     : copy.privilegeNoExpiry;
 
-  /*
-   * No code, no frame. An empty privilege block promising nothing reads worse
-   * than a letter that simply welcomes somebody — see the migration's header
-   * for why the letter never depends on a campaign existing.
-   */
+  // No code, no frame: an empty voucher promising nothing reads worse than a
+  // letter that simply welcomes somebody.
   const privilege = code
     ? [
-        paragraph(copy.privilegeLead, align),
-        spacer(6),
-        privilegeBlock(copy.privilegeLabel, code, expiryLine),
-        spacer(18),
-        mutedParagraph(copy.privilegeHow, align),
+        para(copy.privilegeLead, align),
+        codeBlock(copy.privilegeLabel, code, null, `${expiryLine} ${copy.privilegeHow}`),
       ].join("")
-    : paragraph(copy.noPrivilege, align);
+    : para(copy.noPrivilege, align);
+
+  const collections = `${SITE_URL}${localizePath(locale, "/collections")}`;
 
   const body = [
-    paragraph(copy.intro, align),
-    paragraph(copy.house, align),
-    spacer(10),
+    para(copy.house, align),
+    para(copy.intro, align),
     privilege,
-    spacer(26),
-    ctaButton(copy.cta, `${SITE_URL}/collections`),
-    spacer(30),
-    signoff(copy.signoff, align),
+    label(extra.picksLabel, align),
+    picks(
+      extra.picks.map((pick) => ({
+        name: pick.name,
+        text: pick.text,
+        href: `${SITE_URL}${localizePath(locale, `/perfume/${pick.slug}`)}`,
+        imageUrl: pick.image,
+        link: extra.discover,
+      })),
+      align,
+    ),
+    cta(copy.cta, collections, true),
+    signoff(copy.signoff, extra.houseName, align),
   ].join("");
 
   const html = luxuryShell({
@@ -166,40 +126,39 @@ export function accountWelcomeEmail({
     body,
     socials,
     logoSrc,
+    banner: emailBanner("account_welcome", locale),
+    junkNotice: true,
   });
 
   const text = [
     headline,
     "",
-    copy.intro,
-    "",
     copy.house,
+    "",
+    copy.intro,
     "",
     ...(code
       ? [copy.privilegeLead, "", `${copy.privilegeLabel}: ${code}`, expiryLine, copy.privilegeHow]
       : [copy.noPrivilege]),
     "",
-    `${copy.cta}: ${SITE_URL}/collections`,
+    `${extra.picksLabel}:`,
+    ...extra.picks.map((pick) => `  ${pick.name} — ${SITE_URL}${localizePath(locale, `/perfume/${pick.slug}`)}`),
     "",
-    "—",
-    "KHEM Perfumes · Essence of Heritage",
-    "Cairo, Egypt",
+    `${copy.cta}: ${collections}`,
+    "",
+    copy.signoff,
+    extra.houseName,
     SITE_URL,
   ].join("\n");
 
-  // `stripHeaderBreaks` on every subject, as everywhere else in this folder:
-  // a newline in a header is a header injection.
   return { subject: stripHeaderBreaks(copy.subject), html, text };
 }
 
 export interface InvitationEmailInput {
   locale: Locale;
   /**
-   * Clerk's invitation URL, carrying the ticket.
-   *
-   * Comes straight from `createInvitation()` — never assembled here. It is the
-   * one thing in the letter that grants anything, and it must be the string
-   * Clerk minted rather than one this file guessed the shape of.
+   * Clerk's invitation URL, carrying the ticket. Comes straight from
+   * `createInvitation()` — never assembled here.
    */
   url: string;
   expiresInDays: number;
@@ -208,11 +167,9 @@ export interface InvitationEmailInput {
 }
 
 /**
- * The house's own invitation letter.
- *
- * Sent because `createInvitation` is called with `notify: false`. Clerk still
- * owns the invitation, the ticket, and its expiry — this changes the envelope,
- * not the mechanism, and the link inside is Clerk's.
+ * The house's own invitation letter. Short — an invitation should read like a
+ * card, not a brochure — and it says in the footer why it reached somebody who
+ * did not ask for it.
  */
 export function invitationEmail({
   locale,
@@ -222,17 +179,15 @@ export function invitationEmail({
   logoSrc,
 }: InvitationEmailInput): EmailPayload {
   const copy = INVITATION_COPY[locale];
+  const extra = ACCOUNT_LETTER_EXTRAS[locale];
   const align = LOCALE_DIRECTION[locale] === "rtl" ? "right" : "left";
+  const expiry = interpolate(copy.expiry, { days: String(expiresInDays) });
 
   const body = [
-    paragraph(copy.intro, align),
-    paragraph(copy.house, align),
-    spacer(16),
-    ctaButton(copy.cta, url),
-    spacer(24),
-    mutedParagraph(interpolate(copy.expiry, { days: String(expiresInDays) }), align),
-    spacer(20),
-    signoff(copy.signoff, align),
+    para(copy.intro, align),
+    quote(extra.quote, extra.quoteBy),
+    cta(copy.cta, url, true, escapeHtml(expiry)),
+    signoff(copy.signoff, extra.houseName, align),
   ].join("");
 
   const html = luxuryShell({
@@ -243,6 +198,9 @@ export function invitationEmail({
     body,
     socials,
     logoSrc,
+    banner: emailBanner("invitation", locale),
+    junkNotice: true,
+    footerNotes: [escapeHtml(extra.invitationWhy)],
   });
 
   const text = [
@@ -255,11 +213,10 @@ export function invitationEmail({
     copy.linkLabel,
     url,
     "",
-    interpolate(copy.expiry, { days: String(expiresInDays) }),
+    expiry,
     "",
-    "—",
-    "KHEM Perfumes · Essence of Heritage",
-    "Cairo, Egypt",
+    copy.signoff,
+    extra.houseName,
     SITE_URL,
   ].join("\n");
 

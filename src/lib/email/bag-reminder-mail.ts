@@ -10,16 +10,11 @@ import type { SocialProfile } from "@/src/types/contact";
 
 import { campaignFromAddress, inboxAddress } from "./addresses";
 import { getEmailClient } from "./client";
+import { emailThumbnail } from "./banners";
+import { type Align, cta, inlineLink, itemRow, label, para, signoff } from "./blocks";
+import { SIGNATURE_COPY } from "./copy";
 import { escapeHtml, stripHeaderBreaks } from "./escape";
-import {
-  ctaButton,
-  luxuryShell,
-  mutedLink,
-  mutedParagraph,
-  paragraph,
-  signoff,
-  spacer,
-} from "./layout";
+import { luxuryShell } from "./layout";
 import { logoAttachment, logoSrc } from "./logo";
 import { unsubscribeHeaders, unsubscribeUrlFor } from "./send-campaign-mail";
 import type { EmailPayload } from "./templates";
@@ -38,14 +33,6 @@ import type { EmailPayload } from "./templates";
  * Prices are left out on purpose. A sale may have started or ended since the
  * bag was filled, and the bag page shows the price that applies today.
  */
-
-const GOLD = "#c8a96a";
-const IVORY = "#f7f4ec";
-const MUTED = "#8f8f92";
-const BORDER = "#2a2a2d";
-const BACKGROUND = "#0d0d0d";
-const SERIF = "Georgia, 'Times New Roman', 'Cinzel', serif";
-const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 interface BagReminderCopy {
   /** Supports `{product}`. One item. */
@@ -102,57 +89,22 @@ const COPY: Record<Locale, BagReminderCopy> = {
   },
 };
 
-/**
- * A small, sharp thumbnail. Cloudinary photos are cropped and re-encoded as
- * JPEG (some mail clients cannot show WebP or AVIF); anything else is used as
- * given, made absolute.
- */
-function thumbnail(url: string): string {
-  if (url.includes("res.cloudinary.com/") && url.includes("/image/upload/")) {
-    return url.replace("/image/upload/", "/image/upload/c_fill,g_auto,w_128,h_168,q_auto:good,f_jpg/");
-  }
-  return url.startsWith("http") ? url : `${SITE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
-}
-
-function itemRows(items: readonly BagReminderItem[], locale: Locale): string {
-  const align = LOCALE_DIRECTION[locale] === "rtl" ? "right" : "left";
+/** "Ivory Temple · 100 ml · × 2" without prices — see the header. */
+function itemLines(items: readonly BagReminderItem[], locale: Locale, align: Align): string {
   const ml = locale === "ar" ? "مل" : "ml";
-
   return items
-    .map((item) => {
-      const image = item.imageUrl
-        ? `<td width="64" valign="top" style="padding:0 0 16px 0;"><img src="${escapeHtml(thumbnail(item.imageUrl))}" width="64" height="84" alt="" style="display:block;width:64px;height:84px;border:0;background-color:${BACKGROUND};" /></td><td width="16" style="font-size:0;">&nbsp;</td>`
-        : "";
-      const meta = [
-        item.volumeMl ? `${item.volumeMl} ${ml}` : null,
-        item.quantity > 1 ? `&times;&nbsp;${item.quantity}` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-
-      return `
-        <tr>
-          ${image}
-          <td valign="middle" style="padding:0 0 16px 0;text-align:${align};">
-            <p dir="ltr" style="margin:0;font-family:${SERIF};font-size:15px;letter-spacing:0.12em;text-transform:uppercase;color:${IVORY};">${escapeHtml(item.name)}</p>
-            ${meta ? `<p style="margin:4px 0 0 0;font-family:${SANS};font-size:12px;color:${MUTED};">${meta}</p>` : ""}
-          </td>
-        </tr>`;
-    })
+    .map((item) =>
+      itemRow(
+        {
+          name: item.name,
+          meta: [item.volumeMl ? `${item.volumeMl} ${ml}` : null].filter((line): line is string => Boolean(line)),
+          right: item.quantity > 1 ? `× ${item.quantity}` : undefined,
+          imageUrl: emailThumbnail(item.imageUrl),
+        },
+        align,
+      ),
+    )
     .join("");
-}
-
-function itemsBlock(items: readonly BagReminderItem[], locale: Locale, label: string): string {
-  const align = LOCALE_DIRECTION[locale] === "rtl" ? "right" : "left";
-  return `
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${BORDER};background-color:${BACKGROUND};margin:0 0 26px 0;">
-      <tr>
-        <td style="padding:24px 26px 8px 26px;">
-          <p style="margin:0 0 18px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${GOLD};text-align:${align};">${escapeHtml(label)}</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${itemRows(items, locale)}</table>
-        </td>
-      </tr>
-    </table>`;
 }
 
 export interface BagReminderEmailInput {
@@ -185,17 +137,13 @@ export function bagReminderEmail({
   const unsubscribeUrl = unsubscribeUrlFor(recipient.unsubscribeToken);
 
   const body = [
-    paragraph(copy.intro, align),
-    spacer(6),
-    itemsBlock(recipient.items, locale, copy.label),
-    paragraph(copy.reassure, align),
-    spacer(8),
-    ctaButton(copy.cta, href),
-    spacer(30),
-    signoff(copy.signoff, align),
-    spacer(10),
-    mutedParagraph(copy.why, align),
-    mutedLink(copy.unsubscribe, unsubscribeUrl, align),
+    para(copy.intro, align),
+    label(copy.label, align),
+    itemLines(recipient.items, locale, align),
+    `<div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>`,
+    para(copy.reassure, align),
+    cta(copy.cta, href, true),
+    signoff(copy.signoff, SIGNATURE_COPY[locale].house2, align),
   ].join("");
 
   const html = luxuryShell({
@@ -206,6 +154,7 @@ export function bagReminderEmail({
     body,
     socials,
     logoSrc: logo,
+    footerNotes: [`${escapeHtml(copy.why)} ${inlineLink(copy.unsubscribe, unsubscribeUrl)}`],
   });
 
   const text = [

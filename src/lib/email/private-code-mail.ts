@@ -1,13 +1,22 @@
 import { ARABIC_INTL_LOCALE, formatPrice } from "@/src/lib/format";
-import { LOCALE_DIRECTION, type Locale } from "@/src/lib/i18n/config";
+import { LOCALE_DIRECTION, localizePath, type Locale } from "@/src/lib/i18n/config";
 import { interpolate } from "@/src/lib/i18n/interpolate";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
 import type { SocialProfile } from "@/src/types/contact";
 
 import { escapeHtml, stripHeaderBreaks } from "./escape";
-import { ctaButton, luxuryShell, mutedParagraph, paragraph, signoff, spacer } from "./layout";
+import { emailBanner } from "./banners";
+import { codeBlock, cta, framedNote, para, signoff, small } from "./blocks";
+import { SIGNATURE_COPY } from "./copy";
+import { luxuryShell } from "./layout";
 import type { EmailPayload } from "./templates";
-import { privilegeBlock } from "./welcome-templates";
+
+function multiline(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => escapeHtml(line))
+    .join("<br />");
+}
 
 /**
  * "A private code for you" — the letter the Desk sends with Give a code.
@@ -23,9 +32,6 @@ import { privilegeBlock } from "./welcome-templates";
  * send time — never typed into the letter by hand.
  */
 
-const GOLD = "#c8a96a";
-const IVORY = "#f7f4ec";
-const SERIF = "Georgia, 'Times New Roman', serif";
 
 interface PrivateCodeCopy {
   subject: string;
@@ -132,20 +138,6 @@ export function privateCodeWorth(terms: PrivateCodeTerms, locale: Locale): strin
   return parts.join(locale === "ar" ? "، " : ", ");
 }
 
-function noteBlock(label: string, note: string, align: "left" | "right"): string {
-  // The rule sits on the reading side: left in English, right in Arabic.
-  const side = align === "right" ? "right" : "left";
-  return `
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-${side}:2px solid ${GOLD};">
-      <tr>
-        <td style="padding:4px 0;padding-${side}:18px;text-align:${align};">
-          <p style="margin:0 0 8px 0;font-family:${SERIF};font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:${GOLD};">${escapeHtml(label)}</p>
-          <p dir="auto" style="margin:0;font-family:${SERIF};font-size:16px;font-style:italic;line-height:1.8;color:${IVORY};white-space:pre-line;">${escapeHtml(note)}</p>
-        </td>
-      </tr>
-    </table>`;
-}
-
 export function privateCodeEmail(input: PrivateCodeEmailInput): EmailPayload {
   const { locale } = input;
   const copy = COPY[locale];
@@ -167,18 +159,17 @@ export function privateCodeEmail(input: PrivateCodeEmailInput): EmailPayload {
     : copy.noExpiry;
   const terms = `${privateCodeWorth(input.terms, locale)}. ${expiry}`;
 
+  const collections = `${SITE_URL}${localizePath(locale, "/collections")}`;
+
+  // The Desk's own words sit in their own frame, so they read as written by a
+  // person; `dir="auto"` keeps an Arabic note right-to-left in an English letter.
   const body = [
-    paragraph(copy.intro, align),
-    ...(note ? [spacer(6), noteBlock(copy.noteFrom, note, align), spacer(22)] : [spacer(10)]),
-    privilegeBlock(copy.label, input.code, terms),
-    spacer(18),
-    mutedParagraph(copy.how, align),
-    spacer(10),
-    ctaButton(copy.cta, `${SITE_URL}/collections`),
-    spacer(26),
-    signoff(copy.signoff, align),
-    spacer(10),
-    mutedParagraph(copy.why, align),
+    para(copy.intro, align),
+    note ? framedNote(copy.noteFrom, null, multiline(note), align) : "",
+    codeBlock(copy.label, input.code, privateCodeWorth(input.terms, locale), expiry),
+    small(copy.how, align),
+    cta(copy.cta, collections, true),
+    signoff(copy.signoff, SIGNATURE_COPY[locale].house2, align),
   ].join("");
 
   const html = luxuryShell({
@@ -189,6 +180,9 @@ export function privateCodeEmail(input: PrivateCodeEmailInput): EmailPayload {
     body,
     socials: input.socials,
     logoSrc: input.logoSrc,
+    banner: emailBanner("private_code", locale),
+    junkNotice: true,
+    footerNotes: [escapeHtml(copy.why)],
   });
 
   const text = [
@@ -201,7 +195,7 @@ export function privateCodeEmail(input: PrivateCodeEmailInput): EmailPayload {
     terms,
     copy.how,
     "",
-    `${copy.cta}: ${SITE_URL}/collections`,
+    `${copy.cta}: ${collections}`,
     "",
     copy.why,
     "",

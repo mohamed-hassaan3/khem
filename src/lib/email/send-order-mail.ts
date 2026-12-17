@@ -47,6 +47,7 @@ import {
   customerFeedbackEmail,
   customerOrderEmail,
   customerPaymentReminderEmail,
+  feedbackItems,
   newOrderNotificationEmail,
 } from "./order-templates";
 
@@ -249,6 +250,10 @@ export async function notifyCustomerOfFeedbackRequest(
   }
 
   if (!order.customerEmail) return;
+
+  // Every bottle went out as a gift: the buyer has not worn any of them, so
+  // there is nothing to ask. The claim stands; no letter is sent.
+  if (feedbackItems(order).length === 0) return;
 
   try {
     const [socials, attachment] = await Promise.all([

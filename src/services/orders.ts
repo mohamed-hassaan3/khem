@@ -293,8 +293,89 @@ const mailRowSchema = z.object({
   gifts: z.array(orderGiftRowSchema).default([]).catch([]),
 });
 
+/**
+ * What the redesigned letters print beside each bottle (prompts/email-redesign.md,
+ * decision 6): its photo, collection, what it is, its size, and its SKU for the
+ * house slip. Public catalogue data, read at send time.
+ */
+export interface OrderItemFacts {
+  imageUrl: string | null;
+  collection: { en: string; ar: string | null } | null;
+  concentration: string | null;
+  productType: string | null;
+  volumeMl: number | null;
+  sku: string | null;
+}
+
 /** Everything the email templates need, in one shape. */
-export type OrderMailRecord = z.infer<typeof mailRowSchema>;
+export type OrderMailRecord = z.infer<typeof mailRowSchema> & {
+  /** By `productSlug`. A missing entry means: print the line with its snapshot name only. */
+  facts: Readonly<Record<string, OrderItemFacts>>;
+};
+
+const itemFactsRowSchema = z.object({
+  slug: z.string(),
+  sku: z.string().nullable().catch(null),
+  concentration: z.string().nullable().catch(null),
+  productType: z.string().nullable().catch(null),
+  volumeMl: z.number().nullable().catch(null),
+  collection: z
+    .object({ name: z.string(), name_ar: z.string().nullable().catch(null) })
+    .nullable()
+    .catch(null),
+});
+
+/**
+ * Photos and facts for an order's slugs. Two reads, never fatal: a letter whose
+ * facts could not be read is still a letter, printed with the snapshot names.
+ */
+async function itemFactsFor(
+  slugs: readonly string[],
+): Promise<Record<string, OrderItemFacts>> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || slugs.length === 0) return {};
+
+  const unique = [...new Set(slugs)];
+
+  const [products, images] = await Promise.all([
+    supabase
+      .from("Product")
+      .select('slug, sku, concentration, "productType", "volumeMl", collection:Collection(name, name_ar)')
+      .in("slug", unique),
+    supabase
+      .from("ProductImage")
+      .select("productSlug, url")
+      .in("productSlug", unique)
+      .eq("isPrimary", true),
+  ]);
+
+  if (products.error) logFailure("itemFactsFor products", products.error.message);
+  if (images.error) logFailure("itemFactsFor images", images.error.message);
+
+  const photo = new Map<string, string>();
+  for (const row of Array.isArray(images.data) ? images.data : []) {
+    const parsed = z.object({ productSlug: z.string(), url: z.string() }).safeParse(row);
+    if (parsed.success) photo.set(parsed.data.productSlug, parsed.data.url);
+  }
+
+  const facts: Record<string, OrderItemFacts> = {};
+  for (const row of Array.isArray(products.data) ? products.data : []) {
+    const parsed = itemFactsRowSchema.safeParse(row);
+    if (!parsed.success) continue;
+    const product = parsed.data;
+    facts[product.slug] = {
+      imageUrl: photo.get(product.slug) ?? null,
+      collection: product.collection
+        ? { en: product.collection.name, ar: product.collection.name_ar }
+        : null,
+      concentration: product.concentration,
+      productType: product.productType,
+      volumeMl: product.volumeMl,
+      sku: product.sku,
+    };
+  }
+  return facts;
+}
 
 /**
  * The order, as an email needs it.
@@ -333,7 +414,10 @@ export async function getOrderForMail(
   }
 
   const parsed = mailRowSchema.safeParse(data);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) return null;
+
+  const facts = await itemFactsFor(parsed.data.items.map((item) => item.productSlug));
+  return { ...parsed.data, facts };
 }
 
 /** The same record, found by the number the desk and the webhook hold. */

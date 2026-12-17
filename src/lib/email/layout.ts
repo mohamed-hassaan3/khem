@@ -22,10 +22,23 @@
  */
 
 import { HOUSE_EMAIL } from "@/src/constants/contact";
-import { LOCALE_DIRECTION, LOCALE_HTML_TAG, type Locale } from "@/src/lib/i18n/config";
+import {
+  LOCALE_DIRECTION,
+  LOCALE_HTML_TAG,
+  localizePath,
+  type Locale,
+} from "@/src/lib/i18n/config";
 import { SITE_URL } from "@/src/lib/i18n/metadata";
 import type { SocialProfile } from "@/src/types/contact";
 import { SIGNATURE_COPY } from "./copy";
+import {
+  DISPLAY as DISPLAY_FONT,
+  eyebrow as blockEyebrow,
+  headline as blockHeadline,
+  hero as blockHero,
+  masthead as blockMasthead,
+  topline as blockTopline,
+} from "./blocks";
 import { escapeHtml } from "./escape";
 
 /* ── Tokens ──────────────────────────────────────────────────
@@ -222,17 +235,60 @@ export interface LuxuryShellInput {
   headline: string;
   /** Pre-composed HTML for the middle of the letter. Trusted or pre-escaped. */
   body: string;
-  /** House social profiles, for the signature. Read from `"SocialProfile"`. */
+  /** House social profiles, for the footer. Read from `"SocialProfile"`. */
   socials: readonly SocialProfile[];
   /**
-   * Where the signature's mark comes from — `cid:khem-logo` when the sender
+   * Where the footer's seal comes from — `cid:khem-logo` when the sender
    * attached it, an absolute URL otherwise. Built by `logoSrc()` in
-   * `src/lib/email/logo.ts`. Omitted, the signature uses the URL fallback.
+   * `src/lib/email/logo.ts`. Omitted, the footer uses the URL fallback.
    */
   logoSrc?: string;
+  /** The small line above the masthead, e.g. "Order KHEM-2027-1024". */
+  topline?: string;
+  /**
+   * The photograph under the masthead (prompts/email-redesign.md, decision 7).
+   * Good-news and brand letters only; a letter about money going back, or a
+   * question, has none.
+   */
+  banner?: { src: string; alt: string; caption?: string } | null;
+  /**
+   * The "check your Junk folder" line. Only on the first letter a person
+   * receives (confirmation, welcomes, invitation, enquiry acknowledgement).
+   */
+  junkNotice?: boolean;
+  /** The help line above the footer. On by default; the house slip has its own shell. */
+  help?: boolean;
+  /**
+   * Fine print in the footer, trusted HTML: why this letter came, and the
+   * unsubscribe line on marketing letters.
+   */
+  footerNotes?: readonly string[];
 }
 
-/** The full customer-facing document. */
+/** Phone-width rules, for the clients that honour a `<style>` block. */
+const RESPONSIVE_CSS = `
+  @media only screen and (max-width: 480px) {
+    .k-pad { padding-left: 22px !important; padding-right: 22px !important; }
+    .k-h1 { font-size: 25px !important; }
+    .k-col { display: block !important; width: 100% !important; box-sizing: border-box; border-left: 0 !important; }
+    .k-btn { display: block !important; padding: 16px 10px !important; }
+    .k-step { font-size: 8px !important; letter-spacing: 0.06em !important; }
+  }
+`;
+
+/**
+ * The full customer-facing document (prompts/email-redesign.md).
+ *
+ *     [ topline ]                 Order KHEM-2027-1024
+ *     [ masthead ]                KHEM · hairline · Essence of Heritage
+ *     [ banner ]                  600×330 photograph (optional)
+ *     [ letter ]                  eyebrow, headline, body
+ *     [ help line ]               address · who answers · when
+ *     [ footer ]                  seal, house, socials, links, fine print
+ *
+ * Cinzel is linked for Apple Mail and iOS, which load it; every other client
+ * falls back to Georgia through the font stack in `blocks.ts`.
+ */
 export function luxuryShell({
   locale,
   preheaderText,
@@ -241,9 +297,15 @@ export function luxuryShell({
   body,
   socials,
   logoSrc,
+  topline,
+  banner,
+  junkNotice = false,
+  help = true,
+  footerNotes = [],
 }: LuxuryShellInput): string {
   const dir = LOCALE_DIRECTION[locale];
   const align = dir === "rtl" ? "right" : "left";
+  const copy = SIGNATURE_COPY[locale];
 
   return `<!doctype html>
 <html lang="${LOCALE_HTML_TAG[locale]}" dir="${dir}">
@@ -253,49 +315,104 @@ export function luxuryShell({
     <meta name="color-scheme" content="dark" />
     <meta name="supported-color-schemes" content="dark" />
     <title>${escapeHtml(headline)}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&display=swap" rel="stylesheet" />
+    <style>${RESPONSIVE_CSS}</style>
   </head>
   <body dir="${dir}" style="margin:0;padding:0;background-color:${BACKGROUND};-webkit-text-size-adjust:100%;">
     ${preheader(preheaderText)}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${BACKGROUND}" style="background-color:${BACKGROUND};">
       <tr>
-        <td align="center" style="padding:36px 14px;">
+        <td align="center" style="padding:28px 10px;">
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${SURFACE}" style="width:100%;max-width:600px;background-color:${SURFACE};border:1px solid ${BORDER};">
-
-            <!-- Crown: wordmark over a gold hairline -->
-            <tr>
-              <td align="center" style="padding:44px 40px 0 40px;">
-                <p style="margin:0;font-family:${SERIF};font-size:26px;letter-spacing:0.42em;text-indent:0.42em;color:${GOLD};">KHEM</p>
-                <table role="presentation" width="56" cellpadding="0" cellspacing="0" border="0" style="margin:22px auto 0 auto;">
-                  <tr><td style="height:1px;line-height:1px;font-size:0;background-color:${GOLD};">&nbsp;</td></tr>
-                </table>
-              </td>
-            </tr>
+            ${topline ? blockTopline(topline, align) : ""}
+            ${blockMasthead(copy.tagline)}
+            ${banner ? blockHero(banner.src, banner.alt, banner.caption) : ""}
 
             <!-- Letter -->
             <tr>
-              <td style="padding:36px 40px 0 40px;text-align:${align};">
-                <p style="margin:0 0 14px 0;font-family:${SANS};font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:${MUTED};">${escapeHtml(eyebrow)}</p>
-                <h1 style="margin:0 0 22px 0;font-family:${SERIF};font-size:28px;line-height:1.35;font-weight:normal;color:${CHAMPAGNE};">${escapeHtml(headline)}</h1>
+              <td class="k-pad" style="padding:34px 40px 4px 40px;text-align:${align};">
+                ${blockEyebrow(eyebrow, align)}
+                ${blockHeadline(headline, align)}
+                ${body}
               </td>
             </tr>
-            <tr>
-              <td style="padding:0 40px;text-align:${align};">${body}</td>
-            </tr>
 
-            <tr>
-              <td style="padding:0 40px;text-align:${align};">${mutedParagraph(SIGNATURE_COPY[locale].junkNotice, align)}</td>
-            </tr>
-
-            <!-- Signature -->
-            <tr>
-              <td style="padding:38px 40px 44px 40px;">${signatureBlock(locale, socials, logoSrc)}</td>
-            </tr>
+            ${help ? helpLine(locale) : ""}
+            ${footer(locale, socials, logoSrc, junkNotice, footerNotes)}
           </table>
         </td>
       </tr>
     </table>
   </body>
 </html>`;
+}
+
+/** "Questions? Write to info@… A person in Cairo replies within 24 hours, Sunday to Thursday." */
+function helpLine(locale: Locale): string {
+  const copy = SIGNATURE_COPY[locale];
+  const mail = `<a href="mailto:${escapeHtml(HOUSE_EMAIL)}" dir="ltr" style="color:${CHAMPAGNE};text-decoration:none;">${escapeHtml(HOUSE_EMAIL)}</a>`;
+  return `
+            <tr>
+              <td class="k-pad" style="padding:0 40px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${BORDER};">
+                  <tr>
+                    <td align="center" style="padding:20px 0 24px 0;">
+                      <p style="margin:0;font-family:${SANS};font-size:12.5px;line-height:1.8;color:${MUTED};">${escapeHtml(copy.helpLead)} ${mail}<br />${escapeHtml(copy.helpWho)}</p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>`;
+}
+
+/** Seal, house, tagline, socials, links, fine print, city. */
+function footer(
+  locale: Locale,
+  socials: readonly SocialProfile[],
+  logo: string | undefined,
+  junkNotice: boolean,
+  notes: readonly string[],
+): string {
+  const copy = SIGNATURE_COPY[locale];
+  const seal = logo ?? `${assetBase()}/email/khem-logo.png`;
+  const byId = new Map(socials.map((profile) => [profile.id, profile]));
+
+  const link = (text: string, href: string, colour: string) =>
+    `<a href="${escapeHtml(href)}" style="font-family:${SANS};font-size:11px;letter-spacing:0.12em;color:${colour};text-decoration:none;">${escapeHtml(text)}</a>`;
+  const dot = `<span style="font-family:${SANS};font-size:11px;color:${BORDER};">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span>`;
+
+  const social = [
+    { label: "Instagram", url: byId.get("instagram")?.url },
+    { label: "Facebook", url: byId.get("facebook")?.url },
+    { label: "Pinterest", url: byId.get("pinterest")?.url },
+    { label: copy.officialHouse, url: SITE_URL },
+  ]
+    .filter((entry): entry is { label: string; url: string } => Boolean(entry.url))
+    .map((entry) => link(entry.label, entry.url, GOLD))
+    .join(dot);
+
+  const pages = [
+    link(copy.deliveryReturns, `${SITE_URL}${localizePath(locale, "/return-exchange")}`, MUTED),
+    link(copy.contact, `${SITE_URL}${localizePath(locale, "/contact")}`, MUTED),
+    link(copy.account, `${SITE_URL}${localizePath(locale, "/account")}`, MUTED),
+  ].join(dot);
+
+  const fine = (html: string) =>
+    `<p style="margin:0 0 10px 0;font-family:${SANS};font-size:10.5px;line-height:1.8;color:#6f6f73;">${html}</p>`;
+
+  return `
+            <tr>
+              <td align="center" class="k-pad" bgcolor="#0f0f11" style="background-color:#0f0f11;border-top:1px solid ${BORDER};padding:30px 40px 34px 40px;">
+                <img src="${escapeHtml(seal)}" width="64" height="64" alt="${escapeHtml(copy.logoAlt)}" style="display:block;width:64px;height:64px;border:0;margin:0 auto 12px auto;" />
+                <p style="margin:0;font-family:${DISPLAY_FONT};font-size:13px;letter-spacing:0.3em;text-indent:0.3em;text-transform:uppercase;color:${IVORY};">${escapeHtml(copy.house)}</p>
+                <p style="margin:4px 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:12px;color:${GOLD};">${escapeHtml(copy.tagline)}</p>
+                <p style="margin:0 0 8px 0;line-height:1.9;">${social}</p>
+                <p style="margin:0 0 16px 0;line-height:1.9;">${pages}</p>
+                ${junkNotice ? fine(escapeHtml(copy.junkNotice)) : ""}
+                ${notes.map(fine).join("")}
+                ${fine(escapeHtml(copy.rights))}
+              </td>
+            </tr>`;
 }
 
 /** A paragraph of trusted, author-written prose. */

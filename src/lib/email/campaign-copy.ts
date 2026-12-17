@@ -31,6 +31,8 @@ export interface CampaignFrameCopy {
   unsubscribeLink: string;
   /** Names what this letter is, so it is never mistaken for an order email. */
   marketingNote: string;
+  /** Above the house line at the foot of the letter. */
+  signoff: string;
 }
 
 export const CAMPAIGN_FRAME_COPY: Record<Locale, CampaignFrameCopy> = {
@@ -46,6 +48,7 @@ export const CAMPAIGN_FRAME_COPY: Record<Locale, CampaignFrameCopy> = {
     unsubscribeLink: "Unsubscribe",
     marketingNote:
       "News and private offers. Letters about your orders are sent separately and are never affected by this choice.",
+    signoff: "With warm regards,",
   },
   ar: {
     eyebrow: "من الدار",
@@ -56,5 +59,6 @@ export const CAMPAIGN_FRAME_COPY: Record<Locale, CampaignFrameCopy> = {
     unsubscribeLink: "إلغاء الاشتراك",
     marketingNote:
       "أخبار وعروض خاصة. أما رسائل طلباتك فتُرسل على حدة ولا يؤثر عليها هذا الاختيار.",
+    signoff: "مع أطيب التحيات،",
   },
 };

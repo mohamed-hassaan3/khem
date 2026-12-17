@@ -36,59 +36,10 @@ import type { SocialProfile } from "@/src/types/contact";
 
 import { CAMPAIGN_FRAME_COPY } from "./campaign-copy";
 import { escapeHtml, stripHeaderBreaks } from "./escape";
-import {
-  ctaButton,
-  luxuryShell,
-  mutedLink,
-  mutedParagraph,
-  paragraph,
-  spacer,
-} from "./layout";
+import { codeBlock, cta, inlineLink, para, signoff } from "./blocks";
+import { SIGNATURE_COPY } from "./copy";
+import { luxuryShell } from "./layout";
 import type { EmailPayload } from "./templates";
-
-/* §3.1 tokens, mirrored from `./layout.ts` — same values, same reason. */
-const BACKGROUND = "#0d0d0d";
-const GOLD = "#c8a96a";
-const IVORY = "#f7f4ec";
-const MUTED = "#8a8a8a";
-
-const SERIF = "Georgia, 'Times New Roman', serif";
-const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
-
-/**
- * The hero photograph.
- *
- * `width="600"` as an attribute as well as in the style, because Outlook ignores
- * the CSS and would otherwise render the source at its natural size and burst
- * the letter open — the same lesson `signatureBlock` records about its mark.
- */
-function heroImage(url: string, alt: string): string {
-  return `
-    <tr>
-      <td style="padding:0;">
-        <img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;" />
-      </td>
-    </tr>`;
-}
-
-/**
- * The voucher frame — the same gold box the welcome letter uses.
- *
- * Centred and `dir="ltr"` in both language trees: a code is an uppercase Latin
- * string whose character order is its whole meaning.
- */
-function voucherBlock(label: string, code: string, how: string): string {
-  return `
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${GOLD};background-color:${BACKGROUND};">
-      <tr>
-        <td align="center" style="padding:26px 24px;text-align:center;">
-          <p style="margin:0 0 14px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${MUTED};">${escapeHtml(label)}</p>
-          <p dir="ltr" lang="en" style="margin:0 0 14px 0;font-family:${SERIF};font-size:26px;letter-spacing:0.3em;text-indent:0.3em;color:${GOLD};">${escapeHtml(code)}</p>
-          <p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.8;color:${IVORY};">${escapeHtml(how)}</p>
-        </td>
-      </tr>
-    </table>`;
-}
 
 export interface CampaignEmailInput {
   locale: Locale;
@@ -131,34 +82,23 @@ export function campaignEmail({
 
   const parts: string[] = [];
 
-  if (heroUrl && heroAlt) {
-    /*
-     * The hero sits above the prose but inside the letter's own table, so it is
-     * emitted as its own row and the rest of the body follows beneath it.
-     */
-    parts.push(
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px 0;">${heroImage(heroUrl, heroAlt)}</table>`,
-    );
-  }
-
-  for (const part of paragraphs) parts.push(paragraph(part, align));
+  for (const part of paragraphs) parts.push(para(part, align));
 
   if (discountCode) {
-    parts.push(spacer(10));
-    parts.push(voucherBlock(frame.voucherLabel, discountCode, frame.voucherHow));
+    parts.push(codeBlock(frame.voucherLabel, discountCode, null, frame.voucherHow));
   }
 
   if (ctaLabel && ctaHref) {
-    parts.push(spacer(26));
-    parts.push(ctaButton(ctaLabel, ctaHref));
+    parts.push(cta(ctaLabel, ctaHref, true));
   }
 
-  parts.push(spacer(30));
-  parts.push(mutedParagraph(frame.marketingNote, align));
-  parts.push(spacer(6));
-  parts.push(mutedParagraph(frame.unsubscribe, align));
-  parts.push(mutedLink(frame.unsubscribeLink, unsubscribeUrl, align));
+  parts.push(signoff(frame.signoff, SIGNATURE_COPY[locale].house2, align));
 
+  /*
+   * The editor's hero, when there is one, takes the banner slot under the
+   * masthead — the same place a house letter carries its photograph. Its URL is
+   * the editor's upload; `hero()` escapes it like everything else.
+   */
   const html = luxuryShell({
     locale,
     preheaderText: preheader || subject,
@@ -167,9 +107,16 @@ export function campaignEmail({
     headline: subject,
     body: parts.join(""),
     socials,
+    banner: heroUrl && heroAlt ? { src: heroUrl, alt: heroAlt } : null,
+    // A campaign is not a person's first letter, and it has its own fine print.
+    help: false,
+    footerNotes: [
+      escapeHtml(frame.marketingNote),
+      `${escapeHtml(frame.unsubscribe)} ${inlineLink(frame.unsubscribeLink, unsubscribeUrl)}`,
+    ],
     /*
-     * Omitted on purpose, which makes `signatureBlock` use its absolute-URL
-     * fallback: no attachment is possible in a batch send. See the header.
+     * `logoSrc` omitted on purpose: no attachment is possible in a batch send,
+     * so the footer uses the absolute-URL fallback. See the header.
      */
   });
 

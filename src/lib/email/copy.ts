@@ -31,6 +31,12 @@ export interface AcknowledgementCopy {
   subjectLabel: string;
   cta: string;
   signoff: string;
+  /** The reply-by panel. Supports `{date}` in `expectBy`. */
+  expectLabel: string;
+  expectBy: string;
+  /** Pointer to the answers that exist already. */
+  whileYouWait: string;
+  whileYouWaitLink: string;
 }
 
 export interface WelcomeCopy {
@@ -56,6 +62,15 @@ export interface SignatureCopy {
   logoAlt: string;
   rights: string;
   junkNotice: string;
+  /** Help line above the footer: "Questions? Write to" + the address. */
+  helpLead: string;
+  /** Who answers, and when. Must match the contact page. */
+  helpWho: string;
+  deliveryReturns: string;
+  contact: string;
+  account: string;
+  /** Under the sign-off: "The House of KHEM, Cairo". */
+  house2: string;
 }
 
 export const ACKNOWLEDGEMENT_COPY: Record<Locale, AcknowledgementCopy> = {
@@ -75,6 +90,10 @@ export const ACKNOWLEDGEMENT_COPY: Record<Locale, AcknowledgementCopy> = {
     subjectLabel: "Subject",
     cta: "Explore The Collections",
     signoff: "With warm regards,",
+    expectLabel: "Expect a reply",
+    expectBy: "By {date}",
+    whileYouWait: "While you wait, the answers to the most common questions are in",
+    whileYouWaitLink: "Delivery & Returns",
   },
   ar: {
     subject: "لقد استلمنا رسالتك — كِيم",
@@ -88,6 +107,10 @@ export const ACKNOWLEDGEMENT_COPY: Record<Locale, AcknowledgementCopy> = {
     subjectLabel: "الموضوع",
     cta: "اكتشف المجموعات",
     signoff: "مع أطيب التحيات،",
+    expectLabel: "موعد الرد المتوقع",
+    expectBy: "بحلول {date}",
+    whileYouWait: "وإلى أن نرد، تجد إجابات أكثر الأسئلة شيوعًا في صفحة",
+    whileYouWaitLink: "التوصيل والإرجاع",
   },
 };
 
@@ -96,13 +119,13 @@ export const WELCOME_COPY: Record<Locale, WelcomeCopy> = {
     subject: "Welcome to the Inner Circle — KHEM",
     preheader: "You are on the list. Here is what it brings you.",
     eyebrow: "The Inner Circle",
-    headline: "Welcome.",
+    headline: "Welcome to the Inner Circle.",
     intro:
-      "Thank you for joining the Inner Circle. You now sit closest to the house — where each composition is announced before it reaches the boutique.",
+      "Thank you for joining. You now hear from the house before anyone else: new fragrances, small releases and what we are working on in the atelier.",
     benefits: [
-      "First word on new compositions and house releases",
-      "Invitations to private consultations and boutique evenings",
-      "Notes from the perfumer on rare botanicals and their sourcing",
+      "First word on new fragrances, before anyone else.",
+      "Private consultations, to find the fragrance that is yours.",
+      "Notes from the atelier on raw materials and where they come from.",
     ],
     cta: "Discover The House",
     signoff: "With warm regards,",
@@ -117,13 +140,13 @@ export const WELCOME_COPY: Record<Locale, WelcomeCopy> = {
     subject: "أهلًا بك في الدائرة الخاصة — كِيم",
     preheader: "أنت الآن ضمن القائمة. إليك ما تمنحك إياه.",
     eyebrow: "الدائرة الخاصة",
-    headline: "أهلًا بك.",
+    headline: "أهلًا بك في الدائرة الخاصة.",
     intro:
-      "شكرًا لانضمامك إلى الدائرة الخاصة. أنت الآن الأقرب إلى الدار، حيث يُعلَن عن كل تركيبة قبل وصولها إلى البوتيك.",
+      "شكرًا لانضمامك. أصبحت الآن تسمع من الدار قبل أي أحد: العطور الجديدة، والإصدارات المحدودة، وما نعمل عليه في المشغل.",
     benefits: [
-      "أول من يعلم بالتركيبات الجديدة وإصدارات الدار",
-      "دعوات إلى الاستشارات الخاصة وأمسيات البوتيك",
-      "رسائل من صانع العطر عن النباتات النادرة ومصادرها",
+      "أول من يعلم بالعطور الجديدة، قبل أي أحد.",
+      "استشارات خاصة، لتجد العطر الذي يشبهك.",
+      "رسائل من المشغل عن المواد الخام ومصادرها.",
     ],
     cta: "تعرّف على الدار",
     signoff: "مع أطيب التحيات،",
@@ -140,15 +163,27 @@ export const SIGNATURE_COPY: Record<Locale, SignatureCopy> = {
     logoAlt: "KHEM — Essence of Heritage",
     // City only, by the house's choice (2026-11-23): identifies the sender
     // without publishing an address.
-    rights: "Cairo, Egypt",
-    junkNotice: `If this email reached your Junk or Spam folder, please mark it as “Not junk” and add ${HOUSE_EMAIL} to your contacts, so your order updates always reach your inbox.`,
+    rights: "KHEM Perfumes · Cairo, Egypt",
+    junkNotice: `If this letter reached your Junk folder, mark it “Not junk” and add ${HOUSE_EMAIL} to your contacts, so your order updates always arrive.`,
+    helpLead: "Questions? Write to",
+    helpWho: "A person in Cairo replies within 24 hours, Sunday to Thursday.",
+    deliveryReturns: "Delivery & Returns",
+    contact: "Contact",
+    account: "Your Account",
+    house2: "The House of KHEM, Cairo",
   },
   ar: {
     house: "عطور كِيم",
     tagline: "جوهر التراث",
     officialHouse: "الموقع الرسمي",
     logoAlt: "كِيم — جوهر التراث",
-    rights: "القاهرة، مصر",
+    rights: "عطور كِيم · القاهرة، مصر",
     junkNotice: `إذا وصلتك هذه الرسالة في مجلد الرسائل غير المرغوب فيها، يُرجى تحديدها كـ «ليست رسالة غير مرغوب فيها» وإضافة ${HOUSE_EMAIL} إلى جهات الاتصال حتى تصلك تحديثات طلبك دائمًا.`,
+    helpLead: "لديك سؤال؟ اكتب إلينا على",
+    helpWho: "يرد عليك أحد أفراد فريقنا في القاهرة خلال 24 ساعة، من الأحد إلى الخميس.",
+    deliveryReturns: "التوصيل والإرجاع",
+    contact: "تواصل معنا",
+    account: "حسابك",
+    house2: "دار كِيم، القاهرة",
   },
 };
