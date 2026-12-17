@@ -298,6 +298,10 @@ const RESPONSIVE_CSS = `
   :root { color-scheme: light dark; supported-color-schemes: light dark; }
   @media (prefers-color-scheme: dark) {${LOCKED_BACKGROUNDS}  }
   ${LOCKED_BACKGROUNDS.replace(/\.k-/g, "[data-ogsb] .k-")}
+  [data-ogsc] .k-ink { color: #2b241a !important; }
+  [data-ogsc] .k-ink-soft { color: #7a6a4c !important; }
+  [data-ogsc] .k-ongold { color: ${BACKGROUND} !important; }
+  [data-ogsc] .k-gold-text { color: ${GOLD} !important; }
   a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; }
   @media only screen and (max-width: 480px) {
     .k-pad { padding-left: 22px !important; padding-right: 22px !important; }
@@ -340,7 +344,7 @@ export function luxuryShell({
   const align = dir === "rtl" ? "right" : "left";
   const copy = SIGNATURE_COPY[locale];
 
-  return `<!doctype html>
+  return lockBackgrounds(`<!doctype html>
 <html lang="${LOCALE_HTML_TAG[locale]}" dir="${dir}">
   <head>
     <meta charset="utf-8" />
@@ -378,7 +382,30 @@ export function luxuryShell({
       </tr>
     </table>
   </body>
-</html>`;
+</html>`);
+}
+
+/**
+ * The strong colour lock (prompts/email-redesign.md, Outlook iPhone report).
+ *
+ * Declaring dark-mode support was not enough: the Outlook iPhone app still
+ * repainted the letter grey, because it recolours `background-color` (and
+ * `bgcolor`) by its own rules and ignores `prefers-color-scheme`. What no
+ * dark-mode engine recolours is a background **image**. So every inline
+ * background colour is also painted as a one-colour gradient of itself:
+ * clients that respect the colour see no difference, and clients that repaint
+ * colours leave the gradient — the design's own colour — on top.
+ *
+ * Applied once to the finished document, so no block can forget it. Only
+ * inline declarations written without a space (`background-color:#141416;`)
+ * are touched; the `<style>` rules above use `: … !important` and are left
+ * as they are.
+ */
+function lockBackgrounds(html: string): string {
+  return html.replace(
+    /background-color:(#[0-9a-fA-F]{6});/g,
+    "background-color:$1;background-image:linear-gradient($1,$1);",
+  );
 }
 
 /** "Questions? Write to info@… A person in Cairo replies within 24 hours, Sunday to Thursday." */

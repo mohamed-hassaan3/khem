@@ -306,8 +306,8 @@ export function giftCard(to: string, messageHtml: string, align: Align): string 
           ${tableOpen()}
             <tr>
               <td style="text-align:${align};">
-                <p style="margin:0 0 10px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#7a6a4c;">${escapeHtml(to)}</p>
-                <p style="margin:0;font-family:${SERIF};font-style:italic;font-size:17px;line-height:1.6;color:${T.ink};">${messageHtml}</p>
+                <p class="k-ink-soft" style="margin:0 0 10px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#7a6a4c;">${escapeHtml(to)}</p>
+                <p class="k-ink" style="margin:0;font-family:${SERIF};font-style:italic;font-size:17px;line-height:1.6;color:${T.ink};">${messageHtml}</p>
               </td>
               <td width="34" valign="top" style="text-align:${opposite(align)};font-size:26px;line-height:26px;color:${T.seal};">&#9679;</td>
             </tr>
@@ -419,7 +419,7 @@ export function cta(text: string, href: string, solid: boolean, altHtml?: string
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
             <tr>
               <td class="k-btn ${solid ? "k-gold" : "k-bg"}" align="center" bgcolor="${fill}" style="background-color:${fill};border:1px solid ${T.gold};padding:15px 38px;">
-                <a href="${escapeHtml(href)}" style="font-family:${DISPLAY};font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:${colour};text-decoration:none;display:inline-block;">${escapeHtml(text)}</a>
+                <a href="${escapeHtml(href)}" class="${solid ? "k-ongold" : "k-gold-text"}" style="font-family:${DISPLAY};font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:${colour};text-decoration:none;display:inline-block;">${escapeHtml(text)}</a>
               </td>
             </tr>
           </table>
