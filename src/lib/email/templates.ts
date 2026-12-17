@@ -30,6 +30,7 @@ import {
   inlineLink,
   label,
   list,
+  noDetect,
   para,
   paraHtml,
   signoff,
@@ -198,8 +199,8 @@ export function enquiryAcknowledgementEmail(
     para(copy.intro, align),
     callout(
       copy.expectLabel,
-      escapeHtml(interpolate(copy.expectBy, { date: replyBy(locale) })),
-      escapeHtml(copy.timing),
+      noDetect(escapeHtml(interpolate(copy.expectBy, { date: replyBy(locale) }))),
+      noDetect(escapeHtml(copy.timing)),
       align,
     ),
     framedNote(

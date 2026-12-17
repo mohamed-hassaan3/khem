@@ -50,6 +50,16 @@ export const DISPLAY = "'Cinzel', Georgia, 'Times New Roman', serif";
 export const SERIF = "Georgia, 'Times New Roman', serif";
 export const SANS = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
+/**
+ * Stop mail apps turning a date or a time into a blue calendar link: a
+ * zero-width non-joiner after every space and between digits and letters
+ * breaks the pattern they match, and is invisible. `html` must already be
+ * escaped.
+ */
+export function noDetect(html: string): string {
+  return html.replace(/ /g, " &zwnj;").replace(/(\d)(?=\d)/g, "$1&zwnj;");
+}
+
 /** An LTR island inside a line that may be Arabic. */
 export function ltr(text: string): string {
   return `<span dir="ltr" style="unicode-bidi:isolate;">${escapeHtml(text)}</span>`;
@@ -98,7 +108,7 @@ export function masthead(tagline: string): string {
 export function hero(src: string, alt: string, caption?: string): string {
   return `
     <tr>
-      <td bgcolor="${T.ground}" style="background-color:${T.ground};font-size:0;line-height:0;">
+      <td bgcolor="${T.ground}" class="k-bg" style="background-color:${T.ground};font-size:0;line-height:0;">
         <img src="${escapeHtml(src)}" width="600" height="330" alt="${escapeHtml(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;font-family:${SANS};font-size:12px;line-height:1.5;color:${T.muted};" />
       </td>
     </tr>${
@@ -186,7 +196,7 @@ export function callout(key: string, valueHtml: string, subHtml: string | null, 
   return `
     ${tableOpen(`border:1px solid rgba(200,169,106,0.35);background-color:${T.panel};margin:0 0 26px 0;`)}
       <tr>
-        <td style="padding:20px 24px;text-align:${align};">
+        <td class="k-panel" bgcolor="${T.panel}" style="padding:20px 24px;text-align:${align};">
           <p style="margin:0 0 4px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${T.muted};">${escapeHtml(key)}</p>
           <p style="margin:0;font-family:${DISPLAY};font-size:20px;line-height:1.35;color:${T.champagne};">${valueHtml}</p>
           ${subHtml ? `<p style="margin:6px 0 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:${T.soft};">${subHtml}</p>` : ""}
@@ -271,7 +281,7 @@ export function totals(rows: readonly [string, string][], align: Align): string 
 export function twoCols(cells: readonly { key: string; valueHtml: string }[], align: Align): string {
   const divider = align === "right" ? "border-right" : "border-left";
   const cell = (c: { key: string; valueHtml: string }, index: number) => `
-        <td class="${index === 0 ? "k-col" : "k-col k-col-2"}" width="50%" valign="top" bgcolor="${T.cell}" style="padding:18px 20px;background-color:${T.cell};${index === 0 ? "" : `${divider}:1px solid ${T.line};`}text-align:${align};">
+        <td class="${index === 0 ? "k-col k-cell" : "k-col k-col-2 k-cell"}" width="50%" valign="top" bgcolor="${T.cell}" style="padding:18px 20px;background-color:${T.cell};${index === 0 ? "" : `${divider}:1px solid ${T.line};`}text-align:${align};">
           <p style="margin:0 0 8px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${T.gold};">${escapeHtml(c.key)}</p>
           <p style="margin:0;font-family:${SANS};font-size:13.5px;line-height:1.75;color:${T.cellText};">${c.valueHtml}</p>
         </td>`;
@@ -292,7 +302,7 @@ export function giftCard(to: string, messageHtml: string, align: Align): string 
   return `
     ${tableOpen(`margin:20px 0 6px 0;`)}
       <tr>
-        <td dir="auto" style="padding:24px 26px;background-color:${T.paper};text-align:${align};">
+        <td dir="auto" class="k-paper" bgcolor="${T.paper}" style="padding:24px 26px;background-color:${T.paper};text-align:${align};">
           ${tableOpen()}
             <tr>
               <td style="text-align:${align};">
@@ -362,7 +372,7 @@ export function framedNote(key: string, sub: string | null, bodyHtml: string, al
   return `
     ${tableOpen(`border:1px solid ${T.line};background-color:${T.panel};margin:4px 0 26px 0;`)}
       <tr>
-        <td dir="auto" style="padding:20px 24px;text-align:${align};">
+        <td dir="auto" class="k-panel" bgcolor="${T.panel}" style="padding:20px 24px;text-align:${align};">
           <p style="margin:0 0 4px 0;font-family:${SANS};font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:${T.gold};">${escapeHtml(key)}</p>
           ${sub ? `<p style="margin:0 0 12px 0;font-family:${SANS};font-size:12px;color:${T.muted};">${sub}</p>` : ""}
           <p style="margin:0;font-family:${SANS};font-size:14px;line-height:1.8;color:${T.body};">${bodyHtml}</p>
@@ -408,7 +418,7 @@ export function cta(text: string, href: string, solid: boolean, altHtml?: string
         <td align="center">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
             <tr>
-              <td class="k-btn" align="center" bgcolor="${fill}" style="background-color:${fill};border:1px solid ${T.gold};padding:15px 38px;">
+              <td class="k-btn ${solid ? "k-gold" : "k-bg"}" align="center" bgcolor="${fill}" style="background-color:${fill};border:1px solid ${T.gold};padding:15px 38px;">
                 <a href="${escapeHtml(href)}" style="font-family:${DISPLAY};font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:${colour};text-decoration:none;display:inline-block;">${escapeHtml(text)}</a>
               </td>
             </tr>

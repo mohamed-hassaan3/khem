@@ -37,6 +37,7 @@ import {
   label,
   list,
   ltr,
+  noDetect,
   para,
   progress,
   promises,
@@ -238,7 +239,7 @@ function paymentText(order: OrderMailRecord, locale: Locale): string {
 /** The delivery date, or "arriving shortly" once that day has passed. */
 function expectedValue(order: OrderMailRecord): string {
   const date = expectedDelivery(order.placedAt, order.locale);
-  return escapeHtml(date ?? ORDER_LETTER_COPY[order.locale].arrivingShortly);
+  return noDetect(escapeHtml(date ?? ORDER_LETTER_COPY[order.locale].arrivingShortly));
 }
 
 // ── The five status letters ───────────────────────────────────
