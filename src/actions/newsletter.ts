@@ -51,6 +51,7 @@ import { newsletterSchema } from "@/src/schemas/newsletter";
 import { getSocialProfiles } from "@/src/services/contact";
 import { subscribe } from "@/src/services/newsletter";
 import type { FormActionResult } from "@/src/types/contact";
+import { primeEmailBanners } from "@/src/services/email-banners";
 
 /** Five per ten minutes — a signup costs less attention than an enquiry. */
 const LIMIT = { limit: 5, windowMs: 10 * 60 * 1_000 };
@@ -74,6 +75,8 @@ async function sendWelcome(
   const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   // The signature's links live in `"SocialProfile"`; composing the body is
   // synchronous, so the read happens here and the list is handed down.
+  // The house's chosen photograph (Admin → Content → Emails).
+  await primeEmailBanners();
   const payload = newsletterWelcomeEmail(
     locale,
     await getSocialProfiles(),

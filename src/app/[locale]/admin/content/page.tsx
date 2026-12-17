@@ -60,6 +60,11 @@ export default async function AdminContentPage({
           description="Heritage, Craftsmanship, Ingredients, Journal and About KHEM — the editorial pages behind the house."
         />
         <ContentHubCard
+          href={localizePath(activeLocale, "/admin/content/emails")}
+          title="Emails"
+          description="The photograph at the top of each letter the house sends — order letters, welcomes, invitations — with a test to your own inbox."
+        />
+        <ContentHubCard
           href={localizePath(activeLocale, "/admin/content/oils")}
           title="Natural oils"
           description="The block every perfume page closes on — the oils from Grasse and the journey from flower to flacon."

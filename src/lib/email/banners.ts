@@ -62,10 +62,78 @@ const BANNERS: Record<EmailBannerKey, { file: string; alt: Record<Locale, string
   },
 };
 
+/** Every key, in the order the admin lists them. */
+export const EMAIL_BANNER_KEYS: readonly EmailBannerKey[] = [
+  "order_confirmed",
+  "order_shipped",
+  "order_delivered",
+  "order_feedback",
+  "account_welcome",
+  "invitation",
+  "private_code",
+  "inner_circle_welcome",
+];
+
+/** One saved row from `"EmailBanner"` (0118), as the admin wrote it. */
+export interface EmailBannerSetting {
+  imageUrl: string;
+  alt: string;
+  alt_ar: string;
+  enabled: boolean;
+}
+
+/**
+ * The saved rows, set by `primeEmailBanners()` (src/services/email-banners.ts)
+ * just before a letter is built. Letters are built synchronously, so the read
+ * happens once at the sender's async boundary and lands here.
+ *
+ * Empty — never read, or the read failed — means every letter uses its default
+ * below. That is the whole fallback: a banner never stops a letter.
+ */
+let saved: ReadonlyMap<EmailBannerKey, EmailBannerSetting> = new Map();
+
+export function setEmailBannerSettings(rows: ReadonlyMap<EmailBannerKey, EmailBannerSetting>): void {
+  saved = rows;
+}
+
+/** The Cloudinary original rewritten to the 600×330 slot at 2×, as JPEG. */
+export function emailBannerSrc(originalUrl: string): string {
+  return originalUrl.includes("/image/upload/")
+    ? originalUrl.replace("/image/upload/", `/image/upload/${T}/`)
+    : originalUrl;
+}
+
+/** The code default for a key — what 0118 seeded, and what shows if the table is unreadable. */
+export function defaultEmailBanner(key: EmailBannerKey): EmailBannerSetting {
+  const banner = BANNERS[key];
+  return {
+    imageUrl: `${CLOUD}/${banner.file}`,
+    alt: banner.alt.en,
+    alt_ar: banner.alt.ar,
+    enabled: true,
+  };
+}
+
+/**
+ * The banner for a letter, or `null` when the house switched it off.
+ * The caption stays in code: it describes the default photograph, so it is
+ * dropped as soon as the photograph is replaced.
+ */
 export function emailBanner(
   key: EmailBannerKey,
   locale: Locale,
-): { src: string; alt: string; caption?: string } {
+): { src: string; alt: string; caption?: string } | null {
+  const row = saved.get(key);
+  if (row) {
+    if (!row.enabled) return null;
+    const isDefault = row.imageUrl === defaultEmailBanner(key).imageUrl;
+    return {
+      src: emailBannerSrc(row.imageUrl),
+      alt: locale === "ar" ? row.alt_ar : row.alt,
+      caption: isDefault ? BANNERS[key].caption?.[locale] : undefined,
+    };
+  }
+
   const banner = BANNERS[key];
   return {
     src: `${CLOUD}/${T}/${banner.file}`,

@@ -2,6 +2,7 @@ import { getAdminActor } from "@/src/lib/admin/auth";
 import { privateCodeEmail } from "@/src/lib/email/private-code-mail";
 import { getSupabaseAdmin } from "@/src/lib/supabase";
 import { getSocialProfiles } from "@/src/services/contact";
+import { primeEmailBanners } from "@/src/services/email-banners";
 
 /**
  * The Give a code letter, exactly as a customer would receive it — for the
@@ -35,6 +36,8 @@ export async function GET(request: Request): Promise<Response> {
 
   if (!discount) return new Response("That code could not be found.", { status: 404 });
 
+  // The house's chosen photograph (Admin → Content → Emails).
+  await primeEmailBanners();
   const payload = privateCodeEmail({
     locale,
     firstName: locale === "ar" ? "ليلى" : "Layla",

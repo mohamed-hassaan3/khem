@@ -50,6 +50,7 @@ import {
   feedbackItems,
   newOrderNotificationEmail,
 } from "./order-templates";
+import { primeEmailBanners } from "@/src/services/email-banners";
 
 function logFailure(context: string, orderNumber: string, cause: unknown): void {
   const message =
@@ -186,6 +187,8 @@ export async function notifyCustomerOfOrder(
       logoAttachment(),
     ]);
 
+    // The house's chosen photograph (Admin → Content → Emails).
+    await primeEmailBanners();
     const payload = customerOrderEmail({
       order,
       kind,
@@ -261,6 +264,8 @@ export async function notifyCustomerOfFeedbackRequest(
       logoAttachment(),
     ]);
 
+    // The house's chosen photograph (Admin → Content → Emails).
+    await primeEmailBanners();
     const payload = customerFeedbackEmail({
       order,
       socials,

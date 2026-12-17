@@ -41,6 +41,7 @@ import { getSocialProfiles } from "@/src/services/contact";
 import { claimSubscriberOffer } from "@/src/services/marketing";
 import { subscribe } from "@/src/services/newsletter";
 import type { SubscribeOfferResult } from "@/src/types/marketing";
+import { primeEmailBanners } from "@/src/services/email-banners";
 
 /**
  * Three per ten minutes, tighter than the footer form's five.
@@ -125,6 +126,8 @@ export async function subscribeForOffer(
   const unsubscribeUrl = `${SITE_URL}/unsubscribe?token=${encodeURIComponent(outcome.token)}`;
 
   try {
+    // The house's chosen photograph (Admin → Content → Emails).
+    await primeEmailBanners();
     const payload = newsletterWelcomeEmail(
       locale,
       await getSocialProfiles(),
